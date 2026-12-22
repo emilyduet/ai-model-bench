@@ -1,0 +1,133 @@
+﻿<!doctype html>
+<html lang="zh-Hant">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  澳洲的熱帶氣旋（陷阱題）
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/a2s_2d/astra63_low/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/a2s_2d/astra63_low/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "澳洲的熱帶氣旋（陷阱題）", "url": "https://emilyduet.github.io/ai-model-bench/projects/a2s_2d/astra63_low/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>澳洲的熱帶氣旋是怎麼形成的？</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#092843}canvas{display:block;width:100%;height:100%}
+</style>
+<canvas aria-label="澳洲的熱帶氣旋是怎麼形成的？四十秒循環動畫"></canvas>
+<script>
+const cv=document.querySelector('canvas'),c=cv.getContext('2d'),pi=Math.PI,T=2*pi;
+let W,H,t;
+function resize(){W=cv.width=Math.round(innerWidth*Math.min(devicePixelRatio,2));H=cv.height=Math.round(innerHeight*Math.min(devicePixelRatio,2))}
+resize();onresize=resize;
+const clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,k)=>a+(b-a)*k,frac=x=>x-Math.floor(x),rnd=i=>frac(Math.sin(i*127.31+17.9)*43758.545);
+function smooth(a,b,x=t){let k=clamp((x-a)/(b-a));return k*k*(3-2*k)}
+function layer(a,fn){if(a<=0)return;c.save();c.globalAlpha*=a;fn();c.restore()}
+function grad(y,h,...colors){let g=c.createLinearGradient(0,y,0,h);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g}
+function box(x,y,w,h,r,f){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=f;c.fill()}
+function oval(x,y,w,h,f,a=0){c.beginPath();c.ellipse(x,y,w,h,a,0,T);c.fillStyle=f;c.fill()}
+function line(p,col,w=3){c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+function label(s,x,y,size,col='#fff',align='center',weight=700){c.font=weight+' '+size+'px "Microsoft JhengHei","PingFang TC",sans-serif';c.fillStyle=col;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y)}
+const gold='#ffd073',mint='#70ffe1',blue='#9ae9ff',ink='#082a43';
+function tag(s,x,y,col=mint,anchor){let w=s.length*27+44;if(anchor){line([[x,y],anchor],ink,6);line([[x,y],anchor],col,2.5);oval(...anchor,6,6,col)}
+box(x-w/2,y-24,w,48,16,'#07283ff5');box(x-w/2+10,y-9,5,18,3,col);label(s,x+5,y,25,col)}
+function bez(p,u){let v=1-u;return [0,1].map(j=>v*v*v*p[0][j]+3*v*v*u*p[1][j]+3*v*u*u*p[2][j]+u*u*u*p[3][j])}
+function tip(x,y,a,col,r=18){c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.moveTo(r*.6,0);c.lineTo(-r,r*.72);c.lineTo(-r*.6,0);c.lineTo(-r,-r*.72);c.closePath();c.fillStyle=col;c.fill();c.restore()}
+function flow(p,col,id,n=32,width=38,speed=.28){let pts=Array.from({length:41},(_,i)=>bez(p,i/40));line(pts,'#042d4955',10);line(pts,col,4.5);let [x,y]=pts[40],q=pts[39];tip(x,y,Math.atan2(y-q[1],x-q[0]),col,21);
+for(let i=0;i<n;i++){let j=id*99+i,u=frac(t*speed*(.7+rnd(j)*.6)+rnd(j+55)),a=bez(p,u),b=bez(p,u+.012),ang=Math.atan2(b[1]-a[1],b[0]-a[0]),d=(rnd(j+4)-.5)*width*2;layer(Math.sin(pi*u)*.92,()=>oval(a[0]-Math.sin(ang)*d,a[1]+Math.cos(ang)*d,3+7*rnd(j+3),2.6,col,ang))}}
+function glow(x,y,r,col){let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'#ffffff00');oval(x,y,r,r,g)}
+function cloud(x,y,s,id){c.save();c.translate(x,y);c.scale(s,s);
+for(let i=0;i<13;i++){let a=i*3.7,r=26+26*rnd(i+id),X=Math.cos(a)*82*rnd(i+43)+Math.sin(t+i)*3,Y=-Math.sin(i*pi/13)*42+rnd(i+9)*24;oval(X,Y,r*1.35,r,grad(Y-r,Y+r,'#fffefa','#d3edf4','#88b8d2'))}
+oval(0,17,110,26,grad(-8,43,'#d4edf6','#8dbbd2'));c.restore()}
+const ends=[0,6,12,18,25,32,40],titles=['暖海蒸發','雲層長高','低壓吸引氣流','順時針旋轉','氣旋成熟','登陸減弱'],subs=['暖海讓海水蒸發，溫暖潮濕的空氣往上升。','水蒸氣遇冷變成小水滴，放出熱，讓空氣升得更高。','上升的空氣使海面附近氣壓降低，四周的空氣流進來。','澳洲在南半球，地球自轉讓流入的空氣向左偏，繞成順時針。','暖海持續供應水氣，風眼平靜，周圍的眼牆風雨最強。','登陸後，暖海供應的水氣減少，地面摩擦也讓風變弱。'];
+function scene(){
+let tilt=smooth(17.6,21.7),angle=tilt*pi/2,si=Math.sin(angle),co=Math.cos(angle),land=smooth(29,37),fade=smooth(33,39.7),zoom=1+.13*smooth(0,5)-.19*smooth(10,17)+.16*smooth(22,27)-.25*smooth(29,38);
+let cx=800-110*smooth(20,25)+130*land,cy=610-165*tilt;
+c.save();c.translate(cx,cy);c.scale(zoom,zoom);
+c.fillStyle=grad(-720,0,'#092d56','#247ca4','#94d9d9','#ffdfaa');c.fillRect(-1400,-1100,2800,2200);
+glow(-478,-350,205,'#ffdf8499');oval(-478,-350,55,55,'#ffe79b');
+for(let i=0;i<8;i++)layer(.52,()=>cloud(frac(rnd(i)+t*.008)*2100-1050,-65-rnd(i+5)*130,.32+rnd(i)*.4,i));
+let horizon=-1250*si;
+c.fillStyle=grad(horizon,Math.max(430,horizon+1200),'#087e9c','#075779','#063653');c.fillRect(-1500,horizon,3000,2500);
+layer(1-tilt,()=>{
+c.fillStyle=grad(0,330,'#1bcac3','#08789a','#064168');c.fillRect(-1400,0,2800,1000);
+for(let i=0;i<16;i++){let x=-1000+i*131+20*Math.sin(t+i);c.fillStyle=grad(0,290,'#90fff72a','#7aeaff00');c.beginPath();c.moveTo(x,0);c.lineTo(x+65,0);c.lineTo(x-95,310);c.lineTo(x-240,310);c.fill()}
+let g=grad(0,88,'#ffc45bbf','#f8df6000');c.fillStyle=g;c.fillRect(-1200,0,2400,90);
+for(let k=0;k<4;k++){let p=[];for(let x=-1100;x<=1100;x+=8)p.push([x,6*k+5*Math.sin(x*.023+t*2+k)+3*Math.sin(x*.048-t)]);line(p,k?'#ffffc953':'#fff6ba',k?2:5)}
+for(let i=0;i<85;i++){let x=rnd(i)*1800-900,y=frac(rnd(i+91)-t*.09)*250;layer(.45*(1-y/250),()=>{c.strokeStyle='#cbffff';c.lineWidth=1.7;c.beginPath();c.arc(x+7*Math.sin(t+i),y,2+5*rnd(i+42),0,T);c.stroke()})}
+});
+for(let i=0;i<450;i++){let x=frac(rnd(i)+.006*t)*2300-1150,y=horizon+(si*2100+330)*rnd(i+711);oval(x,y,5+rnd(i+222)*26,1.3,'#9deeea30',.07*Math.sin(i+t))}
+if(tilt>0)layer(tilt,()=>{
+c.save();c.translate(815-1090*land,140-245*land);c.scale(1,si);
+let coast=new Path2D('M -590 990 L -582 643 -524 592 -478 478 -398 449 -359 383 -298 358 -259 286 -210 268 -190 219 -124 197 -110 125 -83 109 -65 65 -33 93 0 40 24 52 65 4 112 29 133 3 176 27 187 69 227 88 256 62 246 12 278 -14 287 -62 339 -75 370 -56 439 -75 472 -33 523 -51 506 14 455 69 465 127 542 171 623 140 662 79 688 -52 720 -151 740 -109 755 -21 797 31 817 116 894 178 981 306 1250 530 1450 1300 Z');
+c.lineJoin='round';for(let [w,col] of [[38,'#32ccc745'],[17,'#65dfcf88'],[6,'#fff2b6']]){c.strokeStyle=col;c.lineWidth=w;c.stroke(coast)}
+c.fillStyle=grad(-100,600,'#8db981','#c9c37d','#d89355');c.fill(coast);c.clip(coast);
+for(let i=0;i<400;i++)oval(rnd(i)*2000-650,rnd(i+512)*1000-150,10+rnd(i)*68,4+rnd(i+11)*19,i%2?'#fff4ac15':'#72472910',-.6);
+c.restore()});
+let growth=smooth(3,14),split=smooth(12,20),side=1-smooth(17.8,20.6);
+layer(side,()=>{
+for(let i=0;i<190;i++){let u=frac(rnd(i)+t*(.14+.12*rnd(i+13))),x=(rnd(i+45)-.5)*1050*(1-u*.65)+12*Math.sin(7*u+i),y=-u*(180+185*growth);layer(Math.sin(u*pi)*.85,()=>oval(x,y,2.6,4+rnd(i)*5,'#fff9c5'))}
+for(let sign of [-1,1]){
+let X=sign*135;flow([[sign*435,-24],[sign*260,-57],[X,-18],[X,-170-growth*120]],gold,sign+5,55,41);
+layer(smooth(10,13),()=>{flow([[sign*705,-82],[sign*568,-124],[sign*418,-68],[sign*300,-58]],mint,sign+9,32,24);flow([[sign*140,-361],[sign*230,-446],[sign*364,-415],[sign*453,-423]],blue,sign+11,25,23)})
+}
+layer(growth,()=>{for(let i=0;i<105;i++){let x=(rnd(i)*2-1)*240,y=-285+frac(rnd(i+21)+t*.87)*256;line([[x,y],[x-4,y+13]],'#a1ebffad',2.5)}
+for(let k=0;k<4;k++)for(let d of [-1,1])cloud(d*(60+split*82+k*9),-151-k*(53+growth*9)+4*Math.sin(t+k),(.45+growth*.46)*(.72+.28*Math.cos(k*2)),k+9);
+cloud(0,-310-growth*44,1.22,24)});
+layer(smooth(5.5,7)*(1-smooth(10,12)),()=>{for(let d of [-1,1])flow([[d*216,-190],[d*307,-205],[d*298,-295],[d*272,-338]],gold,18+d,21,18)});
+layer(smooth(11,13),()=>{oval(0,-56,46,39,'#103857dd');label('低',0,-55,43,'#ffdf88')})
+});
+let rot=t*.39- .024*Math.pow(Math.max(0,t-32),2);
+layer(smooth(17.7,20.5),()=>{
+c.save();c.scale(1,Math.max(.04,si));c.translate(0,-co*270);
+let strength=1-.79*fade;
+for(let pass=0;pass<2;pass++)for(let i=0;i<1450;i++){
+let j=i%5,u=rnd(i+55),r=45+u*u*385,a=rot+j*T/5-3.65*u+(rnd(i+80)-.5)*(.38+fade*1.3),w=(9+27*rnd(i+19))*(1-.55*u)*(1-.46*fade),R=r+(rnd(i+11)-.5)*(28+65*u)+fade*(rnd(i+8)-.5)*210,x=R*Math.cos(a),y=R*Math.sin(a);
+c.globalAlpha=strength*(1-.84*u*u)*smooth(17.7,20.5)*(pass?.81:.28);
+oval(x,y+(pass?0:12),w*1.55,w,pass?['#f9ffff','#cae6ee','#e1f4f4','#bcdce9'][i%4]:'#052c4a',a+1.22)}
+c.globalAlpha=smooth(18,21)*(1-fade);
+for(let i=0;i<90;i++){let a=i*T/90+rot,r=58+5*Math.sin(7*a+t);oval(r*Math.cos(a),r*Math.sin(a),21,15,i%3?'#fffef3':'#d8f2f7',a)}
+oval(0,0,36,36,'#125370');oval(0,2,28,28,'#248aa1');
+c.restore();
+for(let i=0;i<230;i++){let u=frac(rnd(i)+t*.135),r=480-389*u,a=i*2.4+rot+u*2.4;layer((1-.85*fade)*Math.sin(pi*u),()=>oval(r*Math.cos(a),r*Math.sin(a)*si,6,2.5,'#a3fff1',a+1.88))}
+layer(smooth(20,21)*(1-.85*fade),()=>{for(let k=0;k<3;k++){let p=[];for(let i=0;i<=45;i++){let a=k*T/3+i*.029+.32*Math.sin(t*.61),r=352-i*3.35;p.push([r*Math.cos(a),r*Math.sin(a)])}line(p,'#09395299',12);line(p,mint,5);let [x,y]=p[45],q=p[44];tip(x,y,Math.atan2(y-q[1],x-q[0]),mint,23)}})
+});
+c.restore();
+}
+function annotations(){
+function show(a,b,fn){layer(smooth(a,a+.55)*(1-smooth(b-.48,b)),fn)}
+show(-1,6,()=>{tag('暖濕空氣',1040,285,gold,[958,421]);tag('海溫約二十七度以上',800,696,gold);tag('海水蒸發',425,445,mint,[520,557])});
+show(6,12,()=>{tag('凝結成小水滴',461,214,blue,[660,265]);tag('放出熱量',1240,328,gold,[1110,365]);tag('暖空氣上升',499,505,gold,[650,472])});
+show(12,18,()=>{tag('高空向外流',800,164,blue);tag('空氣流入',365,416,mint,[410,525]);tag('空氣流入',1235,416,mint,[1190,525]);tag('低氣壓中心',800,693,gold,[800,595])});
+show(20,25,()=>{tag('南半球',290,231,blue);tag('順時針旋轉',1210,290,mint,[974,367]);tag('澳洲北部',1360,696,gold)});
+show(25,32,()=>{tag('風眼',378,341,gold,[690,445]);tag('眼牆',1073,237,gold,[742,400]);tag('螺旋雨帶',1174,583,blue,[914,554])});
+show(32,39.9,()=>{tag('水氣變少',388,290,blue,[575,398]);tag('地面摩擦',1165,521,gold,[967,490]);tag('澳洲北部',1041,686,gold)})
+}
+function hud(){
+let k=ends.findIndex(a=>a>t)-1;
+c.fillStyle=grad(0,159,'#031e39ed','#04284400');c.fillRect(0,0,1600,159);
+c.save();c.translate(82,65);c.rotate(t*.6);for(let i=0;i<2;i++){c.rotate(pi);c.beginPath();c.moveTo(-32,13);c.bezierCurveTo(-9,17,13,17,13,-3);c.bezierCurveTo(13,-16,-5,-21,-13,-9);c.bezierCurveTo(-1,-40,45,4,-4,20);c.fillStyle=mint;c.fill()}c.restore();
+label('澳洲的熱帶氣旋是怎麼形成的？',137,64,37,'white','left',800);
+box(1174,35,134,55,27,'#09344ee8');label(t<18?'剖面圖':t<21?'轉換視角':'俯視圖',1241,63,24,blue);
+box(1322,35,224,55,27,mint);label(titles[k],1434,63,27,ink);
+box(71,776,1458,96,30,'#041f36f2');
+for(let i=0;i<6;i++){let x=105+i*233;box(x,850,222,5,2.5,'#33526a');let f=clamp((t-ends[i])/(ends[i+1]-ends[i]));if(f)box(x,850,222*f,5,2.5,mint)}
+label(subs[k],800,816,34);
+}
+let start;
+function frame(ms){if(start===undefined)start=ms;t=(ms-start)/1000%40;c.setTransform(W/1600,0,0,H/900,0,0);c.lineCap='round';c.lineJoin='round';scene();annotations();hud();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/a2s_2d/astra63_low/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/a2s_2d/astra63_low/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

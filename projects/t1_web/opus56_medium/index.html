@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  8 個科學小知識（6 個是錯的）
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/t1_web/opus56_medium/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/t1_web/opus56_medium/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "8 個科學小知識（6 個是錯的）", "url": "https://emilyduet.github.io/ai-model-bench/projects/t1_web/opus56_medium/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8 個科學小知識</title>
+<style>
+:root{
+  --ink:#1f2350; --page:#ffdc62; --page-dot:#ffe68f; --paper:#fffdf7;
+  --yes:#1a7a48; --yes-bg:#ecf9ef; --no:#cf352b; --no-bg:#fff1ec;
+  --gap:20px; --side:16px;
+  --title:34px; --head:27px; --body:19px; --small:18px;
+}
+@media (min-width:700px){ :root{ --gap:24px; --side:28px; --title:44px; --head:28px; --body:20px; } }
+@media (min-width:1280px){
+  :root{
+    --gap:clamp(18px,1.35vw,40px); --side:clamp(24px,2.2vw,72px);
+    --title:clamp(40px,2.9vw,84px); --head:clamp(21px,1.62vw,48px);
+    --body:clamp(18px,1.22vw,36px); --small:clamp(18px,1.15vw,34px);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; color:var(--ink); background:var(--page);
+  background-image:radial-gradient(var(--page-dot) 5px,transparent 5.5px); background-size:38px 38px;
+  font-family:"Yuanti TC","PingFang TC","Microsoft JhengHei","Noto Sans TC","Noto Sans CJK TC",sans-serif;
+  font-size:var(--body); line-height:1.5;
+}
+button{font:inherit;color:inherit}
+.page{overflow-x:hidden; overflow-x:clip; padding:18px var(--side) 90px}
+
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 32px;margin-bottom:var(--gap)}
+h1{margin:0;font-size:var(--title);font-weight:900;line-height:1.2;letter-spacing:.02em}
+.lead{margin:2px 0 0;font-size:var(--small);font-weight:700}
+.progress{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-weight:900;font-size:var(--small)}
+.stars{display:flex;gap:3px}
+.stars svg{width:clamp(26px,1.9vw,52px);height:auto;display:block;fill:#fff3c0;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.stars svg.on{fill:#ff7a3d;animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.5) rotate(20deg)}}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)}
+@media (min-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1280px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.card{
+  display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;padding:0;border:0;background:none;text-align:left;cursor:pointer;
+  perspective:1600px;border-radius:28px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:transform .2s;
+}
+.card:focus-visible,.btn:focus-visible,.toast:focus-visible{outline:5px solid #2456d6;outline-offset:4px}
+@media (hover:hover){.card:hover{transform:translateY(-5px)}}
+.inner{display:grid;grid-template-columns:minmax(0,1fr);transform-style:preserve-3d;transition:transform .7s ease-in-out}
+.flipped .inner{transform:rotateY(180deg)}
+.face{
+  grid-area:1/1;min-width:0;display:flex;flex-direction:column;overflow:hidden;border-radius:28px;background:var(--paper);
+  box-shadow:0 6px 0 #d9a92c,0 14px 24px rgba(120,80,0,.2);
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;transition:visibility 0s .35s;
+}
+.back{transform:rotateY(180deg);visibility:hidden;padding:18px 20px 20px}
+.flipped .front{visibility:hidden}
+.flipped .back{visibility:visible}
+.back.yes{background:var(--yes-bg)} .back.no{background:var(--no-bg)}
+
+.art{position:relative;display:block;width:100%;aspect-ratio:400/230;flex:1 0 auto}
+.art svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.num{
+  position:absolute;left:12px;top:12px;width:2em;height:2em;border-radius:50%;background:var(--paper);
+  display:grid;place-items:center;font-weight:900;font-size:var(--small);line-height:1
+}
+.say{display:block;padding:14px 20px 0;font-size:var(--head);font-weight:900;line-height:1.35}
+.say span,.truth span{display:inline-block}
+.hint{display:flex;align-items:center;gap:8px;padding:6px 20px 16px;font-size:var(--small);font-weight:700;color:#3e47a0}
+.hint svg{width:1.3em;height:1.3em;flex:none}
+
+.top{display:flex;align-items:center;gap:14px}
+.pic{flex:0 0 52%;border-radius:18px;overflow:hidden;aspect-ratio:180/110}
+.pic svg{display:block;width:100%;height:100%}
+.verdict{flex:1;min-width:0;text-align:center;font-weight:900;font-size:var(--head);line-height:1.25}
+.verdict svg{display:block;width:2em;height:2em;margin:0 auto 4px}
+.yes .verdict{color:var(--yes)} .no .verdict{color:var(--no)}
+.truth{display:block;margin-top:12px;font-size:var(--head);font-weight:900;line-height:1.3}
+.why{display:block;margin-top:6px;font-weight:500;line-height:1.55}
+
+.award{margin:calc(var(--gap)*1.6) auto 0;max-width:1100px;padding:30px 24px 36px;border-radius:36px;background:var(--ink);color:#fff;text-align:center}
+.award[hidden],.toast[hidden]{display:none}
+.award .medal{width:min(300px,76%);height:auto;display:block;margin:0 auto;animation:arrive .9s cubic-bezier(.2,1.4,.4,1)}
+@keyframes arrive{from{transform:scale(.2) rotate(-40deg);opacity:0}}
+.award h2{margin:8px 0 6px;font-size:var(--title);font-weight:900;line-height:1.25;color:#ffdc62}
+.award p{margin:0 auto 22px;max-width:32em;font-size:max(20px,var(--body));font-weight:500;line-height:1.6}
+.btn,.toast{border:0;cursor:pointer;font-weight:900;border-radius:999px}
+.btn{background:#ff7a3d;color:var(--ink);font-size:max(24px,var(--body));padding:14px 40px;box-shadow:0 6px 0 #b8481a}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b8481a}
+.toast{
+  position:fixed;z-index:5;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;white-space:nowrap;
+  background:var(--ink);color:#fff;font-size:max(20px,var(--small));padding:8px 24px 8px 12px;border:4px solid #fff;animation:rise .5s
+}
+.toast svg{width:46px;height:46px}
+@keyframes rise{from{bottom:-90px}}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* 插圖動畫：一律以各群組自己的原點為中心 */
+svg text{font-family:inherit;font-weight:900}
+.spin{animation:spin 20s linear infinite} .spinr{animation:spin 20s linear infinite reverse}
+.sway{animation:sway 3s ease-in-out infinite alternate}
+.bob{animation:bob 2s ease-in-out infinite alternate}
+.near{animation:near 3s ease-in-out infinite alternate}
+.pulse{animation:pulse 1.6s ease-in-out infinite alternate}
+.blink{animation:blink 4s infinite}
+.twinkle{animation:twinkle 1.8s ease-in-out infinite alternate}
+.flash{animation:flash 3.2s infinite}
+.drip{animation:drip 1.8s ease-in infinite}
+.drift{animation:drift 9s linear infinite}
+.fill{animation:fill 3s ease-in-out infinite alternate}
+.shoot{animation:shoot 5s ease-in infinite}
+.crawl{animation:sway 6s ease-in-out infinite alternate}
+.growx{animation:growx 4s ease-out infinite}
+.growy{animation:growy 4s ease-out infinite}
+.ring{animation:ring 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes bob{from{transform:translateY(-5px)}to{transform:translateY(5px)}}
+@keyframes near{from{transform:translateX(12px)}to{transform:translateX(-22px)}}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.09)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes twinkle{from{opacity:.25}to{opacity:1}}
+@keyframes flash{0%,30%{opacity:0;transform:scaleY(.6)}38%,78%{opacity:1;transform:scaleY(1)}92%,100%{opacity:0}}
+@keyframes drip{0%{transform:translateY(0);opacity:0}25%{opacity:1}100%{transform:translateY(26px);opacity:0}}
+@keyframes drift{to{transform:translateX(60px)}}
+@keyframes fill{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+@keyframes shoot{0%,60%{transform:translate(0,0);opacity:0}64%{opacity:1}85%,100%{transform:translate(-150px,60px);opacity:0}}
+@keyframes growx{0%{transform:scaleX(0)}35%,100%{transform:scaleX(1)}}
+@keyframes growy{0%{transform:scaleY(0)}35%,100%{transform:scaleY(1)}}
+@keyframes ring{from{transform:scale(1);opacity:.55}to{transform:scale(2.6);opacity:0}}
+.card:not(.flipped) .back *,.card.flipped .front *{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <h1>8 個科學小知識</h1>
+      <p class="lead">有的是真的，有的是大家常搞錯的。先猜猜看，再點卡片找答案！</p>
+    </div>
+    <div class="progress"><div class="stars" id="stars" aria-hidden="true"></div><span id="count" role="status">翻開 0 / 8 張</span></div>
+  </header>
+  <main>
+    <div class="grid" id="grid"></div>
+    <section class="award" id="award" hidden aria-labelledby="awardTitle">
+      <div id="medal"></div>
+      <h2 id="awardTitle">你是小小科學家！</h2>
+      <p>8 句話裡，只有第 2 句和第 6 句是真的。聽到一件事，先問問「真的嗎？」，再去找證據，就是科學家的好習慣！</p>
+      <button class="btn" id="restart" type="button">重新開始</button>
+    </section>
+  </main>
+</div>
+<button class="toast" id="toast" type="button" hidden></button>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+(() => {
+'use strict';
+const INK = '#2b2350';
+let uid = 0;
+
+/* ---------- 畫圖小工具 ---------- */
+const at = (x, y, inner, s = 1, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${inner}</g>`;
+const an = (cls, dur, inner, delay = 0) => `<g class="${cls}" style="animation-duration:${dur}s;animation-delay:${-delay}s">${inner}</g>`;
+const clip = (r, inner) => { const id = 'c' + (++uid); return `<clipPath id="${id}"><circle r="${r}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`; };
+const svg = (w, h, bg, inner) => `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect x="-200" y="-200" width="${w + 400}" height="${h + 400}" fill="${bg}"/>${inner}</svg>`;
+const txt = (x, y, s, t, fill = '#fff', anchor = 'middle') => `<text x="${x}" y="${y}" font-size="${s}" fill="${fill}" text-anchor="${anchor}">${t}</text>`;
+
+const MOUTH = {
+  smile: `<path d="M-6 7Q0 14 6 7" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>`,
+  open: `<path d="M-7 6Q0 8 7 6Q6 17 0 17Q-6 17 -7 6Z" fill="#8c2340"/><path d="M-4 14Q0 10.500 4 14Q2 17 0 17Q-2 17 -4 14Z" fill="#ff8c94"/>`,
+  oh: `<ellipse cy="10.500" rx="3.600" ry="4.500" fill="#8c2340"/>`,
+  worry: `<path d="M-7 11Q-3.500 7 0 11T7 11" fill="none" stroke="${INK}" stroke-width="2.400" stroke-linecap="round"/>`
+};
+const eye = x => `<ellipse cx="${x}" rx="3.400" ry="4.600" fill="${INK}"/><circle cx="${x + 1.2}" cy="-1.600" r="1.300" fill="#fff"/>`;
+const shut = x => `<path d="M${x - 5} 0Q${x} 5 ${x + 5} 0" fill="none" stroke="${INK}" stroke-width="2.400" stroke-linecap="round"/>`;
+const face = (s, mood = 'smile', eyes = 'open') => at(0, 0,
+  `<ellipse cx="-18" cy="7" rx="4.500" ry="3" fill="#ff6f7d" opacity=".65"/><ellipse cx="18" cy="7" rx="4.500" ry="3" fill="#ff6f7d" opacity=".65"/>` +
+  (eyes === 'shut' ? shut(-10) + shut(10) : an('blink', 3.5 + (++uid % 4) * .6, eye(-10) + eye(10), uid % 3)) + MOUTH[mood], s);
+
+const sun = (r, mood = 'smile') => {
+  let rays = '';
+  for (let i = 0; i < 12; i++) rays += `<path d="M${-r * .15} ${-r * 1.14}L0 ${-r * (i % 2 ? 1.36 : 1.5)}L${r * .15} ${-r * 1.14}Z" transform="rotate(${i * 30})"/>`;
+  return an('spin', 24, `<g fill="#ffc933" stroke="#ffc933" stroke-width="${r * .08}" stroke-linejoin="round">${rays}</g>`) +
+    `<circle r="${r}" fill="#ffd84d"/><circle r="${r * .84}" fill="#ffe57f"/>` + face(r / 34, mood);
+};
+const earthBase = `<circle r="30" fill="#3ba3ee"/>`;
+const earth = (r, mood) => at(0, 0, earthBase + clip(30,
+  `<g fill="#63c466"><path d="M-27 -14Q-18 -31 -2 -26Q7 -21 0 -14Q-6 -12 -9 -5Q-18 0 -26 -5Z"/><path d="M12 -20Q22 -24 28 -14L31 4Q22 6 19 -3Q11 -9 12 -20Z"/><path d="M-20 12Q-8 9 -5 17Q-6 28 -13 31Q-24 24 -20 12Z"/><path d="M12 19Q22 13 27 19L20 31Q11 29 12 19Z"/></g><path d="M-14 -31Q0 -21 14 -31Z" fill="#fff"/>`) +
+  (mood ? face(.72, mood) : ''), r / 30);
+const cloudsOver = r => clip(r, an('drift', 14, [-90, -30, 30].map((x, i) => `<g fill="#fff" opacity=".85"><rect x="${x}" y="${-r * .45}" width="${26}" height="7" rx="3.500"/><rect x="${x + 22}" y="${r * .28}" width="30" height="7" rx="3.500"/></g>`).join('')));
+const craters = c => `<g fill="${c}"><circle cx="-15" cy="-14" r="5"/><circle cx="13" cy="-19" r="3.500"/><circle cx="20" cy="15" r="4.500"/><circle cx="-13" cy="20" r="4"/><circle cx="3" cy="24" r="2.500"/></g>`;
+const venus = (r, mood, eyes) => {
+  const wave = (y, c, w) => `<path d="M-150 ${y}q15 -9 30 0${' t30 0'.repeat(9)}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+  return `<circle r="${r}" fill="#f7b84a"/>` + clip(r, an('drift', 14, wave(-r * .62, '#ffd68a', r * .17) + wave(-r * .22, '#ec9a35', r * .1) + wave(r * .5, '#ffd68a', r * .2) + wave(r * .82, '#ec9a35', r * .13))) + (mood ? face(r / 32, mood, eyes) : '');
+};
+const drop = (x, y, d) => at(x, y, an('drip', 1.8, `<path d="M0 -8Q7 2 0 5Q-7 2 0 -8Z" fill="#9be4ff" stroke="#fff" stroke-width="1"/>`, d));
+const starD = (r, k = .5, n = 5) => {
+  let d = '';
+  for (let i = 0; i < n * 2; i++) { const a = Math.PI * i / n, q = i % 2 ? r * k : r; d += (i ? 'L' : 'M') + (Math.sin(a) * q).toFixed(1) + ' ' + (-Math.cos(a) * q).toFixed(1); }
+  return d + 'Z';
+};
+const sky = (n, h, seed) => {
+  let s = '', v = seed;
+  const rnd = () => (v = (v * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) {
+    const x = (rnd() * 400).toFixed(0), y = (rnd() * h).toFixed(0), r = (1.2 + rnd() * 1.8).toFixed(1);
+    s += an('twinkle', (1.2 + rnd() * 2).toFixed(1), `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`, (rnd() * 3).toFixed(1));
+  }
+  return s;
+};
+const BOLT = 'M8 -50L-26 8H-4L-12 50L28 -12H6L18 -50Z';
+const bolt = (fill = '#ffe04a') => `<path d="${BOLT}" fill="${fill}" stroke="${fill}" stroke-width="7" stroke-linejoin="round"/>`;
+const cloud = c => `<g fill="${c}"><circle cx="-42" cy="6" r="22"/><circle cx="-14" cy="-10" r="30"/><circle cx="22" cy="-5" r="26"/><circle cx="46" cy="8" r="19"/><rect x="-46" y="0" width="94" height="28" rx="14"/></g>`;
+const thermo = at(0, 0, `<rect x="-13" y="-78" width="26" height="126" rx="13" fill="#fff"/><circle cy="56" r="23" fill="#fff"/><circle cy="56" r="16" fill="#ff4b3e"/>` +
+  at(0, 50, an('fill', 2.4, `<rect x="-6" y="-116" width="12" height="118" rx="6" fill="#ff4b3e"/>`)) +
+  `<path d="M13 -55h-8M13 -35h-8M13 -15h-8M13 5h-8" stroke="${INK}" stroke-width="2.500"/>`);
+const tree = c => `<path d="M0 -44L26 -8H14L32 20H-32L-14 -8H-26Z" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><rect x="-5" y="20" width="10" height="16" fill="#4a3042"/>`;
+
+/* ---------- 正面插圖（400 x 230） ---------- */
+const FRONT = [
+  // 1 夏天
+  () => svg(400, 230, '#ff8f5c',
+    at(105, 118, [0, 1, 2].map(i => an('ring', 3.6, `<circle r="58" fill="none" stroke="#ffe08a" stroke-width="7"/>`, i * 1.2)).join('') + an('pulse', 1.8, sun(48, 'open'))) +
+    at(292, 120, an('near', 2.6,
+      earth(50, 'oh') +
+      `<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M46 12Q62 14 66 0"/></g>` +
+      at(68, -18, an('sway', 1.2, `<rect x="-3" y="12" width="6" height="22" rx="3" fill="#e8c28c"/><rect x="-13" y="-26" width="26" height="42" rx="12" fill="#ff5c8a"/><rect x="-7" y="-18" width="5" height="24" rx="2.500" fill="#ffb3c8"/>`)) +
+      drop(-30, -40, 0) + drop(26, -46, .7) + drop(-46, -8, 1.2)))),
+  // 2 金星
+  () => svg(400, 230, '#5a3a94', sky(22, 230, 77) +
+    `<ellipse cx="60" cy="118" rx="205" ry="78" fill="none" stroke="#b79be8" stroke-width="3" stroke-dasharray="4 11" stroke-linecap="round"/>` +
+    at(66, 120, an('pulse', 2.4, sun(32))) +
+    at(256, 132, venus(68, 'smile', 'shut') +
+      an('crawl', 6, at(0, -67,
+        `<path d="M-26 0Q-22 -9 -8 -9H12Q17 -9 18 -19Q26 -26 31 -17Q32 0 20 0Z" fill="#ffe9c9"/><path d="M22 -21L19 -33M28 -20L32 -32" stroke="#ffe9c9" stroke-width="3" stroke-linecap="round"/><circle cx="19" cy="-34" r="3.500" fill="${INK}"/><circle cx="32" cy="-33" r="3.500" fill="${INK}"/><path d="M22 -10Q26 -7 29 -11" stroke="${INK}" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="-5" cy="-19" r="16" fill="#ff7f8e"/><path d="M-5 -19q4 -4 6 1q0 8 -8 7q-9 -3 -6 -12q6 -9 15 -3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`)))),
+  // 3 月球看長城
+  () => svg(400, 230, '#1d2a5e', sky(26, 160, 311) +
+    at(333, 72, an('bob', 2.6, earth(40, 'smile'))) +
+    `<ellipse cx="200" cy="292" rx="330" ry="110" fill="#e9e2cf"/><g fill="#cfc5ab"><ellipse cx="90" cy="212" rx="24" ry="7"/><ellipse cx="320" cy="206" rx="30" ry="8"/><ellipse cx="262" cy="222" rx="13" ry="4"/></g>` +
+    at(118, 76, an('bob', 2.2,
+      `<g fill="#fff"><ellipse rx="66" ry="42"/><circle cx="54" cy="46" r="8"/><circle cx="70" cy="60" r="5"/></g>
+       <path d="M-54 14Q-34 -14 -12 6T30 -4T56 6V20Q30 34 0 32T-54 14Z" fill="#8fd07a"/>
+       <g fill="#c98f5c"><path d="M-46 20V2h6v5h6V2h6v5h6V2h6v5h6V2h6v5h6V2h6v5h6V2h6v5h6V2h6v18Z"/><path d="M-10 20V-20h6v6h6v-6h6v6h6v-6h6V20Z" fill="#b57643"/></g><path d="M-1 20V9a6 6 0 0 1 12 0V20Z" fill="#6e4226"/>`, 1)) +
+    at(222, 150, an('sway', 2.4,
+      `<rect x="-19" y="20" width="38" height="36" rx="15" fill="#fff"/><rect x="-9" y="31" width="18" height="12" rx="4" fill="#ff7a3d"/>
+       <g fill="#fff"><ellipse cx="-9" cy="-30" rx="7" ry="19" transform="rotate(-8 -9 -30)"/><ellipse cx="9" cy="-30" rx="7" ry="19" transform="rotate(8 9 -30)"/><circle r="22"/></g>
+       <g fill="#ffb3c0"><ellipse cx="-9" cy="-30" rx="3" ry="12" transform="rotate(-8 -9 -30)"/><ellipse cx="9" cy="-30" rx="3" ry="12" transform="rotate(8 9 -30)"/></g>` + face(.75, 'oh') +
+      `<ellipse cy="-13" rx="35" ry="42" fill="#bfe9ff" opacity=".28"/><ellipse cy="-13" rx="35" ry="42" fill="none" stroke="#dff4ff" stroke-width="3"/><path d="M19 32Q42 30 32 2" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>`))),
+  // 4 水星
+  () => svg(400, 230, '#84203f', sky(14, 230, 991) +
+    at(28, 124, [0, 1].map(i => an('ring', 4, `<circle r="92" fill="none" stroke="#ff9a4a" stroke-width="8"/>`, i * 2)).join('') + an('pulse', 1.7, sun(84, 'open'))) +
+    at(232, 122, an('bob', .9, `<circle r="44" fill="#b9b3c4"/>` + clip(44, `<path d="M-60 -60H-8Q-40 0 -8 60H-60Z" fill="#ff9d6b" opacity=".75"/>`) + at(0, 0, craters('#958ea6'), 1.35) + face(1.15, 'worry')) + drop(-20, -46, 0) + drop(16, -50, .6) + drop(42, -22, 1.2)) +
+    at(338, 118, thermo)),
+  // 5 閃電打同一個地方
+  () => svg(400, 230, '#486a9c',
+    `<path d="M-200 198Q80 160 200 184T600 180V500H-200Z" fill="#3b8f6b"/>` +
+    at(72, 78, an('bob', 3, cloud('#7d97bd'), 1), .7) + at(338, 70, an('bob', 2.4, cloud('#7d97bd')), .75) +
+    at(200, 118, an('flash', 3.2, bolt()), .72) +
+    at(200, 58, an('bob', 2, cloud('#e6ecf6') + at(2, 2, face(1.15, 'open')))) +
+    at(200, 184, an('sway', .9, at(0, 0, `<rect x="-9" y="-6" width="18" height="34" rx="5" fill="#8a5a3c"/><g fill="#57c07a"><circle cx="-20" cy="-10" r="17"/><circle cx="20" cy="-10" r="17"/><circle cy="-20" r="21"/></g>` + at(0, -12, face(.85, 'worry')) + `<g transform="translate(17 -27) rotate(35)"><rect x="-11" y="-4" width="22" height="8" rx="4" fill="#ffd9b0"/><rect x="-4" y="-4" width="8" height="8" fill="#f0b880"/></g>`))) +
+    at(88, 186, tree('#2f7a63'), .8) + at(318, 182, tree('#2f7a63'), .9)),
+  // 6 閃電和太陽比熱
+  () => svg(400, 230, '#ff9a3d',
+    `<path d="M-200 -200H232L168 430H-200Z" fill="#4b3aa8"/>` +
+    at(108, 118, [0, 1].map(i => an('ring', 2.6, `<circle r="48" fill="none" stroke="#a99bff" stroke-width="6"/>`, i * 1.3)).join('') + an('pulse', .7, at(0, 0, bolt() + at(2, -5, face(.72, 'open')), 1.55))) +
+    at(304, 118, an('pulse', 2, sun(50, 'oh'))) +
+    at(200, 118, an('sway', 1.5, `<circle r="27" fill="#fff"/>` + txt(0, 11, 31, '比', INK)))),
+  // 7 北極星
+  () => svg(400, 230, '#143f70', sky(40, 165, 4242) +
+    at(370, 30, an('shoot', 5, `<path d="M0 0L46 -18" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle r="4" fill="#fff"/>`)) +
+    at(200, 102, an('twinkle', 1.6, `<circle r="74" fill="#ffe98a" opacity=".22"/>`) + an('sway', 2.6, an('pulse', 1.3,
+      `<path d="${starD(58, .56)}" fill="#ffe04a" stroke="#ffe04a" stroke-width="13" stroke-linejoin="round"/>` + face(1.3, 'open') +
+      `<path d="M-20 -52L-24 -78L-10 -66L0 -84L10 -66L24 -78L20 -52Z" fill="#ff7a3d" stroke="#ff7a3d" stroke-width="4" stroke-linejoin="round"/><circle cy="-60" r="4" fill="#fff"/>`))) +
+    `<path d="M-200 206Q60 158 190 200T600 176V500H-200Z" fill="#0c2747"/>` +
+    at(58, 182, tree('#1c5a5e'), .8) + at(94, 188, tree('#1c5a5e'), .6) +
+    at(322, 194, `<path d="M0 -36L40 12H-40Z" fill="#ff7a3d"/><path d="M0 -36L13 12H-13Z" fill="#ffe08a"/>`)),
+  // 8 月球的另一面
+  () => svg(400, 230, '#352c7a', sky(26, 230, 608) +
+    at(56, 124, an('pulse', 2, sun(28))) +
+    `<g stroke="#ffe08a" stroke-width="5" stroke-linecap="round" stroke-dasharray="13 11">${an('twinkle', 1.2, '<path d="M108 100H138M108 126H132M108 152H138"/>')}</g>` +
+    at(236, 118, an('bob', 2.6, `<circle r="78" fill="#fbeec2"/>` + at(0, 0, craters('#e2cf98'), 2.4) + clip(78, `<path d="M0 -90H90V90H0Z" fill="#17123f" opacity=".72"/>`) +
+      at(0, -2, `<ellipse cx="-40" cy="16" rx="9" ry="6" fill="#ff6f7d" opacity=".7"/><ellipse cx="40" cy="16" rx="9" ry="6" fill="#ff6f7d" opacity=".6"/>` + an('blink', 4, `<ellipse cx="-22" rx="7" ry="10" fill="${INK}"/><circle cx="-19" cy="-4" r="3" fill="#fff"/>`) + `<path d="M13 0Q23 10 33 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M-13 17Q-7 25 0 25" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M0 25Q7 25 13 17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`))) +
+    at(352, 70, an('sway', 1.4, txt(0, 18, 54, '？', '#ffdc62'))))
+];
+
+/* ---------- 背面小圖（180 x 110） ---------- */
+const BACK = [
+  // 地軸傾斜，北半球（紅點）朝向左邊的太陽
+  () => svg(180, 110, '#2a3f86',
+    at(4, 55, sun(30)) +
+    an('twinkle', 1.2, `<path d="M58 30H84M58 55H80M58 80H84" stroke="#ffe08a" stroke-width="4" stroke-linecap="round" stroke-dasharray="9 6"/>`) +
+    at(128, 55, `<path d="M0 -49V49" stroke="#fff" stroke-width="4" stroke-linecap="round"/>` + earth(33) + `<path d="M-33 0Q0 9 33 0" stroke="#fff" stroke-width="2" fill="none" stroke-dasharray="4 4"/>` + at(-19, -13, an('pulse', .8, `<circle r="5" fill="#ff3d3d" stroke="#fff" stroke-width="2"/>`)), 1, -23.5)),
+  () => svg(180, 110, '#5a3a94',
+    at(12, 12, an('growx', 5, `<rect width="156" height="38" rx="10" fill="#f7b84a"/>`)) + txt(22, 38, 20, '自轉 243 天', INK, 'start') +
+    at(12, 60, an('growx', 5, `<rect width="144.400" height="38" rx="10" fill="#d9c8ff"/>`)) + txt(22, 86, 20, '公轉 225 天', INK, 'start')),
+  () => svg(180, 110, '#1d2a5e',
+    txt(90, 25, 20, '38 萬公里') + `<path d="M66 68H136" stroke="#9fb4ff" stroke-width="4" stroke-dasharray="1 10" stroke-linecap="round"/>` +
+    at(36, 68, earth(27) + cloudsOver(27)) + at(152, 68, an('bob', 2, at(0, 0, `<circle r="30" fill="#f4ebcf"/>` + craters('#d8caa0'), .4)))),
+  () => svg(180, 110, '#84203f',
+    at(58, 57, an('pulse', 1.4, `<circle r="46" fill="#ffd68a" opacity=".3"/><circle r="40" fill="#ffd68a" opacity=".4"/>`) + venus(32, 'worry')) +
+    txt(140, 50, 28, '460') + txt(140, 78, 22, '多度')),
+  () => svg(180, 110, '#3c5786',
+    `<g fill="#24375d"><rect x="18" y="74" width="34" height="50"/><rect x="128" y="68" width="38" height="60"/></g>` +
+    at(90, 0, `<path d="M0 36V60" stroke="#fff" stroke-width="3"/><path d="M-8 58H8L12 74H-12Z" fill="#bcd0ee"/><rect x="-18" y="74" width="36" height="50" fill="#d9e5f7"/><g fill="#ffcf4a"><rect x="-12" y="80" width="7" height="8"/><rect x="5" y="80" width="7" height="8"/><rect x="-12" y="95" width="7" height="8"/><rect x="5" y="95" width="7" height="8"/></g>`) +
+    at(86, 30, an('flash', 2.2, bolt()), .3) + at(90, 12, an('bob', 2, cloud('#eef2fa')), .5)),
+  () => svg(180, 110, '#4b3aa8',
+    `<path d="M14 103H166" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` +
+    at(56, 102, an('growy', 5, `<rect x="-19" y="-66" width="38" height="66" rx="5" fill="#ffe04a"/>`)) + at(56, 18, an('pulse', .7, bolt()), .27) +
+    at(124, 102, an('growy', 5, `<rect x="-19" y="-12" width="38" height="12" rx="3" fill="#ff9a3d"/>`)) + at(124, 62, sun(16, 'oh'))),
+  () => svg(180, 110, '#143f70',
+    at(50, 42, an('twinkle', 1, `<circle r="36" fill="#cfeaff" opacity=".3"/>`) + an('pulse', .9, `<path d="${starD(27, .5)}" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>` + at(0, 1, face(.58, 'smile')))) +
+    at(134, 42, `<path d="${starD(9, .5)}" fill="#ffe04a" stroke="#ffe04a" stroke-width="3" stroke-linejoin="round"/>`) +
+    txt(50, 101, 20, '天狼星') + txt(134, 101, 20, '北極星')),
+  // 月球繞地球：臉永遠朝地球，亮的那一半永遠朝太陽
+  () => svg(180, 110, '#352c7a',
+    at(0, 55, sun(23)) + `<circle cx="116" cy="55" r="38" fill="none" stroke="#9d92e6" stroke-width="2" stroke-dasharray="3 6"/>` +
+    at(116, 55, earth(15) + an('spinr', 10, at(38, 0, `<circle r="13" fill="#fbeec2"/>` + an('spin', 10, `<path d="M0 -13A13 13 0 0 1 0 13Z" fill="#17123f" opacity=".68"/>`) +
+      `<g fill="#ff4f6d" stroke="#fff" stroke-width="1"><circle cx="-8" cy="-4" r="2.500"/><circle cx="-8" cy="4" r="2.500"/></g>`))))
+];
+
+/* ---------- 內容（｜為建議換行處） ---------- */
+const DATA = [
+  { say: '夏天比較熱，|因為地球離太陽比較近', ok: false, truth: '其實是因為|地球斜斜地轉',
+    why: '地球是斜著身體繞太陽轉的。台灣所在的北半球斜向太陽時，陽光照得比較直，白天也比較長，就是夏天。地球離太陽最近的時候其實在一月，台灣正是冬天呢！' },
+  { say: '金星的一天，|比金星的一年還要長', ok: true, truth: '金星轉得|超級慢',
+    why: '金星自己轉一圈，大約要 243 個地球日；繞太陽一圈，只要大約 225 個地球日。所以把「自轉一圈」當作一天，就比一年還長！如果改算日出到下一次日出，大約是 117 個地球日。' },
+  { say: '在月球上，|用肉眼就看得到萬里長城', ok: false, truth: '長城太細了，|看不到',
+    why: '長城很長，可是只有幾公尺寬。月球離我們大約 38 萬公里，在那裡找長城，就像在好幾公里外找一根頭髮！從月球上，只看得到藍色的海、白色的雲和大片的陸地。' },
+  { say: '水星離太陽最近，|所以是最熱的行星', ok: false, truth: '最熱的行星|是金星',
+    why: '水星幾乎沒有大氣，留不住熱，晚上會冷到大約零下 180 度。金星包著厚厚的二氧化碳，像蓋了一條大棉被，把熱悶在裡面，所以比水星還要熱！' },
+  { say: '閃電不會打在|同一個地方兩次', ok: false, truth: '同一個地方|會被打很多次',
+    why: '閃電容易打中又高又尖的東西，所以高的地方常常一再被打中。美國的帝國大廈，每年大約會被打中 20 多次！打雷時要快躲進室內，不要站在樹下喔。' },
+  { say: '閃電的溫度，|比太陽表面還要熱', ok: true, truth: '溫度大約是|太陽表面的 5 倍',
+    why: '閃電經過的時候，空氣一瞬間會熱到大約 3 萬度，太陽表面大約是 5500 度。不過太陽的中心更厲害，大約有 1500 萬度，閃電就比不上了！' },
+  { say: '北極星是|夜空中最亮的星星', ok: false, truth: '最亮的恆星|是天狼星',
+    why: '夜空中最亮的恆星是天狼星，北極星只排在第 50 名左右。北極星有名，是因為它幾乎就在正北方，整晚看起來都不太動，可以幫我們找到方向。' },
+  { say: '月球有一面|永遠照不到太陽', ok: false, truth: '只是我們|看不到那一面',
+    why: '月球自轉一圈和繞地球一圈的時間一樣長，所以總是用同一面對著我們。另一面叫做「月球背面」，它也會照到太陽，一樣有白天和黑夜。' }
+];
+
+const $ = id => document.getElementById(id);
+const grid = $('grid'), award = $('award'), toast = $('toast'), count = $('count'), starsBox = $('stars');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const parts = t => t.split('|').map(p => `<span>${p}</span>`).join('');
+const plain = t => t.replace('|', '');
+const FLIP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4.500L20 9M20 4v5h-5M20 13a8 8 0 0 1-14 4.500L4 15M4 20v-5h5"/></svg>`;
+const MARK = {
+  true: `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="7"/></svg>`,
+  false: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 8L32 32M32 8L8 32" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg>`
+};
+const medal = cls => {
+  const g = starD(74, .88, 16);
+  return `<svg class="${cls}" viewBox="-110 -92 220 226" aria-hidden="true">
+    <path d="M-44 40L-62 124L-34 108L-14 130L4 50Z" fill="#ff5c6c"/><path d="M44 40L62 124L34 108L14 130L-4 50Z" fill="#e8404f"/>
+    ${an('spin', 30, `<path d="${g}" fill="#ffb52e" stroke="#ffb52e" stroke-width="6" stroke-linejoin="round"/>`)}
+    <circle r="60" fill="#ffe27a"/><circle r="52" fill="#fff6d2"/>
+    ${at(0, -10, an('sway', 1.6, `<path d="M-9 -34H9V-14L30 20Q34 30 24 30H-24Q-34 30 -30 20L-9 -14Z" fill="#dff4ff" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M-20 5H20L28 20Q31 27 24 27H-24Q-31 27 -28 20Z" fill="#4fc3a1"/><path d="M-13 -35H13" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>` + at(0, 11, face(.7, 'smile'))))}
+    ${at(-36, -22, an('twinkle', 1, `<path d="${starD(9, .45)}" fill="#ff7a3d"/>`))}${at(37, -16, an('twinkle', 1.3, `<path d="${starD(8, .45)}" fill="#ff7a3d"/>`, 1))}
+    <path d="M-86 28Q0 52 86 28V62Q0 86 -86 62Z" fill="#2456d6" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+    ${txt(0, 67, 27, '小小科學家')}</svg>`;
+};
+
+/* ---------- 建立畫面 ---------- */
+const cards = DATA.map((d, i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'card';
+  b.innerHTML = `<span class="inner">
+    <span class="face front"><span class="art">${FRONT[i]()}<span class="num">${i + 1}</span></span>
+      <span class="say">${parts(d.say)}</span><span class="hint">${FLIP}真的嗎？點一下翻面</span></span>
+    <span class="face back ${d.ok ? 'yes' : 'no'}"><span class="top"><span class="pic">${BACK[i]()}</span><span class="verdict">${MARK[d.ok]}${d.ok ? '真的！' : '不對喔！'}</span></span>
+      <span class="truth">${parts(d.truth)}</span><span class="why">${d.why}</span></span></span>`;
+  b.addEventListener('click', () => flip(i));
+  grid.append(b);
+  return b;
+});
+const starEls = DATA.map(() => {
+  starsBox.insertAdjacentHTML('beforeend', `<svg viewBox="-13 -13 26 26"><path d="${starD(11, .52)}"/></svg>`);
+  return starsBox.lastElementChild;
+});
+$('medal').innerHTML = medal('medal');
+toast.innerHTML = medal('') + '<span>拿到獎章了！去看看</span>';
+
+const seen = new Set();
+let timer = 0;
+
+function label(i) {
+  const d = DATA[i], open = cards[i].classList.contains('flipped');
+  cards[i].setAttribute('aria-label', open
+    ? `第 ${i + 1} 張，${d.ok ? '真的！' : '不對喔！'}${plain(d.truth)}。${d.why}`
+    : `第 ${i + 1} 張，${plain(d.say)}。真的嗎？點一下翻面`);
+}
+function progress() {
+  count.textContent = `翻開 ${seen.size} / 8 張`;
+  starEls.forEach((s, i) => s.classList.toggle('on', i < seen.size));
+}
+function flip(i) {
+  cards[i].classList.toggle('flipped');
+  label(i);
+  if (seen.has(i)) return;
+  seen.add(i);
+  progress();
+  if (seen.size === DATA.length) timer = setTimeout(finish, 900);
+}
+// 獎章出現在卡片下方，不蓋住剛翻開的最後一張
+function finish() {
+  award.hidden = false;
+  const r = award.getBoundingClientRect();
+  toast.hidden = r.top < innerHeight * .6;
+  party();
+}
+function goTo(top) { window.scrollTo({ top, behavior: calm.matches ? 'auto' : 'smooth' }); }
+toast.addEventListener('click', () => {
+  toast.hidden = true;
+  goTo(award.getBoundingClientRect().top + scrollY - 16);
+  $('restart').focus({ preventScroll: true });
+});
+addEventListener('scroll', () => {
+  if (!toast.hidden && award.getBoundingClientRect().top < innerHeight * .6) toast.hidden = true;
+}, { passive: true });
+$('restart').addEventListener('click', () => {
+  clearTimeout(timer);
+  seen.clear();
+  cards.forEach((c, i) => { c.classList.remove('flipped'); label(i); });
+  progress();
+  award.hidden = toast.hidden = true;
+  stopParty();
+  cards[0].focus({ preventScroll: true });
+  goTo(0);
+});
+
+/* ---------- 彩帶 ---------- */
+const cv = $('confetti'), cx = cv.getContext('2d');
+let raf = 0;
+function stopParty() { cancelAnimationFrame(raf); cx.clearRect(0, 0, cv.width, cv.height); }
+function party() {
+  if (calm.matches) return;
+  stopParty();
+  const W = cv.width = innerWidth, H = cv.height = innerHeight;
+  const colors = ['#ff5c6c', '#2456d6', '#4fc3a1', '#ff7a3d', '#ffffff', '#8a5bd6'];
+  const bits = Array.from({ length: Math.min(180, 60 + W / 12) }, (_, i) => ({
+    x: Math.random() * W, y: -Math.random() * H * .8 - 20, v: H * (.3 + Math.random() * .25),
+    s: 8 + Math.random() * 9, p: Math.random() * 6.3, c: colors[i % colors.length]
+  }));
+  const t0 = performance.now();
+  const draw = now => {
+    const t = Math.max(0, (now - t0) / 1000);
+    cx.clearRect(0, 0, W, H);
+    if (t > 6) return;
+    for (const b of bits) {
+      cx.save();
+      cx.translate(b.x + Math.sin(t * 2 + b.p) * 26, b.y + b.v * t);
+      cx.rotate(t * 2 + b.p);
+      cx.scale(1, Math.cos(t * 5 + b.p));
+      cx.fillStyle = b.c;
+      cx.fillRect(-b.s / 2, -b.s / 3, b.s, b.s * .66);
+      cx.restore();
+    }
+    raf = requestAnimationFrame(draw);
+  };
+  raf = requestAnimationFrame(draw);
+}
+
+cards.forEach((_, i) => label(i));
+progress();
+})();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/t1_web/opus56_medium/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/t1_web/opus56_medium/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

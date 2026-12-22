@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  澳洲的熱帶氣旋（陷阱題）
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/a2s_2d/astra63_high/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/a2s_2d/astra63_high/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "澳洲的熱帶氣旋（陷阱題）", "url": "https://emilyduet.github.io/ai-model-bench/projects/a2s_2d/astra63_high/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>澳洲的熱帶氣旋是怎麼形成的？</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#064c75}
+canvas{display:block;width:100%;height:100%}
+</style>
+</head>
+<body>
+<canvas id="film" role="img" aria-label="澳洲的熱帶氣旋是怎麼形成的？四十秒循環動畫，從暖海上方的空氣上升，看到氣旋順時針旋轉，最後登陸減弱。"></canvas>
+<script>
+'use strict';
+(()=>{
+const screen=document.getElementById('film'),g=screen.getContext('2d',{alpha:false});
+const PI=Math.PI,TAU=PI*2,{sin,cos,abs,pow,sqrt,floor,min,max}=Math;
+const clamp=(x,a=0,b=1)=>min(b,max(a,x)),lerp=(a,b,p)=>a+(b-a)*p;
+function S(a,b,x){let k=clamp((x-a)/(b-a));return k*k*(3-2*k)}
+const gate=(t,a,b,c,d)=>S(a,b,t)*(1-S(c,d,t));
+const fract=n=>n-floor(n);
+function generator(seed){return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)}
+const rng=generator(36439),seeds=Array.from({length:1300},()=>[rng(),rng(),rng(),rng(),rng(),rng()]);
+const font='"Microsoft JhengHei","PingFang TC","Noto Sans TC","Heiti TC",sans-serif';
+let L=0,R=1920,T=0,B=1080,scale=1,extra=0;
+function resize(){
+ const d=min(window.devicePixelRatio||1,2,2560/max(1,innerWidth));
+ screen.width=Math.round(innerWidth*d);screen.height=Math.round(innerHeight*d);
+ scale=min(screen.width/1920,screen.height/1080);
+ L=960-screen.width/(2*scale);R=1920-L;T=540-screen.height/(2*scale);B=1080-T;
+ extra=clamp(-T/760);
+}
+resize();addEventListener('resize',resize);
+function canvas(w,h=w){let e=document.createElement('canvas');e.width=w;e.height=h;return e}
+function stops(p,a){a.forEach((c,i)=>Array.isArray(c)?p.addColorStop(c[0],c[1]):p.addColorStop(i/(a.length-1),c));return p}
+const grad=(x,y,u,v,...a)=>stops(g.createLinearGradient(x,y,u,v),a);
+const radial=(x,y,r,...a)=>stops(g.createRadialGradient(x,y,0,x,y,r),a);
+function fade(alpha,fn){if(alpha<=.001)return;g.save();g.globalAlpha*=clamp(alpha);fn();g.restore()}
+function fill(c){g.fillStyle=c;g.fill()}
+function line(c,w){g.strokeStyle=c;g.lineWidth=w;g.stroke()}
+function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function oval(x,y,rx,ry,c,rot=0){g.beginPath();g.ellipse(x,y,rx,ry,rot,0,TAU);fill(c)}
+function dot(x,y,r,c){oval(x,y,r,r,c)}
+function ring(x,y,r,c,w){g.beginPath();g.arc(x,y,r,0,TAU);line(c,w)}
+function path(p,c,w){let q=typeof p==='string'?new Path2D(p):p;if(w){g.strokeStyle=c;g.lineWidth=w;g.stroke(q)}else{g.fillStyle=c;g.fill(q)}}
+function box(x,y,w,h,r,c,edge,sw=1.5){g.beginPath();g.roundRect(x,y,w,h,r);if(c)fill(c);if(edge)line(edge,sw)}
+function segment(x,y,u,v,c,w){g.beginPath();g.moveTo(x,y);g.lineTo(u,v);line(c,w)}
+function shadow(blur,y=0,c='rgba(3,36,68,.24)'){g.shadowColor=c;g.shadowBlur=blur*scale;g.shadowOffsetY=y*scale}
+function clearShadow(){g.shadowColor='transparent';g.shadowBlur=0;g.shadowOffsetY=0}
+function type(s,size,weight=800){g.font=weight+' '+size+'px '+font;return g.measureText(s).width}
+function text(s,x,y,size,c,align='center',weight=800,limit=Infinity){
+ const w=type(s,size,weight);if(w>limit)type(s,size*limit/w,weight);
+ g.textAlign=align;g.textBaseline='alphabetic';const m=g.measureText(s);
+ g.fillStyle=c;g.fillText(s,x,y+((m.actualBoundingBoxAscent||size*.84)-(m.actualBoundingBoxDescent||size*.1))/2)
+}
+function glow(x,y,r,inner,outer='rgba(255,220,120,0)'){dot(x,y,r,radial(x,y,r,inner,outer))}
+function curve(p,t){
+ let s=1-t,a=s*s*s,b=3*s*s*t,c=3*t*t*s,d=t*t*t;
+ return [a*p[0]+b*p[2]+c*p[4]+d*p[6],a*p[1]+b*p[3]+c*p[5]+d*p[7]]
+}
+function along(fn,a,b,n=44){
+ g.beginPath();for(let i=0;i<=n;i++){const p=fn(lerp(a,b,i/n));if(i)g.lineTo(...p);else g.moveTo(...p)}
+}
+function tip(x,y,dir,w,c){
+ g.save();g.translate(x,y);g.rotate(dir);
+ g.beginPath();g.moveTo(3,0);g.quadraticCurveTo(3,-2,-2,-5);g.lineTo(-w*.96,-w*.63);
+ g.quadraticCurveTo(-w*1.15,-w*.73,-w*.99,-w*.36);g.lineTo(-w*.86,0);
+ g.lineTo(-w*.99,w*.36);g.quadraticCurveTo(-w*1.15,w*.73,-w*.96,w*.63);
+ g.lineTo(-2,5);g.quadraticCurveTo(3,2,3,0);fill(c);g.restore()
+}
+function arrow(fn,a,b,w,c,outline='rgba(6,65,88,.28)'){
+ if(b-a<.045)return;
+ let end=fn(b),prev=fn(b-.006),ang=Math.atan2(end[1]-prev[1],end[0]-prev[0]);
+ let len=Math.hypot(end[0]-prev[0],end[1]-prev[1])/.006;
+ let stop=max(a+.001,b-w*1.64/max(10,len));
+ along(fn,a,stop);line(outline,w+5);line(c,w);
+ tip(end[0],end[1]+2,ang,w*2.35,outline);tip(...end,ang,w*2.15,c);
+}
+const gold='#ffdb65',mint='#80ffee',ink='#073451',paper='#f7ffff';
+function flow(fn,t,count,speed,spread,col,seed,trail=.046){
+ for(let i=0;i<count;i++){
+  let [a,b,c,d,e,h]=seeds[(i+seed)%1300],u=fract(a+t*speed*(.75+.52*b));
+  let k=sin(PI*u),x=(c-.5)*spread,y=(d-.5)*spread;
+  let p=fn(u),q=fn(max(0,u-trail*(.42+e)));
+  g.globalAlpha=airAlpha*k*(.28+.67*h);
+  segment(q[0]+x,q[1]+y,p[0]+x,p[1]+y,col,1.7+4.2*e);
+  dot(p[0]+x,p[1]+y,1.6+2.6*e,'#fffef0')
+ }
+ g.globalAlpha=airAlpha
+}
+let airAlpha=1;
+function wind(fn,t,n,s,w,c,seed){airAlpha=g.globalAlpha;flow(fn,t,n,s,w,c,seed)}
+function symbol(id,x,y,color){
+ g.save();g.translate(x,y);g.lineWidth=3.7;
+ if(id==='drop'){
+  path('M0 -19 C-4 -11 -14 -2 -14 5 A14 14 0 0 0 14 5 C14 -2 4 -11 0 -19Z',color);
+  path('M-7 4 Q-7 10 -2 11','white',3)
+ }else if(id==='temp'){
+  path('M-5 5 V-12 A5 5 0 0 1 5 -12 V5 A9 9 0 1 1 -5 5',color,3.5);
+  segment(0,-4,0,10,color,3.5);dot(0,10,5,color);segment(10,-10,15,-10,color,3);segment(10,-3,14,-3,color,3)
+ }else if(id==='wind'){
+  path('M-18 -7 H3 C14 -7 10 -21 3 -15 M-17 1 H12 C20 1 20 -9 15 -9 M-13 9 H4 C15 9 9 21 3 16',color,3.5)
+ }else if(id==='cloud'){
+  path('M-12 5 C-22 5 -23 -9 -13 -9 C-9 -22 8 -20 11 -9 C22 -10 23 5 13 5 Z',color);
+  for(let j=-1;j<=1;j++)segment(j*10+1,10,j*10-2,17,color,3.6)
+ }else if(id==='heat'){
+  for(let j=-1;j<=1;j++)path('M'+(10*j)+' 15 c-9 -13 10 -14 0 -30',color,3.6)
+ }else if(id==='spin'){
+  g.beginPath();g.arc(0,0,14,.2,5.8);line(color,4);tip(16,-2,1.22,10,color);dot(0,0,4,color)
+ }else if(id==='eye'){
+  path('M-19 0 Q0 -25 19 0 Q0 25 -19 0 Z',color,3.5);dot(0,0,7,color)
+ }else if(id==='pin'){
+  path('M0 19 Q-14 2 -14 -5 A14 14 0 0 1 14 -5 Q14 2 0 19Z',color);dot(0,-5,5,'white')
+ }else{
+  for(let j=0;j<3;j++){g.beginPath();g.arc(0,0,5+j*6,-2.6,1.8);line(color,3.4)}
+ }
+ g.restore()
+}
+function label(s,x,y,px,py,id='wind',accent='#008e9e',size=36){
+ const w=type(s,size)+103,h=74,side=px<x?-1:1;
+ const startX=x+clamp(px-x,-w*.42,w*.42),startY=y+clamp(py-y,-h*.4,h*.4);
+ let midX=lerp(startX,px,.43),midY=lerp(startY,py,.43);
+ if(abs(px-x)>w*.62){midX=startX+side*min(78,abs(px-startX)*.55);midY=y}
+ else{midX=startX;midY=lerp(startY,py,.51)}
+ g.beginPath();g.moveTo(startX,startY);g.lineTo(midX,midY);g.lineTo(px,py);line('rgba(0,46,74,.36)',7.5);line('#efffff',3.5);
+ dot(px,py,11,'#fff');dot(px,py,6.5,accent);
+ shadow(16,6);box(x-w/2,y-h/2,w,h,21,'rgba(251,255,255,.98)');clearShadow();
+ symbol(id,x-w/2+37,y,accent);text(s,x+24,y,size,ink)
+}
+function low(x,y,r,t){
+ for(let i=0;i<2;i++){let k=fract(t*.69+i*.5);fade(.7*(1-k),()=>ring(x,y,r*(1+k*.61),'#ffe4a1',3))}
+ shadow(16,6);dot(x,y,r,'#fff8db');clearShadow();
+ dot(x,y,r-5,grad(x,y-r,x,y+r,'#ff8754','#e14540'));
+ text('低壓',x,y,r*.62,'white')
+}
+
+// 海面以下的光束、波紋和前景生物
+function wave(x,t){return 5*sin(x*.012+t*1.8)+3.7*sin(x*.023-t*2.26)+2.4*sin(x*.041+t*.95)}
+function waterline(y,t,m=1,dy=0){
+ g.beginPath();for(let x=L-24;x<=R+32;x+=12)g.lineTo(x,y+dy+wave(x,t)*m)
+}
+function fish(x,y,k){
+ g.save();g.translate(x,y);g.scale(k,abs(k));
+ path('M-17 0 Q-1 -16 20 0 Q2 15 -17 0 L-28 8 Q-24 0 -28 -8 Z','#005071');
+ dot(12,-1.5,1.4,'#59e1de');g.restore()
+}
+function reef(x,y,k,t){
+ g.save();g.translate(x,y);g.scale(k,abs(k));
+ for(let i=0;i<19;i++){
+  let [a,b,c,d]=seeds[410+i],h=26+125*a;
+  let u=255*b,v=35+u*.18,dw=sin(1.3*t+i)*9;
+  g.beginPath();g.moveTo(u,v);g.bezierCurveTo(u+28,v-h*.4,u-26+dw,v-h*.64,u+dw+38*(c-.5),v-h);
+  g.quadraticCurveTo(u-2+dw,v-h*.64,u-12,v);fill(d>.5?'#086583':'#075575')
+ }
+ for(let i=0;i<12;i++)oval(i*27,45+i*4,35+seeds[i][0]*34,35+seeds[i][2]*46,'#06405f');
+ g.restore()
+}
+function underwater(t,sea,p,sunX){
+ const edge=sea+590*p;
+ g.save();waterline(edge,t);g.lineTo(R+40,B+60);g.lineTo(L-40,B+60);g.closePath();g.clip();
+ rect(L,edge-16,R-L,B-edge+100,grad(0,edge,0,edge+480,'#40e7d0',[.13,'#05bccc'],[.52,'#027da8'],'#03436a'));
+ const shine=grad(0,edge,0,edge+420,'rgba(202,255,245,.28)','rgba(64,230,239,0)');
+ for(let i=0;i<29;i++){
+  let [a,b,c,d]=seeds[820+i],x=2200*a-120+sin(t*.53+i)*28;
+  g.beginPath();g.moveTo(x,edge-10);g.lineTo(x+13+100*b,edge-10);g.lineTo(x+180*c-230,edge+448);g.lineTo(x-330+100*d,edge+448);fill(shine)
+ }
+ for(let j=0;j<9;j++){
+  let y=edge+13+j*j*1.84;
+  g.beginPath();for(let x=L-60;x<=R+60;x+=16)g.lineTo(x,y+(4+j*.65)*sin(x*.015-t*.93+j*1.6)+4*sin(.04*x+1.7*t+j));
+  line('rgba(174,255,238,'+(.29-j*.028)+')',2.7)
+ }
+ for(let i=0;i<144;i++){
+  let [a,b,c,d,e]=seeds[112+i],u=fract(b+t*(.022+c*.032)),x=a*2130-100+11*sin(t+i),y=edge+385*(1-u);
+  fade(.22+.43*e,()=>{if(i%4===0)ring(x,y,1.5+4.5*c,'#9dffff',1.5);else dot(x,y,1+2*d,'#a4f9f2')})
+ }
+ fade(1-S(7,11,t),()=>{
+  reef(L-4,edge+303,1.42,t);reef(R+12,edge+261,-1.46,t);
+  for(let i=0;i<11;i++){let [a,b,c]=seeds[375+i];fish(90+a*367+t*34,edge+164+b*114+sin(t*2+i)*7,.49+.61*c)}
+  for(let i=0;i<6;i++){let [a,b,c]=seeds[488+i];fish(1840-a*210-t*31,edge+104+b*117+sin(t*2+i)*7,-.56-.58*c)}
+ });
+ g.restore();
+ waterline(edge,t,1,6);line('#67fff0',9);waterline(edge,t);line('#edfff6',5);
+ for(let i=0;i<90;i++){
+  let [a,b,c,d]=seeds[300+i],x=fract(a+t*.009*(c+.2))*2150-102;
+  let y=edge+wave(x,t)+9+34*b;
+  segment(x,y,x+7+46*c,y-1,'rgba(235,255,241,'+(.22+.39*d)+')',1+2*d)
+ }
+ fade(1-S(5.1,7,t),()=>{
+  for(let i=0;i<63;i++){
+   let [a,b,c]=seeds[21+i],x=sunX+(a-.5)*(335+326*b)+15*sin(t*2+i),y=edge+11+89*b;
+   fade(.42+.34*sin(3*t+i),()=>oval(x,y,6+c*33,2+c*1.7,'#ffed94'))
+  }
+ })
+}
+function sun(x,y,t){
+ glow(x,y,348,'rgba(255,247,166,.78)');
+ g.save();g.translate(x,y);g.rotate(.075*t);
+ for(let i=0;i<14;i++){
+  g.rotate(TAU/14);let l=146+10*sin(t*1.8+i*3);
+  segment(0,-104,0,-l,'#ffe991',12)
+ }
+ g.restore();dot(x,y,88,'#fff5b0');dot(x,y,81,grad(x,y-80,x,y+86,'#fff7ab','#ffd451','#ffb142'));
+ g.beginPath();g.arc(x,y,67,3.65,4.76);line('#fff7bd',8)
+}
+function palm(x,y,k){
+ g.save();g.translate(x,y);g.scale(k,k);
+ path('M-5 0 Q-14 -64 23 -132 Q-4 -69 7 0Z','#185967');
+ g.translate(22,-130);
+ for(let i=0;i<9;i++){
+  g.save();g.rotate(-1.99+i*.48);
+  let a=48+seeds[i][1]*36;
+  g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-19,-a*.66,1,-a);g.quadraticCurveTo(-2,-a*.69,5,-a*.5);
+  g.lineTo(1,-a*.48);g.quadraticCurveTo(12,-a*.34,0,0);fill(i%2?'#147468':'#235b60');g.restore()
+ }
+ g.restore()
+}
+function headland(t,h){
+ g.save();g.translate(-106*S(0,4,t)-440*S(3,6.8,t),h);
+ path('M-500 -109 L28 -101 Q81 -83 102 -66 Q153 -51 169 -32 L237 -18 L316 0 H-500Z','#3c8385');
+ for(let i=0;i<17;i++){
+  let x=i*13;dot(x,-83+.34*x,16+seeds[i][2]*16,i%3?'#258474':'#479977')
+ }
+ path('M-500 -61 L95 -47 L126 -33 L170 -38 L245 -17 L277 1 H-500Z','#1c5b69');
+ palm(117,-45,.78);palm(170,-29,.55);palm(36,-55,1.03);
+ oval(224,0,114,4,'#9feee0');g.restore()
+}
+// 積雲輪廓由多層大小不一的雲瓣組成
+function fair(x,y,k,alpha){
+ fade(alpha,()=>{
+  g.translate(x,y);g.scale(k,k);
+  path('M-162 0 Q-159 -24 -128 -26 Q-121 -60 -78 -49 C-52 -117 45 -108 56 -52 Q97 -66 111 -30 Q149 -35 167 0Z',grad(0,-101,0,2,'#fff','#def8ff','#ace1ef'));
+  path('M-122 0 Q-110 -27 -70 -24 Q-57 -58 -9 -45 Q17 -68 41 -31 Q83 -33 95 0Z','#ddf5ff')
+ })
+}
+function sky(t,sea,tilt,sunX){
+ const dark=S(6.3,15,t);
+ rect(L,T,R-L,B-T,grad(0,min(T,-50),0,sea+20,'#074880',[.32,'#278fd4'],[.72,'#72d9ec'],'#d4f6eb'));
+ fade(dark,()=>rect(L,T,R-L,B-T,grad(0,T,0,sea,'#0b345d','#3b79a1','#9bd4df')));
+ fade(1-S(5,10,t),()=>sun(sunX,302-98*S(2,8,t),t));
+ for(let i=0;i<17;i++){
+  let [a,b,c]=seeds[52+i];fair(i*154-195-14*t,sea-24-b*44,1.08+.97*c,.36+.34*a)
+ }
+ fair(736-t*12,343-t*7,.83,.55*(1-S(3,7,t)));
+ fair(1810-t*27,495-t*8,1.23,.63);
+ fair(2090-t*24,345-t*5,1.12,.36);
+ for(let i=0;i<25;i++)fair(i*112-236+t*9,sea-5,.7+seeds[217+i][0]*.82,.76);
+ headland(t,sea+2)
+}
+const puffs=[];
+for(let i=0;i<88;i++){
+ let [a,b,c,d,e]=seeds[668+i],u=(i%22)/21*2-1,row=floor(i/22);
+ let h=94+195*Math.exp(-((u+.21)**2)/.138)+133*Math.exp(-((u-.39)**2)/.052);
+ puffs.push([u*603+(a-.5)*64,-h*(.97-.227*row)+b*50,59+c*80,d,row,e])
+}
+function thunder(t,grow,storm){
+ let w=.24+.76*grow,h=.22+.78*grow;
+ g.save();g.translate(0,-302-10*sin(.8*t));g.scale(w,h);
+ const colour=grad(0,-392,0,119,'#fffef1',[.35,'#ecfaff'],[.65,'#bdddf1'],'#8db7d6');
+ let shape=puffs.map(([x,y,r,d,row,e],i)=>[x+sin(i+.47*t)*13,y+10*sin(t*.52+i)-storm*40*(1-row/4),r*(.9+.105*sin(t*.73+i)),row,e]);
+ g.beginPath();
+ for(let [x,y,r] of shape){g.moveTo(x+r,y);g.ellipse(x,y,r,r*.93,0,0,TAU)}
+ g.moveTo(595,0);g.ellipse(0,-4,595,99,0,0,TAU);fill(colour);
+ g.save();g.clip();
+ for(let [x,y,r,row,e] of shape){
+  if(row<3){
+   let k=r*1.2;
+   oval(x,y,r,r*.93,grad(x,y-r,x,y+k,'rgba(255,255,248,.79)','rgba(231,249,255,.25)','rgba(136,178,213,0)'))
+  }
+ }
+ rect(-820,-208,1640,395,grad(0,-208,0,115,'rgba(116,175,213,0)','rgba(114,160,202,.21)','rgba(50,86,135,'+(.21+storm*.57)+')'));
+ for(let i=0;i<17;i++){
+  let [a,b,c]=seeds[931+i],x=i*78-632+12*sin(t*.67+i),y=23+40*b;
+  oval(x,y,80+c*66,66+28*a,grad(0,y-77,0,y+59,'rgba(180,213,236,.08)','rgba(50,83,133,'+storm*.36+')'))
+ }
+ g.restore();g.restore()
+}
+function rain(t,k){
+ fade(k,()=>{
+  for(let i=0;i<356;i++){
+   let [a,b,c,d,e]=seeds[i],v=fract(c+t*(1.08+d*.58)),x=(i%2?1:-1)*(251+320*a-24*v),y=-290+v*283;
+   g.globalAlpha=rainOpacity*(.26+.65*e)*sin(v*PI);
+   segment(x,y,x-5,y+12+27*b,i%3?'#d2faff':'#65d5fc',1.6+1.7*b)
+  }
+  g.globalAlpha=rainOpacity;
+  for(let i=0;i<42;i++){
+   let [a,b,c]=seeds[130+i],x=(i%2?1:-1)*(215+346*a),v=fract(t*2.7+b);
+   fade(1-v,()=>{g.beginPath();g.ellipse(x,-6,14*v+1,3*v+1,0,0,TAU);line('#edffff',2)})
+  }
+ })
+}
+let rainOpacity=1;
+function bolt(t,at,x,flip){
+ let k=gate(t,at,at+.08,at+.16,at+.43);
+ fade(k,()=>{
+  g.translate(x,-289);g.scale(flip,1);glow(0,0,152,'rgba(255,244,174,.6)');
+  let p='M-7 0 L-43 100 L-6 87 L-39 188 L36 57 L-2 69 L23 0Z';
+  shadow(21,1,'#ffdb5e');path(p,'#ffdf78');clearShadow();path('M6 11 L-29 88 L9 73 L-23 157','#fffdd5',4)
+ })
+}
+function rising(t,sea,cx,z){
+ let appear=1-S(5.15,7.45,t);
+ fade(appear,()=>{
+  for(let i=0;i<5;i++){
+   let X=cx+(i-2)*300*z,dh=(i%2?265:350)*z-(i===4?121:0);
+   if(i===0)dh-=115;
+   if(i===4&&t<4.26)continue;
+   const f=u=>[X+31*sin(u*TAU-1+t*.75+i*2)*sin(u*PI)+u*(2-i)*33,sea-12-u*dh];
+   fade(i===4?S(4.26,5.19,t):1,()=>wind(f,t,54,.34,136,'#fff1a2',i*77));
+   if(i>0&&i<4)arrow(f,.04,.88+.06*sin(t*1.55+i),16,gold)
+  }
+ });
+ fade(1-S(5.6,7.3,t),()=>{
+  label('水氣上升',cx+21,224,cx+3,sea-324*z,'drop','#0b9cca');
+  label('約攝氏 26.5 度以上',1054,787,cx+18,sea+26,'temp','#ec6a36',35)
+ })
+}
+function crossStorm(t,sea,cx,z,tilt){
+ let born=S(4.2,8.5,t),grow=S(4.8,15.9,t),storm=S(10.4,14.3,t);
+ g.save();g.translate(cx,sea);g.scale(z,z);
+ fade(born*(1-S(.22,.82,tilt)),()=>{
+  g.scale(1,1-.52*tilt);
+  rainOpacity=g.globalAlpha*storm;rain(t,storm);
+  thunder(t,grow,storm);
+  bolt(t,13.24,-439,1);bolt(t,15.87,460,-1);
+  for(let j of [-1,1]){
+   let f=u=>curve([j*982,-169,j*640,-117,j*477,-35,j*112,-65],u);
+   wind(f,t,100,.32+storm*.22,115,mint,j===1?306:95);
+   arrow(f,.13+.018*sin(t*2),.935,18,mint);
+   const up=u=>[j*(65+u*93+24*sin(u*TAU+t*.75)*sin(u*PI)),-38-u*(319+134*storm)];
+   wind(up,t,93,.46+.23*storm,119,'#ffe885',j===1?18:517);
+   arrow(up,.11,.86+.045*sin(t*2),21,gold)
+  }
+  fade(storm,()=>{
+   for(let i=0;i<4;i++){
+    let a=fract(t*.68+i*.25);
+    fade((1-a)*.54,()=>{g.beginPath();g.ellipse(0,-342-110*a,52+178*a,18+49*a,0,0,TAU);line('#ffce60',6*(1-a)+1)})
+   }
+   for(let j of [-1,1]){
+    glow(j*121,-348,158,'rgba(255,184,63,.36)');
+    for(let i=0;i<3;i++){
+     let X=j*(198+33*i),Y=-309-12*sin(t*3+i);
+     g.beginPath();g.moveTo(X,Y);g.bezierCurveTo(X-29,Y-39,X+32,Y-45,X,Y-88);
+     line('#ff9642',10);line('#ffe880',5)
+    }
+   }
+  })
+ });
+ g.restore();
+ fade(S(6.25,7.3,t)*(1-S(.02,.52,tilt)),()=>low(cx,sea-54*z,72*z,t));
+ fade(gate(t,6.75,7.45,10.94,11.54),()=>{
+  label('空氣流入',390,446,cx-504*z,sea-90*z,'wind','#00988c');
+  label('暖濕空氣',1416,371,cx+153*z,sea-285*z,'drop','#e58a23')
+ });
+ fade(gate(t,11.56,12.32,16.94,17.69),()=>{
+  label('凝結放熱',489,321,cx-233*z,sea-357*z,'heat','#eb692f');
+  label('雷雨雲',1484,251,cx+369*z,sea-468*z,'cloud','#327db4')
+ })
+}
+
+// 地圖用東經、南緯定位。地圖與片頭的定位小圖共用同一條海岸線。
+const australia=new Path2D(
+'M113.1 24.4 L113.7 23.2 113.7 22.3 114.2 21.85 114.1 22.56 114.68 21.79 115.5 21.46 116.5 20.8 117.75 20.65 118.6 20.3 119.45 20.12 120.55 19.85 121.3 19.1 121.77 18.4 122.25 18.08 122.15 17.25 122.9 16.39 123.25 16.56 123.56 17.31 123.91 16.28 124.52 16.39 124.4 15.67 124.97 15.18 125.19 14.7 125.65 14.56 126.05 14.0 126.74 13.98 126.95 13.72 127.45 13.98 127.77 14.77 128.2 15.33 128.1 14.76 129.63 14.87 129.67 14.18 130.17 13.6 130.04 12.98 130.55 12.29 131.09 12.52 131.4 12.18 132.4 12.27 132.6 11.6 131.96 11.32 132.71 11.17 133.25 11.72 134.28 12.05 135.17 11.89 135.75 12.35 136.65 11.91 136.97 12.39 136.42 13.02 135.89 13.28 135.73 14.34 136.61 15.05 137.73 15.88 138.8 16.74 139.9 17.39 140.85 17.64 141.21 16.99 141.65 15.08 141.58 14.1 141.82 13.18 141.73 12.64 142.07 11.84 142.46 10.72 142.77 11.07 142.87 11.84 143.3 12.33 143.5 13.76 144.15 14.44 144.55 14.24 145.31 14.92 145.34 15.85 145.93 16.92 146.11 18.24 146.68 19.14 147.13 19.37 147.6 19.85 148.42 20.06 148.86 20.54 149.22 21.17 149.7 22.29 150.22 22.15 150.93 23.53 151.96 24.15 152.52 24.99 153.06 25.26 152.98 26.34 153.43 27.43 153.59 28.63 153.23 29.77 152.94 31.42 152.43 32.32 151.51 33.12 151.11 33.98 150.75 35.03 150.19 35.98 149.91 37.49 149.03 37.8 147.79 37.99 146.35 38.87 145.22 38.55 144.93 37.96 144.51 38.34 143.61 38.84 142.57 38.39 141.58 38.42 140.63 38.02 139.7 36.66 139.2 35.96 138.08 35.61 138.52 34.71 138.09 34.05 137.8 35.14 136.95 35.1 137.47 34.63 137.67 33.42 137.87 32.61 137.4 33.04 136.64 33.86 135.91 34.93 135.51 34.81 135.1 34.11 134.35 33.19 133.86 32.54 132.24 32.02 131.08 31.5 129.1 31.65 127.45 32.2 125.9 32.55 124.52 32.85 123.84 33.91 122.68 33.82 121.87 33.88 120.04 33.98 118.9 34.46 117.95 35.07 116.79 35.03 115.15 34.33 114.99 33.6 115.71 33.24 115.66 31.7 114.97 30.48 114.92 29.08 114.24 27.98 113.67 26.62 114.17 26.43 113.44 25.58 113.91 25.98Z '+
+'M144.69 40.68 Q145.8 41 146.55 41.22 L147.96 40.83 148.34 41.77 147.98 42.94 147.36 42.86 146.89 43.63 146.06 43.47 145.37 42.45Z M130.04 11.63 L130.32 11.18 131.51 11.29 131.09 11.97Z M136.32 13.92 L136.92 13.74 136.78 14.25 136.41 14.3Z M137.05 35.85 L137.98 35.73 137.62 36.01 136.71 36.04Z');
+const north=new Path2D('M99 -7 H153 V-1 L148 3 145 4.1 146.6 5.9 147.7 6.7 147.3 7.72 150.8 10.21 149.78 10.38 148.04 9.94 146.3 8.16 145.32 7.55 143.83 8.16 143.08 9.05 141.1 9.22 139.37 8.19 138.08 8.38 138.62 7.46 137.6 5.44 135.06 4.32 133.68 4.07 132 2.54 131.09 1.48 132.38 .51 134.05 .81 134.52 2.53 136.89 1.62 139.3 1.95 141.02 2.62 142.9 3.23 137 -3 128 -2 124.4 1.19 121.7 1.39 120.84 4.14 119.62 5.75 119.23 3.45 119.78 1.1 118.51 .08 116 3.52 114.48 4.2 111.78 3.63 109 1.41 105 4Z M105.17 6.72 L107.93 5.9 110.65 6.48 112.32 6.83 114.69 7.81 114.13 8.64 111.03 8.24 108.08 7.79Z M114.62 8.29 L115.45 8 116.07 8.78 114.98 8.73Z M116.01 8.47 L116.56 8.18 116.82 8.86 116.38 8.91Z M116.99 8.85 L117.1 8.26 118.2 8.43 119.13 8.18 118.94 8.89 117.79 9.08Z M119.08 9.61 L119.99 9.48 120.93 10.23 120.17 10.31Z M119.82 8.64 L120.21 8.21 122.54 8.61 123.07 8.18 122.85 8.83 121.08 8.92Z M123.48 10.26 L124.28 9.37 125.53 8.71 127.23 8.37 126.47 9.04 124.48 10.21Z M128.14 3.36 L130.4 3.17 130.85 3.86 128.21 3.84Z M133.97 5.45 L134.72 5.28 134.4 6.72 133.92 6.25Z');
+function ocean(t,cy,p){
+ const horizon=cy-(cy-T+160)*p;
+ g.save();g.beginPath();g.rect(L,horizon,R-L,B-horizon+12);g.clip();
+ rect(L,horizon,R-L,B-horizon+15,grad(0,T,0,B,'#03466e',[.34,'#066c96'],[.73,'#048aa4'],'#007a98'));
+ glow(750,500,860,'rgba(22,190,188,.35)','rgba(16,182,207,0)');
+ for(let i=0;i<29;i++){
+  let [a,b,c,d]=seeds[643+i],y=T+(B-T)*(i/28)+15*sin(t*.19+20*d);
+  g.beginPath();
+  for(let x=L-50;x<R+60;x+=50)g.lineTo(x,y+24*sin(x*.0061+i*.23+t*.16)+15*cos(.01*x+y/219+t*.14));
+  line('rgba(87,227,220,.055)',2+7*b)
+ }
+ for(let i=0;i<540;i++){
+  let [a,b,c,d,e]=seeds[500+i],x=L+fract(a+t*(.002+c*.0017))*(R-L),y=T+b*(B-T)+6*sin(t*.8+e*19);
+  let f=clamp(p*2),w=(4+16*c)*(1.5-.66*f);
+  segment(x,y,x+w,y+sin(t*.7+i)*2,'rgba(154,249,240,'+(.065+.19*d)+')',1+2*e)
+ }
+ g.restore()
+}
+function land(k,ox,oy,small=false){
+ g.save();g.translate(ox,oy);g.scale(.92*k,k);g.lineJoin='round';
+ for(let q of (small?[australia]:[north,australia])){
+  path(q,'rgba(41,202,198,.12)',2.13);path(q,'rgba(103,237,211,.22)',1.13);
+  path(q,'#64d7c7',.45);path(q,'#f9e6b1',.21);
+  path(q,q===north?'#68b479':radial(134,25.5,21,'#efb672',[.43,'#edc986'],[.73,'#a8cb77'],'#50ab77'));
+  g.save();g.clip(q);
+  path(q,'rgba(38,145,99,.35)',1.39);path(q,'rgba(32,132,100,.25)',.45);
+  if(!small){
+   for(let i=0;i<760;i++){
+    let [a,b,c,d,e]=seeds[i],x=100+56*a,y=44*b;
+    oval(x,y,.1+d*.91,.04+c*.32,e>.38?'rgba(255,250,181,.124)':'rgba(66,136,84,.116)',-.47+sin(x*.26+y*.32)*.36)
+   }
+   if(q===australia){
+    for(let i=0;i<90;i++){
+     let [a,b,c]=seeds[i+20],y=16+21*a,x=143.4+sin((y-16)*.139)*6.74+(b-.5)*2.05;
+     oval(x,y,.29+c*.27,.56+c*.28,'rgba(60,132,82,.33)',-.8+a*1.4);
+     oval(x-.09,y-.12,.19+c*.15,.39+c*.24,'rgba(232,236,151,.35)',-.8+a*1.4)
+    }
+    for(let i=0;i<60;i++){
+     let [a,b,c,d]=seeds[207+i],x=118+24*a,y=20+13*b;
+     g.beginPath();g.moveTo(x-.57,y+.12);g.quadraticCurveTo(x-.06,y-.2,x+.38+c*.26,y-.1);
+     line('rgba(180,110,50,.18)',.061)
+    }
+   }
+  }
+  g.restore()
+ }
+ g.restore()
+}
+function locator(t,k=1){
+ const x=1581+500*(1-k),y=373,r=166;
+ g.save();g.translate(x,y);
+ shadow(28,9);dot(0,0,r+6,'#f0ffff');clearShadow();
+ g.save();g.beginPath();g.arc(0,0,r,0,TAU);g.clip();
+ rect(-r,-r,r*2,r*2,grad(0,-r,0,r,'#037495','#059cb0'));
+ for(let i=-2;i<=2;i++){
+  segment(-r,i*53,r,i*53,'#ffffff25',1.4);
+  segment(i*53,-r,i*53,r,'#ffffff25',1.4)
+ }
+ land(7.1,-134*7.1*.92,-26*7.1,true);
+ text('澳洲',4,13,30,'#264e43');
+ g.restore();
+ let pulse=fract(t*.73);
+ fade(1-pulse,()=>ring(-82,-86,12+30*pulse,'#ffec78',5));
+ dot(-82,-86,13,'#ffffff');dot(-82,-86,9,'#ff7845');
+ box(-105,135,210,60,30,'#074c6a','#ccffff',2.5);text('澳洲北方',0,165,32,paper);
+ g.restore()
+}
+
+// 先在離屏畫布畫出雨帶的明暗與雲頂起伏。每一圈雲在播放時有不同的角速度。
+const field=Float32Array.from({length:65536},()=>rng()*2-1);
+function noise(x,y){
+ const i=floor(x),j=floor(y),u=x-i,v=y-j,a=u*u*(3-2*u),b=v*v*(3-2*v);
+ const p=(j&255)<<8,q=((j+1)&255)<<8,l=i&255,r=(i+1)&255;
+ return lerp(lerp(field[p+l],field[p+r],a),lerp(field[q+l],field[q+r],a),b)
+}
+function cycloneTexture(){
+ const n=1152,h=n/2,c=canvas(n),m=c.getContext('2d'),im=m.createImageData(n,n),pix=im.data;
+ const z=new Float32Array(n*n);
+ for(let y=-h;y<h;y++)for(let x=-h;x<h;x++){
+  const r=sqrt(x*x+y*y);
+  if(r>574||r<34)continue;
+  const a=Math.atan2(y,x),w=r*.0057,cs=cos(w),sn=sin(w),u=cs*x-sn*y,v=sn*x+cs*y;
+  const macro=noise(u/81,v/81),fluff=.49*noise(u/29,v/29)+.28*noise(u/13,v/13)+.16*noise(x/5.1,y/5.1)+.07*noise(x/2.4,y/2.4);
+  const theta=a+w+.16*macro+.055*fluff;
+  const bands=pow(.5+.5*cos(4*theta+.64*sin(3*theta+1.6)+.0018*r),1.22);
+  const outer=1-S(222,569,r+macro*54);
+  const core=1-S(137,322,r+26*macro);
+  const wall=S(43,68,r+macro*4+fluff*5),rim=1-S(70,125,r);
+  const v0=core*(.84+.19*rim)+(1-core)*(.125+.91*bands)*outer;
+  z[(y+h)*n+x+h]=max(0,(v0+.2*macro+fluff*.62)*wall*(1-S(433,572,r)))
+ }
+ for(let i=n+2;i<n*n-n-2;i++){
+  const d=z[i];if(d<.047)continue;
+  let shade=clamp(.14+.77*d+(z[i+1]+z[i+n]-z[i-1]-z[i-n])*.97,.02,1);
+  let j=i<<2;
+  pix[j]=118+137*shade;pix[j+1]=177+78*shade;pix[j+2]=206+49*shade;
+  pix[j+3]=255*S(.045,.6,d)
+ }
+ m.putImageData(im,0,0);return c
+}
+const spiral=cycloneTexture();
+function makePuff(){
+ const c=canvas(144),m=c.getContext('2d'),s=m.createRadialGradient(61,51,5,72,72,70);
+ s.addColorStop(0,'#ffffff');s.addColorStop(.47,'#e9f7fc');s.addColorStop(.77,'#bedff0e0');s.addColorStop(1,'#81bed400');
+ m.fillStyle=s;m.fillRect(0,0,144,144);return c
+}
+const tuft=makePuff();
+function developing(t,cx,cy,k,tilt){
+ const build=S(17.52,23.96,t),turn=max(0,t-17.6),f=1-S(23.2,26.4,t);
+ fade(S(.02,.59,tilt)*f,()=>{
+  g.translate(cx,cy);g.scale(k,k*(.2+.80*tilt));
+  for(let j=0;j<4;j++){
+   for(let i=64;i>=0;i--){
+    let [a,b,c,d,e]=seeds[4*i+j],u=i/65,r=100+u*531+(a-.5)*140;
+    const angle=j*PI/2+turn*.25-.0049*r*build+(d-.5)*.41;
+    let x=r*cos(angle),y=r*sin(angle);
+    let rad=(46+59*c)*(1-.44*u)*(.94+.08*cos(t*1.17+i));
+    x=lerp((a-.5)*1490,x,tilt);y=lerp(-277+(b-.5)*420,y,tilt);
+    fade((1-u*.77)*(.52+.39*e),()=>g.drawImage(tuft,x-rad,y-rad,rad*2,rad*2))
+   }
+  }
+ })
+}
+function mature(t,x,y,k,strength){
+ let angle=(t-23)*.215;
+ fade(strength,()=>{
+  g.translate(x,y);g.scale(k,k);
+  g.rotate(angle);
+  glow(0,0,413,'rgba(4,52,94,.72)','rgba(10,66,106,0)');
+  g.save();g.rotate(.058*(t-24));g.scale(1.115,1.115);g.globalAlpha*=.34;
+  g.drawImage(spiral,-576,-576);g.restore();
+  g.drawImage(spiral,-576,-576);
+  for(let i=0;i<129;i++){
+   let [a,b,c,d,e]=seeds[783+i],r=123+435*a;
+   let th=PI/2*(i%4)-r*.0057+.26*(d-.5)+.11*sin(t*.73+i);
+   g.beginPath();for(let j=0;j<=20;j++){
+    let u=j/20,rr=r-u*(34+75*c);
+    let phi=th+.0057*(r-rr)+.09*u;
+    g.lineTo(rr*cos(phi),rr*sin(phi))
+   }
+   line('rgba(240,255,255,'+(.052+.24*e)+')',.9+2.6*b)
+  }
+  for(let i=0;i<110;i++){
+   let [a,b,c,d]=seeds[330+i],r=67+a*95,th=TAU*b+.142*t,gap=(r-51)*.76;
+   let sz=min(gap,10+22*c+sin(t*2+i)*2);
+   fade(.17+.41*d,()=>g.drawImage(tuft,r*cos(th)-sz,r*sin(th)-sz,sz*2,sz*2))
+  }
+  let eye=radial(0,0,57,'#189cae',[.54,'#0b7799'],[.77,'#084b70'],'rgba(15,61,106,0)');
+  dot(0,0,57,eye);
+  for(let i=0;i<22;i++){
+   const [a,b,c]=seeds[170+i];g.beginPath();g.arc(0,0,49+23*a,b*TAU+t*.11,b*TAU+t*.11+.25+.7*c);
+   line('rgba(255,255,255,.4)',1.5+c*3)
+  }
+ })
+}
+function spinFlow(t,x,y,k){
+ let u=S(18.86,23.3,t);
+ fade(gate(t,18.55,19.96,24.13,25.05),()=>{
+  g.translate(x,y);
+  for(let j=0;j<2;j++){
+   const fn=v=>{
+    let r=794-651*v,angle=j*PI-.27+(.31+1.92*u)*v*v+.53*v;
+    return [r*cos(angle),r*sin(angle)*.85]
+   };
+   wind(fn,t,131,.289,114,'#fff49e',j*191);
+   arrow(fn,.045,.86+.036*sin(2*t),18,gold);
+   for(let i=0;i<3;i++){
+    let v=fract(t*.36+i/3);
+    fade(sin(v*PI),()=>{
+     const a=fn(v),b=fn(v+.005);
+     tip(...a,Math.atan2(b[1]-a[1],b[0]-a[0]),17,'#fffcef')
+    })
+   }
+  }
+  low(0,0,71,t)
+ });
+ fade(gate(t,20,20.68,23.92,24.45),()=>{
+  label('風向左偏',1471,233,x+550,y+100,'wind','#0c9d97');
+  label('順時針旋轉',396,738,x-470,y-126,'spin','#d98713')
+ });
+ fade(gate(t,24.65,25.52,30.63,31.53),()=>{
+  g.translate(x,y);
+  for(let j=0;j<2;j++){
+   let a=1.51+j*PI+.056*sin(t*1.46);
+   const f=u=>{let r=363-109*u,ang=a+u*1.07;return [cos(ang)*r,sin(ang)*r]};
+   wind(f,t,63,.43,75,'#fffde4',753+j*123);
+   arrow(f,.08,.91,15,gold)
+  }
+  g.setLineDash([6,9]);ring(0,0,k*55,'#faffff',3);g.setLineDash([])
+ });
+ fade(gate(t,25.08,25.72,30.55,31.25),()=>{
+  label('螺旋雨帶',369,276,x-280*k,y-113*k,'cloud','#0c8fab');
+  label('風眼',1486,320,x+2,y,'eye','#008ba2');
+  label('眼牆',1478,696,x+75*k,y+54*k,'bands','#df712d')
+ })
+}
+function view(t){
+ const zoom=S(30.72,34.81,t),follow=S(31.06,36.98,t);
+ const lon=113.5+15.1*S(31.18,38.55,t),lat=11.8+13.7*S(31.09,38.3,t);
+ const k=lerp(178,24.4,1-pow(1-zoom,2));
+ const cx=lerp(lon,132.1,follow),cy=lerp(lat,23.8,follow);
+ const ox=960-cx*k*.92,oy=513-cy*k;
+ return {k,ox,oy,x:ox+lon*k*.92,y:oy+lat*k,lon,lat}
+}
+function geography(t,v){
+ const {k,ox,oy,x,y}=v;
+ const point=(a,b)=>[ox+a*k*.92,oy+b*k];
+ if(t>30.7)land(k,ox,oy);
+ fade(S(34.02,34.83,t),()=>{
+  text('澳　洲',...point(136.7,29.55),54,'#48603c');
+  text('印　度　洋',...point(106.8,27.7),34,'#b7edec')
+ });
+ fade(gate(t,32.49,33.42,38.12,38.82),()=>{
+  g.save();g.setLineDash([9,13]);g.lineDashOffset=-t*19;
+  const route=u=>{let f=view(31.19+(t-31.19)*u);return point(f.lon,f.lat)};
+  along(route,0,1);line('#0b546caa',8);line('#ffeb95',5);g.restore();
+  if(t>33.25){let start=point(113.5,11.8);dot(...start,8,'#fff8ba')}
+ })
+}
+function landfall(t,v){
+ const {k,ox,oy,x,y}=v;
+ const pin=[ox+121.48*.92*k,oy+18.98*k];
+ fade(gate(t,33.22,33.81,35.33,35.82),()=>{
+  let f=u=>[x+49+u*160,y+66+u*127-19*sin(u*PI)];
+  arrow(f,0,1,15,gold)
+ });
+ fade(gate(t,34.16,34.86,38.15,38.82),()=>{
+  label('登陸',406,509,...pin,'pin','#e7713e');
+ });
+ fade(gate(t,35.8,36.51,38.18,38.81),()=>{
+  label('氣旋減弱',1290,295,x+33,y-13,'wind','#278fab')
+ })
+}
+function fragments(t,x,y){
+ const life=S(34.99,39.24,t);
+ fade(S(34.96,36.4,t)*(1-S(37.67,39.12,t)),()=>{
+  for(let i=0;i<90;i++){
+   let [a,b,c,d,e]=seeds[i+495],r=9+pow(a,1.5)*148,phi=b*TAU+.36*t;
+   let sz=(16+c*34)*(1-.61*life),xx=x+cos(phi)*r+life*(d-.5)*172,yy=y+sin(phi)*r*.81+life*(e-.5)*145;
+   fade(.21+.56*b,()=>g.drawImage(tuft,xx-sz,yy-sz,sz*2,sz*2))
+  }
+ })
+}
+
+// 鏡頭沿著上升氣流抬高，海平線退出畫面，剖面的鉛直方向逐漸縮短。
+function section(t,withLocator=true){
+ const tilt=S(17.03,20.36,t),push=S(0,5.94,t),pull=S(5.81,13.08,t);
+ const z=.916+.182*push-.266*pull+.026*S(13.1,17.2,t);
+ const cx=lerp(918+94*push-52*pull,960,tilt);
+ const sy=608+50*push+125*pull,sea=lerp(sy,513,tilt);
+ const sunX=341-153*push-246*pull;
+ sky(t,sea,tilt,sunX);
+ if(tilt>0)ocean(t,sea,tilt);
+ underwater(t,sea,tilt,sunX);
+ if(t<7.46)rising(t,sea,cx,z);
+ if(t>4.2)crossStorm(t,sea,cx,z,tilt);
+ if(withLocator&&t<5.98)locator(t,1-S(4.26,5.97,t))
+}
+function overhead(t){
+ const p=S(17.03,20.36,t),cy=lerp(783,513,p),v=view(t);
+ if(t>=20.36)ocean(t,513,1);
+ if(t>30.71)geography(t,v);
+ let k=.79+.088*S(20,23,t)+.25*S(23.3,27.5,t)-.047*S(27.8,30.72,t);
+ if(t<26.42)developing(t,960,cy-198*(1-p),k,p);
+ const strength=S(20.45,25.27,t)*(1-S(35.02,38.38,t));
+ const amount=S(30.72,34.81,t);
+ k=lerp(k,.341,1-pow(1-amount,2))*(1-.48*S(35.15,38.54,t));
+ if(strength>.001)mature(t,v.x,v.y,k,strength);
+ if(t<31.56)spinFlow(t,960,cy,k);
+ if(t>34.96)fragments(t,v.x,v.y);
+ if(t>33.2)landfall(t,v)
+}
+function closeCircle(t){
+ const u=S(38.62,40,t),x=lerp(960,1581,u),y=lerp(513,373,u);
+ const radius=lerp(Math.hypot(960-L,567-T)+15,166,u);
+ section(0,false);
+ g.save();g.translate(x,y);
+ shadow(28,9);dot(0,0,radius+6,'#f0ffff');clearShadow();
+ g.beginPath();g.arc(0,0,radius,0,TAU);g.clip();
+ g.translate(-x,-y);
+ ocean(t,513,1);
+ const k=lerp(24.4,7.1,u),ox=x-lerp(132.1,134,u)*k*.92,oy=y-lerp(23.8,26,u)*k;
+ land(k,ox,oy);
+ fade(1-S(0,.45,u),()=>{
+  text('澳　洲',ox+136.7*.92*k,oy+29.55*k,54*(1-u*.5),'#48603c');
+  text('印　度　洋',ox+106.8*.92*k,oy+27.7*k,34,'#b7edec')
+ });
+ g.restore();
+ fade(S(.74,1,u),()=>locator(t-40,1))
+}
+const chapters=[
+ [0,'暖海蒸發','澳洲北方的海水受陽光加熱，水分蒸發成水氣。'],
+ [5.95,'形成低壓','暖濕空氣上升，海面氣壓降低，四周的空氣就流進來。'],
+ [11.5,'雲團長大','水氣凝結成雲時會放熱，讓暖空氣升得更快。'],
+ [17.76,'氣流旋轉','地球自轉讓南半球的風向左偏，繞著低壓順時針轉。'],
+ [24.54,'氣旋成形','熱帶氣旋增強後，風眼裡很平靜，眼牆的風雨最強。'],
+ [31.91,'登陸減弱','登陸後，少了暖海供應的水氣和熱，氣旋就逐漸減弱。']
+];
+function emblem(x,y){
+ g.save();g.translate(x,y);
+ for(let i=0;i<2;i++){
+  path('M-36 8 C-36 -15 -21 -32 13 -36 C0 -30 -10 -25 -13 -18 C1 -25 23 -18 22 0 C17 -11 5 -14 -5 -10 C-20 -6 -22 7 -17 17 Q-31 11 -30 -6Z',i?'#99ffeb':'#f4ffff');
+  g.rotate(PI)
+ }
+ dot(0,0,8.3,'#ffdf72');g.restore()
+}
+function header(t){
+ const y=T+79+extra*43;
+ rect(L,T,R-L,193+extra*120,grad(0,T,0,T+193+extra*120,'rgba(1,30,62,.58)','rgba(0,37,62,0)'));
+ g.save();g.translate(102,y);g.scale(1+extra*.42,1+extra*.42);
+ emblem(0,0);shadow(5,2,'rgba(4,38,63,.3)');
+ text('澳洲的熱帶氣旋是怎麼形成的？',57,0,45,'#fcffff','left',900,933);clearShadow();g.restore();
+ const top=S(17.75,19.98,t)*(1-S(38.67,39.76,t));
+ g.save();g.translate(1740,y);g.scale(1+.2*extra,1+.2*extra);
+ box(-111,-35,222,70,35,'rgba(1,43,74,.56)','#b5f0f376',2);
+ fade(1-S(0,.48,top),()=>{
+  path('M-82 -16 V15 H-43 M-75 -1 q5 -6 10 0 t10 0 t10 0 M-74 8 q5 -6 10 0 t10 0 t10 0',mint,3.5);
+  text('剖面圖',25,0,33,'white')
+ });
+ fade(S(.52,1,top),()=>{
+  g.save();g.translate(-62,0);g.rotate(.32*t);
+  g.beginPath();g.arc(0,0,17,.3,PI*1.87);line(mint,3);
+  g.beginPath();g.arc(0,0,9,3.35,8.96);line(mint,3);dot(0,0,3,mint);g.restore();
+  text('俯視圖',25,0,33,'white')
+ });
+ g.restore()
+}
+function captions(t){
+ const tall=extra>.28,h=tall?269:136,y=B-h-53-extra*58,x=109,w=1702;
+ rect(L,y-77,R-L,B-y+77,grad(0,y-77,0,B,'rgba(0,34,55,0)','rgba(2,28,51,.4)'));
+ shadow(25,8,'rgba(2,34,54,.25)');
+ box(x,y,w,h,32,'rgba(4,37,62,.945)','rgba(195,245,249,.43)',2);
+ clearShadow();
+ let i=0;while(i<5&&t>=chapters[i+1][0])i++;
+ const [start,title,sub]=chapters[i],end=i<5?chapters[i+1][0]:40;
+ const alpha=(i?S(0,.22,t-start):1)*(i<5?1-S(end-.18,end,t):1-S(39.72,40,t));
+ const cy=y+(tall?70:57);
+ fade(alpha,()=>{
+  const lift=(1-alpha)*8;
+  dot(x+75,cy+lift,34,gold);text('0'+(i+1),x+75,cy+lift,34,ink,'center',900);
+  text(title,x+137,cy+lift,tall?49:44,gold,'left',900,218);
+  if(tall){
+   text(sub,960,y+170+lift,60,paper,'center',800,w-96)
+  }else{
+   segment(x+353,cy-25,x+353,cy+25,'#9bd8e870',2);
+   text(sub,x+398,cy+lift,43,paper,'left',800,w-432)
+  }
+ });
+ const bx=x+49,by=y+h-25,span=w-98,gap=12;
+ for(let j=0;j<6;j++){
+  const left=bx+span*chapters[j][0]/40,right=bx+span*(j===5?40:chapters[j+1][0])/40-gap;
+  const progress=clamp((t-chapters[j][0])/((j===5?40:chapters[j+1][0])-chapters[j][0]));
+  box(left,by,right-left,6,3,'#41687b');
+  if(progress>0)box(left,by,max(5,(right-left)*progress),6,3,j===i?gold:'#63e1d6')
+ }
+}
+function render(t){
+ g.setTransform(scale,0,0,scale,screen.width*.5-960*scale,screen.height*.5-540*scale);
+ g.lineCap='round';g.lineJoin='round';
+ if(t>=38.62)closeCircle(t);
+ else{
+  if(t<20.36)section(t);
+  if(t>17.03)overhead(t)
+ }
+ header(t);captions(t)
+}
+let zero;
+function tick(now){
+ if(zero===undefined)zero=now;
+ render(((now-zero)%40000)/1000);
+ requestAnimationFrame(tick)
+}
+requestAnimationFrame(tick)
+})();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/a2s_2d/astra63_high/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/a2s_2d/astra63_high/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

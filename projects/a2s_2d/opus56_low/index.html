@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  澳洲的熱帶氣旋（陷阱題）
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/a2s_2d/opus56_low/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/a2s_2d/opus56_low/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "澳洲的熱帶氣旋（陷阱題）", "url": "https://emilyduet.github.io/ai-model-bench/projects/a2s_2d/opus56_low/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>澳洲的熱帶氣旋是怎麼形成的</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0a3d66}
+canvas{display:block;width:100vw;height:100vh}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+'use strict';
+/* ===== 基本工具 ===== */
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const TAU = Math.PI * 2, LOOP = 40;
+const FONT = '"Microsoft JhengHei","PingFang TC","Noto Sans TC","Heiti TC",sans-serif';
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, k) => a + (b - a) * k;
+const sm = (a, b, t) => { const k = clamp((t - a) / (b - a)); return k * k * (3 - 2 * k); };
+const win = (a, b, t, f = 0.45) => sm(a, a + f, t) * (1 - sm(b - f, b, t));
+const mix = (A, B, k) => `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], k))).join(',')})`;
+let seed = 20261;
+const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+const gau = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
+
+/* 虛擬舞台 1920×1080；視窗比例不同時背景會向外延伸 */
+const V = { l: 0, t: 0, r: 1920, b: 1080, s: 1, ox: 0, oy: 0 };
+function resize() {
+  const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight);
+  const d = Math.min(devicePixelRatio || 1, Math.max(1, 2560 / w));
+  cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+  V.s = Math.min(cv.width / 1920, cv.height / 1080);
+  V.ox = (cv.width - 1920 * V.s) / 2; V.oy = (cv.height - 1080 * V.s) / 2;
+  V.l = -V.ox / V.s - 2; V.t = -V.oy / V.s - 2;
+  V.r = 1922 - V.l - 2; V.b = 1082 - V.t - 2;
+}
+addEventListener('resize', resize); resize();
+
+/* ===== 世界座標：x 向東、y 向上、z 向北；原點在珊瑚海 (155°E, 14°S) ===== */
+const DEG = 130, LX = lon => (lon - 155) * DEG, LZ = lat => (lat + 14) * DEG;
+const TOP = Math.PI / 2 - 0.0005, SIDE = 0.015, DIST = 2600;
+// [時間, x, y, z, 俯角, 縮放, 畫面中心高度]
+const KEYS = [
+  [0, LX(137), 0, LZ(-19), TOP, .23, 540],
+  [3.8, LX(138), 0, LZ(-18.6), TOP, .245, 540],
+  [6, 0, 130, 0, SIDE, 1.25, 640],
+  [9.8, 0, 130, 0, SIDE, 1.38, 640],
+  [11.4, 0, 130, 0, SIDE, .9, 690],
+  [14.8, 0, 130, 0, SIDE, .98, 690],
+  [16.3, 0, 200, 0, SIDE, 1.13, 640],
+  [19.6, 0, 200, 0, SIDE, 1.22, 640],
+  [21.8, 0, 0, 0, TOP, .58, 500],
+  [25.2, 0, 0, 0, TOP, .63, 500],
+  [27.3, 0, 230, 0, SIDE, .95, 620],
+  [31.2, 0, 230, 0, SIDE, 1.03, 620],
+  [33.3, LX(147), 0, LZ(-18.5), TOP, .41, 500],
+  [36.8, LX(147), 0, LZ(-18.5), TOP, .44, 500],
+  [38.9, LX(137), 0, LZ(-19), TOP, .23, 540],
+  [40, LX(137), 0, LZ(-19), TOP, .23, 540]
+];
+const C = { x: 0, y: 0, z: 0, p: 0, Z: 1, cy: 540, sin: 0, cos: 1, cut: 0 };
+function setCam(t) {
+  let i = 0;
+  while (i < KEYS.length - 2 && t >= KEYS[i + 1][0]) i++;
+  const A = KEYS[i], B = KEYS[i + 1], k = sm(A[0], B[0], t);
+  C.x = lerp(A[1], B[1], k); C.y = lerp(A[2], B[2], k); C.z = lerp(A[3], B[3], k);
+  C.p = lerp(A[4], B[4], k);
+  C.Z = Math.exp(lerp(Math.log(A[5]), Math.log(B[5]), k));
+  C.cy = lerp(A[6], B[6], k);
+  C.sin = Math.sin(C.p); C.cos = Math.cos(C.p);
+  C.cut = 1 - sm(.12, .75, C.p);           // 1＝剖面，0＝俯視
+}
+let PX = 0, PY = 0, PF = 1, PD = 0;
+function P(x, y, z) {
+  const dy = y - C.y, dz = z - C.z;
+  PD = dz * C.cos - dy * C.sin;
+  PF = DIST / Math.max(DIST + PD, 260) * C.Z;
+  PX = 960 + (x - C.x) * PF;
+  PY = C.cy - (dy * C.cos + dz * C.sin) * PF;
+}
+const pt = (x, y, z) => { P(x, y, z); return [PX, PY]; };
+
+/* ===== 預先畫好的柔邊圖案 ===== */
+function sprite(stops, ox = 0, oy = 0) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const q = c.getContext('2d'), r = q.createRadialGradient(64 + ox, 64 + oy, 0, 64, 64, 63);
+  stops.forEach(s => r.addColorStop(s[0], s[1]));
+  q.fillStyle = r; q.fillRect(0, 0, 128, 128); return c;
+}
+const puffSp = [[104, 122, 158], [146, 163, 193], [196, 209, 228], [232, 240, 249], [255, 255, 255]].map(c => {
+  const hi = c.map(v => Math.min(255, v + 22)).join(','), lo = c.map(v => Math.round(v * .93)).join(',');
+  return sprite([[0, `rgba(${hi},1)`], [.45, `rgba(${c.join(',')},.92)`], [.75, `rgba(${lo},.5)`], [1, `rgba(${lo},0)`]], -8, -14);
+});
+const soft = c => sprite([[0, `rgba(${c},1)`], [.4, `rgba(${c},.6)`], [1, `rgba(${c},0)`]]);
+const spWarm = soft('255,140,60'), spHeat = soft('255,120,20'), spDark = soft('4,24,52'),
+      spGreen = soft('88,158,84'), spVapor = soft('235,252,255'), spSun = soft('255,236,150');
+function blob(sp, x, y, w, h, a) {
+  if (a <= .004) return;
+  g.globalAlpha = Math.min(1, a); g.drawImage(sp, x - w / 2, y - h / 2, w, h); g.globalAlpha = 1;
+}
+
+/* ===== 地圖（經緯度簡化輪廓） ===== */
+const AUS = [[142.5,-10.7],[143.3,-12.5],[143.6,-14.2],[144.6,-14.3],[145.3,-15.3],[145.5,-16.6],[146,-17.6],[146.3,-18.8],[147.6,-19.7],[148.8,-20.4],[149.4,-21.6],[150.7,-22.5],[150.9,-23.5],[152,-24.6],[153.1,-25.4],[153.1,-27],[153.6,-28.6],[153,-30.8],[152.5,-32.3],[151.2,-33.8],[150.3,-35.8],[149.9,-37.5],[147.9,-37.9],[146.4,-39],[144.9,-38],[143.5,-38.8],[141,-38.1],[139.8,-37],[139.4,-35.8],[138.1,-35.6],[138.4,-34.5],[137.8,-33],[137,-34.8],[135.9,-34.8],[135.2,-33.6],[134,-32.6],[131.2,-31.5],[128.9,-31.7],[126,-32.3],[124,-33.1],[123.5,-33.9],[120,-33.9],[118,-35],[115.1,-34.3],[115.7,-32],[114.9,-29.5],[114.1,-27.5],[113.4,-26],[113.7,-24],[113.9,-22],[114.7,-21.8],[116.8,-20.6],[119.1,-20],[121.4,-19.3],[122.3,-17.9],[122.9,-16.5],[124.4,-16.3],[125.2,-14.6],[126.8,-13.9],[128.2,-14.9],[129.6,-14.9],[130.2,-13],[131,-12.2],[132.6,-11.4],[133.6,-11.8],[135.5,-12.1],[136.8,-12.2],[135.9,-13.6],[135.6,-14.9],[137.2,-15.9],[139.2,-17.4],[140.8,-17.5],[141.6,-15.2],[141.6,-13],[142,-11]];
+const ISLES = [
+  [[144.7,-40.7],[148.3,-40.9],[148,-43],[146.5,-43.6],[145.2,-42.2]],
+  [[131,-1],[134,-3.3],[138,-1.7],[141,-2.6],[145,-4.3],[147.5,-6],[147.2,-7],[150.5,-10.4],[147.5,-9.8],[144.5,-7.7],[142.5,-9.2],[139,-8.1],[138,-6.5],[133,-4]],
+  [[123.5,-10.3],[125,-9.2],[127.2,-8.4],[125.2,-9.6]],
+  [[105,-6.6],[110,-6.5],[114.4,-7.8],[114.3,-8.6],[108,-7.8]]
+];
+function landPath(L) {
+  const q = L.map(p => pt(LX(p[0]), 0, LZ(p[1]))), n = q.length;
+  g.moveTo((q[n - 1][0] + q[0][0]) / 2, (q[n - 1][1] + q[0][1]) / 2);
+  for (let i = 0; i < n; i++) {
+    const b = q[(i + 1) % n];
+    g.quadraticCurveTo(q[i][0], q[i][1], (q[i][0] + b[0]) / 2, (q[i][1] + b[1]) / 2);
+  }
+  g.closePath();
+}
+const GREENS = [[143.5,-13,7],[145,-17.5,7],[148,-21.5,7],[151.5,-26,8],[151.5,-31,9],[147,-37,10],[132,-13.5,8],[126.5,-15.5,7],[116.5,-33.5,6],[139,-17.8,5],[136,-13.5,5]];
+function drawLand() {
+  const a = sm(.62, 1.05, C.p); if (a <= 0) return;
+  g.save(); g.globalAlpha = a; g.lineJoin = 'round';
+  g.beginPath(); landPath(AUS); ISLES.forEach(landPath);
+  g.strokeStyle = 'rgba(120,235,225,.22)'; g.lineWidth = 110 * C.Z; g.stroke();
+  g.strokeStyle = 'rgba(160,250,235,.35)'; g.lineWidth = 48 * C.Z; g.stroke();
+  g.fillStyle = '#dba45c'; g.fill();
+  g.save(); g.clip();
+  for (const q of GREENS) {
+    P(LX(q[0]), 0, LZ(q[1])); const w = q[2] * DEG * 1.25 * PF;
+    blob(spGreen, PX, PY, w, w * Math.max(C.sin, .2), a * .95);
+  }
+  for (const L of ISLES) {
+    P(LX(L[1][0]), 0, LZ(L[1][1])); blob(spGreen, PX, PY, 3400 * PF, 3400 * PF * C.sin, a);
+  }
+  g.restore();
+  g.globalAlpha = a; g.beginPath(); landPath(AUS); ISLES.forEach(landPath);
+  g.strokeStyle = '#fff3cf'; g.lineWidth = Math.max(2.5, 9 * C.Z); g.stroke();
+  g.restore();
+}
+
+/* ===== 雲：每一朵都有「早期位置」與「成熟位置」 ===== */
+const puffs = [];
+const armTh = (r, k) => 2 * Math.log(r / 110) + k * TAU / 3;
+for (let i = 0; i < 240; i++) {               // 中央雲塔 → 眼牆
+  const y = 45 + rnd() * 450, th = rnd() * TAU, r = 130 + .16 * y + rnd() * 70;
+  const er = Math.sqrt(rnd()) * (y < 90 ? 175 : 135 - 45 * Math.sin(y / 500 * Math.PI));
+  puffs.push({ k: 0, ex: er * Math.cos(th), ez: er * Math.sin(th), ey: y, mx: r * Math.cos(th), mz: r * Math.sin(th), my: y,
+    s: 80 + rnd() * 50, a: .85, c: clamp(Math.floor(y / 115 + rnd() * .9), 0, 4), ph: rnd() * TAU });
+}
+for (let i = 0; i < 340; i++) {               // 高空雲蓋
+  const r = 225 + Math.pow(rnd(), .85) * 560, th = armTh(r, i % 3) + gau() * .62, y = 520 - r * .05 + rnd() * 45, er = Math.sqrt(rnd()) * 300;
+  puffs.push({ k: 1, ex: er * Math.cos(th), ez: er * Math.sin(th) * .8, ey: 470 + rnd() * 45, mx: r * Math.cos(th), mz: r * Math.sin(th), my: y,
+    s: 95 + rnd() * 85, a: .72 * (1 - Math.pow(r / 860, 2.4)), c: rnd() < .35 ? 3 : 4, ph: rnd() * TAU });
+}
+const CUM = [[-760, 90, 250], [-430, 60, 285], [400, 80, 270], [720, 50, 300], [-600, 330, 320], [560, 300, 330], [-250, 200, 300], [230, 220, 290]];
+for (let i = 0; i < 300; i++) {               // 小積雲 → 螺旋雨帶
+  const q = CUM[i % 8], r = 300 + rnd() * 420, th = armTh(r, i % 3) + gau() * .24, y = 55 + rnd() * 210, u = rnd();
+  puffs.push({ k: 2, ex: q[0] + gau() * 125 * (1.1 - u * .7), ez: q[1] + gau() * 50, ey: q[2] + u * 75, mx: r * Math.cos(th), mz: r * Math.sin(th), my: y,
+    s: 62 + rnd() * 45, a: .8, c: clamp(1 + Math.floor(y / 85 + rnd()), 1, 4), ph: rnd() * TAU });
+}
+const S = { x: 0, z: 0, k: 1, m: 0, w: 0, h: 0, rot: 0 };
+const TRK = [[155, -14], [151.5, -15.4], [148, -17.2], [145, -18.9], [142.5, -20]];
+function track(u) {                            // 平滑移動路徑
+  const f = clamp(u) * (TRK.length - 1), i = Math.min(TRK.length - 2, Math.floor(f)), k = f - i;
+  const p = j => TRK[clamp(j, 0, TRK.length - 1)];
+  const cr = n => { const a = p(i - 1)[n], b = p(i)[n], c = p(i + 1)[n], d = p(i + 2)[n];
+    return .5 * (2 * b + (c - a) * k + (2 * a - 5 * b + 4 * c - d) * k * k + (3 * b - a - 3 * c + d) * k * k * k); };
+  return [LX(cr(0)), LZ(cr(1))];
+}
+function setStorm(t) {
+  const q = track(sm(32.2, 37, t)); S.x = q[0]; S.z = q[1];
+  S.k = 1 - sm(35, 37.7, t);
+  S.m = sm(19.8, 26, t); S.w = sm(19.6, 22.6, t);
+  S.h = lerp(.12, 1, sm(10.6, 18.2, t));
+  const u = Math.max(0, t - 19.3); S.rot = .62 * u * u / (u + 1.6);
+}
+const order = [];
+function drawClouds(t) {
+  const cum = sm(7.5, 10.5, t), tower = sm(10.2, 12, t), anvil = sm(16.2, 18.8, t) * .75 + S.m * .25;
+  if (S.k <= 0 || cum <= 0) return;
+  const cr = Math.cos(S.rot), sr = Math.sin(S.rot), spread = 1 + .3 * (1 - S.k);
+  if (C.cut < 1) { P(S.x + 40, 0, S.z - 60); blob(spDark, PX, PY, 1750 * PF, 1750 * PF * C.sin, .5 * S.k * S.m * (1 - C.cut)); }
+  order.length = 0;
+  for (const p of puffs) {
+    let a = p.a * (p.k === 0 ? tower : p.k === 1 ? anvil : cum) * Math.pow(S.k, .8);
+    if (a < .01) continue;
+    const X = lerp(p.ex, p.mx, S.m) * spread, Z0 = lerp(p.ez, p.mz, S.m) * spread;
+    // 俯視時角度變小＝順時針（南半球）
+    const x = X * cr + Z0 * sr, z = -X * sr + Z0 * cr;
+    let y = lerp(p.ey, p.my, S.m);
+    if (p.k === 0) y = lerp(75 + (y - 45) * S.h, y, S.m);
+    y += Math.sin(t * 1.3 + p.ph) * 5;
+    if (C.cut > 0) {
+      let q = sm(-70, 0, z) * (1 - sm(150, 400, z));
+      const eye = 92 + .14 * y;
+      q *= 1 - .96 * S.m * (1 - sm(eye * .8, eye * 1.25, Math.abs(x)));
+      a *= lerp(1, q, C.cut);
+      if (a < .01) continue;
+    }
+    P(S.x + x, y, S.z + z);
+    p.X = PX; p.Y = PY; p.D = PD; p.A = a;
+    p.R = p.s * PF * (1 + .06 * Math.sin(t * 1.7 + p.ph)) * (p.k === 0 ? lerp(.75, 1, S.h) : 1) * 1.15;
+    order.push(p);
+  }
+  order.sort((a, b) => b.D - a.D);
+  for (const p of order) { g.globalAlpha = p.A; g.drawImage(puffSp[p.c], p.X - p.R / 2, p.Y - p.R / 2, p.R, p.R); }
+  g.globalAlpha = 1;
+}
+
+/* ===== 空氣粒子：流入 → 上升 → 流出 ===== */
+const flow = [];
+for (let i = 0; i < 760; i++) {
+  const planar = i >= 500;
+  flow.push({ pl: planar, th: planar ? (i % 2 ? 0 : Math.PI) : rnd() * TAU, ph: rnd(), n: 5 + Math.floor(rnd() * 4), j: rnd(), R: 780 + rnd() * 260, w: 2.4 + rnd() * 2.4 });
+}
+let FX = 0, FY = 0, FZ = 0;
+function flowPos(f, s) {
+  const rr = lerp(35 + f.j * 45, 145 + f.j * 55, S.m), top = lerp(300, 520, S.h) + f.j * 60, y0 = 28 + f.j * 60, w = f.pl ? 0 : S.w;
+  const slope = .16 * S.m; let r, y, th = f.th;
+  if (s < .5) {
+    const v = s / .5, e = rr + slope * y0; r = lerp(f.R, e, v); y = y0;
+    th += w * 2 * Math.log(r / e);
+  } else if (s < .72) {
+    const v = (s - .5) / .22; y = lerp(y0, top, v * v * (2 - v) * .5 + v * .5); r = rr + slope * y; th -= 4 * w * v;
+  } else {
+    const v = (s - .72) / .28, b = rr + slope * top; r = lerp(b, 900, v * (.4 + .6 * v)); y = top + 26 * Math.sin(v * 3);
+    const u = Math.log(r / b); th += w * (-4 - .5 * u + .5 * u * u);
+  }
+  FX = r * Math.cos(th); FZ = r * Math.sin(th); FY = y;
+}
+function drawFlow(t) {
+  const on = sm(10, 11.4, t) * S.k * (1 - sm(36.2, 37.4, t)); if (on <= 0) return;
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const thick = lerp(.95, 1.1, C.cut);
+  for (const f of flow) {
+    let a = on * (f.pl ? C.cut : lerp(.9, .22, C.cut)); if (a < .02) continue;
+    const s = (t * f.n / LOOP + f.ph) % 1;
+    a *= Math.min(1, s * 9, (1 - s) * 7);
+    if (s > .72) a *= lerp(.4, 1, C.cut);
+    if (a < .02) continue;
+    g.beginPath();
+    for (let i = 0; i < 6; i++) {
+      flowPos(f, Math.max(0, s - (5 - i) * .0085));
+      P(S.x + FX, FY, S.z + FZ);
+      i ? g.lineTo(PX, PY) : g.moveTo(PX, PY);
+    }
+    g.globalAlpha = a; g.lineWidth = f.w * thick;
+    g.strokeStyle = s < .42 ? '#5ff0ff' : s < .5 ? '#ffd257' : s < .74 ? '#ff8a24' : '#8f7bff';
+    g.stroke();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(PX, PY, f.w * .62, 0, TAU); g.fill();
+  }
+  // 風眼內緩慢下沉的空氣
+  const e = win(26.8, 32, t, .7) * C.cut;
+  if (e > 0) for (let i = 0; i < 26; i++) {
+    const s = (t * .2 + i * .381966) % 1, x = ((i * 37) % 100 - 50) * 1.1;
+    P(x, 470 - 400 * s, 0); g.globalAlpha = e * Math.sin(s * Math.PI) * .9;
+    g.strokeStyle = '#bfeaff'; g.lineWidth = 3; g.beginPath(); g.moveTo(PX, PY - 24); g.lineTo(PX, PY); g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+/* 水氣 */
+const vap = Array.from({ length: 190 }, () => ({ x: (rnd() * 2 - 1) * 950, z: rnd() * 160, ph: rnd(), n: 9 + Math.floor(rnd() * 6), s: 12 + rnd() * 20, h: 200 + rnd() * 170 }));
+function drawVapor(t) {
+  const a = sm(4.9, 6.2, t) * (1 - .55 * sm(10, 11.5, t)) * (1 - sm(31.5, 32.5, t)) * C.cut; if (a <= .01) return;
+  const pull = .55 * sm(10.4, 14, t);
+  for (const v of vap) {
+    const s = (t * v.n / LOOP + v.ph) % 1;
+    P((v.x + Math.sin(s * 9 + v.ph * 20) * 16) * (1 - pull * s), 4 + s * v.h, v.z);
+    const r = v.s * PF * (.7 + s);
+    blob(spVapor, PX, PY, r, r, a * Math.sin(Math.PI * Math.min(1, s * 1.05)) * .9);
+  }
+}
+/* 雨 */
+const rain = Array.from({ length: 190 }, () => ({ u: rnd(), sg: rnd() < .5 ? -1 : 1, ph: rnd(), n: 42 + Math.floor(rnd() * 18) }));
+function drawRain(t) {
+  const a = sm(16.5, 18, t) * C.cut * S.k; if (a <= .01) return;
+  g.strokeStyle = '#d5efff'; g.lineWidth = 2.4; g.lineCap = 'round'; g.globalAlpha = a * .7; g.beginPath();
+  for (const r of rain) {
+    const s = (t * r.n / LOOP + r.ph) % 1, x = r.sg * lerp(r.u * 150, 125 + r.u * 120, S.m), y = 215 * (1 - s);
+    P(x - r.sg * s * 14, y, 0); g.moveTo(PX, PY); P(x - r.sg * (s * 14 + 2), Math.max(0, y - 26), 0); g.lineTo(PX, PY);
+  }
+  g.stroke(); g.globalAlpha = 1;
+}
+
+/* ===== 天空與海洋 ===== */
+const glint = Array.from({ length: 420 }, () => ({ x: rnd(), z: rnd(), ph: rnd() * TAU, l: .5 + rnd() }));
+const motes = Array.from({ length: 70 }, () => ({ x: rnd(), y: rnd(), ph: rnd() }));
+function drawWorld(t) {
+  const W = V.r - V.l, mood = sm(12, 18, t) * (1 - sm(32, 36, t));
+  const hor = C.cy - DIST * Math.tan(C.p) * C.Z;
+  P(C.x, 0, C.z); const front = PY + Math.pow(1 - C.cut, 2) * 2500;
+  if (hor > V.t) {
+    const s = g.createLinearGradient(0, V.t, 0, hor);
+    s.addColorStop(0, mix([32, 128, 208], [28, 56, 104], mood));
+    s.addColorStop(.65, mix([122, 202, 240], [84, 124, 170], mood));
+    s.addColorStop(1, mix([255, 236, 200], [190, 206, 218], mood));
+    g.fillStyle = s; g.fillRect(V.l, V.t, W, hor - V.t + 2);
+    const sun = C.cut * (1 - sm(9.8, 11.4, t)) * sm(4.6, 5.8, t);
+    if (sun > 0) {
+      blob(spSun, 1600, 230, 520 + 20 * Math.sin(t * 2), 520 + 20 * Math.sin(t * 2), sun * .8);
+      g.globalAlpha = sun; g.strokeStyle = '#fff3b0'; g.lineWidth = 9; g.lineCap = 'round';
+      for (let i = 0; i < 12; i++) {
+        const an = i * TAU / 12 + t * .25; g.beginPath();
+        g.moveTo(1600 + Math.cos(an) * 80, 230 + Math.sin(an) * 80); g.lineTo(1600 + Math.cos(an) * 104, 230 + Math.sin(an) * 104); g.stroke();
+      }
+      g.fillStyle = '#ffd84a'; g.beginPath(); g.arc(1600, 230, 62, 0, TAU); g.fill(); g.globalAlpha = 1;
+    }
+  }
+  const top = Math.max(hor, V.t), bot = Math.max(top + 1, Math.min(front + 24, V.b));
+  const s = g.createLinearGradient(0, top, 0, bot);
+  s.addColorStop(0, mix([18, 128, 176], [112, 196, 214], C.cut * (1 - .5 * mood)));
+  s.addColorStop(1, mix([10, 88, 146], [22, 124, 168], C.cut));
+  g.fillStyle = s; g.fillRect(V.l, top, W, bot - top);
+  // 溫暖海域
+  const wa = (1 - C.cut) * .55;
+  if (wa > 0) for (const q of [[155, -13, 15], [165, -12, 15], [139, -10.5, 13], [124, -12.5, 14], [111, -12, 15]]) {
+    P(LX(q[0]), 0, LZ(q[1])); const w = q[2] * DEG * 1.7 * PF;
+    blob(spWarm, PX, PY, w, w * .62 * C.sin, wa * (.88 + .12 * Math.sin(t * TAU / 4 + q[0])));
+  }
+  // 波光
+  g.strokeStyle = '#fff'; g.lineCap = 'round'; g.lineWidth = 2.2;
+  for (const L of [[2600, clamp((C.Z - .35) * 3)], [9600, clamp((.62 - C.Z) * 3)]]) {
+    if (L[1] <= 0) continue;
+    const w = L[0];
+    for (const q of glint) {
+      let x = q.x - C.x / w, z = q.z - C.z / w; x = (x - Math.floor(x) - .5) * w * 1.15; z = (z - Math.floor(z) - .5) * w;
+      if (C.cut > .5 && z < 0) continue;
+      P(C.x + x, 0, C.z + z); if (PY > front || PY < top) continue;
+      const a = Math.sin(t * TAU / 4 + q.ph); if (a <= 0) continue;
+      const l = 15 * q.l * clamp(PF / C.Z, .3, 1.3);
+      g.globalAlpha = a * .36 * L[1]; g.beginPath(); g.moveTo(PX - l, PY);
+      g.quadraticCurveTo(PX, PY - 5, PX + l, PY); g.stroke();
+    }
+  }
+  g.globalAlpha = 1;
+  return front;
+}
+function drawWaterCut(t, front) {
+  if (front > V.b + 30) return;
+  const amp = 5 + 6 * sm(14, 27, t);
+  const wave = x => front + Math.sin(x * .012 + t * 2.1) * amp + Math.sin(x * .027 - t * 2.8) * amp * .5;
+  const s = g.createLinearGradient(0, front, 0, Math.max(V.b, front + 60));
+  s.addColorStop(0, '#ff9b54'); s.addColorStop(.28, '#ee7f63'); s.addColorStop(.6, '#2c7fa6'); s.addColorStop(1, '#0a3a66');
+  g.beginPath(); g.moveTo(V.l, V.b + 5);
+  for (let x = V.l; x <= V.r + 16; x += 16) g.lineTo(x, wave(x));
+  g.lineTo(V.r + 16, V.b + 5); g.closePath(); g.fillStyle = s; g.fill();
+  g.beginPath(); for (let x = V.l; x <= V.r + 16; x += 16) x === V.l ? g.moveTo(x, wave(x)) : g.lineTo(x, wave(x));
+  g.strokeStyle = 'rgba(255,248,226,.9)'; g.lineWidth = 5; g.stroke();
+  g.fillStyle = '#fff0c8';
+  for (const m of motes) {
+    const k = (m.ph + t * .15) % 1; g.globalAlpha = .5 * Math.sin(k * Math.PI);
+    g.beginPath(); g.arc(lerp(V.l, V.r, m.x) + Math.sin(t + m.ph * 9) * 12, front + 20 + (1 - k) * 200, 2 + m.y * 4, 0, TAU); g.fill();
+  }
+  g.globalAlpha = 1;
+}
+
+/* ===== 箭頭 ===== */
+function arrow(pts, col, w, rev, a, t) {
+  const n = Math.max(3, Math.round(pts.length * rev)); if (a <= .01 || rev <= .05) return;
+  const q = pts.slice(0, n), e = q[n - 1], b = q[Math.max(0, n - 4)], an = Math.atan2(e[1] - b[1], e[0] - b[0]);
+  const body = () => { g.beginPath(); q.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); };
+  const head = () => {
+    const h = w * 2.3, c = Math.cos(an), s = Math.sin(an);
+    g.beginPath(); g.moveTo(e[0] + c * h, e[1] + s * h);
+    g.lineTo(e[0] - s * w * 1.45 - c * 3, e[1] + c * w * 1.45 - s * 3); g.lineTo(e[0] + s * w * 1.45 - c * 3, e[1] - c * w * 1.45 - s * 3); g.closePath();
+  };
+  g.save(); g.globalAlpha = a; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.strokeStyle = '#0b2747'; g.lineWidth = w + 8; body(); g.stroke(); g.lineWidth = 8; head(); g.stroke();
+  g.strokeStyle = col; g.lineWidth = w; body(); g.stroke(); g.fillStyle = col; head(); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = w * .3; g.setLineDash([w * 1.1, w * 2]); g.lineDashOffset = -t * 95; body(); g.stroke();
+  g.restore();
+}
+const path = f => Array.from({ length: 30 }, (_, i) => { const q = f(i / 29); return pt(q[0], q[1], q[2] || 0); });
+const COLD = '#35d6f5', HOT = '#ff8126', VIO = '#8d78ff', YEL = '#ffd23c';
+function drawArrows(t) {
+  let a = win(6, 10, t);
+  if (a > 0) {
+    [-420, -200, 30, 260].forEach((x, i) => arrow(path(k => [x + Math.sin(k * 9 + t * 3) * 11 * (1 - k * .6), 22 + k * 185]), HOT, 13, sm(6.2 + i * .2, 7.4 + i * .2, t), a, t));
+  }
+  a = win(11, 15.1, t);
+  if (a > 0) for (const s of [-1, 1]) {
+    arrow(path(k => [s * lerp(800, 250, k), 58 + 10 * Math.sin(k * 3)]), COLD, 18, sm(11.1, 12.4, t), a, t);
+    arrow(path(k => [s * (62 - 12 * Math.sin(k * 3)), lerp(95, 330, k)]), HOT, 18, sm(12.2, 13.4, t), a, t);
+  }
+  a = win(16, 20.1, t);
+  if (a > 0) for (const x of [-80, 0, 80]) arrow(path(k => [x * (1 + k * .15), lerp(60, x ? 380 : 440, k)]), HOT, 20, sm(16.6, 18, t), a, t);
+  a = win(21.6, 25.7, t);
+  if (a > 0) for (let i = 0; i < 4; i++) {
+    const th = Math.PI / 3 + i * Math.PI / 2;
+    const l0 = pt(700 * Math.cos(th), 0, 700 * Math.sin(th)), l1 = pt(250 * Math.cos(th), 0, 250 * Math.sin(th));
+    g.save(); g.globalAlpha = a * .85; g.strokeStyle = '#fff'; g.lineWidth = 4; g.setLineDash([12, 12]);
+    g.beginPath(); g.moveTo(l0[0], l0[1]); g.lineTo(l1[0], l1[1]); g.stroke(); g.restore();
+    arrow(path(k => { const r = lerp(700, 245, k), q = th - 1.35 * Math.log(700 / r); return [r * Math.cos(q), 0, r * Math.sin(q)]; }), YEL, 17, sm(21.9, 23.6, t), a, t);
+  }
+  a = win(27, 31.7, t);
+  if (a > 0) {
+    for (const s of [-1, 1]) {
+      arrow(path(k => [s * lerp(820, 300, k), 48]), COLD, 17, sm(27.1, 28.2, t), a, t);
+      arrow(path(k => { const y = lerp(80, 430, k); return [s * (165 + .16 * y), y]; }), HOT, 18, sm(27.7, 28.8, t), a, t);
+      arrow(path(k => [s * lerp(290, 720, k), 575 - 35 * k * k]), VIO, 17, sm(28.4, 29.5, t), a, t);
+    }
+    arrow(path(k => [0, lerp(400, 160, k)]), '#6fb7ff', 15, sm(28.6, 29.6, t), a, t);
+  }
+  a = win(33.2, 37.2, t);
+  if (a > 0) arrow(path(k => { const q = track(k * .97); return [q[0], 0, q[1]]; }), YEL, 13, sm(33.2, 35.6, t), a, t);
+}
+
+/* ===== 文字 ===== */
+function box(x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+function fit(s, size, max, wt = 700) {          // 太寬時自動縮小字級
+  g.font = `${wt} ${size}px ${FONT}`; let w = g.measureText(s).width;
+  if (w > max) { size *= max / w; g.font = `${wt} ${size}px ${FONT}`; w = max; }
+  return w;
+}
+// [開始, 結束, 文字, 畫面x, 畫面y, 顏色, 指向的世界座標]；位置固定，彼此錯開
+const LABELS = [
+  [.9, 3.7, '氣旋常在這裡形成', 1560, 318, HOT, [LX(155), 0, LZ(-14)]],
+  [6.3, 10, '水氣蒸發上升', 420, 400, HOT, [-200, 205, 0]],
+  [6.7, 10, '陽光曬熱海面', 1600, 410, YEL, null],
+  [7, 10, '溫暖海水：26.5°C 以上', 960, 893, '#ff6b4a', null],
+  [11.5, 15.1, '四周空氣流進來', 330, 630, COLD, [-600, 66, 0]],
+  [12.6, 15.1, '暖濕空氣上升', 1370, 420, HOT, [66, 290, 0]],
+  [12.9, 15.1, '低氣壓', 960, 885, '#ff5f6d', [0, 14, 0]],
+  [16.6, 20.1, '水氣凝結成雲', 390, 330, '#cfe2ff', [-140, 400, 0]],
+  [17.2, 20.1, '放出熱量', 1500, 430, '#ff6b2a', [70, 340, 0]],
+  [17.8, 20.1, '空氣升得更快', 1500, 680, HOT, [86, 180, 0]],
+  [22.2, 25.7, '中心低氣壓', 310, 330, '#ff5f6d', [0, 0, 0]],
+  [22.7, 25.7, '順時針旋轉', 1590, 330, YEL, [545, 0, 105]],
+  [23.1, 25.7, '虛線：不偏轉時的方向', 1610, 760, '#ffffff', [700 * Math.cos(-Math.PI / 6), 0, 700 * Math.sin(-Math.PI / 6)]],
+  [27.6, 31.7, '暖濕空氣流入', 300, 690, COLD, [-660, 56, 0]],
+  [28, 31.7, '眼牆：風雨最強', 1590, 490, HOT, [215, 300, 0]],
+  [28.6, 31.7, '高空氣流向外散開', 330, 185, VIO, [-480, 575, 0]],
+  [28.9, 31.7, '風眼：平靜少雲', 960, 185, '#6fb7ff', [0, 455, 0]],
+  [33.5, 37.1, '海洋：提供水氣', 1570, 520, COLD, [LX(153), 0, LZ(-20.3)]],
+  [34.6, 37.1, '陸地：水氣變少', 400, 800, '#e6a24a', [LX(142.5), 0, LZ(-23)]],
+  [35.4, 37.1, '風力漸漸減弱', 340, 370, YEL, 'storm']
+];
+function drawLabels(t) {
+  const on = [];
+  for (const L of LABELS) {
+    const a = win(L[0], L[1], t, .4); if (a <= 0) continue;
+    on.push([L, a]);
+    if (!L[6]) continue;
+    const q = L[6] === 'storm' ? pt(S.x, 0, S.z) : pt(...L[6]);
+    g.globalAlpha = a; g.lineCap = 'round';
+    for (const s of [['#0b2747', 8], ['#fff', 3.5]]) { g.strokeStyle = s[0]; g.lineWidth = s[1]; g.beginPath(); g.moveTo(L[3], L[4]); g.lineTo(q[0], q[1]); g.stroke(); }
+    g.fillStyle = L[5]; g.strokeStyle = '#0b2747'; g.lineWidth = 4; g.beginPath(); g.arc(q[0], q[1], 10, 0, TAU); g.fill(); g.stroke();
+  }
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const [L, a] of on) {
+    const w = fit(L[2], 34, 400) + 48, h = 58, y = L[4] + (1 - a) * 10;
+    g.globalAlpha = a; g.fillStyle = 'rgba(10,32,62,.93)'; box(L[3] - w / 2, y - h / 2, w, h, 18); g.fill();
+    g.strokeStyle = L[5]; g.lineWidth = 4; g.stroke();
+    g.fillStyle = '#fff'; g.fillText(L[2], L[3], y + 2);
+  }
+  g.globalAlpha = 1;
+}
+function mapName(s, lon, lat, size, a, col = '#fff') {
+  if (a <= 0) return;
+  P(LX(lon), 0, LZ(lat)); g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${size}px ${FONT}`;
+  g.lineJoin = 'round'; g.lineWidth = 8; g.strokeStyle = 'rgba(8,44,80,.8)'; g.strokeText(s, PX, PY); g.fillStyle = col; g.fillText(s, PX, PY); g.globalAlpha = 1;
+}
+function swirl(lon, lat, t, a) {                // 地圖上的小氣旋符號（順時針）
+  if (a <= 0) return;
+  P(LX(lon), 0, LZ(lat)); g.save(); g.translate(PX, PY); g.rotate(t * TAU / 4); g.globalAlpha = a; g.lineCap = 'round';
+  for (const s of [['#0b2747', 13], ['#fff', 7]]) {
+    g.strokeStyle = s[0]; g.lineWidth = s[1];
+    for (let k = 0; k < 2; k++) {
+      g.beginPath();
+      for (let i = 0; i <= 14; i++) { const r = 11 + i * 1.9, th = k * Math.PI - i * .15; i ? g.lineTo(r * Math.cos(th), r * Math.sin(th)) : g.moveTo(r * Math.cos(th), r * Math.sin(th)); }
+      g.stroke();
+    }
+    g.beginPath(); g.arc(0, 0, 11, 0, TAU); g.stroke();
+  }
+  g.restore();
+}
+const CAPS = [
+  [.3, 4.4, 0, '', '夏季時，澳洲北方的海面又暖又濕'],
+  [4.8, 10.1, 1, '海水蒸發', '海水超過 26.5°C，大量水氣蒸發到空中'],
+  [10.3, 15.3, 2, '空氣上升', '暖濕空氣上升，海面的氣壓變低'],
+  [15.5, 20.2, 3, '雲層長高', '水氣凝結成雲並放出熱量，雲愈長愈高'],
+  [20.4, 25.8, 4, '開始旋轉', '地球自轉讓氣流偏轉，在南半球順時針旋轉'],
+  [26, 31.8, 5, '發展成熟', '氣旋成熟了：風眼平靜，眼牆風雨最強'],
+  [32, 37.3, 6, '登陸減弱', '登陸後失去溫暖海水的能量，氣旋減弱'],
+  [37.5, 39.9, 0, '', '溫暖的海水，就是熱帶氣旋的能量來源！']
+];
+function drawUI(t) {
+  // 標題
+  const ta = win(.2, 4.2, t, .7);
+  if (ta > 0) {
+    const gr = g.createLinearGradient(0, V.t, 0, 250); gr.addColorStop(0, 'rgba(4,30,62,.85)'); gr.addColorStop(1, 'rgba(4,30,62,0)');
+    g.globalAlpha = ta; g.fillStyle = gr; g.fillRect(V.l, V.t, V.r - V.l, 250 - V.t);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; fit('澳洲的熱帶氣旋是怎麼形成的', 92, 1500, 900);
+    g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = '#0b2747'; const y = 118 - (1 - ta) * 20;
+    g.strokeText('澳洲的熱帶氣旋是怎麼形成的', 960, y); g.fillStyle = '#ffe27a'; g.fillText('澳洲的熱帶氣旋是怎麼形成的', 960, y);
+    g.globalAlpha = 1;
+  }
+  g.textBaseline = 'middle';
+  for (const c of CAPS) {
+    const a = win(c[0], c[1], t, .35); if (a <= 0) continue;
+    g.globalAlpha = a; g.textAlign = 'center';
+    const w = fit(c[4], 48, 1560) + 96;
+    g.fillStyle = 'rgba(8,26,54,.9)'; box(960 - w / 2, 952, w, 88, 44); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 3; g.stroke();
+    g.fillStyle = '#fff'; g.fillText(c[4], 960, 998);
+    if (c[2]) {
+      const tw = fit(c[3], 38, 300);
+      g.fillStyle = 'rgba(8,26,54,.9)'; box(56, 44, tw + 112, 72, 36); g.fill();
+      g.fillStyle = YEL; g.beginPath(); g.arc(92, 80, 28, 0, TAU); g.fill();
+      g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(c[3], 136, 82);
+      g.fillStyle = '#0b2747'; g.textAlign = 'center'; g.font = `900 38px ${FONT}`; g.fillText(c[2], 92, 82);
+      const vx = 56 + tw + 112 + 18, side = C.p < .6;
+      g.fillStyle = side ? '#ff8a3a' : '#2fb4de'; box(vx, 50, 150, 60, 30); g.fill();
+      g.fillStyle = '#0b1f3c'; g.font = `700 32px ${FONT}`; g.fillText(side ? '剖面圖' : '俯視圖', vx + 75, 82);
+    }
+  }
+  // 六步驟進度
+  const pa = win(4.8, 37.3, t, .5);
+  if (pa > 0) {
+    g.globalAlpha = pa; g.fillStyle = 'rgba(8,26,54,.75)'; box(1544, 50, 320, 60, 30); g.fill();
+    for (let i = 0; i < 6; i++) {
+      const c = CAPS[i + 1], x = 1579 + i * 50, now = t >= c[0] - .1 && t < CAPS[i + 2][0] - .1;
+      g.fillStyle = 'rgba(255,255,255,.3)'; g.beginPath(); g.arc(x, 80, now ? 16 : 10, 0, TAU); g.fill();
+      if (t >= c[0] - .1) {
+        g.fillStyle = YEL; g.beginPath(); g.arc(x, 80, now ? 11 : 10, 0, TAU); g.fill();
+      }
+    }
+  }
+  g.globalAlpha = 1;
+}
+
+/* ===== 主迴圈 ===== */
+const T0 = performance.now();
+function frame(now) {
+  const t = (Math.max(0, now - T0) / 1000) % LOOP;
+  g.setTransform(V.s, 0, 0, V.s, V.ox, V.oy);
+  g.globalAlpha = 1;
+  setCam(t); setStorm(t);
+  const front = drawWorld(t);
+  drawLand();
+  drawClouds(t);
+  // 凝結放熱的光暈
+  const heat = win(16.3, 20.6, t, .9) * C.cut;
+  if (heat > 0) { P(0, 320, 0); const r = (470 + 50 * Math.sin(t * 5)) * PF; blob(spHeat, PX, PY, r, r * 1.15, heat * .62); }
+  drawRain(t);
+  drawVapor(t);
+  drawFlow(t);
+  drawWaterCut(t, front);
+  // 地圖名稱與符號（結尾與開頭相接）
+  const ma = Math.max(1 - sm(3.4, 4, t), sm(38.3, 39.2, t));
+  mapName('澳洲', 134, -24.5, 76, ma, '#fff6dc');
+  mapName('珊瑚海', 155, -17.6, 38, ma); mapName('帝汶海', 125.5, -11.3, 38, ma);
+  swirl(155, -14, t, ma); swirl(119, -15.5, t, ma); swirl(139.3, -14.3, t, ma);
+  const mb = win(33.4, 37.1, t);
+  mapName('珊瑚海', 154.5, -23, 42, mb);
+  drawArrows(t);
+  drawLabels(t);
+  drawUI(t);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/a2s_2d/opus56_low/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/a2s_2d/opus56_low/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

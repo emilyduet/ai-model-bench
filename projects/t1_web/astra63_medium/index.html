@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8 個科學小知識</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 30%,#273775,transparent 75%),#10193e;color:#fff;font-family:"Microsoft JhengHei","PingFang TC",sans-serif;min-height:100vh}
+#space{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{width:92%;max-width:1740px;margin:auto;padding:clamp(24px,3vw,58px) 0 36px;position:relative}
+header,.brand,.status,.count{display:flex;align-items:center}
+header{justify-content:space-between;margin:0 0 clamp(24px,2.2vw,42px)}
+.brand{gap:1.4vw}
+#rocket{width:clamp(105px,10vw,175px);transform:rotate(3deg)}
+h1{margin:0;font-size:clamp(40px,3.8vw,74px);letter-spacing:.04em;line-height:1.18;font-weight:1000;text-shadow:0 4px #090e2b}
+h1 b{display:inline-block;transform:rotate(-9deg);font:bold 1.22em/.98 Arial;color:#ffda54;margin-right:.14em}
+.hint{margin:10px 0 0;color:#d6e2ff;font-size:clamp(19px,1.47vw,28px);letter-spacing:.04em;font-weight:600}
+.status{gap:14px;background:#10193ed9;border:2px solid #53649d;border-radius:25px;padding:14px 22px}
+#star{width:clamp(48px,4vw,76px)}
+.count{justify-content:space-between;font-size:clamp(18px,1.3vw,25px);font-weight:bold;gap:34px}
+#score{color:#ffda54;font:900 1.22em Arial}
+#meter{display:flex;gap:5px;margin-top:10px}
+#meter i{height:11px;border-radius:5px;background:#404e7a;flex:1}
+#meter .on{background:#ffda54;box-shadow:0 0 7px #ffd95260}
+#cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,1.55vw,30px)}
+button{font:inherit;color:inherit;cursor:pointer;border:none;padding:0;background:none}
+.card{position:relative;aspect-ratio:1.07;width:100%;perspective:1200px;transition:transform .22s;border-radius:26px;color:#142044;-webkit-tap-highlight-color:transparent}
+.inner,.face{position:absolute;inset:0;border-radius:inherit}
+.inner{transform-style:preserve-3d;transition:transform .54s cubic-bezier(.23,.74,.27,1.1)}
+.turned .inner{transform:rotateY(180deg)}
+.face{overflow:hidden;backface-visibility:hidden;background:linear-gradient(var(--sky),var(--base) 72%);box-shadow:inset 0 0 0 3px #ffffff85,0 6px 0 var(--rim),0 11px 18px #070d2880}
+.art{display:block;width:100%;height:66%}
+.question{position:absolute;inset:64% 2% 4%;display:grid;place-content:center;font-size:clamp(18px,1.52vw,29px);line-height:1.38;font-weight:900;letter-spacing:.01em}
+.num,.flip{position:absolute;top:5%;display:grid;place-items:center;background:#ffffffcb;border-radius:50%;height:12%;aspect-ratio:1;font:900 clamp(17px,1.32vw,25px) Arial}
+.num{left:5%}.flip{right:5%;background:#ffffff85}
+.flip svg{width:68%}
+.seen .front .num{background:#193256;color:white}
+.back{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5% 7%;gap:5%;background:linear-gradient(155deg,#fffcf4,var(--base))}
+.answer{background:#ab3849;color:white;font-size:clamp(20px,1.7vw,32px);padding:.15em .75em;border-radius:2em;font-weight:900}
+.yes{background:#11765d}
+.why{text-align:left;line-height:1.5;font-size:clamp(17px,1.33vw,25px);font-weight:700}
+button:focus-visible{outline:4px solid #ffdf60;outline-offset:6px}
+@media(hover:hover){.card:hover{transform:translateY(-5px)}.card:hover .flip{background:white}}
+.bob{animation:bob 3.6s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-5px)}}
+#prize{margin:30px auto 0;display:flex;align-items:center;justify-content:center;gap:20px;font-size:clamp(26px,2.2vw,42px);color:#ffdc59}
+#prize[hidden]{display:none}
+#medal{width:110px}
+#reset{font-size:22px;font-weight:900;color:#192348;background:#ffdc59;border-radius:30px;padding:12px 26px;box-shadow:0 5px #da902e}
+@media(max-width:1100px){#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.question{font-size:3.1vw}.why{font-size:2.7vw}.num,.answer{font-size:3vw}.status{padding:12px}.brand{gap:6px}#rocket{width:88px}h1{font-size:4.7vw}.hint{font-size:2.2vw}}
+@media(max-width:720px){header{flex-direction:column;gap:18px}h1{font-size:7.6vw}.hint{font-size:3.8vw}#rocket{width:19vw}.status{width:100%;padding:8px 16px;border-radius:18px}.status>div{flex:1}#star{width:42px}#meter{margin-top:5px}#meter i{height:8px}#prize{flex-wrap:wrap;gap:12px}#medal{width:80px}}
+@media(max-width:580px){main{max-width:450px}#cards{grid-template-columns:1fr}.question{font-size:min(6.25vw,30px)}.why{font-size:min(5.45vw,26px)}.num,.answer{font-size:min(5.7vw,27px)}.hint{font-size:min(4.15vw,20px)}h1{font-size:min(7.7vw,38px)}#rocket{width:min(18vw,86px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<svg id="space" aria-hidden="true"></svg>
+<main>
+<header>
+<!-- EmilyDuet:start -->
+<!--
+  8 個科學小知識（6 個是錯的）
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/t1_web/astra63_medium/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/t1_web/astra63_medium/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "8 個科學小知識（6 個是錯的）", "url": "https://emilyduet.github.io/ai-model-bench/projects/t1_web/astra63_medium/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<div class="brand"><svg id="rocket" viewBox="0 0 160 137" aria-hidden="true"></svg>
+<div><h1><b>8</b>個科學小知識</h1><p class="hint">猜猜看，對還是錯？點一下卡片揭曉答案！</p></div></div>
+<div class="status"><svg id="star" viewBox="-40 -40 80 80" aria-hidden="true"></svg><div>
+<div class="count">已翻開<span id="score" aria-live="polite">0 / 8</span></div><div id="meter"></div></div></div>
+</header>
+<section id="cards" aria-label="科學翻翻卡"></section>
+<section id="prize" hidden><svg id="medal" viewBox="-60 -60 120 145" aria-hidden="true"></svg><strong>小小科學家</strong><button id="reset">重新開始</button></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), ink='#192448';
+const path=(d,f='none',s=ink,w=3.5)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
+const oval=(x,y,r,h,f,s='none',w=3.5)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${h}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
+const dot=(x,y,r,f,s,w)=>oval(x,y,r,r,f,s,w);
+const g=(x,y,k,a,inside)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">${inside}</g>`;
+const wrap=s=>`<g stroke-linecap="round" stroke-linejoin="round">${s}</g>`;
+const spark=(x,y,k=1,c='white')=>g(x,y,k,0,path('M0 -12 Q1 -1 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 -1 0 -12',c,'none'));
+const face=(x,y,k=1,m=0)=>g(x,y,k,0,
+oval(-23,6,7,4,'#ff8381')+oval(23,6,7,4,'#ff8381')+
+(m===1?path('M-22 0q6 -10 12 0 M10 0q6 -10 12 0'): [-16,16].map(i=>oval(i,-2,4,6,ink)+dot(i-1,-4,1.5,'white')).join(''))+
+(m===2?oval(0,7,4,5,ink):m===3?path('M-6 8q6 -8 12 0'):path('M-7 4q7 10 14 0')));
+const star=path('M-6 -29Q0 -41 6 -29L14 -15 30 -12Q42 -10 33 0L21 12 23 28Q24 39 13 33L0 26 -15 33Q-25 37 -23 25L-21 11 -33 -1Q-41 -10 -29 -12L-14 -15Z','#ffda4b')+path('M-20 13L-21 26Q-22 34 -13 29L0 22 15 30Q22 34 20 26L19 15Q0 26 -20 13','#ffac36','none')+face(0,1,.58);
+$('star').innerHTML=wrap(g(0,0,.96,-9,star));
+$('medal').innerHTML=wrap(path('M-33 26L-46 79 -20 69 -6 82 0 48 10 82 25 69 46 78 32 23Z','#ff6373')+dot(0,0,54,'#ffb32e',ink)+dot(0,0,44,'#fff2a2','#ffdb50',5)+star);
+$('rocket').innerHTML=wrap(spark(30,43,1,'#ffe06a')+spark(126,102,.9)+spark(144,36,.68,'#8be9ff')+
+g(82,69,1,40,path('M-14 29Q-27 53 0 84Q24 54 14 29Z','#ff7648')+path('M-8 32Q-13 51 0 67Q13 48 8 32','#ffe15a','none')+path('M-19 -2Q-48 12 -39 49L-16 30H16L39 49Q48 12 19 -2','#ff5867')+path('M-17 34Q-40 -24 0 -78Q40 -24 17 34Z','#fffdf2')+path('M0 -78Q14 -58 19 -39Q0 -32 -19 -39Q-13 -60 0 -78','#ff596d')+dot(0,-10,16,'#60d8f5',ink,5)+path('M-8 -11Q-6 -17 0 -18','none','white',4)+path('M-17 33H17L14 41H-14Z','#8798c8')+face(0,17,.5))+path('M16 100l18 -16M48 126l15 -17','none','#96befd',4));
+let seed=144;
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+$('space').innerHTML=Array.from({length:180},(_,i)=>`<svg x="${rand()*100}%" y="${rand()*100}%" width="14" height="14" opacity="${.25+rand()*.65}">${i%9?spark(7,7,.08+rand()*.15,'#bcd6ff'):spark(7,7,.56,'#ffebad')}</svg>`).join('');
+const sun=(x,y,k)=>g(x,y,k,0,Array.from({length:12},(_,i)=>g(0,0,1,i*30,path('M-6 -42L0 -57 6 -42Z','#ffad30',ink,3))).join('')+dot(0,0,38,'#ffda43',ink,4)+path('M-27 -16Q-21 -27 -10 -29','none','#fff6a0',6)+face(0,1,1,1));
+const shine=path('M-41 -21Q-33 -38 -17 -42','none','#ffffffac',6);
+const earth=g(0,0,1,0,dot(0,0,53,'#49c6fa',ink,4)+path('M-50 -13Q-43 -42 -16 -49L-7 -38 -12 -26 -28 -21 -29 -9 -41 -2Z M19 -48Q43 -39 50 -13L37 -11 23 -19 13 -17 6 -29Z M-43 20L-26 16 -10 25 -15 36 -11 49Q-34 44 -43 20 M25 24L49 12Q45 33 22 45L16 36Z','#87dd76',ink,2.6)+shine+face(0,1,1.12,3));
+const moon=(dark=false)=>dot(0,0,55,'#fff4d9',ink,4)+
+path('M-48 21Q5 69 43 -31Q68 12 30 43Q-16 72 -48 21','#dfd4be','none')+
+[[-27,-30,9],[3,-40,5],[-36,15,6],[-13,34,9],[28,23,8],[36,-21,6]].map(([x,y,r])=>dot(x,y,r,'#cfbfa9')+dot(x+2,y+2,r-2,'#e9decb')).join('')+
+(dark?path('M0 -53A53 53 0 0 1 0 53Q31 0 0 -53','#737ba3','none'):'')+face(-3,0,1.1,2);
+const cloud=(x,y,k,c='white')=>g(x,y,k,0,path('M-45 14C-62 11 -57 -15 -36 -13C-35 -40 3 -44 11 -21C27 -29 42 -15 40 -4C62 -6 63 14 44 14Z',c,'none'));
+const sweat=(x,y)=>g(x,y,1,15,path('M0 -12Q-15 8 0 10Q15 8 0 -12','#84efff',ink,2.8));
+const bolt=path('M-3 -44L-34 5H-9L-17 47 34 -12H9L25 -44Z','#ffdf42',ink,4);
+const venus=dot(0,0,59,'#ffb55b',ink,4)+path('M-54 -17Q-29 -11 1 -26Q24 -37 48 -29Q41 -41 32 -46Q4 -49 -12 -39Q-35 -29 -47 -31Z M-54 16Q-28 31 4 18Q38 4 56 8L52 21Q25 20 10 30Q-11 44 -41 39Z M-22 51Q7 39 33 44Q8 64 -22 51','#f28a47','none')+path('M-48 -23Q-22 -21 -4 -33M15 23Q31 14 50 15','none','#ffe69a',5)+shine+face(0,0,1.15);
+const clock=dot(0,0,30,'#fdfcf4',ink,4)+path('M0 -23v3M23 0h-3M0 23v-3M-23 0h3M0 -14V0L12 7','none',ink,4)+dot(0,0,4,'#fa657a',ink,2);
+const twinkles=spark(66,71,.7)+spark(255,50,.8)+spark(286,133,1.1)+spark(44,145,.65)+spark(216,167,.5)+dot(94,32,3,'white')+dot(269,91,2.6,'white')+dot(80,164,3,'white');
+const wall=path('M-30 18V-15H-20V-7H-8V-15H5V-7H17V-15H29V18Z','#f8bb75')+path('M-9 18V6Q0 -7 9 6V18Z','#875569');
+const storm=path('M-61 27C-96 21 -90 -25 -54 -24C-48 -65 12 -66 23 -31C54 -44 75 -20 69 -3C95 0 94 29 65 29Z','#8491cd',ink,4)+path('M-71 -4Q-65 -16 -46 -14Q-36 -49 -9 -42','none','#c9d4fa',7)+face(0,-2,1.05,3);
+const pics=[
+cloud(49,132,.84)+cloud(275,150,.85)+sun(102,79,.97)+g(209,116,1.06,10,earth)+sweat(256,78)+sweat(269,98)+path('M170 51q-7 -8 0 -16M186 51q-7 -8 0 -16','none','#fa7b42',4),
+twinkles+g(155,99,1,-13,oval(0,0,110,33,'none','#985cb1',3)+venus+path('M-110 0A110 33 0 0 0 110 0','none','white',5))+g(222,134,.98,12,clock)+path('M88 62Q110 23 163 25L151 14M163 25L148 36','none',ink,4),
+twinkles+g(112,82,.77,-12,earth)+path('M0 165Q122 102 320 161V210H0Z','#f6eed9',ink)+oval(58,168,23,6,'#c4bfb9')+oval(126,152,11,4,'#c4bfb9')+g(219,109,.92,0,path('M-41 46V-5Q-36 -37 0 -37Q36 -37 41 -5V46Z','#fafbff')+dot(0,-21,45,'white',ink,4)+oval(-4,-19,35,29,'#37527f',ink)+path('M-29 -26Q-22 -38 -10 -38','none','#98deff',5)+path('M-31 7L-80 0V-22L-28 -16Z','#ffb555')+oval(-80,-11,9,15,'#84edfa',ink)+dot(-38,7,11,'white',ink)+path('M13 21h16v11H13Z','#ff7767')),
+sun(92,89,1.24)+g(213,115,.9,8,dot(0,0,54,'#b7a6a0',ink,4)+dot(-23,-30,10,'#8d7c7f')+dot(9,-37,6,'#8d7c7f')+dot(29,24,10,'#8d7c7f')+dot(-18,34,6,'#8d7c7f')+shine+face(0,0,1.1,3))+sweat(250,79)+g(267,137,.74,16,path('M-9 5V-37A9 9 0 0 1 9 -37V5A16 16 0 1 1 -9 5Z','white')+dot(0,18,10,'#ff514d')+path('M0 14V-25','none','#ff514d',8)),
+cloud(40,158,1,'#deeaff')+cloud(285,154,.9,'#deeaff')+g(160,70,.94,0,storm)+g(118,119,.77,-14,bolt)+g(203,119,-.77,166,bolt)+path('M128 191L153 165L160 128L167 165L192 191Z','#8594b1')+path('M143 178H177M160 130V115M140 153l-10 4M180 153l10 4','none',ink,4)+dot(160,120,6,'#ff675d',ink),
+cloud(249,147,1)+sun(217,97,1.1)+g(113,99,1.62,8,bolt)+g(110,94,.73,6,face(0,0,1,1))+path('M67 56L57 45M62 75L44 72M152 144L164 154M145 155L151 168','none','#f57542',4),
+twinkles+path('M45 111L84 119L118 87L160 95L199 60L242 83L233 120L189 110L160 95','none','#fffde5',2.6)+[[45,111],[84,119],[118,87],[199,60],[242,83],[233,120],[189,110]].map(([x,y])=>dot(x,y,5,'white','#8584d5',2)).join('')+spark(98,57,1.4,'#fff9b5')+spark(246,144,1.4,'#fff9b5')+g(159,99,1.48,-9,star)+path('M126 48l-6 -13M147 40l-1 -15M183 43l9 -12','none','#fff7bf',5),
+twinkles+sun(76,99,.65)+path('M116 74h19M122 98h19M116 122h19','none','#fff5aa',5)+g(208,99,1.15,-8,moon(true))+spark(275,66,1.2,'#fff19e')
+];
+const data=[
+['夏天比較熱，因為','地球離太陽比較近',0,'地球是歪著身子繞太陽轉的。夏天，我們所在的半球朝向太陽，陽光照得更直，白天也更長，所以比較熱。','#7ad8fc','#d5f5ff','#75bcdf'],
+['金星的一天，比','金星的一年還要長',1,'這裡的「一天」指金星自轉一圈，約需 243 個地球日。它繞太陽一圈只要約 225 個地球日，一年就先過完了！','#c5a5ff','#eee1ff','#aa91dd'],
+['在月球上，用肉眼','就看得到萬里長城',0,'月球離地球約 38 萬公里。萬里長城雖然很長，卻只有幾公尺寬，從月球上用肉眼根本分辨不出來。','#6db6f6','#daeeff','#76acda'],
+['水星離太陽最近，','所以是最熱的行星',0,'最熱的行星是金星！金星有厚厚的二氧化碳大氣，像棉被一樣留住熱量。水星幾乎沒有大氣，熱量很容易散掉。','#ffb473','#ffead0','#e8a16b'],
+['閃電不會打在','同一個地方兩次',0,'閃電可以反覆打在同一個地方。高塔和摩天大樓比周圍的東西高，更容易被閃電擊中。','#92a9f4','#e0e8ff','#879cd6'],
+['閃電的溫度，比','太陽表面還要熱',1,'閃電能讓沿途的空氣瞬間升到約攝氏 3 萬度。太陽表面約攝氏 5,500 度，所以閃電在那一瞬間更熱！','#ffcf62','#fff1c1','#e6b450'],
+['北極星是夜空中','最亮的星星',0,'從地球看，夜空中最亮的恆星是天狼星。北極星有名，是因為它看起來幾乎固定在北方，可以幫我們認方向。','#9987ec','#e8e1ff','#a498dd'],
+['月球有一面永遠','照不到太陽',0,'月球自轉一圈的時間，和繞地球一圈差不多，所以總是同一面朝著我們。月球背面也會照到陽光，一樣有白天和黑夜。','#62cfce','#d4f8eb','#70c4bc']
+];
+const flip=`<span class="flip"><svg viewBox="0 0 32 32">${wrap(path('M5 15A11 11 0 0 1 25 10L27 13M27 6V13H20M27 17A11 11 0 0 1 7 22L5 19M5 26V19H12','none',ink,2.7))}</svg></span>`;
+const seen=new Set();
+function progress(){
+ $('score').textContent=seen.size+' / 8';
+ $('meter').innerHTML=data.map((_,i)=>'<i class="'+(i<seen.size?'on':'')+'"></i>').join('');
+ $('prize').hidden=seen.size!==8;
+}
+data.forEach(([a,b,ok,why,sky,base,rim],i)=>{
+ const btn=document.createElement('button'),answer=ok?'答對了嗎？':'猜對了嗎？';
+ const verdict=ok?'○ 正確':'× 錯誤';
+ btn.className='card';
+ btn.style.cssText=`--sky:${sky};--base:${base};--rim:${rim}`;
+ btn.innerHTML=`<span class="inner" aria-hidden="true"><span class="face front"><svg class="art" viewBox="0 0 320 198"><g class="bob" style="animation-delay:-${i*.43}s">${wrap(pics[i])}</g></svg><span class="num">0${i+1}</span>${flip}<span class="question">${a}<br>${b}</span></span><span class="face back"><span class="answer ${ok?'yes':''}">${verdict}</span>${flip}<span class="why">${why}</span></span></span>`;
+ const label=()=>btn.setAttribute('aria-label',`第${i+1}張，`+(btn.classList.contains('turned')?verdict+'。'+why+'。翻回正面':a+b+'。翻開看答案'));
+ label();
+ btn.onclick=()=>{
+  btn.classList.toggle('turned');label();
+  if(seen.has(i))return;
+  seen.add(i);btn.classList.add('seen');progress();
+  if(seen.size===8)$('prize').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ };
+ btn.resetCard=()=>{btn.className='card';label()};
+ $('cards').append(btn);
+});
+$('reset').onclick=()=>{
+ seen.clear();progress();
+ document.querySelectorAll('.card').forEach(btn=>btn.resetCard());
+ $('cards').firstChild.focus({preventScroll:true});window.scrollTo(0,0);
+};
+progress();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/t1_web/astra63_medium/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/t1_web/astra63_medium/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

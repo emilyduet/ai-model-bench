@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  巷口早餐
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/w1_web/opus56_low/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/w1_web/opus56_low/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "巷口早餐", "url": "https://emilyduet.github.io/ai-model-bench/projects/w1_web/opus56_low/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>巷口早餐｜台南的蛋餅、鐵板麵、飯糰、紅茶</title>
+<meta name="description" content="台南巷口的早餐店，賣蛋餅、鐵板麵、飯糰、紅茶。每天 6:00～13:00，週一公休。">
+<meta name="theme-color" content="#0f5247">
+<style>
+:root{
+  --jade:#0f5247; --jade-2:#1b6e5f; --mint:#cfe5d8; --tile:#f1f6f0; --line:#c3d6ca;
+  --red:#c92a1b; --yolk:#ffbf2b; --ink:#2c1a12; --soft:#654f43; --paper:#fffdf7;
+  --kai:"DFKai-SB","BiauKai","BiauKaiTC","標楷體","Kaiti TC","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  --sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei","微軟正黑體",sans-serif;
+  --pad:clamp(20px,5vw,96px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:18px/1.75 var(--sans);color:var(--ink);background:var(--tile)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--yolk);outline-offset:3px;box-shadow:0 0 0 3px var(--ink)}
+canvas,svg{display:block;max-width:100%}
+.wrap{max-width:1480px;margin:auto;padding-inline:var(--pad)}
+h2{font:700 clamp(42px,5vw,76px)/1.15 var(--kai);-webkit-text-stroke:.018em currentColor;letter-spacing:.04em}
+.num{font-variant-numeric:tabular-nums}
+
+/* 主視覺：一張早晨的餐桌 */
+.hero{position:relative;overflow:hidden;color:#fff;isolation:isolate;
+  background:radial-gradient(120% 100% at 75% 30%,#23806e 0,#14614f 45%,#0b4239 100%)}
+.sun{position:absolute;inset:0;width:100%;height:100%;max-width:none;z-index:-1}
+nav{display:flex;justify-content:flex-end;gap:clamp(12px,2.4vw,40px);padding-top:10px}
+nav a{display:flex;align-items:center;min-height:44px;text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent}
+nav a:hover{border-color:var(--yolk)}
+.table{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);align-items:center;gap:clamp(16px,3vw,60px);
+  padding-block:12px 56px;max-width:1720px}
+h1{font:700 clamp(130px,13.2vw,248px)/1.02 var(--kai);-webkit-text-stroke:.022em currentColor;color:#fff8e4;
+  text-shadow:0 .035em 0 #08352d,0 .06em .16em #0007;margin:18px 0 22px -.03em}
+h1 span{display:block}
+.status{display:inline-flex;align-items:center;gap:10px;font-weight:700;background:#08352d;border-radius:6px;padding:5px 14px 5px 12px}
+.status i{width:12px;height:12px;border-radius:50%;background:#b9a99c;flex:none}
+.open .status i{background:#7df08c;box-shadow:0 0 0 5px #7df08c38}
+.lead{font-size:clamp(20px,1.6vw,28px);line-height:1.6;max-width:19em}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:8px 30px;border-radius:8px;
+  background:var(--yolk);color:var(--ink);font-weight:800;font-size:21px;text-decoration:none;box-shadow:0 5px 0 #b97a00;transition:transform .12s,box-shadow .12s}
+.cta:hover{background:#ffcd55}
+.cta:active{transform:translateY(4px);box-shadow:0 1px 0 #b97a00}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:28px}
+.stage{position:relative;width:100%;max-width:1000px;margin-inline:auto;aspect-ratio:100/88}
+.dish{position:absolute;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.dish canvas{width:100%;height:auto}
+.dish:hover{transform:translateY(-6px) rotate(-1deg)}
+.dish:active{transform:scale(.96)}
+.dish.pop{animation:pop .4s}
+@keyframes pop{40%{transform:scale(1.07) rotate(2deg)}}
+.d-tea{width:42%;left:4%;top:-2%}
+.d-noodle{width:57%;left:43%;top:-3%}
+.d-fantuan{width:47%;left:53%;bottom:0}
+.d-danbing{width:56%;left:0;bottom:-3%}
+.tag{position:absolute;left:50%;bottom:4%;transform:translateX(-50%) rotate(-2deg);white-space:nowrap;background:var(--paper);color:var(--ink);
+  font-weight:700;font-size:clamp(16px,1.15vw,21px);line-height:1.3;padding:5px 11px;border-radius:3px;box-shadow:0 3px 8px #0006}
+.tag b{color:var(--red)}
+.d-noodle .tag,.d-tea .tag{transform:translateX(-50%) rotate(1.5deg)}
+.d-tea .tag{bottom:12%}
+.cnt{position:absolute;right:12%;top:12%;min-width:42px;height:42px;padding:0 8px;border-radius:21px;background:var(--red);color:#fff;font-weight:800;line-height:42px;text-align:center}
+.cnt:empty{display:none}
+.steam{position:absolute;pointer-events:none;width:26%;height:34%;filter:blur(9px);opacity:.75}
+.steam path{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;opacity:0;animation:rise 5s infinite ease-in-out}
+.steam path:nth-child(2){animation-delay:1.6s}.steam path:nth-child(3){animation-delay:3.1s}
+@keyframes rise{0%{opacity:0;transform:translateY(26px)}40%{opacity:.6}100%{opacity:0;transform:translateY(-26px)}}
+
+/* 菜單：貼在磁磚牆上的紅紙 */
+.menu{padding-block:clamp(64px,8vw,130px);background:
+  linear-gradient(#dfeae2 2px,transparent 2px) 0 0/64px 64px,
+  linear-gradient(90deg,#dfeae2 2px,transparent 2px) 0 0/64px 64px,var(--tile)}
+.menu header{max-width:36em;margin-bottom:clamp(36px,4vw,64px)}
+.menu header p{margin-top:12px;color:var(--soft)}
+.kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(48px,5vw,88px) clamp(36px,5vw,96px)}
+.kind{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:clamp(14px,1.6vw,28px)}
+.strip{writing-mode:vertical-rl;align-self:start;background:var(--red);color:#fff3d2;font:700 clamp(38px,3.4vw,58px)/1 var(--kai);-webkit-text-stroke:.02em currentColor;
+  letter-spacing:.12em;padding:26px 16px 20px;min-height:236px;text-align:center;box-shadow:2px 5px 10px #0003;position:relative;transform:rotate(-1deg)}
+.kind:nth-child(even) .strip{transform:rotate(1.2deg)}
+.strip::before{content:"";position:absolute;top:-10px;left:50%;width:46px;height:22px;margin-left:-23px;background:#f5e7a8cc;transform:rotate(-4deg)}
+.pic{height:clamp(220px,22vw,340px);display:flex;justify-content:center;align-items:center}
+.pic canvas{height:112%;width:auto;max-width:none}
+.kind .say{grid-column:1/-1;margin:14px 0 8px;color:var(--soft)}
+.kind ul{grid-column:1/-1;list-style:none;border-top:3px solid var(--ink)}
+.kind li{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);background:#f1f6f0d9}
+.kind li .n{font-weight:700;font-size:20px;flex:1;line-height:1.35}
+.kind li .p{font-weight:800;font-size:22px;color:var(--red);white-space:nowrap}
+.kind li .p small{font-size:16px;font-weight:500;margin-left:2px}
+.step{display:inline-flex;align-items:center;flex:none}
+.step button{width:44px;height:44px;border-radius:50%;font-size:26px;line-height:1;font-weight:700;display:grid;place-items:center;border:2px solid var(--ink);background:var(--paper)}
+.step .add{background:var(--yolk)}
+.step button:hover:not(:disabled){background:var(--ink);color:#fff}
+.step button:disabled{opacity:.3;cursor:default}
+.step output{width:38px;text-align:center;font-weight:800;font-size:20px}
+.kind .step.zero .sub,.kind .step.zero output{visibility:hidden}
+
+/* 點餐單 */
+.order{overflow:hidden;background:var(--yolk);padding-block:clamp(56px,7vw,120px)}
+.slip{position:relative;max-width:1180px;margin:auto;background:var(--paper);padding:clamp(34px,4vw,60px) clamp(16px,4vw,64px) clamp(28px,3vw,48px);box-shadow:0 14px 34px #7a48004d;
+  border-top:12px solid var(--red)}
+.slip::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;background:linear-gradient(135deg,var(--paper) 50%,transparent 50%) 0 0/20px 12px,linear-gradient(225deg,var(--paper) 50%,transparent 50%) 0 0/20px 12px}
+.sliphead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 32px;padding-bottom:18px;border-bottom:3px double var(--red)}
+.sliphead h2{color:var(--red)}
+.mode{border:0;display:flex;gap:10px}
+.mode label{position:relative;display:flex;align-items:center;gap:9px;min-height:48px;padding:0 18px;border:2px solid var(--line);border-radius:6px;font-weight:700;cursor:pointer}
+.mode label:has(:checked){border-color:var(--red);color:var(--red)}
+.mode input{width:20px;height:20px;accent-color:var(--red)}
+.pencil{position:absolute;width:250px;right:-70px;top:-46px;transform:rotate(14deg);pointer-events:none;filter:drop-shadow(3px 8px 4px #0004)}
+.groups{columns:2;column-gap:clamp(32px,5vw,72px);margin-top:10px}
+.group{break-inside:avoid;padding-top:18px}
+.group h3{color:var(--red);font-size:19px;border-bottom:1px solid var(--red)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto 76px;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #d9c6b6}
+.row .n{font-weight:700;line-height:1.35}
+.row .n small{display:block;font-size:16px;font-weight:400;color:var(--soft)}
+.row .s{text-align:right;color:var(--soft)}
+.row.on{background:#fff0bd}
+.row.on .s{color:var(--ink);font-weight:800}
+.sum{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;margin-top:28px;padding-top:20px;border-top:3px double var(--red)}
+.sum p{font-size:20px;font-weight:700;line-height:1.2}
+.sum strong{font-size:clamp(52px,5vw,76px);line-height:1;color:var(--red);margin:0 6px 0 12px}
+.acts{display:flex;gap:14px}
+.clear{min-height:56px;padding:8px 24px;border:2px solid var(--ink);border-radius:8px;font-weight:700}
+.clear:hover{background:var(--ink);color:#fff}
+.note{margin-top:18px;color:var(--soft)}
+
+/* 營業時間 */
+.hours{background:var(--mint);padding-block:clamp(64px,8vw,130px)}
+.hh{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,9fr);gap:36px clamp(36px,6vw,110px);align-items:center}
+.now{font-size:clamp(24px,2vw,32px);font-weight:800;line-height:1.45;margin-top:18px}
+.now em{font-style:normal;color:#7a4a35}.open .now em{color:#08705a}
+.clock{font-size:clamp(40px,4vw,64px);font-weight:800;line-height:1.3;color:var(--red);white-space:nowrap}
+.week{list-style:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(2px,.8vw,14px)}
+.week li{text-align:center;font-weight:700;padding:12px 0 10px;border-radius:10px;line-height:1.5}
+.week svg{width:100%;height:auto}
+.week small{display:block;font-size:16px;font-weight:500}
+.week .today{background:var(--jade);color:#fff}
+
+/* 怎麼來 */
+.way{padding-block:clamp(64px,8vw,130px);background:var(--paper)}
+.ww{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,5fr);gap:36px clamp(36px,5vw,90px);align-items:center}
+.map{width:100%;height:auto;border-radius:10px}
+.map text{font-family:var(--sans);font-weight:700}
+.way dl{margin:20px 0 22px;font-size:21px}
+.way dl div{display:flex;gap:18px;padding:10px 0;border-bottom:1px solid var(--line)}
+.way dt{color:var(--soft)}.way dd{font-weight:800}
+.way p+p{margin-top:12px}
+
+/* 常見問題 */
+.faq{padding-block:clamp(64px,8vw,130px)}
+.ff{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,9fr);gap:28px clamp(36px,5vw,90px)}
+details{border-bottom:1px solid #a9c2b3}
+details:first-child{border-top:3px solid var(--ink)}
+summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:68px;padding:12px 0;font-weight:700;font-size:21px;line-height:1.45;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";color:var(--red);font-size:24px;flex:none}
+details[open] summary::after{content:"－"}
+details p{padding:0 44px 22px 0;max-width:42em}
+
+footer{background:var(--jade);color:#fff;padding-bottom:110px}
+.awning{height:56px;background:repeating-linear-gradient(90deg,var(--red) 0 48px,#fff8ea 48px 96px);
+  -webkit-mask:linear-gradient(#000 0 0) 0 0/100% 32px no-repeat,radial-gradient(circle at 24px 0,#000 23.5px,transparent 24px) 0 31px/48px 25px repeat-x;
+  mask:linear-gradient(#000 0 0) 0 0/100% 32px no-repeat,radial-gradient(circle at 24px 0,#000 23.5px,transparent 24px) 0 31px/48px 25px repeat-x}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px 40px;padding-top:44px}
+.foot strong{font:700 48px/1.2 var(--kai);-webkit-text-stroke:.02em currentColor;display:block}
+
+.bar{position:fixed;z-index:9;right:24px;bottom:20px;display:flex;align-items:center;gap:20px;min-height:62px;padding:8px 12px 8px 24px;border-radius:12px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;box-shadow:0 8px 26px #0006;
+  transition:transform .3s,visibility .3s;transform:translateY(110px);visibility:hidden}
+.bar.show{transform:none;visibility:visible}
+.bar b{font-size:25px;color:var(--yolk);margin-left:10px}
+.bar span:last-child{background:var(--yolk);color:var(--ink);border-radius:7px;padding:8px 16px}
+
+dialog{margin:auto;border:0;width:min(560px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;background:var(--paper);color:var(--ink);padding:28px clamp(20px,5vw,40px);border-top:12px solid var(--red)}
+dialog::backdrop{background:#08241fd9}
+dialog h2{font-size:42px;color:var(--red)}
+dialog ul{list-style:none;margin:16px 0;border-top:2px solid var(--ink)}
+dialog li{display:flex;justify-content:space-between;gap:12px;font-size:25px;font-weight:800;line-height:1.4;padding:10px 0;border-bottom:1px dashed #cbb5a3}
+dialog .t{font-size:24px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:20px}
+dialog .t b{font-size:46px;color:var(--red);line-height:1.2}
+dialog .cta{width:100%}
+
+@media(max-width:900px){
+  nav{justify-content:space-between;gap:8px;padding-top:4px}
+  .table{grid-template-columns:minmax(0,1fr);gap:18px;padding-block:8px 34px}
+  h1{font-size:min(21vw,150px);margin:10px 0 8px;white-space:nowrap}
+  h1 span{display:inline}
+  .go{margin-top:16px}
+  .stage{max-width:680px}
+  .steam{filter:blur(6px)}
+  .kinds,.hh,.ww,.ff{grid-template-columns:minmax(0,1fr)}
+  .kind .pic{height:min(68vw,380px)}
+  .groups{columns:1}
+  .pencil{display:none}
+}
+@media(max-width:560px){
+  .order .wrap{padding-inline:12px}
+  .row{grid-template-columns:minmax(0,1fr) auto}
+  .row .s{display:none}
+  .acts{width:100%}.acts .cta{flex:1;padding-inline:12px}
+  .clear{padding-inline:20px}
+  .mode{width:100%}.mode label{flex:1;justify-content:center}
+  .strip{min-height:210px;padding-inline:12px}
+  .cnt{min-width:36px;height:36px;line-height:36px}
+  .bar{left:12px;right:12px;bottom:12px;justify-content:space-between;padding-left:18px}
+  details p{padding-right:0}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .steam path{opacity:.35}
+}
+</style>
+</head>
+<body>
+
+<section class="hero" id="top">
+  <svg class="sun" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <pattern id="grille" width="170" height="170" patternUnits="userSpaceOnUse">
+        <rect width="170" height="170" fill="#000"/><rect x="7" y="7" width="156" height="156" fill="#fff"/>
+        <g fill="none" stroke="#000" stroke-width="7"><circle cx="85" cy="85" r="34"/><path d="M85 7V51M85 119V163M7 85H51M119 85H163M7 7Q58 12 61 61M163 7Q112 12 109 61M7 163Q58 158 61 109M163 163Q112 158 109 109"/></g>
+      </pattern>
+      <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+      <mask id="gm"><rect x="0" y="-200" width="1020" height="1360" fill="url(#grille)" filter="url(#soft)"/></mask>
+      <linearGradient id="ray" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#ffe9a0" stop-opacity=".5"/><stop offset="1" stop-color="#ffe9a0" stop-opacity=".06"/></linearGradient>
+    </defs>
+    <g transform="translate(760 -60) skewX(-24)"><rect y="-200" width="1020" height="1360" fill="url(#ray)" mask="url(#gm)"/></g>
+  </svg>
+  <div class="wrap" style="max-width:1720px"><nav aria-label="網站導覽"><a href="#menu">菜單</a><a href="#order">點餐</a><a href="#hours">時間</a><a href="#way">怎麼來</a><a href="#faq">問答</a></nav></div>
+  <div class="wrap table">
+    <div>
+      <p class="status"><i></i><span data-status>每天 6:00～13:00，週一公休</span></p>
+      <h1><span>巷口</span><span>早餐</span></h1>
+      <p class="lead">蛋餅煎到邊邊恰恰，紅茶冰得剛好。台南的早上，先吃飽再說。</p>
+      <div class="go"><a class="cta" href="#order">開始點餐</a><span>或直接點桌上的早餐加一份</span></div>
+    </div>
+    <div class="stage">
+      <button class="dish d-tea" data-add="tea1"><canvas data-food="tea" aria-hidden="true"></canvas><span class="tag">古早味紅茶 <b>20 元</b></span><span class="cnt num" data-cnt="tea1"></span></button>
+      <button class="dish d-noodle" data-add="nd1"><canvas data-food="noodle" aria-hidden="true"></canvas><span class="tag">黑胡椒鐵板麵 <b>55 元</b></span><span class="cnt num" data-cnt="nd1"></span></button>
+      <button class="dish d-fantuan" data-add="ft1"><canvas data-food="fantuan" aria-hidden="true"></canvas><span class="tag">傳統飯糰 <b>40 元</b></span><span class="cnt num" data-cnt="ft1"></span></button>
+      <button class="dish d-danbing" data-add="db1"><canvas data-food="danbing" aria-hidden="true"></canvas><span class="tag">原味蛋餅 <b>30 元</b></span><span class="cnt num" data-cnt="db1"></span></button>
+      <svg class="steam" style="left:58%;top:-6%" viewBox="0 0 100 130" aria-hidden="true"><path d="M25 120Q5 90 27 65T25 15"/><path d="M52 120Q72 90 50 65T54 10"/><path d="M78 120Q60 92 80 66T76 20"/></svg>
+      <svg class="steam" style="left:14%;top:36%" viewBox="0 0 100 130" aria-hidden="true"><path d="M25 120Q45 90 24 65T28 15"/><path d="M52 120Q34 90 54 65T50 10"/><path d="M78 120Q96 92 76 66T80 20"/></svg>
+    </div>
+  </div>
+</section>
+
+<main>
+<section class="menu" id="menu">
+  <div class="wrap">
+    <header><h2>今天吃什麼</h2><p>招牌就這四樣，每一樣都現點現做。看到想吃的按「＋」，下面的點餐單會幫你算好錢。</p></header>
+    <div class="kinds" id="kinds"></div>
+  </div>
+</section>
+
+<section class="order" id="order">
+  <div class="wrap">
+    <div class="slip">
+      <svg class="pencil" viewBox="0 0 250 26" aria-hidden="true"><path d="M0 13L34 3V23Z" fill="#efcf9a"/><path d="M0 13L12 9.5V16.5Z" fill="#8d1a10"/><path d="M34 3H214V23H34Z" fill="#c92a1b"/><path d="M34 3H214V9H34Z" fill="#e8564a"/><path d="M34 17H214V23H34Z" fill="#97190e"/><path d="M214 3H230V23H214Z" fill="#c8c9c4"/><path d="M230 3H243Q250 13 243 23H230Z" fill="#f0a09a"/></svg>
+      <div class="sliphead">
+        <h2>點餐單</h2>
+        <fieldset class="mode" aria-label="用餐方式"><label><input type="radio" name="mode" value="內用" checked>內用</label><label><input type="radio" name="mode" value="外帶">外帶</label></fieldset>
+      </div>
+      <div class="groups" id="groups"></div>
+      <div class="sum">
+        <p aria-live="polite">共 <span class="num" data-count>0</span> 份，總共<strong class="num" data-total>0</strong>元</p>
+        <div class="acts"><button class="clear" id="clear">清空</button><button class="cta" id="show">拿給櫃台看</button></div>
+      </div>
+      <p class="note" id="note" role="status">點好後，把畫面拿給櫃台看就可以了。這張單不會自動送出。</p>
+    </div>
+  </div>
+</section>
+
+<section class="hours" id="hours">
+  <div class="wrap hh">
+    <div>
+      <h2>營業時間</h2>
+      <p class="clock num">6:00～13:00</p>
+      <p class="now"><em data-state>週一公休</em><br><span data-next></span></p>
+    </div>
+    <ul class="week" id="week"></ul>
+  </div>
+</section>
+
+<section class="way" id="way">
+  <div class="wrap ww">
+    <svg class="map" viewBox="0 0 720 520" role="img" aria-label="示意圖：從大馬路轉進巷子，巷口第一間紅白遮雨棚就是巷口早餐">
+      <rect width="720" height="520" fill="#bcd9c8"/>
+      <path d="M0 380H720V480H0Z" fill="#f4ead2"/><path d="M290 0H370V390H290Z" fill="#f4ead2"/>
+      <path d="M0 430H720" stroke="#d6c39c" stroke-width="5" stroke-dasharray="26 20"/>
+      <g stroke="#0f5247" stroke-width="4" stroke-linejoin="round">
+        <path d="M30 210H150V360H30Z" fill="#fff8ea"/><path d="M20 210L90 160L160 210Z" fill="#b9573a"/>
+        <path d="M170 150H270V360H170Z" fill="#f2c9a5"/><path d="M162 132H278V152H162Z" fill="#8fb9a5"/>
+        <path d="M50 30H262V100H50Z" fill="#e4efe5"/>
+        <path d="M400 30H520V120H400Z" fill="#f2c9a5"/><path d="M545 20H690V120H545Z" fill="#fff8ea"/>
+        <path d="M644 200H708V360H644Z" fill="#e4efe5"/>
+      </g>
+      <g fill="#7ba995" stroke="#0f5247" stroke-width="3">
+        <path d="M58 235H82V265H58ZM100 235H124V265H100ZM188 180H212V215H188ZM228 180H252V215H228ZM188 240H212V275H188ZM228 240H252V275H228ZM660 225H692V255H660ZM660 285H692V315H660ZM565 45H595V75H565ZM620 45H650V75H620ZM420 55H450V85H420ZM470 55H500V85H470Z"/>
+      </g>
+      <g stroke="#2c1a12" stroke-width="4" stroke-linejoin="round">
+        <path d="M388 160H626V366H388Z" fill="#fff8ea"/>
+        <path d="M406 262H608V366H406Z" fill="#ffd676"/>
+        <path d="M406 318H608V366H406Z" fill="#cdd6d2"/>
+        <path d="M398 172H616V218H398Z" fill="#c92a1b"/>
+      </g>
+      <text x="507" y="207" text-anchor="middle" font-size="35" letter-spacing="5" fill="#fff3d2">巷口早餐</text>
+      <g id="mapAwning"></g>
+      <g fill="#8a4a1e"><ellipse cx="450" cy="313" rx="22" ry="6"/><path d="M548 284H574L570 317H552Z"/></g>
+      <path d="M432 311Q450 294 468 311Z" fill="#ffbf2b"/>
+      <g fill="#c92a1b" stroke="#2c1a12" stroke-width="3"><path d="M420 352H450L456 378H414ZM484 352H514L520 378H478ZM548 352H578L584 378H542Z"/></g>
+      <path d="M50 430H330V310H372" fill="none" stroke="#c92a1b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 19"/>
+      <path d="M358 294L382 310L358 326Z" fill="#c92a1b"/>
+      <circle cx="50" cy="430" r="13" fill="#c92a1b" stroke="#fff" stroke-width="5"/>
+      <text x="560" y="463" text-anchor="middle" font-size="31" fill="#654f43">大馬路</text>
+      <text x="330" y="70" text-anchor="middle" font-size="31" fill="#654f43">巷</text><text x="330" y="108" text-anchor="middle" font-size="31" fill="#654f43">子</text>
+    </svg>
+    <div>
+      <h2>怎麼來</h2>
+      <dl><div><dt>地址</dt><dd>範例地址</dd></div><div><dt>電話</dt><dd>範例電話</dd></div></dl>
+      <p>沿著大馬路走，看到巷子就轉進來。巷口第一間，紅白條紋的遮雨棚就是我們。</p>
+      <p>騎車來的話，請靠邊停，留一條路給巷子裡的鄰居。</p>
+      <p>地圖是示意圖，沒有照實際比例畫。</p>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="wrap ff">
+    <h2>常見問題</h2>
+    <div>
+      <details open><summary>在這裡點餐，店裡就收到了嗎？</summary><p>還沒有。點餐單是幫你先選好、算好錢，到店裡按「拿給櫃台看」，把畫面給我們看就可以。</p></details>
+      <details><summary>可以先打電話訂，再過去拿嗎？</summary><p>可以，營業時間內打「範例電話」，告訴我們品項、數量和幾點來拿。</p></details>
+      <details><summary>不吃辣，或不加醬可以嗎？</summary><p>可以。蛋餅的醬可以另外放，鐵板麵怕黑胡椒會辣就選蘑菇醬，點餐時說一聲就好。</p></details>
+      <details><summary>紅茶可以調甜度嗎？</summary><p>古早味紅茶是整桶先煮好、先加糖的，甜度固定。怕甜可以請我們多加一點冰塊。</p></details>
+      <details><summary>有吃素的選擇嗎？</summary><p>飯糰可以不放肉鬆，蛋餅可以選原味、起司或玉米。不過煎台是共用的，吃全素的客人請先問過我們。</p></details>
+      <details><summary>星期一有開嗎？</summary><p>星期一公休。其他日子都是早上 6:00 開到下午 13:00。</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="awning"></div>
+  <div class="wrap foot"><div><strong>巷口早餐</strong>台南｜範例地址｜範例電話</div><p>每天 6:00～13:00，週一公休</p></div>
+</footer>
+
+<a class="bar" id="bar" href="#order"><span><span class="num" data-count>0</span> 份<b class="num"><span data-total>0</span> 元</b></span><span>看點餐單</span></a>
+
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">我要點餐</h2><p id="dmode"></p><ul id="dlist"></ul><p class="t"><span>共 <span data-count>0</span> 份</span><span><b class="num" data-total>0</b> 元</span></p><button class="cta" id="close">回去修改</button></dialog>
+
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)}, $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+
+/* ---------- 菜單資料（改價格請改這裡，主視覺的四個價牌也會跟著改） ---------- */
+var MENU=[
+ {k:'蛋餅',food:'danbing',say:'餅皮煎到金黃起泡，蛋香捲在裡面，淋一點醬油膏。',items:[['db1','原味蛋餅',30],['db2','起司蛋餅',40],['db3','玉米蛋餅',40]]},
+ {k:'鐵板麵',food:'noodle',say:'麵在鐵板上吱吱叫，每份都有一顆半熟荷包蛋，戳破拌著吃。',items:[['nd1','黑胡椒鐵板麵',55],['nd2','蘑菇鐵板麵',55],['nd3','雙蛋鐵板麵',65]]},
+ {k:'飯糰',food:'fantuan',say:'熱糯米包住酥油條、肉鬆和菜脯，一咬就喀滋一聲。',items:[['ft1','傳統飯糰',40],['ft2','加蛋飯糰',50],['ft3','紫米飯糰',50]]},
+ {k:'紅茶',food:'tea',say:'煮出焦糖色的古早味，加滿冰塊，配什麼都對。',items:[['tea1','古早味紅茶',20],['tea2','大杯紅茶',25],['tea3','鮮奶茶',35]]}
+];
+var item={},qty={};
+MENU.forEach(function(g){g.items.forEach(function(i){item[i[0]]={n:i[1],p:i[2]};qty[i[0]]=0})});
+
+function step(id){var n=item[id].n;
+ return '<span class="step zero" data-step="'+id+'"><button class="sub" data-sub="'+id+'" aria-label="'+n+'減一份" disabled>−</button><output class="num" aria-label="'+n+'數量">0</output><button class="add" data-add="'+id+'" aria-label="'+n+'加一份">＋</button></span>'}
+$('#kinds').innerHTML=MENU.map(function(g){
+ return '<article class="kind"><h3 class="strip">'+g.k+'</h3><div class="pic"><canvas data-food="'+g.food+'" role="img" aria-label="'+g.k+'插圖"></canvas></div><p class="say">'+g.say+'</p><ul>'+
+ g.items.map(function(i){return '<li><span class="n">'+i[1]+'</span><span class="p num">'+i[2]+'<small>元</small></span>'+step(i[0])+'</li>'}).join('')+'</ul></article>'}).join('');
+$('#groups').innerHTML=MENU.map(function(g){
+ return '<div class="group"><h3>'+g.k+'</h3>'+g.items.map(function(i){return '<div class="row" data-row="'+i[0]+'"><span class="n">'+i[1]+'<small>'+i[2]+' 元</small></span>'+step(i[0])+'<span class="s num">0 元</span></div>'}).join('')+'</div>'}).join('');
+$$('.dish').forEach(function(b){b.querySelector('.tag b').textContent=item[b.dataset.add].p+' 元'});
+
+var orderSeen=false;
+function sums(){var c=0,t=0;for(var id in qty){c+=qty[id];t+=qty[id]*item[id].p}return{c:c,t:t}}
+function render(){
+ var s=sums();
+ $$('[data-step]').forEach(function(e){var q=qty[e.dataset.step];e.classList.toggle('zero',q===0);
+  e.querySelector('output').textContent=q;e.querySelector('.sub').disabled=q===0;e.querySelector('.add').disabled=q>=99});
+ $$('[data-row]').forEach(function(e){var id=e.dataset.row;e.classList.toggle('on',qty[id]>0);e.querySelector('.s').textContent=qty[id]*item[id].p+' 元'});
+ $$('[data-cnt]').forEach(function(e){var q=qty[e.dataset.cnt];e.textContent=q?'×'+q:''});
+ $$('[data-count]').forEach(function(e){e.textContent=s.c});
+ $$('[data-total]').forEach(function(e){e.textContent=s.t});
+ bar(s.c);
+}
+function bar(c){$('#bar').classList.toggle('show',c>0&&!orderSeen)}
+function change(id,d){qty[id]=Math.max(0,Math.min(99,qty[id]+d));note();render()}
+function note(m){$('#note').textContent=m||'點好後，把畫面拿給櫃台看就可以了。這張單不會自動送出。'}
+
+document.addEventListener('click',function(e){
+ var b=e.target.closest('[data-add],[data-sub]');if(!b)return;
+ if(b.dataset.add){change(b.dataset.add,1);
+  if(b.classList.contains('dish')){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
+ else change(b.dataset.sub,-1);
+});
+$('#clear').addEventListener('click',function(){for(var id in qty)qty[id]=0;render();note('已經清空，重新選就可以了。')});
+$('#show').addEventListener('click',function(){
+ if(!sums().c){note('還沒選餐點，先按「＋」加一份吧。');return}
+ $('#dmode').textContent=$('input[name=mode]:checked').value;
+ $('#dlist').innerHTML=Object.keys(qty).filter(function(i){return qty[i]}).map(function(i){return '<li><span>'+item[i].n+'</span><span class="num">×'+qty[i]+'</span></li>'}).join('');
+ $('#dlg').showModal();
+});
+$('#close').addEventListener('click',function(){$('#dlg').close()});
+if('IntersectionObserver' in window)new IntersectionObserver(function(en){orderSeen=en[en.length-1].isIntersecting;bar(sums().c)},{rootMargin:'-15% 0px -15% 0px'}).observe($('#order'));
+
+/* ---------- 營業時間（一律用台灣時間） ---------- */
+var D=['日','一','二','三','四','五','六'];
+$('#week').innerHTML=[1,2,3,4,5,6,0].map(function(d){
+ return '<li data-day="'+d+'">週'+D[d]+'<svg viewBox="0 0 100 100" aria-hidden="true">'+(d===1?
+ '<ellipse cx="50" cy="52" rx="40" ry="38" fill="none" stroke="#7fa893" stroke-width="4" stroke-dasharray="9 8"/>':
+ '<path d="M50 12C70 8 90 22 88 42C96 60 84 84 64 84C48 96 22 90 17 70C4 56 12 30 28 26C32 16 40 12 50 12Z" fill="#fffdf6" stroke="#d99b4a" stroke-width="4"/><circle cx="51" cy="51" r="21" fill="#f29a0c"/><circle cx="50" cy="49" r="19" fill="#ffbf2b"/><ellipse cx="43" cy="41" rx="6" ry="4" fill="#fff" opacity=".85" transform="rotate(-35 43 41)"/>')+
+ '</svg><small>'+(d===1?'公休':'有開')+'</small></li>'}).join('');
+function tick(){
+ var n=new Date(Date.now()+288e5),d=n.getUTCDay(),m=n.getUTCHours()*60+n.getUTCMinutes();
+ var open=d!==1&&m>=360&&m<780,next;
+ if(open){var left=780-m;next=left<=60?'再 '+left+' 分鐘就休息了':'今天開到 13:00'}
+ else if(d!==1&&m<360)next='今天 6:00 開門';
+ else{var k=(d+1)%7;next=k===1?'明天週一公休，週二 6:00 開門':'明天 6:00 開門'}
+ document.body.classList.toggle('open',open);
+ var s=open?'營業中':'休息中';
+ $('[data-status]').textContent=s+'，'+next;
+ $('[data-state]').textContent='現在'+s;
+ $('[data-next]').textContent=next;
+ $$('[data-day]').forEach(function(e){var t=+e.dataset.day===d;e.classList.toggle('today',t);if(t)e.setAttribute('aria-current','date');else e.removeAttribute('aria-current')});
+}
+tick();setInterval(tick,15000);
+document.addEventListener('visibilitychange',tick);
+
+/* 地圖上的遮雨棚 */
+(function(){var h='',w=25;for(var i=0;i<10;i++){var x=382+i*w;h+='<path d="M'+x+' 226H'+(x+w)+'V256A12.5 12.5 0 0 1 '+x+' 256Z" fill="'+(i%2?'#fff8ea':'#c92a1b')+'" stroke="#2c1a12" stroke-width="3"/>'}$('#mapAwning').innerHTML=h})();
+
+/* ---------- 食物插圖：全部用 Canvas 一筆一筆畫，座標以 400×400 為準 ---------- */
+var TAU=Math.PI*2;
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function pick(r,a){return a[Math.floor(r()*a.length)]}
+function el(c,x,y,rx,ry,rot,f){c.beginPath();c.ellipse(x,y,rx,ry,rot||0,0,TAU);if(f){c.fillStyle=f;c.fill()}}
+function rad(c,x,y,r0,r1,st){var g=c.createRadialGradient(x,y,r0,x,y,r1);st.forEach(function(s){g.addColorStop(s[0],s[1])});return g}
+function lin(c,x0,y0,x1,y1,st){var g=c.createLinearGradient(x0,y0,x1,y1);st.forEach(function(s){g.addColorStop(s[0],s[1])});return g}
+function blob(c,x,y,r,j,n,rn){var p=[],i;for(i=0;i<n;i++){var a=i/n*TAU,q=r*(1-j+rn()*j*2);p.push([x+Math.cos(a)*q,y+Math.sin(a)*q])}
+ c.beginPath();for(i=0;i<n;i++){var u=p[i],v=p[(i+1)%n],mx=(u[0]+v[0])/2,my=(u[1]+v[1])/2;if(!i){var z=p[n-1];c.moveTo((z[0]+u[0])/2,(z[1]+u[1])/2)}c.quadraticCurveTo(u[0],u[1],mx,my)}c.closePath()}
+function shadow(c,col,b,x,y){c.shadowColor=col;c.shadowBlur=b;c.shadowOffsetX=x;c.shadowOffsetY=y}
+function noShadow(c){c.shadowColor='transparent';c.shadowBlur=c.shadowOffsetX=c.shadowOffsetY=0}
+function scallion(c,x,y,r,s){c.save();c.translate(x,y);c.rotate(r()*TAU);c.lineWidth=2.6*s;c.strokeStyle=pick(r,['#3f8f2e','#62b03c','#8cc751']);c.beginPath();c.ellipse(0,0,5*s,3.4*s,0,0,TAU);c.stroke();c.restore()}
+
+function plate(c,line){
+ c.save();c.translate(200,208);c.scale(1,.84);
+ shadow(c,'rgba(0,20,15,.5)',34,-14,26);el(c,0,0,184,184,0,'#e6dfcf');noShadow(c);
+ el(c,0,-3,184,184,0,lin(c,-150,-150,150,150,[[0,'#fffefa'],[1,'#ece4d2']]));
+ c.strokeStyle=line;c.lineWidth=5;el(c,0,-3,172,172);c.stroke();c.lineWidth=1.8;el(c,0,-3,163,163);c.stroke();
+ el(c,0,0,142,142,0,lin(c,-110,-110,110,110,[[0,'#ddd4c1'],[.45,'#f8f3e7'],[1,'#fffef9']]));
+ c.restore();
+}
+function egg(c,x,y,r,rn){
+ c.save();shadow(c,'rgba(40,12,0,.55)',12,-2,7);
+ blob(c,x,y,r,.09,13,rn);c.fillStyle='#fffaf0';c.fill();noShadow(c);
+ c.lineWidth=5;c.strokeStyle='#c98336';c.stroke();c.clip();
+ c.fillStyle=rad(c,x,y,r*.3,r*1.1,[[0,'#ffffff'],[.65,'#fff9ea'],[.88,'#f8dfaa'],[1,'#c98336']]);c.fillRect(x-r*1.3,y-r*1.3,r*2.6,r*2.6);
+ for(var i=0;i<34;i++){var a=rn()*TAU,q=r*(.72+rn()*.3);el(c,x+Math.cos(a)*q,y+Math.sin(a)*q,1.5+rn()*3,1.2+rn()*2,a,'rgba(190,120,45,.35)')}
+ c.restore();
+ var yx=x+r*.06,yy=y-r*.04,yr=r*.42;
+ el(c,yx,yy+yr*.13,yr*1.06,yr*1.04,0,'rgba(196,120,20,.4)');
+ el(c,yx,yy,yr,yr*.97,0,rad(c,yx-yr*.25,yy-yr*.3,yr*.08,yr*1.35,[[0,'#ffe373'],[.45,'#ffbd1f'],[.82,'#f79a08'],[1,'#de7600']]));
+ el(c,yx-yr*.36,yy-yr*.42,yr*.27,yr*.14,-.6,'rgba(255,255,255,.9)');
+ el(c,yx+yr*.42,yy+yr*.5,yr*.2,yr*.07,-.7,'rgba(255,240,170,.6)');
+}
+
+var FOOD={
+danbing:function(c){
+ var r=rng(12),i,j,W=31,RX=13,RY=55,P=56;
+ plate(c,'#c92a1b');
+ c.save();c.translate(200,203);c.rotate(-.13);
+ el(c,-4,32,146,40,0,'rgba(90,50,15,.28)');
+ for(i=0;i<5;i++){
+  c.save();c.translate(-138+i*P,(i%2?3:-2));c.rotate((r()-.5)*.09);
+  // 餅皮
+  c.beginPath();c.moveTo(0,-RY);c.lineTo(W,-RY);c.ellipse(W,0,RX,RY,0,-Math.PI/2,Math.PI/2);c.lineTo(0,RY);c.ellipse(0,0,RX,RY,0,Math.PI/2,Math.PI*1.5);c.closePath();
+  shadow(c,'rgba(70,35,5,.45)',9,-3,7);
+  c.fillStyle=lin(c,0,-RY,0,RY,[[0,'#e9b255'],[.2,'#fbdf98'],[.48,'#f3c165'],[.78,'#d18a34'],[1,'#98531b']]);c.fill();noShadow(c);
+  c.save();c.clip();
+  for(j=0;j<30;j++)el(c,-12+r()*(W+16),-RY+r()*RY*2,2+r()*7,1.5+r()*4,r()*3,'rgba(150,74,18,'+(.1+r()*.22)+')');
+  for(j=0;j<8;j++){var bx=-8+r()*W,by=-42+r()*80;el(c,bx,by,3.6,2.8,0,'rgba(120,55,10,.4)');el(c,bx-.8,by-1,2.4,1.7,0,'rgba(255,232,165,.8)')}
+  // 醬油膏
+  c.lineCap='round';c.lineJoin='round';
+  function sauce(){c.beginPath();c.moveTo(-10,-30);c.bezierCurveTo(12,-44,W,-30,W-9,-14);c.bezierCurveTo(8,-4,-4,2,6,12);c.lineTo(9,25+(i*7)%13)}
+  sauce();c.strokeStyle='#3b1405';c.lineWidth=9;c.stroke();sauce();c.strokeStyle='#74300e';c.lineWidth=5;c.stroke();
+  c.translate(-1.5,-2);sauce();c.strokeStyle='rgba(255,220,170,.65)';c.lineWidth=1.3;c.stroke();
+  c.restore();
+  // 切面
+  el(c,W,0,RX,RY,0,'#c98a3a');el(c,W+.6,0,RX-2,RY-4,0,'#fff0c4');
+  c.save();el(c,W+.6,0,RX-2,RY-4);c.clip();
+  [[.82,'#ffc83d'],[.62,'#fff3cf'],[.5,'#ffbd2a'],[.3,'#fff0c4'],[.18,'#f7a91b']].forEach(function(s){el(c,W+.6,2,(RX-2)*s[0],(RY-4)*s[0],0,s[1])});
+  for(j=0;j<12;j++)el(c,W-8+r()*17,-42+r()*84,1.7,2.4,r()*3,pick(r,['#3f8f2e','#62b03c','#3f8f2e','#fff7d8']));
+  c.restore();
+  c.restore();
+ }
+ for(i=0;i<20;i++)scallion(c,-140+r()*265,-40+r()*62,r,.85);
+ for(i=0;i<34;i++)el(c,-140+r()*270,-46+r()*74,2.7,1.5,r()*3,'#fff2cf');
+ c.restore();
+},
+noodle:function(c){
+ var r=rng(77),i;
+ c.save();c.translate(200,206);c.scale(1,.84);
+ // 木底座與鐵盤
+ shadow(c,'rgba(0,20,15,.55)',34,-14,28);el(c,0,8,186,186,0,'#6b3513');noShadow(c);
+ el(c,0,0,186,186,0,lin(c,-150,-150,150,150,[[0,'#cf8b4a'],[1,'#92501f']]));
+ c.save();el(c,0,0,186,186);c.clip();
+ for(i=0;i<34;i++){c.beginPath();var yy=-186+i*11;c.moveTo(-190,yy);c.bezierCurveTo(-60,yy+r()*12-6,60,yy+r()*12-6,190,yy);c.strokeStyle='rgba(80,35,8,'+(.1+r()*.2)+')';c.lineWidth=1+r()*2;c.stroke()}
+ c.restore();
+ el(c,0,2,164,164,0,'#120f0e');el(c,0,-2,161,161,0,lin(c,-120,-120,120,120,[[0,'#6a6562'],[.25,'#2d2927'],[1,'#1b1817']]));
+ el(c,0,3,148,148,0,'#171312');
+ el(c,0,4,138,138,0,'#50220a');
+ // 麵條
+ c.lineCap='round';
+ var tones=['#c77725','#d98d33','#e5a047','#b8681d','#edb25a'];
+ for(i=0;i<190;i++){
+  var a=r()*TAU,q=Math.sqrt(r())*(i>130?66:86),x=Math.cos(a)*q,y=Math.sin(a)*q,R=22+r()*36,s=r()*TAU,w=1.3+r()*1.9;
+  function n(dx,dy){c.beginPath();c.ellipse(x+dx,y+dy,R,R*.72,a,s,s+w)}
+  n(0,1.5);c.strokeStyle='rgba(65,24,4,.85)';c.lineWidth=9.5;c.stroke();
+  n(0,0);c.strokeStyle=pick(r,tones);c.lineWidth=6.8;c.stroke();
+  n(-1,-1.6);c.strokeStyle='rgba(255,232,165,.6)';c.lineWidth=1.6;c.stroke();
+ }
+ // 洋蔥、紅蘿蔔、黑胡椒
+ for(i=0;i<15;i++){a=r()*TAU;q=72+r()*42;c.save();c.translate(Math.cos(a)*q,Math.sin(a)*q);c.rotate(r()*TAU);c.fillStyle='rgba(50,18,2,.5)';c.fillRect(-12,-1,25,8);c.fillStyle=i%3?'#f07a22':'#f4e2b4';c.fillRect(-12,-3.5,25,7);c.fillStyle='rgba(255,255,255,.4)';c.fillRect(-10,-2.5,20,1.6);c.restore()}
+ egg(c,8,-10,70,r);
+ for(i=0;i<130;i++){a=r()*TAU;q=Math.sqrt(r())*122;el(c,Math.cos(a)*q,Math.sin(a)*q,.8+r()*1.5,.8+r(),0,'rgba(25,12,6,.85)')}
+ for(i=0;i<30;i++){a=r()*TAU;q=62+r()*56;scallion(c,Math.cos(a)*q,Math.sin(a)*q,r,1.05)}
+ c.restore();
+},
+fantuan:function(c){
+ var r=rng(5),i;
+ plate(c,'#1b6e5f');
+ function rice(x,y,rx,ry,n,rot){
+  c.save();c.translate(x,y);c.rotate(rot);
+  shadow(c,'rgba(70,45,15,.45)',14,-5,10);el(c,0,0,rx,ry,0,'#e6d8ba');noShadow(c);
+  for(var k=0;k<n;k++){var a=r()*TAU,q=Math.sqrt(r())*.97,gx=Math.cos(a)*rx*q,gy=Math.sin(a)*ry*q,t=r()*TAU,sh=(gy/ry+1)/2;
+   el(c,gx+.8,gy+1.6,6.4,3.4,t,'rgba(160,125,75,.42)');
+   el(c,gx,gy,6.2,3.2,t,sh>.72?pick(r,['#f1e5cb','#e9dabb','#f7eed9']):pick(r,['#fffdf6','#fbf5e6','#fffefb']));
+   el(c,gx-1,gy-1,2.6,.8,t,'rgba(255,255,255,.95)')}
+  c.restore();
+ }
+ rice(140,164,80,60,520,-.35);
+ rice(224,222,104,77,620,-.12);
+ c.save();c.translate(240,218);c.rotate(-.12);
+ // 切面
+ el(c,0,0,91,71,0,'#fffaf0');
+ for(i=0;i<240;i++){var a=r()*TAU,q=.7+r()*.29;el(c,Math.cos(a)*90*q,Math.sin(a)*70*q+1,5.6,3,r()*TAU,'rgba(170,135,85,.3)');el(c,Math.cos(a)*90*q,Math.sin(a)*70*q,5.4,2.8,r()*TAU,pick(r,['#fffefa','#fff8ea','#f8efdc']))}
+ // 肉鬆
+ blob(c,0,0,60,.05,14,r);c.save();c.scale(1.08,.8);blob(c,0,0,60,.06,14,r);c.restore();
+ c.save();c.scale(1.12,.82);el(c,0,0,59,59,0,'#8f4d1d');
+ c.lineCap='round';
+ for(i=0;i<420;i++){a=r()*TAU;q=Math.sqrt(r())*60;var x=Math.cos(a)*q,y=Math.sin(a)*q;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+r()*12-6,y+r()*12-6,x+r()*16-8,y+r()*16-8);c.strokeStyle=pick(r,['#c98241','#a9642a','#e0a561','#7d3f15','#d4924e']);c.lineWidth=1.3+r()*1.4;c.stroke()}
+ c.restore();
+ // 油條
+ [[-17,-8,29],[17,-4,27]].forEach(function(p){
+  blob(c,p[0],p[1],p[2],.07,11,r);c.fillStyle='#a55a16';c.fill();
+  blob(c,p[0],p[1],p[2]-4,.07,11,r);c.fillStyle=rad(c,p[0]-6,p[1]-8,2,p[2],[[0,'#ffe9ad'],[.6,'#f7cb70'],[1,'#d9922f']]);c.fill();
+  for(i=0;i<17;i++){var b=r()*TAU,z=Math.sqrt(r())*(p[2]-9),X=p[0]+Math.cos(b)*z,Y=p[1]+Math.sin(b)*z,s=1.5+r()*3.6;el(c,X,Y,s*1.2,s,r()*3,'rgba(160,88,20,.6)');el(c,X+.6,Y+1.2,s*.8,s*.55,0,'rgba(255,235,180,.7)')}
+ });
+ // 菜脯、蔥花
+ for(i=0;i<20;i++){c.save();c.translate(-44+r()*88,20+r()*19);c.rotate(r()*3);c.fillStyle=pick(r,['#e2a01c','#c67a12','#f0bb3c']);c.fillRect(-5,-3,10,6);c.fillStyle='rgba(255,245,190,.6)';c.fillRect(-4,-2.4,7,1.5);c.restore()}
+ for(i=0;i<9;i++)scallion(c,-46+r()*92,14+r()*22,r,.8);
+ c.restore();
+ for(i=0;i<9;i++)el(c,95+r()*70,262+r()*28,5.6,3,r()*3,'#fffdf5');
+},
+tea:function(c){
+ var r=rng(31),i,T=98,B=340,tw=86,bw=62,L=132;
+ // 影子裡透出的茶色
+ c.save();c.translate(168,340);c.rotate(-.12);c.scale(1,.34);el(c,-10,0,125,125,0,rad(c,0,0,30,125,[[0,'rgba(0,20,15,.6)'],[.6,'rgba(0,20,15,.35)'],[1,'rgba(0,20,15,0)']]));el(c,-34,0,60,60,0,rad(c,-34,0,0,60,[[0,'rgba(255,130,40,.6)'],[1,'rgba(255,130,40,0)']]));c.restore();
+ function wx(y){return tw+(bw-tw)*(y-T)/(B-T)}
+ function cup(y0){var w=wx(y0);c.beginPath();c.moveTo(200-w,y0);c.lineTo(200-bw,B);c.ellipse(200,B,bw,20,0,Math.PI,0,true);c.lineTo(200+w,y0);c.closePath()}
+ el(c,200,T,tw,31,0,'rgba(255,255,255,.2)');
+ cup(T);c.fillStyle='rgba(255,255,255,.2)';c.fill();
+ cup(L);c.fillStyle=lin(c,0,L,0,B+20,[[0,'#8e2a0a'],[.45,'#a8370d'],[.8,'#cf5a17'],[1,'#ee8f35']]);c.fill();
+ c.save();cup(L);c.clip();
+ c.fillStyle=lin(c,110,0,290,0,[[0,'rgba(255,175,85,.6)'],[.2,'rgba(120,25,5,.15)'],[.6,'rgba(80,12,0,.35)'],[.88,'rgba(170,55,10,.1)'],[1,'rgba(255,185,95,.65)']]);c.fillRect(100,L,200,240);
+ [[158,176,24,.3],[214,190,27,-.25],[250,160,21,.5],[180,232,23,-.4],[236,242,20,.2]].forEach(function(p){cube(p[0],p[1],p[2],p[3],.75)});
+ c.restore();
+ var lw=wx(L);
+ el(c,200,L,lw,27,0,rad(c,190,L-4,5,86,[[0,'#c04a14'],[.7,'#8e2a0a'],[1,'#d9702a']]));
+ // 吸管
+ function straw(){c.save();c.beginPath();c.moveTo(214,L+6);c.lineTo(228,L+6);c.lineTo(264,16);c.lineTo(250,12);c.closePath();c.fillStyle='#fffaf0';c.fill();c.clip();c.lineWidth=8;c.strokeStyle='#c92a1b';for(i=0;i<10;i++){c.beginPath();c.moveTo(200,L+20-i*18);c.lineTo(280,L-6-i*18);c.stroke()}c.fillStyle=lin(c,226,60,246,66,[[0,'rgba(255,255,255,.3)'],[.5,'rgba(255,255,255,0)'],[1,'rgba(60,0,0,.35)']]);c.fillRect(200,0,80,160);c.restore()}
+ function cube(x,y,s,t,o){c.save();c.translate(x,y);c.rotate(t);c.globalAlpha=o;c.beginPath();c.moveTo(-s+6,-s*.8);c.lineTo(s-6,-s*.8);c.quadraticCurveTo(s,-s*.8,s,-s*.8+6);c.lineTo(s,s*.8-6);c.quadraticCurveTo(s,s*.8,s-6,s*.8);c.lineTo(-s+6,s*.8);c.quadraticCurveTo(-s,s*.8,-s,s*.8-6);c.lineTo(-s,-s*.8+6);c.quadraticCurveTo(-s,-s*.8,-s+6,-s*.8);c.closePath();
+  c.fillStyle=lin(c,-s,-s,s,s,[[0,'rgba(255,240,215,.75)'],[.5,'rgba(235,150,85,.3)'],[1,'rgba(255,215,165,.5)']]);c.fill();c.lineWidth=1.8;c.strokeStyle='rgba(255,240,220,.75)';c.stroke();
+  c.beginPath();c.moveTo(-s*.6,-s*.45);c.lineTo(s*.2,-s*.5);c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=3;c.lineCap='round';c.stroke();c.restore()}
+ straw();
+ cube(163,L-3,22,.25,.95);cube(196,L+8,19,-.3,.95);cube(250,L-1,18,.6,.95);
+ for(i=0;i<16;i++){var a=r()*TAU;c.beginPath();c.arc(200+Math.cos(a)*lw*.9,L+Math.sin(a)*24,1.5+r()*2.6,0,TAU);c.strokeStyle='rgba(255,215,160,.8)';c.lineWidth=1;c.stroke()}
+ // 杯身光澤
+ c.beginPath();c.moveTo(131,146);c.lineTo(149,322);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=8;c.lineCap='round';c.stroke();
+ c.beginPath();c.moveTo(268,160);c.lineTo(256,290);c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=4;c.stroke();
+ for(i=0;i<60;i++){var y=150+r()*185,w=wx(y)-5,x=200+(r()*2-1)*w,s=1+r()*3;el(c,x,y,s,s*1.25,0,'rgba(255,240,225,.38)');el(c,x-s*.3,y-s*.4,s*.35,s*.35,0,'rgba(255,255,255,.95)')}
+ [[172,262,30],[226,284,24],[244,212,20]].forEach(function(p){c.beginPath();c.moveTo(p[0],p[1]-p[2]);c.lineTo(p[0],p[1]);c.strokeStyle='rgba(255,235,215,.35)';c.lineWidth=2.4;c.stroke();el(c,p[0],p[1],3.2,4.6,0,'rgba(255,245,235,.75)')});
+ // 杯口
+ c.beginPath();c.ellipse(200,T,tw,31,0,0,Math.PI);c.lineWidth=5;c.strokeStyle='rgba(255,255,255,.9)';c.stroke();
+ c.beginPath();c.ellipse(200,T,tw,31,0,Math.PI,Math.PI*1.68);c.lineWidth=4;c.strokeStyle='rgba(255,255,255,.6)';c.stroke();
+ c.beginPath();c.ellipse(200,T,tw,31,0,Math.PI*1.8,TAU);c.stroke();
+}
+};
+Object.keys(FOOD).forEach(function(k){
+ var S=1100,o=document.createElement('canvas');o.width=o.height=S;var c=o.getContext('2d');c.scale(S/400,S/400);
+ // 陰影不受 scale 影響，另外依比例放大
+ var f=S/400,raw=shadow;shadow=function(c,col,b,x,y){raw(c,col,b*f,x*f,y*f)};
+ try{FOOD[k](c)}finally{shadow=raw}
+ $$('canvas[data-food="'+k+'"]').forEach(function(t){t.width=t.height=t.closest('.dish')?S:800;var x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(o,0,0,t.width,t.height)});
+});
+render();
+})();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/w1_web/opus56_low/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/w1_web/opus56_low/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

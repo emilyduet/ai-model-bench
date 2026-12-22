@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  太陽系導覽
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/s1_3d/opus56_low/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/s1_3d/opus56_low/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "太陽系導覽", "url": "https://emilyduet.github.io/ai-model-bench/projects/s1_3d/opus56_low/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>太陽系導覽</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --ink:#f3ecdc; --dim:#b9b6b3; --gold:#ffc766; --line:rgba(255,214,150,.22); --glass:rgba(12,13,24,.74);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#04050b;color:var(--ink);
+  font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC","Noto Sans CJK TC",sans-serif}
+canvas{display:block;position:fixed;inset:0;touch-action:none;cursor:grab}
+canvas.hit{cursor:pointer}
+canvas:active{cursor:grabbing}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+#head{position:fixed;left:40px;top:32px;pointer-events:none;text-shadow:0 2px 14px #000}
+#head h1{font-size:46px;font-weight:700;letter-spacing:.1em;line-height:1.15}
+#head p{font-size:19px;color:var(--dim);margin-top:8px}
+#scale{display:inline-block;margin-top:14px;padding:7px 14px;font-size:18px;color:#ffe0a8;
+  background:var(--glass);border-left:4px solid var(--gold)}
+
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;font-size:18px;font-weight:600;letter-spacing:.06em;white-space:nowrap;
+  text-shadow:0 0 6px #000,0 0 3px #000,0 1px 2px #000;opacity:0;transition:opacity .25s;will-change:transform}
+.lb.on{opacity:.95}
+
+#panel{position:fixed;right:48px;top:50%;width:440px;max-height:calc(100vh - 230px);overflow:auto;
+  background:var(--glass);border:1px solid var(--line);border-top:5px solid var(--c,#ffc766);
+  border-radius:6px 6px 18px 18px;padding:28px 32px 30px;
+  transform:translate(40px,-54%);opacity:0;visibility:hidden;
+  transition:opacity .45s,transform .45s,visibility .45s}
+#panel.on{opacity:1;visibility:visible;transform:translate(0,-54%)}
+#kind{font-size:18px;color:var(--dim)}
+#name{font-size:56px;line-height:1.2;letter-spacing:.08em;margin:4px 0 16px}
+#facts{list-style:none;counter-reset:n}
+#facts li{counter-increment:n;position:relative;padding:14px 0 14px 50px;font-size:21px;line-height:1.6;
+  border-top:1px solid rgba(255,255,255,.12)}
+#facts li::before{content:counter(n);position:absolute;left:0;top:17px;width:32px;height:32px;border-radius:50%;
+  background:var(--c,#ffc766);color:#14131a;font-weight:700;font-size:18px;line-height:32px;text-align:center}
+
+#dock{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;
+  gap:10px 22px;flex-wrap:wrap;width:max-content;max-width:calc(100vw - 24px);padding:10px 20px;
+  background:var(--glass);border:1px solid var(--line);border-radius:20px}
+#nav{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}
+#nav button{width:82px;padding:8px 0 7px;border-radius:12px;font-size:18px;display:flex;flex-direction:column;align-items:center;gap:6px;
+  transition:background .2s}
+#nav button:hover{background:rgba(255,255,255,.1)}
+#nav button.on{background:rgba(255,199,102,.2);box-shadow:inset 0 -3px 0 var(--gold)}
+#nav i{height:36px;display:flex;align-items:center;justify-content:center;position:relative}
+#nav i b{display:block;border-radius:50%}
+#nav i.ring::after{content:"";position:absolute;width:48px;height:13px;border:3px solid #d9c08d;border-radius:50%;transform:rotate(-18deg);opacity:.85}
+#ctl{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}
+#ctl button{padding:0 18px;height:48px;min-width:104px;border:1px solid var(--line);border-radius:12px;font-size:18px;background:rgba(255,255,255,.06)}
+#ctl button:hover{background:rgba(255,255,255,.15)}
+#ctl button.on{background:var(--gold);color:#1a1408;font-weight:700}
+#ctl label{font-size:17px;display:flex;flex-direction:column;gap:7px;width:176px}
+#ctl label span{display:flex;justify-content:space-between}
+input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer}
+
+#load{position:fixed;inset:0;background:#04050b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;
+  font-size:24px;transition:opacity .8s;z-index:9;text-align:center;padding:20px}
+#load.off{opacity:0;pointer-events:none}
+#load div{width:320px;height:6px;background:#23253a;border-radius:3px;overflow:hidden}
+#load div i{display:block;height:100%;width:0;background:var(--gold)}
+
+@media (max-width:1450px){ #nav button{width:70px;font-size:16px} #head h1{font-size:36px} #panel{width:380px;right:24px} #name{font-size:44px} #facts li{font-size:19px} }
+@media (max-width:800px){
+  #head{left:16px;top:14px} #head h1{font-size:26px} #head p{display:none} #scale{font-size:15px;margin-top:6px}
+  #panel{left:12px;right:12px;width:auto;top:auto;bottom:250px;max-height:36vh;padding:14px 18px;transform:translateY(20px)}
+  #panel.on{transform:none} #name{font-size:30px;margin:0 0 6px} #facts li{font-size:16px;padding:8px 0 8px 40px} #facts li::before{top:8px;width:28px;height:28px;line-height:28px}
+  #dock{bottom:8px;padding:8px} #nav button{width:58px;font-size:15px;padding:4px 0} #ctl button{height:40px;min-width:0}
+}
+</style>
+<script type="importmap">
+{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="labels"></div>
+<header id="head">
+  <h1>太陽系導覽</h1>
+  <p>拖曳轉動視角，滾輪拉近拉遠，點一下星球就能飛過去</p>
+  <div id="scale">大小和距離不是真實比例，轉動速度也調整過</div>
+</header>
+<section id="panel" aria-live="polite">
+  <div id="kind"></div>
+  <h2 id="name"></h2>
+  <ul id="facts"></ul>
+</section>
+<div id="dock">
+  <nav id="nav" aria-label="選擇星球"></nav>
+  <div id="ctl">
+    <button id="pause">暫停</button>
+    <label><span>公轉速度<output id="spv">1.0 倍</output></span>
+      <input id="speed" type="range" min="0" max="5" step="0.1" value="1"></label>
+    <button id="tour">自動導覽</button>
+  </div>
+</div>
+<div id="load"><span id="loadmsg">正在準備太陽系…</span><div><i id="bar"></i></div></div>
+
+<script>
+setTimeout(function(){ if(!window.__started) document.getElementById('loadmsg').textContent='無法載入 3D 程式，請改用本機伺服器開啟這個網頁。'; },8000);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+window.__started = true;
+
+const $ = id => document.getElementById(id);
+const TAU = Math.PI*2, DEG = Math.PI/180;
+const clamp = (x,a=0,b=1)=> x<a?a:x>b?b:x;
+const mix = (a,b,t)=> a+(b-a)*t;
+const sstep = (a,b,x)=>{ const t=clamp((x-a)/(b-a)); return t*t*(3-2*t); };
+
+/* ───────── 星球資料 ───────── */
+const DATA = [
+ {id:'sun', name:'太陽', kind:'恆星，太陽系的中心', color:'#ffb545', r:7, dist:0, icon:34,
+  facts:['太陽是一顆恆星，會自己發光、發熱。','太陽的直徑大約是地球的 109 倍。','太陽表面的溫度大約是攝氏 5,500 度。']},
+ {id:'mercury', name:'水星', kind:'岩石行星，離太陽第 1 近', color:'#b9aca0', r:.9, dist:11.5, year:.241, day:1407.6, tilt:.03, a:150, icon:13, bump:3.2,
+  facts:['水星是最小的行星，也離太陽最近。','繞太陽一圈只要大約 88 天，是跑最快的行星。','白天約攝氏 430 度，夜晚可冷到約零下 180 度。']},
+ {id:'venus', name:'金星', kind:'岩石行星，離太陽第 2 近', color:'#ecc887', r:1.5, dist:15.5, year:.615, day:5832.5, tilt:177.4, a:20, icon:20, bump:.5, atmo:[1,.78,.42], atmoS:1.07,
+  facts:['金星是最熱的行星，表面大約攝氏 465 度。','它的自轉方向和大多數行星相反，太陽從西邊升起。','金星自轉一圈約 243 天，比它的一年（約 225 天）還長。']},
+ {id:'earth', name:'地球', kind:'岩石行星，離太陽第 3 近', color:'#69b1ee', r:1.6, dist:20.5, year:1, day:23.93, tilt:23.4, a:285, icon:21, bump:2.2, atmo:[.3,.6,1], atmoS:1.08, camD:5, face:115,
+  facts:['地球表面大約有七成被海洋覆蓋。','地球是目前唯一確定有生命的星球。','月球是地球唯一的天然衛星，繞地球一圈約 27 天。']},
+ {id:'mars', name:'火星', kind:'岩石行星，離太陽第 4 近', color:'#e07b4c', r:1.15, dist:25.5, year:1.881, day:24.62, tilt:25.2, a:225, icon:16, bump:2.6, atmo:[.95,.55,.36], atmoS:1.04, face:-75,
+  facts:['火星的土壤含有像鐵鏽一樣的氧化鐵，所以是紅色。','奧林帕斯山高約 22 公里，是太陽系最高的火山。','火星的一天約 24 小時 37 分，和地球很接近。']},
+ {id:'jupiter', name:'木星', kind:'氣態巨行星，離太陽第 5 近', color:'#dfb184', r:4.4, dist:35, year:11.86, day:9.93, tilt:3.1, a:165, icon:34, bump:.35, atmo:[.95,.75,.52], atmoS:1.025, flat:.94, face:-60,
+  facts:['木星是最大的行星，裡面大約裝得下 1,300 個地球。','大紅斑是一個比地球還大的巨大風暴。','木星自轉最快，不到 10 小時就轉一圈。']},
+ {id:'saturn', name:'土星', kind:'氣態巨行星，離太陽第 6 近', color:'#e8d09a', r:3.7, dist:49, year:29.45, day:10.7, tilt:26.7, a:18, icon:26, bump:.2, atmo:[.95,.82,.55], atmoS:1.025, flat:.91, camD:6.3, el:.38,
+  facts:['土星環主要由許多冰塊和岩石碎片組成。','土星的平均密度比水還小。','土星繞太陽一圈大約要 29 年。']},
+ {id:'uranus', name:'天王星', kind:'冰巨行星，離太陽第 7 近', color:'#9fe0e4', r:2.6, dist:64, year:84.0, day:17.24, tilt:97.8, a:72, icon:25, bump:.1, atmo:[.55,.92,.98], atmoS:1.04, camD:5.2,
+  facts:['天王星的自轉軸傾斜約 98 度，像躺著轉。','大氣中的甲烷會吸收紅光，讓它看起來是藍綠色。','天王星繞太陽一圈大約要 84 年。']},
+ {id:'neptune', name:'海王星', kind:'冰巨行星，離太陽第 8 近', color:'#5b86f2', r:2.5, dist:74, year:164.8, day:16.11, tilt:28.3, a:208, icon:24, bump:.25, atmo:[.3,.5,1], atmoS:1.05, face:10,
+  facts:['海王星是離太陽最遠的行星，繞一圈約 165 年。','它的風非常強，時速可以超過 2,000 公里。','天文學家先用數學算出位置，才在 1846 年找到它。']}
+];
+const byId = Object.fromEntries(DATA.map(d=>[d.id,d]));
+const PLANETS = DATA.slice(1);
+
+/* ───────── 雜訊工具 ───────── */
+function rng(s){ return ()=>{ s=s+0x6D2B79F5|0; let t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const PM = new Uint8Array(512);
+{ const r=rng(20), a=[...Array(256).keys()];
+  for(let i=255;i>0;i--){ const j=r()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; }
+  for(let i=0;i<512;i++) PM[i]=a[i&255]; }
+function grad(h,x,y,z){ h&=15; const u=h<8?x:y, v=h<4?y:(h===12||h===14)?x:z; return ((h&1)?-u:u)+((h&2)?-v:v); }
+function noise(x,y,z){
+  const fx=Math.floor(x), fy=Math.floor(y), fz=Math.floor(z), X=fx&255, Y=fy&255, Z=fz&255;
+  x-=fx; y-=fy; z-=fz;
+  const u=x*x*x*(x*(x*6-15)+10), v=y*y*y*(y*(y*6-15)+10), w=z*z*z*(z*(z*6-15)+10);
+  const A=PM[X]+Y, AA=PM[A]+Z, AB=PM[A+1]+Z, B=PM[X+1]+Y, BA=PM[B]+Z, BB=PM[B+1]+Z;
+  const a1=grad(PM[AA],x,y,z), a2=grad(PM[BA],x-1,y,z), b1=grad(PM[AB],x,y-1,z), b2=grad(PM[BB],x-1,y-1,z);
+  const c1=grad(PM[AA+1],x,y,z-1), c2=grad(PM[BA+1],x-1,y,z-1), d1=grad(PM[AB+1],x,y-1,z-1), d2=grad(PM[BB+1],x-1,y-1,z-1);
+  const p=a1+u*(a2-a1), q=b1+u*(b2-b1), r=c1+u*(c2-c1), s=d1+u*(d2-d1);
+  const m=p+v*(q-p), n=r+v*(s-r);
+  return m+w*(n-m);
+}
+function fbm(x,y,z,o){ let s=0,a=.5; for(let i=0;i<o;i++){ s+=a*noise(x,y,z); x=x*2.03+7.1; y=y*2.03+3.7; z=z*2.03+5.3; a*=.5; } return s; }
+function ramp(st,x,o){
+  let i=1; while(i<st.length-1 && x>st[i][0]) i++;
+  const a=st[i-1], b=st[i], t=sstep(a[0],b[0],x);
+  o[0]=mix(a[1],b[1],t); o[1]=mix(a[2],b[2],t); o[2]=mix(a[3],b[3],t);
+}
+function blend(o,r,g,b,t){ o[0]+=(r-o[0])*t; o[1]+=(g-o[1])*t; o[2]+=(b-o[2])*t; }
+function mul(o,k){ o[0]*=k; o[1]*=k; o[2]*=k; }
+
+/* 第 0 列是南極；u 由西向東。alpha 存放高度 */
+let maxAniso = 8;
+function finishTex(data,W,H,srgb=true){
+  const t=new THREE.DataTexture(new Uint8Array(data.buffer),W,H,THREE.RGBAFormat,THREE.UnsignedByteType);
+  t.colorSpace = srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;
+  t.wrapS=THREE.RepeatWrapping; t.wrapT=THREE.ClampToEdgeWrapping;
+  t.magFilter=THREE.LinearFilter; t.minFilter=THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps=true; t.anisotropy=maxAniso; t.needsUpdate=true;
+  return t;
+}
+function sphereTex(W,H,fn,srgb){
+  const d=new Uint8ClampedArray(W*H*4), o=[0,0,0,0];
+  const cs=new Float64Array(W), sn=new Float64Array(W);
+  for(let i=0;i<W;i++){ const p=(i+.5)/W*TAU; cs[i]=-Math.cos(p); sn[i]=Math.sin(p); }
+  let k=0;
+  for(let j=0;j<H;j++){
+    const la=((j+.5)/H-.5)*Math.PI, y=Math.sin(la), c=Math.cos(la);
+    for(let i=0;i<W;i++){
+      o[3]=128;
+      fn(cs[i]*c, y, sn[i]*c, (i+.5)/W*360-180, la/DEG, o, i, j);
+      d[k++]=o[0]; d[k++]=o[1]; d[k++]=o[2]; d[k++]=o[3];
+    }
+  }
+  return finishTex(d,W,H,srgb);
+}
+
+/* 隕石坑：高度與亮度場 */
+function craterField(W,H,count,rmin,rmax,seed,rays){
+  const h=new Float32Array(W*H), b=new Float32Array(W*H), R=rng(seed);
+  for(let n=0;n<count;n++){
+    const cy=R()*2-1, lo=R()*TAU, cc=Math.sqrt(1-cy*cy), cx=-Math.cos(lo)*cc, cz=Math.sin(lo)*cc;
+    const r=rmin*Math.pow(rmax/rmin, Math.pow(R(),2.6)), ray=n<rays, ext=ray?r*6:r*1.7, depth=.13+.2*Math.min(1,r/.06);
+    const clat=Math.asin(cy), ph=R()*9;
+    const j0=Math.max(0,Math.floor(((clat-ext)/Math.PI+.5)*H)), j1=Math.min(H-1,Math.ceil(((clat+ext)/Math.PI+.5)*H));
+    for(let j=j0;j<=j1;j++){
+      const la=((j+.5)/H-.5)*Math.PI, y=Math.sin(la), c=Math.cos(la);
+      const hw=Math.min(Math.PI, ext*1.25/Math.max(c,.02)), n2=Math.min(W>>1, Math.ceil(hw/TAU*W)), ci=Math.floor(lo/TAU*W);
+      for(let q=-n2;q<n2;q++){
+        const i=((ci+q)%W+W)%W, p=(i+.5)/W*TAU, x=-Math.cos(p)*c, z=Math.sin(p)*c;
+        const dt=clamp(x*cx+y*cy+z*cz,-1,1), ang=Math.acos(dt); if(ang>ext) continue;
+        const t=ang/r, k=j*W+i;
+        const rim=Math.exp(-Math.pow((t-1)/.17,2));
+        if(t<1.7){ h[k]+=(t<1?(t*t-1)*depth:0)+rim*depth*.6; b[k]+=(t<1?-.10*(1-t*t):0)+rim*.10; }
+        if(ray){
+          const az=Math.atan2(y-cy, Math.sin(p-lo)*c), s=Math.pow(Math.abs(Math.sin(az*4.5+ph)*Math.sin(az*2.5+ph*2)),3);
+          b[k]+=(.26*s+.12*Math.exp(-t))*(1-t/6);
+        }
+      }
+    }
+  }
+  return {h,b};
+}
+
+/* ───────── 各行星表面 ───────── */
+const W1=1024,H1=512;
+const TEX = {
+  mercury(){
+    const C=craterField(W1,H1,900,.012,.17,11,9);
+    return sphereTex(W1,H1,(x,y,z,lo,la,o,i,j)=>{
+      const k=j*W1+i, a=fbm(x*2.2,y*2.2,z*2.2,4), b=fbm(x*13,y*13,z*13,3);
+      const v=.86+a*.55+b*.3+C.b[k]*1.5;
+      o[0]=158*v; o[1]=146*v; o[2]=134*v; blend(o,120*v,116*v,118*v,sstep(-.1,.3,a));
+      o[3]=255*(.5+C.h[k]*.8+b*.12);
+    });
+  },
+  venus(){
+    return sphereTex(W1,H1,(x,y,z,lo,la,o)=>{
+      const w=fbm(x*1.6+3,y*2.6,z*1.6,3), bend=Math.abs(y)*1.9;
+      const c=Math.cos(bend), s=Math.sin(bend), X=x*c-z*s, Z=x*s+z*c;   // 雲帶向兩極彎曲
+      const n=fbm(X*1.7+w*2.2,y*6+w*1.8,Z*1.7,5), f=noise(X*4+w*3,y*22,Z*4);
+      const v=n*1.5+f*.12+w*.4;
+      o[0]=226;o[1]=190;o[2]=128;
+      blend(o,250,232,188,sstep(-.05,.5,v)); blend(o,176,122,66,sstep(.05,-.55,v)*.85);
+      blend(o,246,226,184,sstep(55,85,Math.abs(la))*.45);
+      o[3]=128+v*90;
+    });
+  },
+  mars(){
+    const C=craterField(W1,H1,320,.01,.075,5,0);
+    const tharsis=[[-134,18,.115],[-104,11,.06],[-113,1,.06],[-120,-9,.06]].map(([lo,la,r])=>{
+      const p=(lo+180)*DEG,c=Math.cos(la*DEG); return [-Math.cos(p)*c,Math.sin(la*DEG),Math.sin(p)*c,r]; });
+    return sphereTex(W1,H1,(x,y,z,lo,la,o,i,j)=>{
+      const k=j*W1+i, a=fbm(x*1.7+5,y*2.3,z*1.7,5), b=fbm(x*9,y*9,z*9,4), w=noise(x*5,y*5,z*5);
+      let h=.45+a*.4+b*.3+C.h[k]*.5;
+      o[0]=205;o[1]=112;o[2]=66;
+      blend(o,232,158,104,sstep(0,.42,a+b*.35));
+      const dark=sstep(.02,.3,fbm(x*2.1+11,y*3.1+2,z*2.1,4)+b*.3)*sstep(62,30,Math.abs(la+12));
+      blend(o,92,54,42,dark*.8);
+      mul(o,1+b*.35+C.b[k]*.8);
+      // 水手號峽谷
+      const vy=la+9+w*2.5+Math.sin((lo+70)*.09)*2.5, along=sstep(-97,-84,lo)*sstep(-32,-46,lo);
+      const val=Math.exp(-Math.pow(vy/2.1,2))*along;
+      blend(o,74,34,26,val*.9); h-=val*.55;
+      // 火山
+      for(const v of tharsis){ const g=Math.acos(clamp(x*v[0]+y*v[1]+z*v[2],-1,1))/v[3];
+        if(g<1.3){ const e=1-sstep(0,1.3,g); h+=e*.45-(g<.17?.3:0); blend(o,226,150,104,e*.5); if(g<.17) blend(o,120,66,46,.7); } }
+      // 極冠
+      const ice=Math.max(sstep(76,80,la+w*7+b*9), sstep(-80,-84,la+w*7+b*9));
+      blend(o,246,242,238,ice); h+=ice*.12;
+      o[3]=255*h;
+    });
+  },
+  jupiter(){
+    const S=[[-90,118,108,106],[-66,142,126,114],[-52,178,156,134],[-43,206,186,158],[-37,164,128,100],[-31,226,210,184],[-25,218,192,162],
+      [-18,158,98,66],[-9,146,84,56],[-5,232,214,184],[3,243,232,208],[7,206,160,116],[10,146,80,50],[17,172,108,70],[21,230,210,178],[30,216,190,154],
+      [34,174,136,104],[42,208,186,156],[55,162,142,124],[70,136,122,116],[90,114,107,108]];
+    const lo0=-60, la0=-22;
+    return sphereTex(2048,1024,(x,y,z,lo,la,o)=>{
+      let dx=(lo-lo0)*Math.cos(la*DEG)/12.5, dy=(la-la0)/7, d=Math.sqrt(dx*dx+dy*dy);
+      const w1=fbm(x*3.2,y*9,z*3.2,3), w2=fbm(x*9+w1*3,y*24+w1*2,z*9,4);
+      const st=noise(x*2.2+w1*2,y*46+w2*2,z*2.2), fine=noise(x*7+w2*5,y*95,z*7);
+      const push=d<2.6?Math.exp(-d*d*.55)*dy*5.5:0;
+      const amp=1.1+sstep(6,20,Math.abs(la))*1.3;
+      ramp(S,la+w1*3.4*amp+w2*3.6*amp-push,o);
+      mul(o,1+st*.13+fine*.07+w2*.16);
+      // 大紅斑後方的亂流
+      if(dx>1&&dx<5.5&&Math.abs(dy)<1.5){ const t=sstep(1,1.6,dx)*sstep(5.5,3,dx)*sstep(1.5,.5,Math.abs(dy));
+        const q=fbm(x*22+w2*4,y*30,z*22,3); blend(o,238,216,188,t*clamp(q*2.2)*.8); blend(o,128,74,50,t*clamp(-q*2)*.7); }
+      if(d<1.5){
+        d+=w2*.12;
+        blend(o,242,226,200,sstep(1.42,1.1,d)*.85);
+        const e=sstep(1.05,.9,d), an=Math.atan2(dy,dx), sw=Math.sin(an*2+d*11+w2*4);
+        const c=[198+sw*12,82+sw*13,48+sw*9]; blend(c,224,122,84,sstep(.5,.75,d)*.6); blend(c,160,52,34,sstep(.45,0,d)*.7);
+        blend(o,c[0],c[1],c[2],e);
+      }
+      // 小白斑
+      for(let q=0;q<7;q++){ const ex=(lo-(-150+q*31))*Math.cos(la*DEG)/3, ey=(la+40.5)/2.1, e=ex*ex+ey*ey; if(e<1.6) blend(o,246,236,218,sstep(1.5,.4,e)*.85); }
+      o[3]=128+st*40+w2*90;
+    });
+  },
+  saturn(){
+    const S=[[-90,150,136,104],[-70,176,156,116],[-55,204,182,136],[-42,222,200,152],[-34,202,174,124],[-22,230,208,158],[-12,214,184,132],[-4,240,222,176],
+      [6,244,228,184],[14,216,186,134],[24,232,210,160],[34,206,178,128],[46,218,196,148],[60,190,170,126],[74,164,154,120],[90,130,136,120]];
+    return sphereTex(W1,H1,(x,y,z,lo,la,o)=>{
+      const w=fbm(x*2.6,y*7,z*2.6,3), st=noise(x*1.2,y*38+w,z*1.2), f=noise(x*2,y*85,z*2);
+      ramp(S,la+w*2.4,o); mul(o,1+st*.075+f*.05); o[3]=128+st*50;
+    });
+  },
+  uranus(){
+    return sphereTex(W1,H1,(x,y,z,lo,la,o)=>{
+      const w=fbm(x*1.5,y*4,z*1.5,3), st=noise(x*.8,y*13+w,z*.8);
+      o[0]=146;o[1]=214;o[2]=222; blend(o,204,240,240,sstep(20,85,la+w*8)*.75); blend(o,110,184,206,sstep(-5,-60,la)*.45);
+      mul(o,1+st*.05+w*.05);
+      const c=sstep(.3,.6,noise(x*5,y*26,z*5)+w*.3)*sstep(22,34,la)*sstep(56,42,la); blend(o,236,252,252,c*.5);
+    });
+  },
+  neptune(){
+    return sphereTex(W1,H1,(x,y,z,lo,la,o)=>{
+      const w=fbm(x*2,y*5,z*2,4), st=noise(x*1.3+w,y*17+w*2,z*1.3);
+      o[0]=50;o[1]=92;o[2]=204; blend(o,92,146,238,sstep(-.25,.5,st+w*.6)*.75); blend(o,28,52,142,sstep(45,85,Math.abs(la))*.7);
+      const dx=(lo-10)*Math.cos(la*DEG)/14, dy=(la+21)/7, d=Math.sqrt(dx*dx+dy*dy)+w*.15;
+      blend(o,20,36,112,sstep(1.15,.7,d)*.85);
+      const cir=noise(x*4+w*2,y*34,z*4)+fbm(x*7,y*40,z*7,3)*.8;
+      const zone=Math.max(sstep(-38,-31,la)*sstep(-22,-28,la), sstep(20,27,la)*sstep(40,32,la)*.8);
+      blend(o,240,248,255,sstep(.12,.55,cir)*zone*.95);
+      blend(o,244,250,255,sstep(.25,0,Math.abs(d-1.22))*(dy<-.3?1:0)*.8);
+      o[3]=128+cir*zone*90;
+    });
+  },
+  moon(){
+    const C=craterField(W1,H1,700,.012,.12,77,6);
+    return sphereTex(W1,H1,(x,y,z,lo,la,o,i,j)=>{
+      const k=j*W1+i, a=fbm(x*2.1+1,y*2.1+9,z*2.1,4), b=fbm(x*14,y*14,z*14,3);
+      const sea=sstep(.02,.2,a+(-x)*.24-.06)*sstep(-.1,.5,-x);   // 月海集中在朝向地球的一面
+      const v=1+b*.3+C.b[k]*1.3;
+      o[0]=186;o[1]=183;o[2]=178; blend(o,98,98,104,sea*.85); mul(o,v);
+      o[3]=255*(.5+C.h[k]*.75*(1-sea*.6)+b*.1);
+    });
+  }
+};
+
+/* 地球：簡化的大陸輪廓（經度,緯度） */
+const LAND = `-168,66 -156,71 -140,70 -125,70 -110,68 -95,69 -82,68 -86,64 -94,61 -92,57 -82,55 -80,51 -78,55 -78,62 -70,61 -64,59 -60,55 -56,52 -65,49 -64,46 -60,46 -66,44 -70,42 -74,40 -76,35 -81,31 -80,26 -82,28 -84,30 -90,29 -97,27 -97,22 -94,18 -90,21 -87,21 -88,16 -83,15 -83,10 -79,9 -77,8 -80,7 -85,10 -92,14 -97,15.5 -105,20 -109,26 -113,31 -114.5,31 -110,23 -115,29 -118,34 -124,40 -124,48 -131,55 -140,60 -150,60 -158,57 -164,54.5 -157,59 -165,61
+-62,66 -72,63 -78,65 -73,68 -88,71 -85,73 -72,71
+-117,70 -105,69 -102,72 -115,73
+-90,77 -78,76 -63,82 -80,83 -95,81
+-45,60 -52,65 -54,70 -68,76 -60,82 -32,83.5 -18,80 -20,73 -26,69 -40,65
+-77,8 -72,12 -62,10.5 -52,5 -50,0 -44,-2.5 -35,-6 -37,-12 -39,-18 -42,-23 -48,-26 -53,-33 -57,-36 -62,-39 -65,-43 -68,-50 -67,-55 -73,-52 -75,-46 -73,-38 -71,-30 -70,-19 -76,-14 -81,-6 -80,0 -78,3
+-6,35.5 10,37 11,33.5 20,31 25,32 34.5,31.5 34.5,27 39,18 43,12 51,12 47,4 41,-2 39,-7 40.5,-14 35,-20 35,-24 32,-28 27,-34 18.5,-34.5 15,-27 12,-17 13,-9 9,-1 9,4 4,6 -8,4.5 -13,8 -17,14.5 -16,21 -12,27 -9,32
+49,-12 50,-16 47,-25 44,-24 44,-17
+-9,43 -2,43.5 -1,46 -5,48.5 2,51 8,54 8,57 11,56 11,54 19,54.5 22,57 24,59 30,60 22,61 25,65 21,64 17,61 18,59 14,55.5 11,59 5,59 6,62 14,68 25,71 41,67 44,68 55,68.5 68,69 70,73 80,73 100,77 112,74 130,71.5 140,73 160,70 180,69 195,69 195,65 180,65 178,62.5 170,60 163,58 162,55 157,51 156,57 163,61 155,59 142,59 135,54.5 141,52 140,47 131,43 128,39.5 129.5,36 126.5,34.5 126,37.5 122,39.5 118,39 122,37 119,35 122,31 121,28 117,23.5 110,21 106,20 109,13 105,9 100,13.5 99.5,9 103,4 104,1.5 101,3 98,9 98,16 94,16 91,22.5 87,21.5 80,15 80,11 77.5,8 73,17 72.5,21 67,25 57,26 50,30 48,30 51,25 56,26 60,22.5 52,16 44,12.5 39,21 35,28 35,32 36,36.5 28,36.5 26,39 29,41 41,41.5 38,45 33,45 31,46.5 28,43 26,40.7 23,40 23,36.5 20,40 14,45 12.5,44.5 18,40 16,38 12,42 8,44 3,43 0,40 -2,37 -9,37
+-195,69 -180,69 -170,66 -180,65 -195,65
+-5,50 1,51 0,53 -2,56 -2,57.5 -5,58.5 -6,56 -3,54 -5,52
+-10,52 -6,52 -6,55 -9,54.5
+-22,64 -15,64.5 -16,66.3 -22,66
+131,34 136,34 140,35 142,40 140.5,41 139,38 136,36
+140,42 145,43.5 142,45.5
+130,33.5 132,33 131,31
+121.6,25.5 122.2,25 121,21.7 119.9,23
+120,18.5 122,18.5 122,14 124,13 120,14
+122,7 126,6 126,9.5 123,8.5
+109,1 113,3 117,7 119,5 117,0 116,-4 110,-3
+95,5.5 104,-2 106,-6 102,-4
+105,-6.3 114,-7.3 115,-8.7 106,-7.8
+119,-5 121,-3 120,0 125,1.5 121,1 123,-5
+131,-1 141,-2.5 150,-10 143,-9 138,-8
+114,-22 122,-18 129,-15 132,-11.5 136,-12 136,-15 140,-17.5 142,-11 146,-19 153,-26 150,-37 144,-38.5 138,-35 131,-31.5 124,-33 115,-34.5
+145,-41 148,-41 147,-43.5
+173,-35 178,-38 175,-41.5 174,-39
+173,-41 171,-44 168,-46.5 167,-45
+80,9 82,7 80,6
+-84,22 -75,20 -80,23
+-74,19.5 -69,19 -71,18
+52,71 57,71 68,76 60,76
+12,79 25,80 17,77
+142,46 144,49 143,54
+-195,-78 -150,-77 -130,-74 -100,-73 -75,-73 -60,-64 -62,-72 -60,-76 -40,-78 -20,-73 0,-70 30,-69 55,-66.5 90,-66.5 130,-66 150,-68.5 170,-72 165,-78 195,-78 195,-100 -195,-100`;
+const LAKES = `47,45 53,46 53,37 49,38
+-92,47 -85,48 -84,46 -87,42 -88,46
+31.5,0 34,0 33,-3`;
+function landMask(W,H,blur){
+  const c=document.createElement('canvas'); c.width=W; c.height=H;
+  const g=c.getContext('2d',{willReadFrequently:true});
+  g.fillStyle='#000'; g.fillRect(0,0,W,H);
+  if('filter' in g) g.filter=`blur(${blur}px)`;
+  const draw=(src,col)=>{ g.fillStyle=col;
+    g.beginPath();
+    for(const ln of src.split('\n')){ ln.trim().split(' ').forEach((p,i)=>{ const [lo,la]=p.split(',').map(Number);
+      const X=(lo+180)/360*W, Y=(90-la)/180*H; i?g.lineTo(X,Y):g.moveTo(X,Y); }); g.closePath(); }
+    g.fill('nonzero'); };
+  // 逐一填色，避免相鄰多邊形方向不同造成空洞
+  for(const ln of LAND.split('\n')) draw(ln,'#fff');
+  draw(LAKES,'#000');
+  const px=g.getImageData(0,0,W,H).data, m=new Float32Array(W*H);
+  for(let j=0;j<H;j++) for(let i=0;i<W;i++) m[(H-1-j)*W+i]=px[(j*W+i)*4]/255;
+  return m;
+}
+const DESERT=[[10,23,28,8],[47,23,10,9],[62,38,12,8],[96,41,18,6],[130,-25,14,7],[-110,34,8,7],[20,-24,6,6],[-69,-38,4,12],[72,27,5,4]];
+function earthTex(){
+  const W=2048,H=1024, m=landMask(W,H,2.5), sh=landMask(W,H,13);
+  return sphereTex(W,H,(x,y,z,lo,la,o,i,j)=>{
+    const k=j*W+i, n=fbm(x*24,y*24,z*24,3), b=noise(x*5,y*5,z*5), al=Math.abs(la);
+    const land=sstep(.44,.56,m[k]+n*.5);
+    const s=clamp(sh[k]*2);
+    o[0]=7;o[1]=34;o[2]=92; blend(o,24,96,142,s*.75); mul(o,1+b*.16);
+    let h=0;
+    if(land>0){
+      const r=1-Math.abs(fbm(x*6+4,y*6,z*6,4))*3.2, mt=clamp(r)*clamp(r);
+      const l=[34,88,40];
+      blend(l,96,124,58,sstep(12,28,al+b*10)); blend(l,54,86,50,sstep(42,56,al+b*8)); blend(l,134,128,104,sstep(60,71,al+b*6));
+      let ds=0; for(const q of DESERT){ const u=(lo-q[0])/q[2], v=(la-q[1])/q[3]; ds=Math.max(ds,Math.exp(-(u*u+v*v)*.75)); }
+      blend(l,214,178,118,sstep(.3,.68,ds+n*.4+b*.12));
+      blend(l,120,98,72,mt*.45*(al<60?1:.4));
+      mul(l,1+n*.5);
+      const green=lo>-75&&lo<-10&&la>59.5?1:0;
+      const ice=Math.max(sstep(73,79,la+b*7+n*5), sstep(-60,-63,la), green*sstep(.5,.85,m[k]+b*.15));
+      blend(l,244,248,252,ice);
+      blend(o,l[0],l[1],l[2],land);
+      h=land*(.3+mt*.5+n*.25);
+    }
+    const seaIce=sstep(80,84,la+b*6+n*6); blend(o,232,242,250,seaIce*.95); h=Math.max(h,seaIce*.3);
+    o[3]=255*h;
+  });
+}
+function cloudTex(){
+  return sphereTex(W1,H1,(x,y,z,lo,la,o)=>{
+    const w=fbm(x*2.4+8,y*2.9,z*2.4,3), n=fbm(x*3.4+w*2.4,y*5.4+w*1.6,z*3.4-w*2,6);
+    const belt=.10*Math.exp(-Math.pow((la-4)/8,2))+.12*Math.exp(-Math.pow((Math.abs(la)-52)/14,2))-.07*Math.exp(-Math.pow((Math.abs(la)-24)/9,2));
+    const a=sstep(.06,.46,n+belt+.02);
+    o[0]=o[1]=o[2]=255; o[3]=235*a;
+  });
+}
+function nightTex(){
+  const W=2048,H=1024,c=document.createElement('canvas'); c.width=W;c.height=H; const g=c.getContext('2d');
+  g.fillStyle='#000';g.fillRect(0,0,W,H); g.globalCompositeOperation='lighter'; const R=rng(8);
+  const hubs=[[121,24,1,26],[137,35.5,3,50],[127,37,1.5,24],[116,38,5,60],[120,31,3,50],[113,23,2,35],[105,30,5,30],[78,26,7,110],[76,13,4,45],[90,24,2,20],[101,14,3,22],[107,-7,3,24],[121,15,1.5,14],
+    [5,50,6,110],[-1,52,2,30],[12,45,4,40],[-4,40,4,26],[25,50,9,60],[38,55,5,34],[31,30,1.5,22],[47,28,5,28],[54,25,2,16],[4,7,3,22],[28,-27,2.5,18],[37,-1,2,8],
+    [-75,41,3,55],[-82,38,7,110],[-88,41,4,45],[-96,33,5,45],[-119,36,3,36],[-122,47,2,12],[-81,28,2,20],[-99,20,3,28],[-46,-23,3,40],[-58,-34,2,20],[-71,-33,1.5,10],[-75,5,3,16],[-40,-8,4,18],[151,-34,2,14],[145,-38,1.5,10],[153,-27,1.5,7]];
+  const ga=()=>(R()+R()+R()-1.5)*1.5;
+  for(const [lo,la,s,n] of hubs) for(let q=0;q<n;q++){
+    const X=(lo+ga()*s+180)/360*W, Y=(90-la-ga()*s*.8)/180*H, r=1.2+R()*R()*3.5, a=.35+R()*.6, gr=g.createRadialGradient(X,Y,0,X,Y,r);
+    gr.addColorStop(0,`rgba(255,205,130,${a})`); gr.addColorStop(1,'rgba(255,150,60,0)'); g.fillStyle=gr; g.fillRect(X-r,Y-r,2*r,2*r);
+  }
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=THREE.RepeatWrapping; t.anisotropy=maxAniso; return t;
+}
+function ringTex(kind){
+  const W=1024,d=new Uint8ClampedArray(W*4*4), o=[0,0,0];
+  for(let i=0;i<W;i++){
+    let a,q=i/(W-1);
+    if(kind==='saturn'){
+      const r=1.24+q*1.03, n=noise(q*60,1.5,.5)*.5+noise(q*170,7.5,.5)*.4+noise(q*14,3.3,.5)*.4;
+      if(r<1.525){ a=.12+.24*sstep(1.24,1.52,r)+n*.12; o[0]=150;o[1]=130;o[2]=104; }
+      else if(r<1.95){ a=.86+n*.2; o[0]=226;o[1]=202;o[2]=160; }
+      else if(r<2.025){ a=.07+n*.04; o[0]=120;o[1]=106;o[2]=90; }
+      else { a=.66+n*.16; o[0]=200;o[1]=182;o[2]=150; if(Math.abs(r-2.214)<.006) a=.06; }
+      a*=sstep(0,.015,q)*sstep(1,.985,q); mul(o,1+n*.3);
+    } else {
+      a=.02; for(const [p,w,s] of [[.08,.008,.25],[.2,.008,.25],[.34,.008,.3],[.5,.008,.3],[.66,.008,.35],[.93,.02,.75]]) a=Math.max(a,s*Math.exp(-Math.pow((q-p)/w,2)));
+      o[0]=176;o[1]=196;o[2]=204;
+    }
+    for(let j=0;j<4;j++){ const k=(j*W+i)*4; d[k]=o[0];d[k+1]=o[1];d[k+2]=o[2];d[k+3]=clamp(a)*255; }
+  }
+  const t=finishTex(d,W,4); t.wrapS=THREE.ClampToEdgeWrapping; return t;
+}
+
+/* ───────── 場景 ───────── */
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+document.body.prepend(renderer.domElement);
+const cv=renderer.domElement;
+maxAniso=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,2000);
+const controls=new OrbitControls(camera,cv);
+controls.enableDamping=true; controls.dampingFactor=.07; controls.enablePan=false; controls.rotateSpeed=.6; controls.maxDistance=330;
+controls.autoRotateSpeed=.7;
+const Y=new THREE.Vector3(0,1,0);
+const uTime={value:0};
+
+const VERT=`
+varying vec2 vUv; varying vec3 vObj; varying vec3 vW;
+void main(){ vUv=uv; vObj=normal; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
+const PLANET_FRAG=`
+uniform mat4 modelMatrix;
+uniform sampler2D map; uniform float bump; uniform vec3 atmo; uniform float air;
+#ifdef EARTH
+uniform sampler2D night;
+#endif
+#ifdef RINGED
+uniform sampler2D ringMap; uniform vec3 ringN; uniform vec3 center; uniform float radius;
+#endif
+varying vec2 vUv; varying vec3 vObj; varying vec3 vW;
+void main(){
+  vec4 tx=texture2D(map,vUv);
+  vec3 n=normalize(vObj);
+  float s=max(length(n.xz),.12);
+  vec3 T=vec3(n.z,0.,-n.x)/s, B=cross(n,T);
+  vec2 e=vec2(1./1024.,1./512.);
+  float hx=texture2D(map,vUv+vec2(e.x,0.)).a-texture2D(map,vUv-vec2(e.x,0.)).a;
+  float hy=texture2D(map,vUv+vec2(0.,e.y)).a-texture2D(map,vUv-vec2(0.,e.y)).a;
+  vec3 nb=normalize(n-bump*(T*hx/s+B*hy));
+  mat3 M=mat3(modelMatrix);
+  vec3 N=normalize(M*nb), G=normalize(M*n);
+  vec3 L=normalize(-vW), V=normalize(cameraPosition-vW);
+  float g=dot(G,L), d=max(dot(N,L),0.)*smoothstep(-.02,.12,g);
+  d=mix(d,smoothstep(-.18,1.,g)*.95,air*.35);
+  float sh=1.;
+#ifdef RINGED
+  float dn=dot(L,ringN);
+  if(abs(dn)>.001){ float t=dot(center-vW,ringN)/dn;
+    if(t>0.){ float rr=length(vW+L*t-center)/radius; float q=(rr-1.24)/1.03;
+      if(q>0.&&q<1.) sh=1.-.78*texture2D(ringMap,vec2(q,.5)).a; } }
+#endif
+  vec3 col=tx.rgb*(d*sh*1.28+.022);
+#ifdef EARTH
+  float sea=1.-smoothstep(.04,.16,tx.a);
+  vec3 H=normalize(L+V);
+  col+=sea*vec3(1.,.86,.62)*pow(max(dot(G,H),0.),70.)*.55*smoothstep(0.,.2,g);
+  col+=texture2D(night,vUv).rgb*(1.-sea)*smoothstep(.06,-.14,g)*1.1;
+#endif
+  float f=pow(1.-max(dot(G,V),0.),3.);
+  col+=atmo*f*air*.75*smoothstep(-.15,.5,g);
+  col*=mix(1.,.72+.28*max(dot(G,V),0.),1.-air);
+  gl_FragColor=vec4(col,1.);
+  #include <colorspace_fragment>
+}`;
+const ATMO_FRAG=`
+uniform vec3 atmo; uniform float cm;
+varying vec2 vUv; varying vec3 vObj; varying vec3 vW;
+void main(){
+  vec3 G=normalize(vObj), V=normalize(cameraPosition-vW), L=normalize(-vW);
+  float c=clamp(-dot(G,V)/cm,0.,1.);
+  float a=pow(c,2.4)*smoothstep(-.25,.45,dot(G,L));
+  gl_FragColor=vec4(atmo*a*.95,1.);
+}`;
+const CLOUD_FRAG=`
+uniform mat4 modelMatrix; uniform sampler2D map;
+varying vec2 vUv; varying vec3 vObj; varying vec3 vW;
+void main(){
+  vec3 G=normalize(mat3(modelMatrix)*vObj);
+  float g=dot(G,normalize(-vW)), d=smoothstep(-.12,.9,g);
+  vec3 c=mix(vec3(1.,.72,.5),vec3(1.),smoothstep(0.,.3,g))*(d*1.1+.012);
+  gl_FragColor=vec4(c,texture2D(map,vUv).a*.92*(.12+.88*smoothstep(-.2,.1,g)));
+  #include <colorspace_fragment>
+}`;
+const RING_VERT=`
+varying vec3 vW; varying float vR;
+void main(){ vR=length(position.xy); vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
+const RING_FRAG=`
+uniform sampler2D map; uniform vec3 center; uniform float radius,r0,r1,gain;
+varying vec3 vW; varying float vR;
+void main(){
+  vec4 t=texture2D(map,vec2((vR-r0)/(r1-r0),.5));
+  vec3 L=normalize(-vW), oc=vW-center; float b=dot(oc,L), m=sqrt(max(dot(oc,oc)-b*b,0.))/radius;
+  float sh=b<0.?smoothstep(.93,1.,m):1.;
+  gl_FragColor=vec4(t.rgb*(.04+.96*sh)*gain,t.a);
+  #include <colorspace_fragment>
+}`;
+const NOISE_GLSL=`
+float hh(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float vn(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f);
+  return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float fb(vec3 p){ float s=0.,a=.5; for(int i=0;i<4;i++){ s+=a*vn(p); p=p*2.07+3.1; a*=.5; } return s; }`;
+
+const bodies=[], bodyOf={}, picks=[];
+const sphere=new THREE.SphereGeometry(1,96,64);
+
+/* 太陽 */
+function makeSun(){
+  const d=byId.sun, group=new THREE.Group();
+  const mesh=new THREE.Mesh(sphere,new THREE.ShaderMaterial({uniforms:{t:uTime},vertexShader:VERT,fragmentShader:NOISE_GLSL+`
+    uniform float t; varying vec2 vUv; varying vec3 vObj; varying vec3 vW;
+    void main(){
+      vec3 n=normalize(vObj), G=normalize(vW), V=normalize(cameraPosition-vW);
+      float a=fb(n*3.2+vec3(0.,t*.03,t*.02));
+      float b=fb(n*10.+a*3.+vec3(t*.05,0.,-t*.04));
+      float c=vn(n*42.+b*4.+t*.12);
+      float v=a*.45+b*.6+c*.12;
+      vec3 col=mix(vec3(.72,.12,.008),vec3(1.,.42,.04),smoothstep(.3,.52,v));
+      col=mix(col,vec3(1.,.8,.32),smoothstep(.5,.74,v));
+      float lat=abs(n.y); float sp=smoothstep(.27,.2,a)*smoothstep(.65,.4,lat);
+      col*=1.-.65*sp;
+      float mu=max(dot(G,V),0.);
+      col*=.62+.55*mu; col+=vec3(1.,.32,.04)*pow(1.-mu,3.)*.55;
+      gl_FragColor=vec4(col,1.);
+      #include <colorspace_fragment>
+    }`}));
+  mesh.scale.setScalar(d.r); group.add(mesh);
+  const size=40;
+  const glow=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({
+    uniforms:{t:uTime,size:{value:size},R:{value:d.r}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    vertexShader:`uniform float size; varying vec2 p; void main(){ p=position.xy; vec4 m=modelViewMatrix*vec4(0.,0.,0.,1.); m.xy+=p*size; gl_Position=projectionMatrix*m; }`,
+    fragmentShader:NOISE_GLSL+`
+    uniform float t,size,R; varying vec2 p;
+    void main(){
+      float l=length(p), d=l*size/R; vec2 u=p/max(l,1e-4);
+      float ray=vn(vec3(u*3.5,t*.07))*.6+vn(vec3(u*11.,d*.25-t*.1))*.4;
+      float k=max(d-1.,0.);
+      float inner=exp(-k*4.2)*.95, outer=exp(-k*.95)*(.22+.42*ray);
+      float a=(inner+outer)*smoothstep(1.,.35,l);
+      vec3 c=mix(vec3(1.,.82,.48),vec3(1.,.42,.12),clamp(k*.55,0.,1.));
+      gl_FragColor=vec4(c*a,1.);
+    }`}));
+  glow.frustumCulled=false; glow.renderOrder=-2; group.add(glow);
+  scene.add(group);
+  const b={d,group,mesh,pos:group.position,spin:.03,ang:0,dA:0};
+  addBody(b);
+}
+function addBody(b){
+  bodies.push(b); bodyOf[b.d.id]=b;
+  const pk=new THREE.Mesh(sphere,new THREE.MeshBasicMaterial()); pk.visible=false;
+  pk.scale.setScalar(Math.max(b.d.r*1.12,b.d.r+.5)); pk.userData.id=b.d.id; b.group.add(pk); picks.push(pk);
+}
+function planetMat(tex,o={}){
+  return new THREE.ShaderMaterial({defines:o.defines||{},vertexShader:VERT,fragmentShader:PLANET_FRAG,
+    uniforms:Object.assign({map:{value:tex},bump:{value:o.bump??1},atmo:{value:new THREE.Vector3(...(o.atmo||[0,0,0]))},air:{value:o.atmo?1:0}},o.uniforms||{})});
+}
+function makePlanet(d,tex){
+  const group=new THREE.Group(), tilt=new THREE.Group(); tilt.rotation.z=d.tilt*DEG; group.add(tilt);
+  const b={d,group,tilt,pos:group.position,ang:d.a*DEG,dA:0,
+    orb:.05*Math.pow(1/d.year,.5), spin:.24*Math.pow(24/d.day,.4)};
+  const center={value:group.position}, radius={value:d.r}, extra={}, defines={};
+  if(d.id==='saturn'){
+    const rt=ringTex('saturn'); defines.RINGED=1;
+    const nrm=new THREE.Vector3(0,1,0).applyEuler(tilt.rotation);
+    Object.assign(extra,{ringMap:{value:rt},ringN:{value:nrm},center,radius});
+    tilt.add(makeRing(rt,d.r*1.24,d.r*2.27,center,radius,1.05));
+  }
+  if(d.id==='uranus') tilt.add(makeRing(ringTex('uranus'),d.r*1.6,d.r*2.0,center,radius,.75));
+  if(d.id==='earth'){ defines.EARTH=1; extra.night={value:nightTex()}; }
+  // 自轉：以真實的軸傾角傾斜後，一律朝自己的北方逆時針轉；金星（177.4°）與天王星（97.8°）自然變成逆向自轉
+  b.mesh=new THREE.Mesh(sphere,planetMat(tex,{bump:d.bump,atmo:d.atmo,uniforms:extra,defines}));
+  b.mesh.scale.set(d.r,d.r*(d.flat||1),d.r); tilt.add(b.mesh);
+  if(d.atmo){
+    const s=d.atmoS, at=new THREE.Mesh(sphere,new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:ATMO_FRAG,side:THREE.BackSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+      uniforms:{atmo:{value:new THREE.Vector3(...d.atmo)},cm:{value:Math.sqrt(1-1/(s*s))}}}));
+    at.scale.setScalar(d.r*s*(d.flat?(1+d.flat)/2:1)); group.add(at);   // 不旋轉，物件法線即世界法線
+  }
+  if(d.id==='earth'){
+    b.cloud=new THREE.Mesh(sphere,new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:CLOUD_FRAG,transparent:true,depthWrite:false,uniforms:{map:{value:cloudTex()}}}));
+    b.cloud.scale.setScalar(d.r*1.016); tilt.add(b.cloud);
+  }
+  // 軌道線：行星後方較亮的尾跡
+  const N=512,p=new Float32Array(N*3),c=new Float32Array(N*3),col=new THREE.Color(d.color);
+  for(let i=0;i<N;i++){ const a=-i/N*TAU, k=.13+.75*Math.pow(1-i/N,3); p[i*3]=Math.cos(a)*d.dist; p[i*3+2]=-Math.sin(a)*d.dist; c[i*3]=col.r*k;c[i*3+1]=col.g*k;c[i*3+2]=col.b*k; }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(p,3)); g.setAttribute('color',new THREE.BufferAttribute(c,3));
+  b.line=new THREE.LineLoop(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+  scene.add(b.line,group);
+  addBody(b);
+  return b;
+}
+function makeRing(map,r0,r1,center,radius,gain){
+  const m=new THREE.Mesh(new THREE.RingGeometry(r0,r1,200,1),new THREE.ShaderMaterial({vertexShader:RING_VERT,fragmentShader:RING_FRAG,side:THREE.DoubleSide,transparent:true,depthWrite:false,
+    uniforms:{map:{value:map},center,radius,r0:{value:r0},r1:{value:r1},gain:{value:gain}}}));
+  m.rotation.x=-Math.PI/2; m.renderOrder=2; return m;
+}
+let moon;
+function makeMoon(tex){
+  const e=bodyOf.earth, pivot=new THREE.Group(), holder=new THREE.Group(); holder.rotation.x=5.1*DEG; holder.add(pivot); e.group.add(holder);
+  const mesh=new THREE.Mesh(sphere,planetMat(tex,{bump:3})); mesh.scale.setScalar(.43); mesh.position.x=3.3; pivot.add(mesh);
+  const pts=[]; for(let i=0;i<160;i++) pts.push(new THREE.Vector3(Math.cos(i/160*TAU)*3.3,0,Math.sin(i/160*TAU)*3.3));
+  holder.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x9fb4d8,transparent:true,opacity:.22,depthWrite:false})));
+  moon={d:{id:'moon',name:'月球',r:.43},pivot,mesh,pos:new THREE.Vector3(),ang:2.6};
+}
+
+/* 星空與銀河 */
+const sky=new THREE.Group(); scene.add(sky);
+const GAL=new THREE.Vector3(.42,.8,.43).normalize();
+function makeSky(){
+  const R=rng(3);
+  const tex=sphereTex(W1,H1,(x,y,z,lo,la,o)=>{
+    const g=x*GAL.x+y*GAL.y+z*GAL.z, w=fbm(x*2.4,y*2.4,z*2.4,4), n=fbm(x*6+w*2,y*6,z*6,4);
+    const band=Math.exp(-Math.pow((g+w*.14)/.2,2)), core=.55+.45*(x*.6-z*.8);
+    const dust=sstep(.02,.3,n+.12)*Math.exp(-Math.pow((g+w*.2)/.07,2));
+    const v=band*(.4+n*.8)*core*(1-dust*.7), dt=(R()-.5)*2.2;
+    o[0]=5+v*78+dt; o[1]=6+v*68+dt; o[2]=13+v*82+dt;
+    const pk=sstep(.12,.5,fbm(x*1.8+20,y*1.8,z*1.8,3)); o[0]+=pk*12; o[2]+=pk*17;
+  });
+  const m=new THREE.Mesh(new THREE.SphereGeometry(900,48,32),new THREE.MeshBasicMaterial({map:tex,side:THREE.BackSide,depthWrite:false}));
+  m.renderOrder=-10; sky.add(m);
+  const N=8500,p=new Float32Array(N*3),c=new Float32Array(N*3),s=new Float32Array(N*2), v=new THREE.Vector3();
+  const cols=[[.72,.82,1],[1,1,1],[1,.94,.82],[1,.8,.58],[.85,.91,1]];
+  for(let i=0;i<N;i++){
+    do{ v.set(R()*2-1,R()*2-1,R()*2-1); }while(v.lengthSq()>1||v.lengthSq()<.01);
+    v.normalize(); const inBand=i>N*.5;
+    if(inBand){ v.addScaledVector(GAL,-v.dot(GAL)*(.72+.25*R())).normalize(); }
+    v.multiplyScalar(800); p.set([v.x,v.y,v.z],i*3);
+    const q=Math.pow(R(),inBand?9:6), k=cols[R()*5|0], b=.32+.68*Math.min(1,q*1.6+R()*.25);
+    c.set([k[0]*b,k[1]*b,k[2]*b],i*3); s[i*2]=1.3+q*3.8; s[i*2+1]=R()*TAU;
+  }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(p,3)); g.setAttribute('tint',new THREE.BufferAttribute(c,3)); g.setAttribute('sp',new THREE.BufferAttribute(s,2));
+  const st=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{t:uTime,dpr:{value:renderer.getPixelRatio()}},
+    vertexShader:`attribute vec3 tint; attribute vec2 sp; uniform float t,dpr; varying vec3 vC;
+      void main(){ vC=tint*(.86+.14*sin(t*1.3+sp.y*7.)); gl_PointSize=sp.x*dpr; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader:`varying vec3 vC; void main(){ float d=length(gl_PointCoord-.5)*2.; float a=smoothstep(1.,.1,d); gl_FragColor=vec4(vC*a,1.); }`}));
+  st.frustumCulled=false; st.renderOrder=-9; sky.add(st);
+}
+
+/* ───────── 鏡頭 ───────── */
+let focus=null, flight=null, paused=false, speed=1;
+const shift={x:0,y:0};
+const v1=new THREE.Vector3(), v2=new THREE.Vector3(), gP=new THREE.Vector3(), gT=new THREE.Vector3();
+function dirFor(d,b,out){
+  if(d.id==='sun') return out.set(.45,.3,1).normalize();
+  out.copy(b.pos).setY(0).normalize().negate().applyAxisAngle(Y,55*DEG); out.y=d.el??.26;
+  return out.normalize();
+}
+function goal(id,P,T){
+  const asp=innerWidth/innerHeight;
+  if(!id){ const k=Math.max(1,1.6/asp); T.set(0,-3,9); P.set(0,90,128).multiplyScalar(k).add(T); return; }
+  const b=bodyOf[id], k=Math.max(1,1.25/asp);
+  T.copy(b.pos); dirFor(b.d,b,P).multiplyScalar(b.d.r*(b.d.camD||(id==='sun'?4.4:4.5))*k).add(T);
+}
+function flyTo(id,dur=1.7){
+  controls.enableDamping=false; controls.autoRotate=false; controls.update(); controls.enableDamping=true;
+  if(id!==focus && id && byId[id].face!==undefined){   // 讓招牌特徵（台灣、大紅斑…）轉到看得見的一面
+    const b=bodyOf[id], f=(byId[id].face+180)*DEG;
+    dirFor(b.d,b,v1).applyQuaternion(v2q(b.tilt));
+    b.mesh.rotation.y=Math.atan2(v1.z,-v1.x)-f-(paused?0:b.spin*(dur+1));
+  }
+  focus=id;
+  flight={k:0,dur,p:camera.position.clone(),t:controls.target.clone(),sx:shift.x,sy:shift.y};
+  controls.enabled=false;
+  controls.minDistance=id?byId[id].r*1.7:14;
+  showPanel(id);
+}
+const qTmp=new THREE.Quaternion();
+function v2q(o){ return qTmp.copy(o.quaternion).invert(); }
+function stepFlight(dt){
+  const f=flight; f.k=Math.min(1,f.k+dt/f.dur);
+  const k=f.k, e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2, e2=sstep(0,.8,k);
+  goal(focus,gP,gT);
+  const arc=Math.min(22,f.p.distanceTo(gP)*.2)*Math.sin(Math.PI*e);
+  camera.position.lerpVectors(f.p,gP,e); camera.position.y+=arc;
+  if(camera.position.length()<8.8) camera.position.setLength(8.8);  // 不穿過太陽
+  controls.target.lerpVectors(f.t,gT,e2);
+  const wide=innerWidth>800;
+  shift.x=mix(f.sx,focus&&wide?.12:0,e); shift.y=mix(f.sy,focus?(wide?.035:.12):0,e);
+  camera.lookAt(controls.target);
+  if(k>=1){ flight=null; controls.enabled=true; }
+}
+
+/* ───────── 介面 ───────── */
+const navBtn={};
+function buildUI(){
+  const add=(id,name,ic)=>{ const b=document.createElement('button'); b.innerHTML=ic+`<span>${name}</span>`; b.onclick=()=>{ stopTour(); flyTo(id); }; $('nav').append(b); navBtn[id||'all']=b; };
+  add(null,'全景','<i><svg width="38" height="34" viewBox="0 0 38 34" fill="none" stroke="#ffc766" stroke-width="2"><circle cx="19" cy="17" r="4" fill="#ffc766"/><ellipse cx="19" cy="17" rx="10.5" ry="7"/><ellipse cx="19" cy="17" rx="17.5" ry="13"/></svg></i>');
+  for(const d of DATA) add(d.id,d.name,`<i class="${d.id==='saturn'?'ring':''}"><b style="width:${d.icon}px;height:${d.icon}px;background:${d.id==='sun'?'radial-gradient(circle,#fff3c4,#ffb02e 60%,#f07818)':`radial-gradient(circle at 32% 32%,${d.color},${d.color} 35%,#0b0c16 105%)`}"></b></i>`);
+  $('pause').onclick=()=>{ paused=!paused; $('pause').textContent=paused?'繼續':'暫停'; $('pause').classList.toggle('on',paused); };
+  $('speed').oninput=e=>{ speed=+e.target.value; $('spv').textContent=speed.toFixed(1)+' 倍'; };
+  $('tour').onclick=()=>{ tour.on?stopTour():startTour(); };
+  addEventListener('keydown',e=>{ if(e.key==='Escape'){ stopTour(); flyTo(null); } });
+}
+function showPanel(id){
+  for(const k in navBtn){ const on=k===(id||'all'); navBtn[k].classList.toggle('on',on); navBtn[k].setAttribute('aria-pressed',on); }
+  const p=$('panel');
+  if(!id){ p.classList.remove('on'); return; }
+  const d=byId[id]; p.style.setProperty('--c',d.color);
+  $('kind').textContent=d.kind; $('name').textContent=d.name;
+  $('facts').replaceChildren(...d.facts.map(t=>{ const l=document.createElement('li'); l.textContent=t; return l; }));
+  p.scrollTop=0; p.classList.add('on');
+}
+
+/* 自動導覽：全景 3 秒 → 八顆行星各 4 秒 → 約 37 秒回到全景 → 循環 */
+const tour={on:false,i:0,left:0}, stops=[null,...PLANETS.map(d=>d.id)];
+function startTour(){ tour.on=true; tour.i=0; tour.left=3; flyTo(null,1.6); $('tour').textContent='停止導覽'; $('tour').classList.add('on'); }
+function stopTour(){ if(!tour.on) return; tour.on=false; controls.autoRotate=false; $('tour').textContent='自動導覽'; $('tour').classList.remove('on'); }
+function stepTour(dt){
+  tour.left-=dt; if(tour.left>0) return;
+  tour.i=(tour.i+1)%stops.length; tour.left+=tour.i?4:5; flyTo(stops[tour.i]);
+}
+
+/* 點選 */
+const ray=new THREE.Raycaster(), mp=new THREE.Vector2(); let down=null;
+function pick(e){
+  mp.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2); ray.setFromCamera(mp,camera);
+  const h=ray.intersectObjects(picks,false).find(h=>h.distance>.2); return h?h.object.userData.id:null;
+}
+cv.addEventListener('pointerdown',e=>{ down={x:e.clientX,y:e.clientY,drag:false}; });
+cv.addEventListener('pointermove',e=>{
+  if(down){ if(!down.drag&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>6){ down.drag=true; stopTour(); } }
+  else cv.classList.toggle('hit',!!pick(e));
+});
+cv.addEventListener('pointerup',e=>{ const d=down; down=null; if(!d||d.drag||e.button) return; const id=pick(e); if(id){ stopTour(); flyTo(id); } });
+cv.addEventListener('pointercancel',()=>{ down=null; });
+cv.addEventListener('wheel',()=>stopTour(),{passive:true});
+
+/* 名稱標籤 */
+const labels=[];
+function makeLabels(){ for(const b of [...bodies,moon]){ const el=document.createElement('div'); el.className='lb'; el.textContent=b.d.name; $('labels').append(el); labels.push({b,el}); } }
+function occluded(b){
+  const C=camera.position; v1.copy(b.pos).sub(C); const L=v1.lengthSq();
+  for(const o of bodies){ if(o===b) continue; v2.copy(o.pos).sub(C); const t=v2.dot(v1)/L; if(t<=0||t>=1) continue;
+    v2.addScaledVector(v1,-t); if(v2.length()<o.d.r) return true; }
+  return false;
+}
+function updateLabels(){
+  const f=innerHeight/2/Math.tan(camera.fov*DEG/2);
+  for(const {b,el} of labels){
+    const px=b.d.r*f/camera.position.distanceTo(b.pos);
+    let on=px<70 && !occluded(b);
+    if(b===moon) on=on && px>9;
+    v2.copy(b.pos).project(camera); if(v2.z>1||v2.z<-1) on=false;
+    const x=(v2.x*.5+.5)*innerWidth, y=(.5-v2.y*.5)*innerHeight+px+7;
+    if(x<-40||x>innerWidth+40||y<0||y>innerHeight) on=false;
+    el.classList.toggle('on',on);
+    if(on) el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translateX(-50%)`;
+  }
+}
+
+/* ───────── 主迴圈 ───────── */
+function place(b){ b.pos.set(Math.cos(b.ang)*b.d.dist,0,-Math.sin(b.ang)*b.d.dist); if(b.line) b.line.rotation.y=b.ang; }
+function stepBodies(dt){
+  for(const b of bodies){
+    b.dA=0; if(paused) continue;
+    b.mesh.rotation.y+=b.spin*dt;
+    if(b.cloud) b.cloud.rotation.y+=b.spin*1.12*dt;
+    if(b.orb){ b.dA=b.orb*speed*dt; b.ang+=b.dA; place(b); }
+  }
+  if(!paused) moon.ang+=.12*speed*dt;
+  moon.pivot.rotation.y=moon.ang;
+}
+function resize(){ renderer.setSize(innerWidth,innerHeight); camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); if(focus===null&&!flight&&controls.enabled&&bodies.length&&!down) flyTo(null,.4); }
+let last=0, lineO=1;
+function frame(now){
+  const real=Math.min(1,Math.max(0,(now-last)/1000)), dt=Math.min(.1,real); last=now;
+  if(!paused) uTime.value+=dt;
+  if(tour.on) stepTour(real);
+  stepBodies(dt);
+  if(flight) stepFlight(real);
+  else {
+    if(focus&&bodyOf[focus].orb){ const b=bodyOf[focus]; v1.copy(camera.position).sub(controls.target).applyAxisAngle(Y,b.dA); controls.target.copy(b.pos); camera.position.copy(b.pos).add(v1); }
+    controls.autoRotate=tour.on; controls.update(dt);
+  }
+  camera.setViewOffset(innerWidth,innerHeight,shift.x*innerWidth,shift.y*innerHeight,innerWidth,innerHeight);
+  sky.position.copy(camera.position);
+  lineO+=((focus&&focus!=='sun'?.4:1)-lineO)*Math.min(1,dt*3); for(const b of bodies) if(b.line) b.line.material.opacity=lineO;
+  scene.updateMatrixWorld(); camera.updateMatrixWorld();
+  moon.mesh.getWorldPosition(moon.pos);
+  renderer.render(scene,camera);
+  updateLabels();
+}
+
+/* ───────── 啟動 ───────── */
+const pause0=()=>new Promise(r=>setTimeout(r,0));
+async function init(){
+  buildUI();
+  const jobs=[makeSky,makeSun,...PLANETS.map(d=>()=>place(makePlanet(d,d.id==='earth'?earthTex():TEX[d.id]()))),()=>makeMoon(TEX.moon())];
+  for(let i=0;i<jobs.length;i++){ jobs[i](); $('bar').style.width=(i+1)/jobs.length*100+'%'; await pause0(); }
+  makeLabels(); resize();
+  goal(null,gP,gT); controls.target.copy(gT); camera.position.copy(gP).multiplyScalar(1.45); camera.lookAt(gT);
+  scene.traverse(o=>{ const u=o.material&&o.material.uniforms; if(u) for(const k in u){ const t=u[k].value; if(t&&t.isTexture) renderer.initTexture(t); } });
+  renderer.compile(scene,camera);
+  addEventListener('resize',resize);
+  if(new URLSearchParams(location.search).get('demo')==='1') startTour(); else flyTo(null,2.4);
+  last=performance.now(); renderer.setAnimationLoop(frame);
+  $('load').classList.add('off');
+}
+init().catch(e=>{ console.error(e); $('loadmsg').textContent='很抱歉，3D 畫面無法啟動，請換一個瀏覽器試試看。'; });
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/s1_3d/opus56_low/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/s1_3d/opus56_low/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

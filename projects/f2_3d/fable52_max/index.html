@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  一杯珍珠奶茶
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/f2_3d/fable52_max/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/f2_3d/fable52_max/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "一杯珍珠奶茶", "url": "https://emilyduet.github.io/ai-model-bench/projects/f2_3d/fable52_max/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<title>一杯珍珠奶茶｜來自台灣</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0604; }
+  canvas#stage { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; display: block; }
+  #vignette { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 47%, rgba(0,0,0,0) 50%, rgba(0,0,0,.30) 84%, rgba(0,0,0,.6) 100%); }
+  #copy { position: fixed; left: 54vw; top: 50%; width: 42vw; transform: translateY(-54%);
+    pointer-events: none; text-align: center; color: #f4e2c0;
+    font-family: "Noto Serif TC", "Source Han Serif TC", "Songti TC", "PMingLiU", "MingLiU", "Microsoft JhengHei", serif; }
+  #title { margin: 0; font-weight: 900; font-size: min(5.7vw, 10.2vh); letter-spacing: .1em; line-height: 1.15; white-space: nowrap; }
+  #title span { display: inline-block; opacity: 0; will-change: transform, opacity, filter;
+    background: linear-gradient(180deg, #fffaf0 0%, #f6dfb2 42%, #c9975a 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-shadow: 0 0 1.6vw rgba(255, 190, 110, .18); }
+  #rule { width: 0; height: 1px; margin: 2.2vh auto 2.4vh; background: linear-gradient(90deg, rgba(240,205,150,0), rgba(240,205,150,.9), rgba(240,205,150,0)); }
+  #sub { margin: 0; font-weight: 500; font-size: min(1.9vw, 3.4vh); letter-spacing: .9em; padding-left: .9em; opacity: 0;
+    color: #ecd3a6; white-space: nowrap; font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Heiti TC", sans-serif; }
+  #fade { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; background: #000; pointer-events: none; opacity: 1; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "../../../vendor/three/build/three.module.js", "three/addons/": "../../../vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div id="vignette"></div>
+<div id="copy">
+  <h1 id="title"><span>一</span><span>杯</span><span>珍</span><span>珠</span><span>奶</span><span>茶</span></h1>
+  <div id="rule"></div>
+  <p id="sub">來自台灣</p>
+</div>
+<div id="fade"></div>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ---------- 基本工具 ---------- */
+const DUR = 30;
+const V3 = THREE.Vector3;
+const clamp01 = x => Math.min(1, Math.max(0, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const sstep = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const easeOut = x => 1 - Math.pow(1 - clamp01(x), 3);
+const easeInOut = x => { x = clamp01(x); return x * x * x * (x * (6 * x - 15) + 10); };
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rnd = mulberry32(20261222);
+
+/* ---------- 杯子尺寸（世界單位） ---------- */
+const CUP = { H: 3.0, yb: 0.24, rb: 0.62, rt: 0.92, wall: 0.07, facets: 14 };
+const SLOPE = (CUP.rt - CUP.rb) / (CUP.H - CUP.yb);
+const innerR = y => CUP.rb + SLOPE * (Math.min(CUP.H, Math.max(CUP.yb, y)) - CUP.yb);
+const outerBase = y => CUP.rb + CUP.wall + SLOPE * (y - CUP.yb);
+const facetAmt = y => sstep(0.03, 0.16, y) * (1 - sstep(1.7, 2.3, y));
+const FSEG = Math.PI * 2 / CUP.facets;
+function outerR(y, th) {
+  let l = ((th % FSEG) + FSEG) % FSEG; if (l > FSEG / 2) l -= FSEG;
+  return outerBase(y) * (1 + facetAmt(y) * (1 / Math.cos(l) - 1));
+}
+const LEVEL_MAX = 2.5, POUR0 = 12.4, POUR1 = 19.3;
+function levelAt(t) {
+  if (t <= POUR0) return CUP.yb;
+  const k = clamp01((t - POUR0) / (POUR1 - POUR0));
+  return CUP.yb + (LEVEL_MAX - CUP.yb) * (0.6 * k + 0.4 * k * k * (3 - 2 * k));
+}
+const STRAW = { x: 0.34, z: 0.0, r: 0.075 };
+
+/* ---------- Renderer / 場景 ---------- */
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const FOG_COL = new THREE.Color(0x150b06);
+scene.background = FOG_COL.clone();
+scene.fog = new THREE.Fog(FOG_COL.getHex(), 15, 46);
+const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 300);
+camera.position.set(0, 2, 9);
+
+/* ---------- 攝影棚環境光（程式生成的柔光箱，烘成 PMREM） ---------- */
+(function buildEnvironment() {
+  const env = new THREE.Scene();
+  env.add(new THREE.Mesh(new THREE.SphereGeometry(45, 32, 16),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.014, 0.009, 0.006), side: THREE.BackSide })));
+  const panel = (w, h, hex, k, x, y, z) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(k), side: THREE.DoubleSide }));
+    m.position.set(x, y, z); m.lookAt(0, 1.5, 0); env.add(m);
+  };
+  panel(9, 12, 0xfff1dc, 15, -11, 7, 8);      // 主燈柔光箱（左前上）
+  panel(2.6, 14, 0xffe2c0, 22, 12, 5, -5);    // 右後條燈（輪廓光）
+  panel(2.6, 12, 0xfff6ea, 11, -9, 4, -11);   // 左後條燈
+  panel(10, 10, 0xffffff, 6, 0, 16, 1);       // 頂燈
+  panel(16, 4, 0xffc890, 1.1, 0, 1.2, 17);    // 正面低位暖色補光
+  panel(34, 9, 0xb9702e, 0.9, 0, 6, -24);     // 背景暖色光暈
+  const fl = new THREE.Mesh(new THREE.CircleGeometry(34, 32),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.05, 0.028, 0.016), side: THREE.DoubleSide }));
+  fl.rotation.x = -Math.PI / 2; fl.position.y = -0.6; env.add(fl);
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(env, 0.02).texture;
+  pm.dispose();
+})();
+
+/* ---------- 背景幕與桌面 ---------- */
+const backdrop = new THREE.Mesh(new THREE.SphereGeometry(120, 48, 32), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { uFog: { value: FOG_COL.clone() }, uGlow: { value: 1 } },
+  vertexShader: `varying vec3 vDir;
+    void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `varying vec3 vDir; uniform vec3 uFog; uniform float uGlow;
+    void main(){
+      vec3 d = normalize(vDir);
+      float az = atan(d.x, -d.z), el = d.y;
+      float g1 = exp(-(az*az)/(2.0*0.50*0.50) - (el-0.11)*(el-0.11)/(2.0*0.17*0.17));
+      float g2 = exp(-(az*az)/(2.0*1.25*1.25) - (el-0.07)*(el-0.07)/(2.0*0.40*0.40));
+      vec3 col = vec3(0.0055, 0.003, 0.0018) + vec3(0.085, 0.036, 0.013)*g2 + vec3(0.56, 0.235, 0.075)*g1*uGlow;
+      col = mix(col, uFog, smoothstep(0.035, -0.015, el));
+      gl_FragColor = vec4(col, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`
+}));
+backdrop.renderOrder = -10; backdrop.frustumCulled = false;
+scene.add(backdrop);
+
+const floor = new THREE.Mesh(new THREE.CircleGeometry(70, 96),
+  new THREE.MeshStandardMaterial({ color: 0x2a170d, roughness: 0.36, metalness: 0.0, envMapIntensity: 0.9 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
+scene.add(floor);
+
+function radialTexture(stops) {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'); const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  for (const s of stops) gr.addColorStop(s[0], s[1]);
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const contact = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.4), new THREE.MeshBasicMaterial({
+  map: radialTexture([[0, 'rgba(0,0,0,.78)'], [0.3, 'rgba(0,0,0,.6)'], [0.55, 'rgba(0,0,0,.22)'], [1, 'rgba(0,0,0,0)']]),
+  transparent: true, depthWrite: false, fog: false, toneMapped: false }));
+contact.rotation.x = -Math.PI / 2; contact.position.y = 0.004; contact.renderOrder = -5;
+scene.add(contact);
+const caustic = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 3.2), new THREE.MeshBasicMaterial({
+  map: radialTexture([[0, 'rgba(255,200,140,.5)'], [0.4, 'rgba(255,170,100,.16)'], [1, 'rgba(255,160,90,0)']]),
+  transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, opacity: 0.5 }));
+caustic.rotation.x = -Math.PI / 2; caustic.position.set(1.5, 0.006, -1.3); caustic.rotation.z = 0.75; caustic.renderOrder = -4;
+scene.add(caustic);
+
+/* ---------- 燈光 ---------- */
+const keyLight = new THREE.DirectionalLight(0xfff0dc, 2.4);
+keyLight.position.set(-5.5, 9, 5.5); keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+Object.assign(keyLight.shadow.camera, { left: -5, right: 5, top: 6, bottom: -4, near: 1, far: 30 });
+keyLight.shadow.bias = -0.0005; keyLight.shadow.normalBias = 0.02; keyLight.shadow.radius = 5;
+scene.add(keyLight);
+const rimLight = new THREE.DirectionalLight(0xffcf9a, 1.7); rimLight.position.set(6.5, 4.5, -6); scene.add(rimLight);
+scene.add(new THREE.HemisphereLight(0xffe8d0, 0x1a0e08, 0.32));
+
+const cup = new THREE.Group(); scene.add(cup);   // 杯子與內容物都掛在這裡（一起在轉盤上旋轉）
+
+/* ---------- 玻璃杯（下半部多角切面、厚底、圓唇） ---------- */
+function buildCupGeometry() {
+  const prof = [];                                    // [半徑, 高度, 是否外壁]
+  const add = (r, y, o) => prof.push([r, y, o]);
+  const ob0 = outerBase(0.05);
+  add(0, 0, 0); add((ob0 - 0.05) * 0.5, 0, 0);
+  for (let i = 0; i <= 5; i++) { const a = i / 5 * Math.PI / 2; add(ob0 - 0.05 + Math.sin(a) * 0.05, 0.05 - Math.cos(a) * 0.05, 0); }
+  const yTop = CUP.H - 0.035;
+  for (let i = 1; i <= 46; i++) { const y = lerp(0.05, yTop, i / 46); add(outerBase(y), y, 1); }
+  const rc = (outerBase(yTop) + innerR(yTop)) / 2, rr = (outerBase(yTop) - innerR(yTop)) / 2;
+  for (let i = 1; i <= 9; i++) { const a = i / 10 * Math.PI; add(rc + Math.cos(a) * rr, yTop + Math.sin(a) * rr, 0); }
+  const yf = CUP.yb + 0.06;
+  for (let i = 0; i <= 30; i++) { const y = lerp(yTop, yf, i / 30); add(innerR(y), y, 0); }
+  const cx = innerR(yf) - 0.06;
+  for (let i = 1; i <= 5; i++) { const a = i / 5 * Math.PI / 2; add(cx + Math.cos(a) * 0.06, yf - Math.sin(a) * 0.06, 0); }
+  add(cx * 0.5, CUP.yb, 0); add(0, CUP.yb, 0);
+
+  const P = prof.length, S = CUP.facets * 12;
+  const pos = new Float32Array(P * S * 3);
+  for (let i = 0; i < P; i++) {
+    const r = prof[i][0], y = prof[i][1], w = prof[i][2] * facetAmt(y);
+    for (let j = 0; j < S; j++) {
+      const th = j / S * Math.PI * 2;
+      let l = th % FSEG; if (l > FSEG / 2) l -= FSEG;
+      const R = r * (1 + w * (1 / Math.cos(l) - 1)), k = (i * S + j) * 3;
+      pos[k] = R * Math.cos(th); pos[k + 1] = y; pos[k + 2] = R * Math.sin(th);
+    }
+  }
+  const idx = new Uint32Array((P - 1) * S * 6); let n = 0;
+  for (let i = 0; i < P - 1; i++) for (let j = 0; j < S; j++) {
+    const j2 = (j + 1) % S, a = i * S + j, b = (i + 1) * S + j, c = i * S + j2, d = (i + 1) * S + j2;
+    idx[n++] = a; idx[n++] = b; idx[n++] = c; idx[n++] = b; idx[n++] = d; idx[n++] = c;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  g.computeVertexNormals();
+  return g;
+}
+const glassMat = new THREE.MeshPhysicalMaterial({
+  color: 0xffffff, metalness: 0, roughness: 0.025, transmission: 1, thickness: 0.24, ior: 1.5,
+  envMapIntensity: 1.55, specularIntensity: 1, side: THREE.DoubleSide,
+  attenuationColor: new THREE.Color(0xe6f4ee), attenuationDistance: 4
+});
+const glass = new THREE.Mesh(buildCupGeometry(), glassMat);
+glass.renderOrder = 1; cup.add(glass);
+
+// 只負責投影的隱形替身（玻璃本身不投硬影，奶茶才投）
+const shadowProxy = new THREE.Mesh(new THREE.CylinderGeometry(CUP.rt, CUP.rb, 1, 28),
+  new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
+shadowProxy.castShadow = true; shadowProxy.visible = false; cup.add(shadowProxy);
+
+/* ---------- 珍珠與冰塊：載入時預先算好的物理模擬（每輪相同，且每一步最後都把球夾回杯內，不會穿杯） ---------- */
+const NP = 90, NI = 4, NB = NP + NI, PEARL_R = 0.105, ICE_R = 0.235;
+const SIM_T0 = 6, SIM_T1 = 21, SIM_FPS = 60;
+const SIM_FR = Math.round((SIM_T1 - SIM_T0) * SIM_FPS) + 1;
+const simFrames = new Float32Array(SIM_FR * NB * 3);
+const iceRel = [];
+(function simulate() {
+  const H = 1 / 240, SUB = 4, G = 30, FREEZE = 13.2;
+  const x = new Float32Array(NB * 3), v = new Float32Array(NB * 3), xp = new Float32Array(NB * 3),
+        pv = new Float32Array(NB * 3), bn = new Float32Array(NB * 3);
+  const rad = new Float32Array(NB), im = new Float32Array(NB), rel = new Float32Array(NB),
+        on = new Uint8Array(NB), hit = new Uint8Array(NB);
+  const fb = new Float32Array(NB), wb = new Float32Array(NB * 3);   // 杯底／杯壁反彈量
+  for (let i = 0; i < NB; i++) {
+    const ice = i >= NP, k = i - NP;
+    rad[i] = ice ? ICE_R : PEARL_R; im[i] = ice ? 1.0 : 0.5;
+    rel[i] = ice ? 11.05 + k * 0.24 : (i < 8 ? 6.15 + i * 0.3 : 8.5 + (i - 8) / (NP - 9) * 2.4);
+    // 黃金角錯開落點，連續落下的珍珠出生時不會互相重疊
+    const a = ice ? k * Math.PI / 2 + 0.5 : i * 2.39996 + rnd() * 0.2, rr = ice ? 0.3 : 0.16 + 0.2 * ((i * 0.618034) % 1);
+    x[i * 3] = Math.cos(a) * rr; x[i * 3 + 1] = 4.7; x[i * 3 + 2] = Math.sin(a) * rr;
+    v[i * 3] = (rnd() - 0.5) * 0.5; v[i * 3 + 1] = (!ice && i >= 8) ? -3 : -1.5; v[i * 3 + 2] = (rnd() - 0.5) * 0.5;
+    if (ice) iceRel.push(rel[i]);
+  }
+  function step(t) {
+    const lvl = levelAt(t), frozen = t > FREEZE, wet = lvl > CUP.yb + 0.02;
+    for (let i = 0; i < NB; i++) {
+      if (!on[i]) { if (t >= rel[i]) on[i] = 1; else continue; }
+      const o = i * 3; hit[i] = 0; bn[o] = bn[o + 1] = bn[o + 2] = 0; fb[i] = 0; wb[o + 2] = 0;
+      if (frozen && i < NP) { v[o] = v[o + 1] = v[o + 2] = 0; pv[o] = pv[o + 1] = pv[o + 2] = 0; continue; }
+      let ay = -G;
+      if (wet) {
+        const f = clamp01((lvl - (x[o + 1] - rad[i])) / (2 * rad[i]));
+        if (i >= NP) ay += G * 1.6 * f;                       // 冰塊浮力
+        const dr = 1 - f * (i >= NP ? 3.5 : 6) * H; v[o] *= dr; v[o + 1] *= dr; v[o + 2] *= dr;
+      }
+      v[o + 1] += ay * H;
+      pv[o] = v[o]; pv[o + 1] = v[o + 1]; pv[o + 2] = v[o + 2];
+      xp[o] = x[o]; xp[o + 1] = x[o + 1]; xp[o + 2] = x[o + 2];
+      x[o] += v[o] * H; x[o + 1] += v[o + 1] * H; x[o + 2] += v[o + 2] * H;
+    }
+    for (let it = 0; it < 3; it++) {
+      for (let i = 0; i < NB; i++) {                          // 球與球
+        if (!on[i]) continue;
+        const wi = (frozen && i < NP) ? 0 : im[i], oi = i * 3;
+        for (let j = i + 1; j < NB; j++) {
+          if (!on[j]) continue;
+          const wj = (frozen && j < NP) ? 0 : im[j]; if (wi + wj === 0) continue;
+          const oj = j * 3, dx = x[oi] - x[oj], dy = x[oi + 1] - x[oj + 1], dz = x[oi + 2] - x[oj + 2];
+          const rs = rad[i] + rad[j], d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 >= rs * rs || d2 < 1e-12) continue;
+          const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, nz = dz / d, c = (rs - d) / (wi + wj);
+          x[oi] += nx * c * wi; x[oi + 1] += ny * c * wi; x[oi + 2] += nz * c * wi;
+          x[oj] -= nx * c * wj; x[oj + 1] -= ny * c * wj; x[oj + 2] -= nz * c * wj;
+          hit[i] = hit[j] = 1;
+          if (it === 0) {
+            const vn = (pv[oi] - pv[oj]) * nx + (pv[oi + 1] - pv[oj + 1]) * ny + (pv[oi + 2] - pv[oj + 2]) * nz;
+            if (vn < -1.5) {
+              const e = -0.28 * vn / (wi + wj);
+              bn[oi] += nx * e * wi; bn[oi + 1] += ny * e * wi; bn[oi + 2] += nz * e * wi;
+              bn[oj] -= nx * e * wj; bn[oj + 1] -= ny * e * wj; bn[oj + 2] -= nz * e * wj;
+            }
+          }
+        }
+      }
+      for (let i = 0; i < NB; i++) {                          // 杯底與杯壁（最後執行＝硬性限制）
+        if (!on[i] || (frozen && i < NP)) continue;
+        const o = i * 3, r = i >= NP ? 0.31 : rad[i];         // 冰塊是方塊：對杯壁用外接半徑，邊角也不會穿出去
+        if (i >= NP && lvl > 1.2) {                           // 冰塊讓出吸管的位置
+          const sx = x[o] - STRAW.x, sz = x[o + 2] - STRAW.z, sd = Math.hypot(sx, sz), m = rad[i] + STRAW.r + 0.05;
+          if (sd < m && sd > 1e-6) { const k = (m - sd) / sd * 0.5; x[o] += sx * k; x[o + 2] += sz * k; }
+        }
+        if (x[o + 1] < CUP.yb + r) {
+          x[o + 1] = CUP.yb + r; hit[i] = 1;
+          if (it === 0 && pv[o + 1] < -1.2) fb[i] = -0.5 * pv[o + 1];
+        }
+        const R = innerR(x[o + 1]) - r, d = Math.hypot(x[o], x[o + 2]);
+        if (d > R) {
+          const nx = x[o] / d, nz = x[o + 2] / d; x[o] = nx * R; x[o + 2] = nz * R; hit[i] = 1;
+          if (it === 0) { const vr = pv[o] * nx + pv[o + 2] * nz; if (vr > 1.2) { wb[o] = nx; wb[o + 1] = nz; wb[o + 2] = 0.4 * vr; } }
+        }
+      }
+    }
+    for (let i = 0; i < NB; i++) {
+      if (!on[i] || (frozen && i < NP)) continue;
+      const o = i * 3;
+      v[o] = (x[o] - xp[o]) / H + bn[o]; v[o + 1] = (x[o + 1] - xp[o + 1]) / H + bn[o + 1]; v[o + 2] = (x[o + 2] - xp[o + 2]) / H + bn[o + 2];
+      if (fb[i] > 0) v[o + 1] = fb[i];                        // 杯底反彈
+      if (wb[o + 2] > 0) {                                    // 杯壁反彈（徑向速度改為向內）
+        const nx = wb[o], nz = wb[o + 1], vr = v[o] * nx + v[o + 2] * nz + wb[o + 2];
+        v[o] -= nx * vr; v[o + 2] -= nz * vr;
+      }
+      const sp2 = v[o] * v[o] + v[o + 1] * v[o + 1] + v[o + 2] * v[o + 2];
+      if (sp2 > 400) { const k = 20 / Math.sqrt(sp2); v[o] *= k; v[o + 1] *= k; v[o + 2] *= k; }
+      if (hit[i]) {
+        v[o] *= 0.975; v[o + 2] *= 0.975; v[o + 1] *= 0.996;
+        if (i < NP && v[o] * v[o] + v[o + 1] * v[o + 1] + v[o + 2] * v[o + 2] < 0.004) v[o] = v[o + 1] = v[o + 2] = 0;
+      }
+    }
+  }
+  for (let f = 0; f < SIM_FR; f++) {
+    for (let i = 0; i < NB; i++) {
+      const o = (f * NB + i) * 3;
+      if (on[i]) { simFrames[o] = x[i * 3]; simFrames[o + 1] = x[i * 3 + 1]; simFrames[o + 2] = x[i * 3 + 2]; }
+      else simFrames[o + 1] = 1e3;
+    }
+    for (let s = 0; s < SUB; s++) step(SIM_T0 + (f * SUB + s) * H);
+  }
+})();
+
+const bodyPos = new Float32Array(NB * 3);                     // 目前時間點每顆球的位置（杯子座標）
+function sampleBodies(t) {
+  const ft = clamp01((t - SIM_T0) / (SIM_T1 - SIM_T0)) * (SIM_FR - 1);
+  const f0 = Math.floor(ft), f1 = Math.min(SIM_FR - 1, f0 + 1), a = ft - f0;
+  for (let i = 0; i < NB; i++) {
+    const o0 = (f0 * NB + i) * 3, o1 = (f1 * NB + i) * 3, o = i * 3;
+    if (t < SIM_T0 || simFrames[o1 + 1] > 500) { bodyPos[o] = 0; bodyPos[o + 1] = 1e3; bodyPos[o + 2] = 0; continue; }
+    const k = simFrames[o0 + 1] > 500 ? 1 : a;
+    bodyPos[o] = lerp(simFrames[o0], simFrames[o1], k);
+    bodyPos[o + 1] = lerp(simFrames[o0 + 1], simFrames[o1 + 1], k);
+    bodyPos[o + 2] = lerp(simFrames[o0 + 2], simFrames[o1 + 2], k);
+  }
+}
+
+/* ---------- 黑糖珍珠 ---------- */
+const pearls = new THREE.InstancedMesh(new THREE.SphereGeometry(PEARL_R, 28, 18),
+  new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.27, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.09, envMapIntensity: 1.3 }), NP);
+pearls.instanceMatrix.setUsage(THREE.DynamicDrawUsage); pearls.frustumCulled = false; pearls.castShadow = true;
+{ const c = new THREE.Color();
+  for (let i = 0; i < NP; i++) { c.setRGB(0.013 + rnd() * 0.014, 0.0048 + rnd() * 0.0045, 0.0016 + rnd() * 0.002); pearls.setColorAt(i, c); }
+  pearls.instanceColor.needsUpdate = true; }
+cup.add(pearls);
+function updatePearls() {
+  const m = pearls.instanceMatrix.array;
+  for (let i = 0; i < NP; i++) {
+    const o = i * 16, b = i * 3, s = bodyPos[b + 1] > 500 ? 0 : 1;
+    m[o] = m[o + 5] = m[o + 10] = s; m[o + 15] = 1;
+    m[o + 1] = m[o + 2] = m[o + 3] = m[o + 4] = m[o + 6] = m[o + 7] = m[o + 8] = m[o + 9] = m[o + 11] = 0;
+    m[o + 12] = bodyPos[b]; m[o + 13] = s ? bodyPos[b + 1] : -50; m[o + 14] = bodyPos[b + 2];
+  }
+  pearls.instanceMatrix.needsUpdate = true;
+}
+
+/* ---------- 冰塊 ---------- */
+function roundedBox(h, rad, seg) {
+  const g = new THREE.BoxGeometry(2 * h, 2 * h, 2 * h, seg, seg, seg), p = g.attributes.position, nn = g.attributes.normal;
+  const q = new V3(), d = new V3(), c = h - rad, cl = a => Math.min(c, Math.max(-c, a));
+  for (let i = 0; i < p.count; i++) {
+    q.fromBufferAttribute(p, i); d.set(cl(q.x), cl(q.y), cl(q.z)); q.sub(d).normalize();
+    nn.setXYZ(i, q.x, q.y, q.z); p.setXYZ(i, d.x + q.x * rad, d.y + q.y * rad, d.z + q.z * rad);
+  }
+  return g;
+}
+const iceMat = new THREE.MeshPhysicalMaterial({ color: 0xf1e8da, roughness: 0.16, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04,
+  envMapIntensity: 1.35, emissive: 0x4a382a, emissiveIntensity: 0.3 });
+const iceGeo = roundedBox(0.185, 0.05, 6), ices = [];
+for (let k = 0; k < NI; k++) {
+  const m = new THREE.Mesh(iceGeo, iceMat); m.castShadow = true; m.scale.setScalar(0.94 + rnd() * 0.14);
+  m.userData = { axis: new V3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize(), spin: 3 + rnd() * 3,
+    base: new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd() * 6, rnd() * 6, rnd() * 6)), q: new THREE.Quaternion() };
+  ices.push(m); cup.add(m);
+}
+function updateIce(t) {
+  for (let k = 0; k < NI; k++) {
+    const m = ices[k], b = (NP + k) * 3, u = m.userData;
+    if (bodyPos[b + 1] > 500) { m.visible = false; continue; }
+    m.visible = true;
+    const fl = sstep(13.2, 15, t);
+    m.position.set(bodyPos[b], bodyPos[b + 1] + 0.006 * Math.sin(t * 1.9 + k * 2.1) * fl, bodyPos[b + 2]);
+    const ang = u.spin * (1 - Math.exp(-(t - iceRel[k]) * 1.5)) + 0.1 * Math.sin(t * 0.8 + k * 1.7) * fl;
+    m.quaternion.copy(u.base).multiply(u.q.setFromAxisAngle(u.axis, ang));
+  }
+}
+
+/* ---------- 奶茶（程式生成的漸層與流動紋路） ---------- */
+const NPS = 64;
+const GLSL_NOISE = `
+  float hash(vec3 p){ p = fract(p*0.3183099 + vec3(0.1, 0.2, 0.3)); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+  float noise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.0-2.0*f);
+    return mix(mix(mix(hash(i), hash(i+vec3(1.,0.,0.)), f.x), mix(hash(i+vec3(0.,1.,0.)), hash(i+vec3(1.,1.,0.)), f.x), f.y),
+               mix(mix(hash(i+vec3(0.,0.,1.)), hash(i+vec3(1.,0.,1.)), f.x), mix(hash(i+vec3(0.,1.,1.)), hash(i+vec3(1.,1.,1.)), f.x), f.y), f.z); }
+  float fbm(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++){ s += a*noise(p); p = p*2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; } return s; }
+  vec3 srgb(float r, float g, float b){ return pow(vec3(r, g, b)/255.0, vec3(2.2)); }
+`;
+const liqU = {
+  uLevel: { value: CUP.yb }, uTime: { value: 0 }, uYb: { value: CUP.yb }, uRb: { value: CUP.rb }, uSlope: { value: SLOPE },
+  uMix: { value: 0 }, uPearl: { value: Array.from({ length: NPS }, () => new THREE.Vector4()) }, uPearlN: { value: 0 },
+  uKeyDir: { value: keyLight.position.clone().normalize() }, uStream: { value: new V3(0, 0, 0) }
+};
+const LIQ_VS = `
+  uniform float uLevel, uTime, uYb, uRb, uSlope; uniform vec3 uStream;
+  varying vec3 vL; varying vec3 vWP; varying vec3 vWN;
+  void main(){
+    vec3 p; vec3 n;
+  #ifdef TOP
+    float R = uRb + uSlope*(uLevel - uYb) - 0.014;
+    p = vec3(position.x*R, uLevel, -position.y*R);
+    float sl = length(p.xz - uStream.xy);
+    float rip = uStream.z*0.022*sin(sl*24.0 - uTime*13.0)*exp(-sl*2.4);
+    rip += 0.004*sin(p.x*7.0 + uTime*1.3)*sin(p.z*6.0 - uTime*1.1);
+    p.y += rip*smoothstep(1.0, 0.78, length(position.xy));
+    n = vec3(0.0, 1.0, 0.0);
+  #else
+    float u = position.y + 0.5;
+    float y = uYb + 0.003 + u*(uLevel - uYb - 0.003);
+    float r = uRb + uSlope*(y - uYb) - 0.014;
+    float h = clamp(uYb + 0.06 - y, 0.0, 0.06);
+    r -= 0.06 - sqrt(max(0.0036 - h*h, 0.0));
+    p = vec3(normal.x*r, y, normal.z*r);
+    n = normalize(vec3(normal.x, -uSlope, normal.z));
+  #endif
+    vL = p;
+    vec4 wp = modelMatrix*vec4(p, 1.0);
+    vWP = wp.xyz; vWN = normalize(mat3(modelMatrix)*n);
+    gl_Position = projectionMatrix*viewMatrix*wp;
+  }`;
+const LIQ_FS = `
+  uniform float uLevel, uTime, uYb, uRb, uSlope, uMix; uniform vec3 uKeyDir; uniform vec3 uStream;
+  uniform vec4 uPearl[NPS]; uniform int uPearlN;
+  varying vec3 vL; varying vec3 vWP; varying vec3 vWN;
+  ${GLSL_NOISE}
+  vec3 teaColor(vec3 p, out float milk){
+    float t = uTime;
+    float hN = clamp((p.y - uYb)/max(uLevel - uYb, 0.05), 0.0, 1.0);
+    vec3 q = p*vec3(1.5, 1.05, 1.5);
+    q.y += t*0.16;
+    float ang = t*0.22 + p.y*0.5; float ca = cos(ang), sa = sin(ang);
+    q.xz = vec2(ca*q.x - sa*q.z, sa*q.x + ca*q.z);
+    float w1 = fbm(q*1.2 + vec3(0.0, t*0.07, 0.0));
+    float w2 = fbm(q*1.9 + vec3(5.2, 1.3 - t*0.05, 2.8) + 2.2*w1);
+    float n = fbm(q*1.35 + 2.6*vec3(w1, w2, w1 - w2));
+    float contrast = mix(3.6, 1.2, uMix);
+    milk = clamp(0.5 + (n - 0.5)*contrast + (hN - 0.5)*mix(0.95, 0.6, uMix), 0.0, 1.0);
+    milk = milk*milk*(3.0 - 2.0*milk);
+    vec3 tea = srgb(124., 60., 22.), cream = srgb(246., 233., 210.), mixed = srgb(204., 153., 103.);
+    vec3 col = mix(tea, cream, milk);
+    col = mix(col, mixed*(0.72 + 0.5*milk), uMix*0.62);
+    float th = atan(p.z, p.x);
+    float st = fbm(vec3(cos(th)*2.4, p.y*0.9 - t*0.03, sin(th)*2.4) + 1.5*w1);
+    float syr = smoothstep(0.50, 0.70, st)*(1.0 - smoothstep(0.12, 0.62, hN));
+    col = mix(col, srgb(66., 27., 8.), syr*0.8);
+    return col*mix(0.86, 1.04, hN);
+  }
+  void main(){
+    float milk; vec3 col = teaColor(vL, milk);
+    vec3 N = normalize(vWN), V = normalize(cameraPosition - vWP), L = normalize(uKeyDir);
+  #ifdef TOP
+    float R = uRb + uSlope*(uLevel - uYb) - 0.014, rr = length(vL.xz)/R;
+    float sl = length(vL.xz - uStream.xy);
+    col = mix(col, srgb(250., 241., 224.), 0.28 + 0.4*smoothstep(0.82, 1.0, rr) + 0.45*uStream.z*exp(-sl*4.5));
+    N = normalize(cross(dFdx(vWP), dFdy(vWP))); if (N.y < 0.0) N = -N;
+  #else
+    float dark = 0.0;
+    for (int i = 0; i < NPS; i++){
+      if (i >= uPearlN) break;
+      vec4 pr = uPearl[i];
+      dark = max(dark, pr.w*(1.0 - smoothstep(PR*1.02, PR*1.5, length(vL - pr.xyz))));
+    }
+    col = mix(col, srgb(40., 17., 6.), dark*0.88);
+  #endif
+    float diff = 0.5 + 0.5*dot(N, L); diff *= diff;
+    float fr = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+    vec3 lit = col*(0.30 + 0.82*diff)*(1.0 - 0.32*fr);
+  #ifdef TOP
+    vec3 Hh = normalize(L + V);
+    lit += vec3(1.0, 0.95, 0.88)*pow(max(dot(N, Hh), 0.0), 160.0)*1.5 + fr*vec3(0.22, 0.18, 0.14);
+  #endif
+    gl_FragColor = vec4(lit, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
+const liqSide = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 112, 56, true),
+  new THREE.ShaderMaterial({ uniforms: liqU, defines: { NPS: NPS, PR: PEARL_R.toFixed(4) }, vertexShader: LIQ_VS, fragmentShader: LIQ_FS }));
+const liqTop = new THREE.Mesh(new THREE.RingGeometry(0.0005, 1, 112, 24),
+  new THREE.ShaderMaterial({ uniforms: liqU, defines: { NPS: NPS, PR: PEARL_R.toFixed(4), TOP: 1 }, vertexShader: LIQ_VS, fragmentShader: LIQ_FS, side: THREE.DoubleSide }));
+liqSide.frustumCulled = liqTop.frustumCulled = false; liqSide.visible = liqTop.visible = false;
+cup.add(liqSide, liqTop);
+
+function updatePearlShadows() {            // 把貼著杯壁的珍珠位置交給奶茶著色器（透過奶茶看到的深色珍珠）
+  const arr = liqU.uPearl.value; let n = 0;
+  for (let i = 0; i < NP && n < NPS; i++) {
+    const b = i * 3, y = bodyPos[b + 1]; if (y > 500) continue;
+    const d = innerR(y) - Math.hypot(bodyPos[b], bodyPos[b + 2]);
+    const w = 1 - sstep(PEARL_R * 1.05, PEARL_R * 2.5, d);
+    if (w > 0.04) arr[n++].set(bodyPos[b], y, bodyPos[b + 2], w);
+  }
+  liqU.uPearlN.value = n;
+}
+
+/* ---------- 倒入的奶茶水柱 ---------- */
+const STREAM = { x: -0.2, z: 0.06, top: 5.6 };
+const streamU = { uTime: liqU.uTime, uTop: { value: 5 }, uBot: { value: 4 }, uKeyDir: liqU.uKeyDir };
+const stream = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 28, 48, true), new THREE.ShaderMaterial({
+  uniforms: streamU,
+  vertexShader: `uniform float uTime, uTop, uBot; varying vec3 vWP; varying vec3 vWN; varying vec2 vTY;
+    void main(){
+      float u = position.y + 0.5, y = mix(uBot, uTop, u);
+      float r = 0.08*(0.72 + 0.28*smoothstep(0.0, 3.6, y))*(1.0 + 0.07*sin(y*7.0 + uTime*17.0));
+      vec3 p = vec3(normal.x*r + 0.014*sin(y*3.1 + uTime*6.0), y, normal.z*r + 0.010*sin(y*2.3 - uTime*5.0));
+      vec4 wp = modelMatrix*vec4(p, 1.0);
+      vWP = wp.xyz; vWN = normalize(mat3(modelMatrix)*vec3(normal.x, 0.0, normal.z)); vTY = vec2(atan(normal.z, normal.x), y);
+      gl_Position = projectionMatrix*viewMatrix*wp;
+    }`,
+  fragmentShader: `uniform float uTime; uniform vec3 uKeyDir; varying vec3 vWP; varying vec3 vWN; varying vec2 vTY;
+    ${GLSL_NOISE}
+    void main(){
+      float n = noise(vec3(cos(vTY.x)*1.4, vTY.y*0.5 + uTime*2.6, sin(vTY.x)*1.4));
+      vec3 col = mix(srgb(150., 84., 36.), srgb(248., 236., 214.), smoothstep(0.3, 0.7, n));
+      col = mix(col, srgb(206., 158., 108.), 0.3);
+      vec3 N = normalize(vWN), V = normalize(cameraPosition - vWP), L = normalize(uKeyDir);
+      float diff = 0.5 + 0.5*dot(N, L); diff *= diff;
+      float fr = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+      vec3 lit = col*(0.32 + 0.85*diff);
+      lit += vec3(1.0, 0.96, 0.9)*(pow(max(dot(N, normalize(L + V)), 0.0), 90.0)*1.3 + fr*0.35);
+      gl_FragColor = vec4(lit, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`
+}));
+stream.position.set(STREAM.x, 0, STREAM.z); stream.frustumCulled = false; stream.visible = false;
+scene.add(stream);
+
+function updateLiquid(t) {
+  const lvl = levelAt(t), wet = lvl > CUP.yb + 0.012;
+  liqSide.visible = liqTop.visible = wet;
+  liqU.uLevel.value = lvl; liqU.uTime.value = t;
+  liqU.uMix.value = sstep(13.5, 25, t);
+  shadowProxy.visible = wet; shadowProxy.scale.y = Math.max(0.01, lvl - CUP.yb); shadowProxy.position.y = (lvl + CUP.yb) / 2;
+  // 水柱
+  const top = t < 19.2 ? STREAM.top : STREAM.top - (t - 19.2) * 10;
+  const bot = Math.max(Math.max(lvl - 0.03, 0.44), STREAM.top - (t - 12.0) * 10);
+  const on = t > 12.0 && top > bot + 0.03;
+  stream.visible = on; streamU.uTop.value = top; streamU.uBot.value = bot;
+  const hitting = on && bot < lvl + 0.2 ? 1 : 0;
+  const a = -cup.rotation.y, c = Math.cos(a), s = Math.sin(a);      // 水柱落點換算到杯子座標
+  liqU.uStream.value.set(c * STREAM.x + s * STREAM.z, -s * STREAM.x + c * STREAM.z, hitting * (1 - sstep(19.3, 20.2, t)) + sstep(19.2, 19.5, t) * (1 - sstep(19.5, 21.5, t)) * 0.5);
+}
+
+/* ---------- 竹製杯蓋與吸管 ---------- */
+function woodTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = '#c99c60'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 9; i++) {
+    g.fillStyle = `rgba(${150 + rnd() * 60 | 0},${105 + rnd() * 40 | 0},${50 + rnd() * 30 | 0},0.35)`;
+    g.fillRect(0, i * 57, 512, 57);
+  }
+  for (let i = 0; i < 560; i++) {
+    const y = rnd() * 512;
+    g.strokeStyle = `rgba(${90 + rnd() * 50 | 0},${55 + rnd() * 30 | 0},${20 + rnd() * 20 | 0},${(0.05 + rnd() * 0.16).toFixed(3)})`;
+    g.lineWidth = 0.5 + rnd() * 1.3; g.beginPath(); g.moveTo(0, y);
+    g.bezierCurveTo(170, y + (rnd() - 0.5) * 5, 340, y + (rnd() - 0.5) * 5, 512, y + (rnd() - 0.5) * 3); g.stroke();
+  }
+  g.fillStyle = 'rgba(70,40,15,0.4)';
+  for (let i = 1; i < 9; i++) g.fillRect(0, i * 57, 512, 1.3);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const lid = new THREE.Group(); cup.add(lid);
+{
+  const rOut = outerBase(CUP.H) + 0.035;
+  const woodMat = new THREE.MeshPhysicalMaterial({ map: woodTexture(), roughness: 0.5, metalness: 0, clearcoat: 0.3, clearcoatRoughness: 0.35, envMapIntensity: 0.9 });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(rOut, rOut, 0.12, 72), woodMat); body.position.y = 0.06;
+  const cham = new THREE.Mesh(new THREE.CylinderGeometry(rOut - 0.04, rOut, 0.04, 72), woodMat); cham.position.y = 0.14;
+  const seal = new THREE.Mesh(new THREE.CylinderGeometry(innerR(CUP.H) - 0.012, innerR(CUP.H - 0.13) - 0.014, 0.13, 72),
+    new THREE.MeshPhysicalMaterial({ color: 0xf1ede4, roughness: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.3 }));
+  seal.position.y = -0.065;
+  const grom = new THREE.Mesh(new THREE.TorusGeometry(STRAW.r + 0.034, 0.03, 16, 48),
+    new THREE.MeshPhysicalMaterial({ color: 0x2b1a11, roughness: 0.5, clearcoat: 0.3 }));
+  grom.rotation.x = Math.PI / 2; grom.position.set(STRAW.x, 0.165, STRAW.z);
+  for (const m of [body, cham, seal, grom]) { m.castShadow = true; lid.add(m); }
+}
+const STRAW_LEN = 3.3, STRAW_BOTTOM = 0.95;
+const straw = new THREE.Group(); cup.add(straw);
+{
+  const sm = new THREE.MeshStandardMaterial({ color: 0xe9b48c, metalness: 1, roughness: 0.2, envMapIntensity: 1.35, side: THREE.DoubleSide });
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(STRAW.r, STRAW.r, STRAW_LEN, 40, 1, true), sm); tube.position.y = STRAW_LEN / 2;
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(STRAW.r, 0.008, 10, 40), sm); lip.rotation.x = Math.PI / 2; lip.position.y = STRAW_LEN;
+  tube.castShadow = true; straw.add(tube, lip);
+  straw.position.set(STRAW.x, 9, STRAW.z);
+}
+function updateLidStraw(t) {
+  const a = easeOut((t - 20.2) / 1.5);
+  lid.visible = t > 20.15;
+  lid.position.y = CUP.H + (1 - a) * 2.8 + 0.02 * Math.sin(clamp01((t - 21.7) / 0.5) * Math.PI) * -1;
+  lid.rotation.z = (1 - a) * 0.22; lid.rotation.x = (1 - a) * -0.1;
+  const b = easeInOut((t - 22.2) / 1.5);
+  straw.visible = t > 22.15;
+  straw.position.y = STRAW_BOTTOM + (1 - b) * 3.3;
+}
+
+/* ---------- 杯身凝結的小水珠 ---------- */
+const ND = 950;
+const dropMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0, transmission: 1, thickness: 0.07, ior: 1.33,
+  envMapIntensity: 2.2, specularIntensity: 1 });
+const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), dropMat, ND);
+drops.instanceMatrix.setUsage(THREE.DynamicDrawUsage); drops.frustumCulled = false; drops.renderOrder = 2; drops.visible = false;
+cup.add(drops);
+const dropData = [];
+for (let i = 0; i < ND; i++) {
+  const big = rnd() < 0.05;
+  dropData.push({
+    th: rnd() * Math.PI * 2,
+    y: i < ND * 0.9 ? 0.3 + Math.pow(rnd(), 0.85) * (LEVEL_MAX - 0.36) : LEVEL_MAX + rnd() * 0.3,
+    s: big ? 0.026 + rnd() * 0.014 : 0.005 + 0.021 * Math.pow(rnd(), 3.0),
+    tb: 20.5 + Math.pow(rnd(), 1.25) * 4.4, el: 1.0 + rnd() * 0.35, slide: big ? 0.02 + rnd() * 0.035 : 0
+  });
+}
+function updateDrops(t) {
+  drops.visible = t > 20.45;
+  if (!drops.visible) return;
+  const m = drops.instanceMatrix.array;
+  for (let i = 0; i < ND; i++) {
+    const d = dropData[i], o = i * 16, g = easeOut((t - d.tb) / 1.6);
+    const sl = Math.max(0, t - d.tb - 1.4), y = Math.max(0.22, d.y - d.slide * sl * sl);
+    const R = outerR(y, d.th) - 0.002, c = Math.cos(d.th), s = Math.sin(d.th), sz = d.s * g;
+    m[o] = s * sz; m[o + 1] = 0; m[o + 2] = -c * sz; m[o + 3] = 0;
+    m[o + 4] = 0; m[o + 5] = sz * d.el * (1 + (d.slide ? Math.min(0.5, sl * 0.25) : 0)); m[o + 6] = 0; m[o + 7] = 0;
+    m[o + 8] = c * sz * 0.5; m[o + 9] = 0; m[o + 10] = s * sz * 0.5; m[o + 11] = 0;
+    m[o + 12] = c * R; m[o + 13] = y; m[o + 14] = s * R; m[o + 15] = 1;
+  }
+  drops.instanceMatrix.needsUpdate = true;
+}
+
+/* ---------- 運鏡時間軸：[秒, 方位角, 距離, 高度, 目標橫移, 目標高度, 視角] ---------- */
+const KEYS = [
+  [0.0, -0.42, 8.6, 2.30, 0.0, 1.55, 30],
+  [3.0, -0.18, 7.8, 2.00, 0.0, 1.50, 30],
+  [6.0, 0.05, 7.2, 2.55, 0.0, 1.60, 30],
+  [8.5, 0.20, 5.6, 2.20, 0.0, 1.05, 30],
+  [11.0, 0.34, 5.0, 1.75, 0.0, 0.85, 30],
+  [12.4, 0.36, 6.3, 2.20, 0.0, 1.50, 30],
+  [16.0, 0.16, 7.4, 2.50, 0.0, 1.80, 30],
+  [20.0, -0.05, 7.0, 3.30, 0.0, 2.30, 30],
+  [22.0, -0.22, 5.7, 3.70, 0.0, 2.90, 30],
+  [23.8, -0.32, 4.3, 2.25, 0.0, 1.95, 29],
+  [25.0, -0.12, 3.3, 1.55, 0.0, 1.45, 28],
+  [26.0, 0.00, 3.7, 1.50, 0.0, 1.45, 28],
+  [27.7, 0.10, 8.3, 1.90, 1.7, 1.60, 30],
+  [30.0, 0.14, 9.4, 1.95, 1.8, 1.62, 30]
+];
+const camState = new Float64Array(7), camTarget = new V3();
+function updateCamera(t) {
+  let i = 0; while (i < KEYS.length - 2 && t > KEYS[i + 1][0]) i++;
+  const k0 = KEYS[Math.max(0, i - 1)], k1 = KEYS[i], k2 = KEYS[i + 1], k3 = KEYS[Math.min(KEYS.length - 1, i + 2)];
+  const dt = k2[0] - k1[0], u = clamp01((t - k1[0]) / dt), u2 = u * u, u3 = u2 * u;
+  for (let c = 1; c < 7; c++) {
+    const m1 = (k2[c] - k0[c]) / (k2[0] - k0[0]) * dt, m2 = (k3[c] - k1[c]) / (k3[0] - k1[0]) * dt;
+    camState[c] = (2 * u3 - 3 * u2 + 1) * k1[c] + (u3 - 2 * u2 + u) * m1 + (-2 * u3 + 3 * u2) * k2[c] + (u3 - u2) * m2;
+  }
+  const az = camState[1], R = camState[2];
+  camera.position.set(R * Math.sin(az), camState[3], R * Math.cos(az));
+  camTarget.set(camState[4] * Math.cos(az), camState[5], -camState[4] * Math.sin(az));
+  camera.lookAt(camTarget);
+  const aspect = window.innerWidth / window.innerHeight, base = 16 / 9;
+  let fov = camState[6];
+  if (aspect < base) fov = 2 * Math.atan(Math.tan(fov * Math.PI / 360) * base / aspect) * 180 / Math.PI;   // 視窗較窄時保持水平構圖
+  if (Math.abs(camera.fov - fov) > 1e-4 || Math.abs(camera.aspect - aspect) > 1e-6) { camera.fov = fov; camera.aspect = aspect; camera.updateProjectionMatrix(); }
+}
+function cupRot(t) {                                           // 轉盤：前 6 秒明顯旋轉，之後緩慢
+  if (t < 5) return 0.55 * t;
+  if (t < 7) { const s = t - 5; return 2.75 + 0.55 * s - 0.115 * s * s; }
+  return 3.39 + 0.09 * (t - 7);
+}
+
+/* ---------- 字幕 ---------- */
+const titleSpans = Array.from(document.querySelectorAll('#title span'));
+const ruleEl = document.getElementById('rule'), subEl = document.getElementById('sub'), fadeEl = document.getElementById('fade');
+function updateOverlay(t) {
+  for (let i = 0; i < titleSpans.length; i++) {
+    const p = easeOut((t - 26.7 - i * 0.11) / 0.9), s = titleSpans[i].style;
+    s.opacity = p.toFixed(3);
+    s.transform = `translateY(${((1 - p) * 0.45).toFixed(3)}em) scale(${(1.12 - 0.12 * p).toFixed(3)})`;
+    s.filter = p < 0.999 ? `blur(${((1 - p) * 10).toFixed(2)}px)` : 'none';
+  }
+  ruleEl.style.width = (easeInOut((t - 27.5) / 0.9) * 72).toFixed(2) + '%';
+  const q = easeOut((t - 27.9) / 1.0), ls = (1.5 - 0.6 * q).toFixed(3) + 'em';
+  subEl.style.opacity = q.toFixed(3); subEl.style.letterSpacing = ls; subEl.style.paddingLeft = ls;
+  fadeEl.style.opacity = Math.max(1 - sstep(0.05, 0.75, t), sstep(29.45, 29.95, t)).toFixed(3);
+}
+
+/* ---------- 後製（柔和高光暈；載入失敗就直接輸出） ---------- */
+keyLight.shadow.camera.updateProjectionMatrix();
+let composer = null;
+try {
+  const [a, b, c, d] = await Promise.all([
+    import('three/addons/postprocessing/EffectComposer.js'), import('three/addons/postprocessing/RenderPass.js'),
+    import('three/addons/postprocessing/UnrealBloomPass.js'), import('three/addons/postprocessing/OutputPass.js')]);
+  const pr = renderer.getPixelRatio();
+  const rt = new THREE.WebGLRenderTarget(Math.max(2, Math.floor(window.innerWidth * pr)), Math.max(2, Math.floor(window.innerHeight * pr)),
+    { type: THREE.HalfFloatType, samples: 4 });
+  composer = new a.EffectComposer(renderer, rt);
+  composer.addPass(new b.RenderPass(scene, camera));
+  composer.addPass(new c.UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.2, 0.55, 0.93));
+  composer.addPass(new d.OutputPass());
+  composer.setSize(window.innerWidth, window.innerHeight);
+} catch (e) { console.warn('後製模組無法使用，改為直接輸出', e); composer = null; }
+
+function renderFrame() {
+  if (composer) {
+    try { composer.render(); return; } catch (e) { console.warn(e); composer = null; }
+  }
+  renderer.render(scene, camera);
+}
+function updateAll(t) {
+  cup.rotation.y = cupRot(t);
+  sampleBodies(t); updatePearls(); updateIce(t); updatePearlShadows();
+  updateLiquid(t); updateLidStraw(t); updateDrops(t);
+  glassMat.roughness = lerp(0.025, 0.07, sstep(20.6, 25, t));
+  updateCamera(t); updateOverlay(t);
+}
+window.addEventListener('resize', () => {
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  if (composer) composer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// 暖機：在黑幕後面先把所有材質畫一次，避免播放中途才編譯著色器而卡頓
+updateAll(24.5);
+stream.visible = true; streamU.uTop.value = 5.6; streamU.uBot.value = 2.4;
+camera.position.set(0, 3, 14); camera.lookAt(0, 2, 0); camera.updateMatrixWorld();
+fadeEl.style.opacity = '1';
+renderFrame();
+
+/* ---------- 主迴圈：30 秒一輪，播完從頭循環 ---------- */
+let t0 = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const t = (Math.max(0, now - t0) / 1000) % DUR;
+  updateAll(t);
+  renderFrame();
+}
+requestAnimationFrame(frame);
+
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/f2_3d/fable52_max/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/f2_3d/fable52_max/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

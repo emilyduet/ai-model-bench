@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  颱風（不給科學提示）
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/a2n_2d/opus56_low/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/a2n_2d/opus56_low/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "颱風（不給科學提示）", "url": "https://emilyduet.github.io/ai-model-bench/projects/a2n_2d/opus56_low/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>颱風是怎麼形成的</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#071c33}
+canvas{display:block;width:100vw;height:100vh}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+'use strict';
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const DUR = 40, TAU = Math.PI * 2, D = 2200;
+const FONT = '"Microsoft JhengHei","PingFang TC","Noto Sans TC","Noto Sans CJK TC",sans-serif';
+
+/* ---------- 工具 ---------- */
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, k) => a + (b - a) * k;
+const ss = (a, b, v) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+const fract = v => v - Math.floor(v);
+const win = (t, a, b, i = .5, o = .4) => ss(a, a + i, t) * (1 - ss(b - o, b, t));
+const ramp = (t, a, b) => t < a ? 0 : t < b ? (t - a) * (t - a) / (2 * (b - a)) : (b - a) / 2 + t - b;
+const mix = (c, d, k) => [0, 1, 2].map(i => Math.round(lerp(c[i], d[i], k)));
+const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+let seed = 20240717;
+const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+const rs = () => rnd() * 2 - 1;
+
+/* ---------- 視窗：1920×1080 的安全區置中，背景延伸填滿 ---------- */
+let scale = 1, ox = 0, oy = 0, VL = 0, VT = 0, VR = 1920, VB = 1080;
+function resize() {
+  const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight);
+  const dpr = Math.min(devicePixelRatio || 1, Math.max(1, 2560 / w));
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  scale = Math.min(cv.width / 1920, cv.height / 1080);
+  ox = (cv.width - 1920 * scale) / 2; oy = (cv.height - 1080 * scale) / 2;
+  VL = -ox / scale; VT = -oy / scale; VR = 1920 - VL; VB = 1080 - VT;
+}
+addEventListener('resize', resize); resize();
+
+/* ---------- 鏡頭：俯仰角 4°=剖面，90°=俯視 ---------- */
+// [時間, x, 焦點, 倍率, 俯仰角]
+const KEYS = [
+  [0, 0, -300, .82, 4], [2.6, 0, -290, .88, 4], [4.4, 120, -230, 1.15, 4], [7.7, 120, -230, 1.2, 4],
+  [9.3, 0, -250, 1, 4], [12.8, 0, -250, 1.06, 4], [14.6, 0, -310, 1.2, 4], [18.1, 0, -310, 1.25, 4],
+  [20.3, 0, 0, .8, 90], [23.8, 0, 0, .9, 90], [25.2, 0, 0, 1.05, 90], [27.7, 0, 0, 1.25, 90],
+  [29.4, 0, -260, 1, 4], [32.9, 0, -260, 1.08, 4], [34.6, 0, 0, .72, 90],
+  [37.4, -1300, 0, .76, 90], [40, -1300, 0, .82, 90]];
+const cam = { x: 0, f: 0, z: 1, p: 4, s: 0, c: 1 };
+function setCam(t) {
+  let i = 0; while (i < KEYS.length - 2 && t > KEYS[i + 1][0]) i++;
+  const a = KEYS[i], b = KEYS[i + 1], k = ss(a[0], b[0], t);
+  cam.x = lerp(a[1], b[1], k); cam.f = lerp(a[2], b[2], k); cam.z = lerp(a[3], b[3], k); cam.p = lerp(a[4], b[4], k);
+  const r = cam.p * Math.PI / 180; cam.s = Math.sin(r); cam.c = Math.cos(r);
+}
+const px = x => 960 + (x - cam.x) * cam.z;
+const py = (y, z) => 500 + (z * cam.s - y * cam.c - cam.f) * cam.z;
+const P = (x, y, z = 0) => [px(x), py(y, z)];
+
+/* ---------- 雲朵貼圖（程式產生） ---------- */
+function sprite(c) {
+  const s = document.createElement('canvas'); s.width = s.height = 128;
+  const q = s.getContext('2d'), gr = q.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, rgb(c, .95)); gr.addColorStop(.45, rgb(c, .72)); gr.addColorStop(.75, rgb(c, .22)); gr.addColorStop(1, rgb(c, 0));
+  q.fillStyle = gr; q.fillRect(0, 0, 128, 128); return s;
+}
+const SPR = [[112, 132, 164], [152, 172, 200], [196, 211, 230], [228, 237, 248], [255, 255, 255]].map(sprite);
+function puff(x, y, z, size, shade, a) {
+  if (a < .01) return;
+  const w = size * cam.z, sx = px(x), sy = py(y, z);
+  if (sx + w < VL || sx - w > VR || sy + w < VT || sy - w > VB) return;
+  g.globalAlpha = Math.min(1, a);
+  g.drawImage(SPR[clamp(Math.round(shade), 0, 4)], sx - w, sy - w, w * 2, w * 2);
+}
+
+/* ---------- 雲的資料 ---------- */
+const topPuffs = [];
+for (let i = 0; i < 340; i++) { // 中心濃密雲區
+  const q = Math.pow(rnd(), .8), size = 30 + q * 62;
+  topPuffs.push({ r: 84 + size * .55 + q * 170, th: rnd() * TAU, size, y: 330 + rnd() * 120, core: 1, b: 230 * Math.sqrt(rnd()), k: rnd(), sh: 1.6 + rnd() * 2.8 });
+}
+for (let i = 0; i < 560; i++) { // 三條螺旋雨帶
+  const q = Math.pow(rnd(), .85), r = 190 + 640 * q, arm = i % 3;
+  topPuffs.push({ r: r + rs() * 18, th: arm * TAU / 3 + 1.45 * Math.log(r / 190) + (rs() + rs()) * .2, size: 40 + rnd() * 46 - q * 14, y: 200 + rnd() * 160, core: 0, b: 240 * Math.sqrt(rnd()), k: rnd(), sh: .8 + rnd() * 3.4 });
+}
+topPuffs.sort((a, b) => a.sh - b.sh);
+
+const cumulus = [];
+for (let i = 0; i < 190; i++) {
+  const h = rnd(), w = h > .82 ? 290 : 115 + 35 * Math.sin(h * 9);
+  cumulus.push({ x: rs() * w, y: 160 + 310 * h, z: rs() * 30, h, size: 48 + rnd() * 34 - (h > .82 ? 14 : 0), sh: h * 3.1 + rnd() * 1.4, k: rnd() });
+}
+cumulus.sort((a, b) => a.sh - b.sh);
+
+const wall = [];
+for (const sd of [-1, 1]) {
+  for (let i = 0; i < 125; i++) {
+    const h = rnd(), size = 40 + rnd() * 26;
+    wall.push({ x: sd * (82 + size * .6 + 55 * h * h + rnd() * (70 + 40 * h)), y: 100 + 370 * h, size, sh: h * 3 + rnd() * 1.4, a: .85, k: rnd() });
+  }
+  for (let i = 0; i < 110; i++) {
+    const q = rnd(), r = 190 + q * 660;
+    wall.push({ x: sd * r, y: 485 - q * 40 + rs() * 16, size: 52 - q * 16 + rnd() * 16, sh: 2.6 + rnd() * 1.8, a: .62 - q * .25, k: rnd() });
+  }
+  for (const [rc, H] of [[440, 260], [710, 200]]) for (let i = 0; i < 38; i++) {
+    const h = rnd();
+    wall.push({ x: sd * (rc + h * 25 + rs() * 55), y: 120 + H * h, size: 36 + rnd() * 24, sh: h * 2.8 + rnd() * 1.4, a: .8, k: rnd() });
+  }
+}
+wall.sort((a, b) => a.sh - b.sh);
+
+const fair = [];
+for (const [cx, cy, n] of [[-760, 330, 11], [-330, 410, 8], [420, 380, 9]])
+  for (let i = 0; i < n; i++) fair.push({ x: cx + (i - n / 2) * 20 + rs() * 8, y: cy + rnd() * 26 * Math.sin((i + .5) / n * Math.PI), size: 26 + 26 * Math.sin((i + .5) / n * Math.PI) });
+
+/* ---------- 粒子資料 ---------- */
+const mk = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+const secFlow = mk(230, i => ({ sd: i % 2 ? 1 : -1, ph: rnd(), a: rnd(), b: rnd(), z: rs() * 20 }));
+const topFlow = mk(300, () => ({ th: rnd() * TAU, ph: rnd(), w: 2 + rnd() * 2.4 }));
+const ring = mk(70, () => ({ th: rnd() * TAU, r: 100 + rnd() * 140 }));
+const vapor = mk(170, () => ({ x: rs() * 1000, ph: rnd(), z: -rnd() * 260, k: rnd() }));
+const sink = mk(34, () => ({ x: rs() * 48, ph: rnd() }));
+const rain = mk(260, () => ({ q: rnd(), ph: rnd(), k: rnd() }));
+const glint = mk(420, i => ({ x: rnd() * 3600, z: i < 130 ? -rnd() * D : rs() * 1100, k: rnd(), l: 14 + rnd() * 34 }));
+
+/* 臺灣輪廓（由經緯度簡化） */
+const ISL = [[121.55, 25.3], [122, 25], [121.85, 24.6], [121.6, 24], [121.4, 23.3], [121.15, 22.75], [120.9, 22.3], [120.85, 21.9], [120.7, 22.05], [120.6, 22.4], [120.3, 22.6], [120.05, 23.05], [120.15, 23.6], [120.4, 24.05], [120.7, 24.6], [121.05, 25.05], [121.4, 25.2]]
+  .map(([a, b]) => [(a - 121) * 183, -(b - 23.6) * 200]);
+const IX = -1600, IZ = -20;
+
+/* ---------- 流線 ---------- */
+function secPath(p, u, mat, out) {
+  const rc = lerp(15 + 75 * p.a, 112 + 70 * p.a, mat);
+  const yl = 22 + 70 * p.b, yt = 425 + 65 * p.b;
+  const k = clamp(u / .5, 0, 1), inn = 1 - Math.pow(1 - k, 1.6), up = ss(.36, .84, u), o = ss(.7, 1.12, u);
+  const r = lerp(960, rc, inn) + mat * 55 * up * up + o * 900;
+  out[0] = px(p.sd * r); out[1] = py(lerp(yl, yt, up) + 7 * Math.sin(u * 30 + p.ph * 9), p.z);
+}
+function trail(fn, u, du, n, col, w, a) {
+  const q = [0, 0]; fn(u, q); let x = q[0], y = q[1];
+  g.strokeStyle = col;
+  for (let i = 1; i <= n; i++) {
+    const v = u - du * i; if (v < 0) break;
+    fn(v, q); g.globalAlpha = a * (1 - (i - 1) / n); g.lineWidth = w * (1 - .7 * (i - 1) / n);
+    g.beginPath(); g.moveTo(x, y); g.lineTo(q[0], q[1]); g.stroke(); x = q[0]; y = q[1];
+  }
+}
+
+/* ---------- 箭頭、標籤 ---------- */
+function rr(x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+function arrow(fn, col, w, a, t) { // fn(k): k=0→1 的舞台座標
+  if (a <= .02) return;
+  const n = 26, pts = []; for (let i = 0; i <= n; i++) pts.push(fn(i / n * a));
+  const e = pts[n], b = pts[n - 2], an = Math.atan2(e[1] - b[1], e[0] - b[0]);
+  const path = () => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); };
+  const head = m => {
+    g.save(); g.translate(e[0], e[1]); g.rotate(an); g.beginPath();
+    g.moveTo(w * 2.5, 0); g.lineTo(-w * .5, -w * 1.75); g.lineTo(-w * .5, w * 1.75); g.closePath();
+    if (m) { g.lineWidth = 8; g.stroke(); } else g.fill(); g.restore();
+  };
+  g.save(); g.globalAlpha = Math.min(1, a * 1.6); g.lineCap = 'round'; g.lineJoin = 'round';
+  g.strokeStyle = 'rgba(8,28,54,.75)'; g.lineWidth = w + 8; path(); g.stroke(); head(1);
+  g.strokeStyle = g.fillStyle = col; g.lineWidth = w; path(); g.stroke(); head(0);
+  g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = w * .3; g.setLineDash([16, 30]); g.lineDashOffset = -t * 110; path(); g.stroke();
+  g.restore();
+}
+const line = (a, b) => k => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+const wavy = (a, b, amp, t) => k => {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, o = amp * Math.sin(k * 13 - t * 4) * Math.sin(k * Math.PI);
+  return [a[0] + dx * k - dy / L * o, a[1] + dy * k + dx / L * o];
+};
+function label(txt, bx, by, anc, col, a) {
+  if (a <= .01) return;
+  g.save(); g.globalAlpha = a; g.font = `bold 34px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const w = g.measureText(txt).width + 44, h = 58;
+  if (anc) {
+    const ex = lerp(bx, anc[0], a), ey = lerp(by, anc[1], a);
+    for (const [c, l] of [['rgba(8,28,54,.8)', 9], [col, 4]]) { g.strokeStyle = c; g.lineWidth = l; g.beginPath(); g.moveTo(bx, by); g.lineTo(ex, ey); g.stroke(); }
+    g.fillStyle = '#fff'; g.strokeStyle = col; g.lineWidth = 5; g.beginPath(); g.arc(ex, ey, 9, 0, TAU); g.fill(); g.stroke();
+  }
+  const s = .85 + .15 * a; g.translate(bx, by); g.scale(s, s);
+  rr(-w / 2, -h / 2, w, h, 18); g.fillStyle = 'rgba(9,33,62,.93)'; g.fill(); g.strokeStyle = col; g.lineWidth = 4; g.stroke();
+  g.fillStyle = '#fff'; g.fillText(txt, 0, 2); g.restore();
+}
+function lowMark(x, y, a, t) {
+  if (a <= .01) return;
+  g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let i = 0; i < 2; i++) { const k = fract(t * .8 + i / 2); g.globalAlpha = a * k * .7; g.strokeStyle = '#ff6b5e'; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 110 - 74 * k, 0, TAU); g.stroke(); }
+  g.globalAlpha = a; g.fillStyle = '#e8392f'; g.strokeStyle = '#fff'; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 36, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = '#fff'; g.font = `bold 42px ${FONT}`; g.fillText('低', x, y + 2); g.restore();
+}
+
+/* ---------- 字幕 ---------- */
+const STEPS = [
+  [3, 8, '海水變暖', '太陽把海水曬暖，水分蒸發變成水氣。'],
+  [8, 13, '空氣上升', '暖濕空氣上升，海面氣壓變低，四周空氣流進來。'],
+  [13, 18.4, '長出雲塔', '水氣升高變冷，凝結成雲並放出熱，上升得更快。'],
+  [18.4, 24, '開始旋轉', '地球自轉讓氣流轉彎，雲團慢慢旋轉起來。'],
+  [24, 28, '颱風形成', '風速達到每秒 17.2 公尺以上，就成為颱風！'],
+  [28, 33.3, '颱風內部', '眼牆的風雨最強，颱風眼裡反而比較平靜。'],
+  [33.3, 39.6, '登陸減弱', '登陸後少了溫暖海水補充水氣，颱風就減弱了。']];
+
+/* ---------- 各圖層 ---------- */
+function drawBack(t, S) {
+  const gloom = t < 24 ? .55 * ss(13, 17, t) : .6;
+  const hy = py(0, -D), zf = D * ss(5, 38, cam.p), fy = py(0, zf);
+  if (hy > VT) {
+    const gr = g.createLinearGradient(0, Math.min(VT, hy - 700), 0, hy);
+    gr.addColorStop(0, rgb(mix([46, 134, 214], [38, 62, 104], gloom)));
+    gr.addColorStop(.65, rgb(mix([132, 204, 242], [92, 124, 164], gloom)));
+    gr.addColorStop(1, rgb(mix([255, 232, 190], [168, 184, 200], gloom)));
+    g.fillStyle = gr; g.fillRect(VL, VT, VR - VL, hy - VT + 2);
+    // 太陽
+    const sa = 1 - ss(13, 16, t);
+    if (sa > 0) {
+      const x = px(780), y = py(330, -D);
+      const h = g.createRadialGradient(x, y, 20, x, y, 330);
+      h.addColorStop(0, 'rgba(255,240,170,.9)'); h.addColorStop(.3, 'rgba(255,220,120,.35)'); h.addColorStop(1, 'rgba(255,210,110,0)');
+      g.globalAlpha = sa; g.fillStyle = h; g.fillRect(x - 330, y - 330, 660, 660);
+      g.save(); g.translate(x, y); g.rotate(t * .25); g.fillStyle = '#ffc93c';
+      for (let i = 0; i < 12; i++) { g.rotate(TAU / 12); g.beginPath(); g.moveTo(-9, -74); g.lineTo(9, -74); g.lineTo(0, -98 - 6 * Math.sin(t * 3 + i * 2)); g.fill(); }
+      g.fillStyle = '#ffdf5e'; g.beginPath(); g.arc(0, 0, 64, 0, TAU); g.fill(); g.restore();
+    }
+    const fa = 1 - ss(10, 13, t);
+    for (const f of fair) puff(f.x + (t - 6) * 7, f.y, -200, f.size, 4, fa * .8);
+    g.globalAlpha = 1;
+  }
+  // 海面
+  const y0 = Math.max(hy, VT - 10), y1 = Math.min(Math.max(fy, y0 + 1), VB + 10);
+  const warm = ss(3, 6.5, t), top = 1 - S;
+  let gr = g.createLinearGradient(0, y0, 0, y1);
+  gr.addColorStop(0, rgb(mix(mix([92, 190, 220], [92, 142, 176], gloom), [16, 98, 150], top)));
+  gr.addColorStop(1, rgb(mix(mix([30, 134, 190], [46, 118, 158], warm * .5), [12, 78, 132], top)));
+  g.fillStyle = gr; g.fillRect(VL, y0, VR - VL, y1 - y0 + 1);
+  // 波光
+  g.strokeStyle = '#d8f6ff'; g.lineCap = 'round';
+  for (const q of glint) {
+    if (q.z > zf) continue;
+    const x = px(cam.x - 1800 + fract((q.x + t * 14 - cam.x) / 3600) * 3600), y = py(0, q.z);
+    if (y < VT || y > VB) continue;
+    g.globalAlpha = (.1 + .34 * Math.pow(.5 + .5 * Math.sin(t * 2.2 + q.k * 40), 2)); g.lineWidth = 2 + cam.s * 1.5;
+    const l = q.l * cam.z; g.beginPath(); g.moveTo(x - l / 2, y); g.quadraticCurveTo(x, y - 7 * cam.s, x + l / 2, y); g.stroke();
+  }
+  g.globalAlpha = 1;
+  // 陸地
+  const la = ss(33.5, 34.5, t);
+  if (la > 0 && cam.p > 40) {
+    const outline = (m, dz) => {
+      const n = ISL.length, q = ISL.map(([x, z]) => P(IX + x * m, 0, IZ + z * (m > 1 ? 1 + (m - 1) * .5 : m) + dz));
+      g.beginPath();
+      for (let i = 0; i < n; i++) {
+        const a = q[i], b = q[(i + 1) % n], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+        if (!i) { const l = q[n - 1]; g.moveTo((l[0] + a[0]) / 2, (l[1] + a[1]) / 2); }
+        g.quadraticCurveTo(a[0], a[1], mx, my);
+      }
+      g.closePath();
+    };
+    g.globalAlpha = la * .35; g.fillStyle = '#7fe3e6'; outline(1.2 + .02 * Math.sin(t * 2), 0); g.fill();
+    g.globalAlpha = la; g.fillStyle = '#e9d8a0'; outline(1.05, 0); g.fill();
+    g.fillStyle = '#69b657'; outline(.97, 0); g.fill();
+    g.save(); g.clip(); // 中央山脈
+    for (let i = 0; i < 17; i++) {
+      const k = i / 16, [x, y] = P(IX + lerp(105, -22, k) + 12 * Math.sin(i * 2.3), 0, IZ + lerp(-250, 260, k)), w = (30 + 12 * Math.sin(i * 1.7)) * cam.z;
+      g.fillStyle = '#3f8a48'; g.beginPath(); g.moveTo(x - w, y + w * .7); g.lineTo(x, y - w * .8); g.lineTo(x + w, y + w * .7); g.fill();
+      g.fillStyle = '#2c6d3d'; g.beginPath(); g.moveTo(x, y - w * .8); g.lineTo(x + w, y + w * .7); g.lineTo(x + w * .15, y + w * .7); g.fill();
+    }
+    g.restore(); g.globalAlpha = 1;
+  }
+  // 海水切面
+  if (fy < VB) {
+    const dp = 330 * cam.z;
+    const wave = o => { g.beginPath(); g.moveTo(VL - 5, VB + 5); for (let x = VL - 5; x <= VR + 24; x += 24) g.lineTo(x, fy + o + 5 * Math.sin(x * .013 + t * 2.1) + 3 * Math.sin(x * .031 - t * 1.6)); g.lineTo(VR + 30, VB + 5); g.closePath(); };
+    gr = g.createLinearGradient(0, fy, 0, fy + dp);
+    gr.addColorStop(0, rgb(mix([40, 150, 205], [255, 138, 76], warm)));
+    gr.addColorStop(.28, rgb(mix([26, 118, 180], [214, 104, 110], warm * .85)));
+    gr.addColorStop(.6, rgb([24, 82, 146])); gr.addColorStop(1, rgb([10, 40, 86]));
+    g.fillStyle = gr; wave(0); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 4; g.beginPath();
+    for (let x = VL - 5; x <= VR + 24; x += 24) g.lineTo(x, fy + 5 * Math.sin(x * .013 + t * 2.1) + 3 * Math.sin(x * .031 - t * 1.6));
+    g.stroke();
+  }
+  // 小船
+  const ba = 1 - ss(7.6, 8.4, t);
+  if (ba > 0) {
+    const [x, y] = P(-560 + t * 5, 0);
+    g.save(); g.globalAlpha = ba; g.translate(x, y + 4 * Math.sin(t * 2.1)); g.rotate(.05 * Math.sin(t * 1.8)); g.scale(cam.z, cam.z);
+    g.fillStyle = '#d9483b'; g.beginPath(); g.moveTo(-48, -14); g.lineTo(52, -14); g.lineTo(34, 12); g.lineTo(-34, 12); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(2, -92); g.lineTo(2, -22); g.lineTo(46, -22); g.fill();
+    g.fillStyle = '#ffe3a1'; g.beginPath(); g.moveTo(-5, -80); g.lineTo(-5, -22); g.lineTo(-38, -22); g.fill(); g.restore();
+  }
+}
+
+function drawAir(t, S) {
+  g.lineCap = 'round';
+  const mat = t < 24 ? 0 : 1, grow = t < 24 ? ss(13, 17, t) : 0;
+  const top = 1 - S, eye = ss(23, 25.4, t) * (1 - ss(35.9, 37.4, t)), org = ss(20.5, 24.6, t), weak = ss(36, 39.2, t);
+  const sw = ss(20.6, 22.6, t), mv = ss(33.9, 37.6, t), X = -1620 * mv, Z = -40 * mv;
+
+  // 水氣
+  const va = S * (t < 24 ? .25 * ss(.3, 1.5, t) + .75 * ss(3.2, 4.8, t) : .6);
+  if (va > .01) {
+    g.fillStyle = '#e6fbff';
+    for (const v of vapor) {
+      const u = fract(t / 4 + v.ph), H = 130 + v.k * 130;
+      const pull = t < 24 ? ss(8.5, 11, t) * .35 : .15;
+      const x = v.x * (1 - pull * u) + 16 * Math.sin(u * 9 + v.k * 20);
+      g.globalAlpha = va * .85 * Math.sin(u * Math.PI);
+      g.beginPath(); g.arc(px(x), py(u * H, v.z * .3), (3 + 4 * v.k) * cam.z, 0, TAU); g.fill();
+    }
+  }
+  // 雨
+  const ra = S * (mat ? 1 : ss(15.2, 17, t));
+  if (ra > .01) {
+    g.strokeStyle = '#bfe4ff'; g.lineWidth = 3; g.globalAlpha = ra * .75; g.beginPath();
+    for (const r of rain) {
+      let x;
+      if (!mat) x = (r.q * 2 - 1) * 135;
+      else { const sd = r.k < .5 ? -1 : 1, k = r.q; x = sd * (k < .5 ? 95 + k * 240 : k < .75 ? 385 + (k - .5) * 440 : 655 + (k - .75) * 440); }
+      const u = fract(t * 1.5 + r.ph), y = 175 * (1 - u); g.moveTo(px(x), py(y + 24, 0)); g.lineTo(px(x - 5), py(y, 0));
+    }
+    g.stroke();
+  }
+  // 剖面的雲
+  if (S > .01) {
+    if (!mat && grow > 0) for (const c of cumulus) {
+      const a = ss(c.h * .85, c.h * .85 + .15, grow);
+      puff(c.x * lerp(.6, 1, a) + 5 * Math.sin(t * 1.3 + c.k * 20), c.y - 30 * (1 - a) + 5 * Math.sin(t * 1.7 + c.k * 30), c.z, c.size * lerp(.5, 1, a), c.sh, a * S * .9);
+    }
+    if (mat) for (const c of wall) puff(c.x + 5 * Math.sin(t * 1.4 + c.k * 20), c.y + 5 * Math.sin(t * 1.8 + c.k * 30), 0, c.size, c.sh, c.a * S);
+    // 凝結放熱
+    const ha = S * win(t, 14.8, 18.6, .8, .8);
+    if (ha > .01) for (let i = 0; i < 3; i++) {
+      const k = .6 + .4 * Math.sin(t * 4 + i * 2), [x, y] = P([-50, 55, 0][i], [270, 330, 410][i]), R = (110 + 25 * k) * cam.z;
+      const gr = g.createRadialGradient(x, y, 0, x, y, R); gr.addColorStop(0, 'rgba(255,150,50,.75)'); gr.addColorStop(1, 'rgba(255,120,40,0)');
+      g.globalAlpha = ha * k; g.fillStyle = gr; g.fillRect(x - R, y - R, 2 * R, 2 * R);
+    }
+  }
+  // 俯視的雲
+  if (top > .01) {
+    const rot = .9 * (ramp(t, 20.3, 23) - .7 * ramp(t, 36, 39));
+    // 雲影
+    if (cam.p > 60 && org > .2) {
+      const [x, y] = P(X + 25, 0, Z + 35), R = 640 * cam.z, gr = g.createRadialGradient(x, y, 40, x, y, R);
+      gr.addColorStop(0, 'rgba(3,22,48,.55)'); gr.addColorStop(1, 'rgba(3,22,48,0)');
+      g.globalAlpha = top * org * (1 - weak); g.fillStyle = gr; g.fillRect(x - R, y - R, 2 * R, 2 * R);
+    }
+    for (const c of topPuffs) {
+      let r = lerp(c.b, c.r, org);
+      r = Math.max(4, r - (1 - eye) * org * 95 * Math.exp(-(r - 90) / 80)) * (1 + weak * .45 * c.k);
+      const th = c.th - rot * (c.core ? 1.8 : 1);
+      const a = top * lerp(.7, .84, org) * (1 - weak * (.5 + .5 * c.k));
+      puff(X + r * Math.cos(th), c.y * (1 - top * .3), Z + r * Math.sin(th), c.size * (1 + weak * .3), c.sh - weak * .6, a);
+    }
+    if (eye > .01 && cam.p > 50) {
+      const [x, y] = P(X, 0, Z), R = 92 * cam.z;
+      g.save(); g.translate(x, y); g.scale(1, cam.s);
+      const gr = g.createRadialGradient(0, 0, 0, 0, 0, R);
+      gr.addColorStop(0, 'rgba(10,78,128,.95)'); gr.addColorStop(.62, 'rgba(10,66,112,.88)'); gr.addColorStop(1, 'rgba(10,60,104,0)');
+      g.globalAlpha = eye * top * ss(50, 75, cam.p); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill(); g.restore();
+    }
+    // 俯視氣流
+    const R0 = 1050, rE = lerp(36, 100, eye), fa = top * (1 - .9 * weak);
+    for (const p of topFlow) {
+      const u = fract(t / 4 + p.ph), f = (v, q) => {
+        const r = rE + (R0 - rE) * Math.pow(1 - v, .82), th = p.th - sw * 1.9 * Math.log(R0 / r);
+        q[0] = px(X + r * Math.cos(th)); q[1] = py(30, Z + r * Math.sin(th));
+      };
+      const r = rE + (R0 - rE) * Math.pow(1 - u, .82);
+      trail(f, u, .011, 6, org > .5 && r < 270 ? '#2f7fe0' : '#b4f3ff', p.w, fa * .85 * ss(0, .1, u) * (1 - ss(.92, 1, u)));
+    }
+    if (eye > .01) for (const p of ring) {
+      const a0 = p.th - rot * 3.2 * (150 / p.r);
+      const f = (v, q) => { const a = a0 + (1 - v) * 1; q[0] = px(X + p.r * Math.cos(a)); q[1] = py(30, Z + p.r * Math.sin(a)); };
+      trail(f, 1, .09, 6, '#3b86e6', 3.4, fa * eye * .7);
+    }
+  }
+  // 剖面氣流
+  const sa = S * (mat ? 1 : ss(8.2, 9.6, t));
+  if (sa > .01) {
+    const ov = mat ? 1 : ss(14.5, 16.5, t);
+    for (const p of secFlow) {
+      const u = fract(t / 5 + p.ph);
+      const a = sa * ss(0, .06, u) * (1 - ss(.9, 1, u)) * (u > .72 ? lerp(1 - ss(.72, .8, u), 1, ov) : 1);
+      if (a > .01) trail((v, q) => secPath(p, v, mat, q), u, .009, 6, u < .4 ? '#8ff0ff' : u < .77 ? '#ff9a3d' : '#a78bff', 4.6, a);
+    }
+    if (mat) for (const p of sink) {
+      const u = fract(t / 5 + p.ph);
+      trail((v, q) => { q[0] = px(p.x); q[1] = py(lerp(450, 60, v), 0); }, u, .015, 5, '#fff2a8', 4, sa * Math.sin(u * Math.PI));
+    }
+  }
+  g.globalAlpha = 1;
+  return { X, Z, sw };
+}
+
+function drawNotes(t, st) {
+  let a;
+  const C = '#6fe3ff', O = '#ffa53d', Y = '#ffd84d', V = '#b79dff', R = '#ff7468';
+  // 1 海水變暖
+  if ((a = win(t, 3.9, 8)) > 0) {
+    const s = P(780, 330); s[1] = py(330, -D);
+    [1190, 1380, 1570].forEach((x, i) => {
+      const e = [x, py(0, 0) - 48], L = Math.hypot(e[0] - s[0], e[1] - s[1]), k = 125 / L;
+      arrow(wavy([lerp(s[0], e[0], k), lerp(s[1], e[1], k)], e, 9, t), Y, 11, win(t, 4 + i * .15, 8), t);
+    });
+    label('陽光加熱海面', 1130, 300, [lerp(s[0], 1190, .55), lerp(s[1], py(0, 0) - 48, .55)], Y, win(t, 4.4, 8));
+    label('溫暖海水：約 26.5°C 以上', 1350, 855, null, O, win(t, 5, 8));
+    [-350, -150, 50].forEach((x, i) => arrow(wavy(P(x, 25), P(x, 165), 12, t), '#e2fbff', 12, win(t, 5.2 + i * .15, 8), t));
+    label('水氣上升', 419, 430, P(-350, 200), C, win(t, 5.7, 8));
+  }
+  // 2 空氣上升
+  if (t > 8 && t < 13.1) {
+    a = win(t, 9, 13);
+    arrow(wavy(P(0, 110), P(0, 400), 9, t), O, 22, a, t);
+    label('暖濕空氣上升', 1330, 330, P(35, 300), O, win(t, 9.3, 13));
+    lowMark(...P(0, 0), win(t, 9.9, 13), t);
+    label('海面氣壓變低', 960, 860, P(0, -45), R, win(t, 10.1, 13));
+    for (const d of [-1, 1]) arrow(line(P(d * 800, 50), P(d * 210, 50)), C, 17, win(t, 10.5, 13), t);
+    label('四周空氣流入', 400, 580, P(-480, 50), C, win(t, 10.9, 13));
+  }
+  // 3 雲塔
+  if (t > 13 && t < 18.5) {
+    arrow(line(P(0, 30), P(0, 215 + 14 * Math.sin(t * 5))), O, 26, win(t, 14, 18.3), t);
+    for (const d of [-1, 1]) arrow(line(P(d * 680, 48), P(d * 210, 48)), C, 16, win(t, 14.2, 18.3), t);
+    label('持續補充水氣', 400, 700, P(-430, 48), C, win(t, 14.6, 18.3));
+    label('水氣凝結成雲', 400, 390, P(-125, 330), '#ffffff', win(t, 15.1, 18.3));
+    label('凝結時放出熱', 1510, 330, P(60, 330), O, win(t, 15.7, 18.3));
+    label('上升氣流更強', 1510, 660, P(20, 110), O, win(t, 16.2, 18.3));
+  }
+  // 4 旋轉
+  if (t > 20 && t < 24.1) {
+    const sp = d => k => { const r = lerp(500, 190, k), th = d * Math.PI / 180 - st.sw * 1.25 * Math.log(500 / r); return P(r * Math.cos(th), 0, r * Math.sin(th)); };
+    lowMark(...P(0, 0), win(t, 20.2, 23.5), t);
+    [30, 120, 210, 300].forEach(d => arrow(sp(d), C, 17, win(t, 20.2, 23.9), t));
+    label('低氣壓中心', 1400, 240, P(30, 0, -22), R, win(t, 20.5, 23.5));
+    label('地球自轉使氣流偏轉', 370, 230, sp(210)(.12), Y, win(t, 21.2, 23.9));
+    label('北半球：逆時針旋轉', 1610, 810, sp(30)(.08), C, win(t, 21.8, 23.9));
+  }
+  // 5 形成
+  if (t > 24 && t < 27.9) {
+    const arc = k => { const h = lerp(205, 105, k) * Math.PI / 180; return P(330 * Math.cos(h), 0, 330 * Math.sin(h)); };
+    label('颱風眼', 1400, 210, P(22, 0, -14), Y, win(t, 24.5, 27.7));
+    label('眼牆', 470, 230, P(-122, 0, -70), R, win(t, 24.9, 27.7));
+    arrow(arc, O, 17, win(t, 25.2, 27.7), t);
+    label('逆時針旋轉', 290, 740, arc(.3), O, win(t, 25.4, 27.7));
+    label('螺旋雨帶', 1690, 640, P(380, 0, 190), C, win(t, 25.6, 27.7));
+  }
+  // 6 內部剖面
+  if (t > 28.8 && t < 33.1) {
+    arrow(line(P(0, 400), P(0, 175)), Y, 17, win(t, 29.4, 33), t);
+    for (const d of [-1, 1]) {
+      arrow(line(P(d * 850, 45), P(d * 270, 45)), C, 16, win(t, 29.6, 33), t);
+      arrow(k => P(d * (150 + 45 * k * k), lerp(90, 390, k)), O, 18, win(t, 29.9, 33), t);
+      arrow(line(P(d * 300, 455), P(d * 780, 440)), V, 15, win(t, 30.3, 33), t);
+    }
+    label('颱風眼：空氣下沉', 960, 180, P(0, 425), Y, win(t, 29.4, 33));
+    label('暖濕空氣流入', 330, 862, P(-600, 45), C, win(t, 29.8, 33));
+    label('眼牆：風雨最強', 1390, 180, P(215, 370), R, win(t, 30.2, 33));
+    label('高空空氣流出', 440, 180, P(-540, 448), V, win(t, 30.6, 33));
+    label('外圍雨帶', 1700, 350, P(710, 230), '#ffffff', win(t, 31, 33));
+  }
+  // 7 減弱
+  if (t > 34) {
+    a = win(t, 34.5, 36.5);
+    arrow(line(P(st.X - 130, 0, st.Z), P(st.X - 470, 0, st.Z - 25)), O, 22, a, t);
+    label('颱風移動方向', 1180, 210, P(st.X - 300, 0, st.Z - 12), O, a);
+    label('陸地（臺灣）', 270, 330, P(IX - 80, 0, IZ + 60), '#a6ec8a', win(t, 36.4, 39.6));
+    label('離開暖海，水氣變少', 1500, 720, P(-1130, 0, 90), C, win(t, 36.9, 39.6));
+    label('風力減弱、雲系散開', 1440, 290, P(st.X + 260, 0, st.Z - 120), V, win(t, 37.4, 39.6));
+  }
+}
+
+function spiralIcon(x, y, R, rot, col) {
+  g.save(); g.translate(x, y); g.rotate(rot); g.strokeStyle = g.fillStyle = col; g.lineCap = 'round';
+  for (let k = 0; k < 2; k++) {
+    g.rotate(Math.PI); g.lineWidth = R * .2; g.beginPath();
+    for (let i = 0; i <= 16; i++) { const q = i / 16, r = R * lerp(.42, 1, q), h = q * 2.3; g.lineTo(r * Math.cos(h), r * Math.sin(h)); } // 尾端落後＝逆時針
+    g.stroke();
+  }
+  g.lineWidth = R * .22; g.beginPath(); g.arc(0, 0, R * .4, 0, TAU); g.stroke(); g.restore();
+}
+
+function drawUI(t) {
+  g.save(); g.textBaseline = 'middle'; g.lineJoin = 'round';
+  // 片頭
+  let a = win(t, .3, 2.95, .7, .45);
+  if (a > 0) {
+    g.globalAlpha = a; g.textAlign = 'center';
+    const y = 335 + 24 * (1 - a);
+    spiralIcon(960, y - 150, 62, -t * 2.4, '#fff');
+    g.font = `900 112px ${FONT}`; g.strokeStyle = '#0b3a68'; g.lineWidth = 24; g.strokeText('颱風是怎麼形成的？', 960, y); g.fillStyle = '#fff'; g.fillText('颱風是怎麼形成的？', 960, y);
+    g.font = `bold 46px ${FONT}`; g.lineWidth = 14; g.strokeText('從溫暖的海面出發，看看颱風的一生', 960, y + 120); g.fillStyle = '#ffe27a'; g.fillText('從溫暖的海面出發，看看颱風的一生', 960, y + 120);
+  }
+  STEPS.forEach(([t0, t1, head, cap], i) => {
+    const b = win(t, t0 + .1, t1, .45, .3); if (b <= 0) return;
+    // 標題
+    g.globalAlpha = b; g.textAlign = 'left'; g.font = `bold 42px ${FONT}`;
+    const hw = g.measureText(head).width;
+    rr(50, 36, hw + 122, 76, 38); g.fillStyle = 'rgba(9,33,62,.9)'; g.fill();
+    g.fillStyle = '#ffd84d'; g.beginPath(); g.arc(88, 74, 30, 0, TAU); g.fill();
+    g.fillStyle = '#fff'; g.fillText(head, 134, 76);
+    g.textAlign = 'center'; g.fillStyle = '#0b2f57'; g.fillText(String(i + 1), 88, 76);
+    // 字幕
+    g.font = `bold 46px ${FONT}`; const w = g.measureText(cap).width + 90, y = 972 + 14 * (1 - b);
+    rr(960 - w / 2, y - 43, w, 86, 26); g.fillStyle = 'rgba(6,24,48,.88)'; g.fill();
+    g.fillStyle = '#fff'; g.fillText(cap, 960, y + 2);
+  });
+  // 視角標示：切換途中淡出
+  a = ss(2.9, 3.4, t) * (1 - ss(39.2, 39.6, t));
+  const side = 1 - ss(6, 16, cam.p), over = ss(76, 86, cam.p);
+  for (const [k, txt] of [[side, '剖面圖'], [over, '俯視圖']]) if (k * a > .01) {
+    g.globalAlpha = k * a; rr(1640, 38, 230, 68, 18); g.fillStyle = 'rgba(255,255,255,.93)'; g.fill();
+    g.strokeStyle = g.fillStyle = '#0f5c99'; g.lineWidth = 5;
+    if (txt === '剖面圖') { g.fillRect(1660, 74, 44, 16); g.beginPath(); g.moveTo(1682, 70); g.lineTo(1682, 52); g.stroke(); g.beginPath(); g.moveTo(1671, 60); g.lineTo(1682, 48); g.lineTo(1693, 60); g.stroke(); }
+    else spiralIcon(1682, 72, 20, -t * 2, '#0f5c99');
+    g.font = `bold 38px ${FONT}`; g.textAlign = 'center'; g.fillStyle = '#0b2f57'; g.fillText(txt, 1786, 74);
+  }
+  if (over * a > .01) { // 指北
+    g.globalAlpha = over * a; g.fillStyle = '#fff'; g.strokeStyle = '#0b2f57'; g.textAlign = 'center'; g.font = `bold 34px ${FONT}`; g.lineWidth = 8;
+    g.strokeText('北', 1820, 148); g.fillText('北', 1820, 148);
+    g.lineWidth = 6; g.beginPath(); g.moveTo(1820, 174); g.lineTo(1840, 232); g.lineTo(1820, 219); g.lineTo(1800, 232); g.closePath(); g.stroke(); g.fill();
+  }
+  // 進度
+  a = ss(3, 3.5, t) * (1 - ss(39.3, 39.7, t));
+  if (a > 0) {
+    STEPS.forEach(([t0, t1], i) => {
+      const x = 960 - 7 * 45 + i * 90; g.globalAlpha = a;
+      rr(x + 5, 1040, 80, 10, 5); g.fillStyle = 'rgba(255,255,255,.35)'; g.fill();
+      const k = clamp((t - t0) / (t1 - t0), 0, 1); if (k > 0) { rr(x + 5, 1040, Math.max(10, 80 * k), 10, 5); g.fillStyle = '#ffd84d'; g.fill(); }
+    });
+    g.font = `22px ${FONT}`; g.textAlign = 'right'; g.lineWidth = 5; g.strokeStyle = 'rgba(6,24,48,.8)'; g.fillStyle = '#fff';
+    g.strokeText('示意圖，未按實際比例', 1880, 1045); g.fillText('示意圖，未按實際比例', 1880, 1045);
+  }
+  g.restore();
+}
+
+/* ---------- 主迴圈：每一格只由時間決定，循環不會累積誤差 ---------- */
+let start = null;
+function frame(now) {
+  if (start === null) start = now;
+  const t = Math.max(0, (now - start) / 1000) % DUR;
+  g.setTransform(scale, 0, 0, scale, ox, oy); g.globalAlpha = 1;
+  g.fillStyle = '#071c33'; g.fillRect(VL, VT, VR - VL, VB - VT);
+  setCam(t);
+  const S = 1 - ss(8, 42, cam.p);
+  drawBack(t, S);
+  const st = drawAir(t, S);
+  drawNotes(t, st);
+  drawUI(t);
+  const f = Math.max(1 - ss(0, .6, t), ss(39.4, 40, t));
+  if (f > 0) { g.globalAlpha = f; g.fillStyle = '#071c33'; g.fillRect(VL - 2, VT - 2, VR - VL + 4, VB - VT + 4); g.globalAlpha = 1; }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/a2n_2d/opus56_low/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/a2n_2d/opus56_low/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

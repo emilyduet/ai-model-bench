@@ -2,7 +2,7 @@
 
 **Same prompt, one shot: Claude Opus 5.6 vs GPT-6.3-Astra vs Claude Fable 5.2.** Playable 3D games, three.js scenes, animations, web tools and a bug-fixing exam, with prompts, timings and token counts. Everything runs in your browser.
 
-同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 67 個成品，做壞的也照放。
+同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 94 個成品，做壞的也照放。
 
 [![各模型做出來的遊戲和動畫畫面](docs/cover.jpg)](https://emilyduet.github.io/ai-model-bench/)
 
@@ -25,13 +25,19 @@
 - [2 分鐘做出 3D 遊戲！GPT-6.3 最低強度就夠？4 種強度實測，我花 token 你少踩坑｜AI 模型同題實測 04](https://youtu.be/xdT6jsuq39A)
 - [3 倍時間值得嗎？Claude Opus 5.6 四種強度實測，low 到 xhigh 怎麼選，我花 token 你少踩坑｜AI 模型同題實測 05](https://youtu.be/rA5uHjdAuBM)
 - [39 秒 vs 9 分鐘，成績一樣！AI 修 bug 要開多強？Claude、GPT-6.3 實測＋提示詞教學，我花 token 你少踩坑｜AI 模型同題實測 06](https://youtu.be/XI-hLDjA4HY)
+- [4 顆 AI 聖誕水晶球，哪一顆最美？Claude、GPT-6.3、Fable 同題實測，打上名字就能傳 LINE｜AI 模型同題實測 07](https://youtu.be/kpe6KRD85Ks)
+- [12 項全對，加考 1 題跑出 3 種答案！一本亂帳考 Claude、GPT-6.3、Fable，記帳工具免費用｜AI 模型同題實測 08](https://youtu.be/sj5A5FlXjGc)
+- [4 個 AI 做 3D 太陽系，96 條小知識對照 NASA！Claude、GPT-6.3、Fable 實測，小孩免費玩｜AI 模型同題實測 09](https://youtu.be/s0qtF227TsU)
 - [3 大 AI 做同一款 3D 遊戲！Claude、GPT-6.3 誰好玩？我花 token，你少踩坑](https://youtu.be/3UnTnyMsM-w)
+- [3 個 AI 各拍 1 支珍奶廣告！Claude、GPT-6.3 同題實測，我花 token 你看結果](https://youtu.be/8dgeZ-xQFeU)
 - [1 個符號讓 AI 動畫整支消失！43 秒救回來，ChatGPT、Claude 都能用這招](https://youtu.be/WK2S721cmFc)
 - [2 分鐘做出 3D 遊戲！GPT-6.3 開最低強度就能玩，ChatGPT、Codex 強度這樣調](https://youtu.be/1WLlBpedK58)
 - [1 段提示詞做出 3D 太陽系！GPT-6.3 寫的，手機就能點，免費送你和孩子玩](https://youtu.be/qClbs_vM1k8)
 - [8 分鐘寫好記帳整理工具！GPT-6.3 把亂帳本變整齊，手機貼上就能用，免費送你](https://youtu.be/-rIpEwqorv0)
 - [1 分鐘做好會動的聖誕卡！打上名字就下雪，傳 LINE 給家人朋友，免費｜GPT-6.3 做的 3D 水晶球](https://youtu.be/2EHKBZ2QscI)
 - [39 秒 vs 9 分鐘，AI 修 bug 成績一樣？Claude 最低強度 vs 最高強度，我花 token 你少踩坑](https://youtu.be/cZAG5RrfAhk)
+- [「兩份」是幾份？AI 記帳算出 3 種答案！Claude 實測，提示詞多加這一句就不會亂猜](https://youtu.be/XwpamM98CnA)
+- [4 顆 AI 聖誕水晶球，你選哪一顆？Claude、GPT-6.3 同題實測，打上名字就能傳 LINE](https://youtu.be/UKecA24w5o4)
 
 ## 題目和成績
 
@@ -61,11 +67,13 @@
 | Opus 5.6 | medium | 10 分 51 秒 | 78,421 | 941 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f2_3d/opus56_medium/) |
 | Opus 5.6 | high | 12 分 44 秒 | 93,470 | 1,055 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f2_3d/opus56_high/) |
 | Opus 5.6 | xhigh | 24 分 47 秒 | 180,636 | 1,415 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f2_3d/opus56_xhigh/) |
+| Opus 5.6 | max | 44 分 27 秒 | 314,985 | 1,446 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f2_3d/opus56_max/) |
 | GPT-6.3 Astra | low | 2 分 22 秒 | 5,824 | 215 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f2_3d/astra63_low/) |
 | GPT-6.3 Astra | medium | 4 分 15 秒 | 10,751 | 374 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f2_3d/astra63_medium/) |
 | GPT-6.3 Astra | high | 10 分 46 秒 | 26,106 | 998 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f2_3d/astra63_high/) |
 | GPT-6.3 Astra | max | 18 分 51 秒 | 44,602 | 1,464 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f2_3d/astra63_max/) |
 | Fable 5.2 | high | 28 分 32 秒 | 162,081 | 854 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f2_3d/fable52_high/) |
+| Fable 5.2 | max | 43 分 21 秒 | 238,983 | 756 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f2_3d/fable52_max/) |
 
 ### 夜市疊疊樂（2D 物理遊戲）
 
@@ -74,8 +82,11 @@
 | 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
 |---|---|---|---|---|---|---|
 | Opus 5.6 | low | 7 分 51 秒 | 57,145 | 836 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g2_2d/opus56_low/?demo=1) |
+| Opus 5.6 | medium | 8 分 48 秒 | 65,367 | 933 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g2_2d/opus56_medium/?demo=1) |
+| Opus 5.6 | high | 21 分 44 秒 | 153,807 | 1,399 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g2_2d/opus56_high/?demo=1) |
 | GPT-6.3 Astra | high | 12 分 13 秒 | 28,784 | 1,036 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g2_2d/astra63_high/?demo=1) |
 | GPT-6.3 Astra | max | 23 分 51 秒 | 59,632 | 1,614 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g2_2d/astra63_max/?demo=1) |
+| Fable 5.2 | high | 48 分 59 秒 | 246,835 | 1,073 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g2_2d/fable52_high/?demo=1) |
 
 ### 雲海上的鯨魚（3D 動畫短片 40 秒）
 
@@ -84,10 +95,13 @@
 | 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
 |---|---|---|---|---|---|---|
 | Opus 5.6 | low | 9 分 11 秒 | 66,926 | 960 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/opus56_low/) |
+| Opus 5.6 | medium | 19 分 42 秒 | 137,540 | 1,049 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/opus56_medium/) |
 | Opus 5.6 | high | 18 分 45 秒 | 134,050 | 1,581 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/opus56_high/) |
+| Opus 5.6 | xhigh | 25 分 11 秒 | 185,306 | 1,878 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/opus56_xhigh/) |
 | GPT-6.3 Astra | high | 10 分 54 秒 | 26,437 | 923 | 打開是空白，程式有錯 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/astra63_high/) |
 | GPT-6.3 Astra | high（貼回錯誤訊息後修正） | 42 秒 | 796 | 926 | 修好後前 20 秒仍全黑 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/astra63_high_fix/) |
 | GPT-6.3 Astra | max | 23 分 18 秒 | 55,041 | 1,673 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/astra63_max/) |
+| Fable 5.2 | high | 39 分 14 秒 | 203,750 | 1,306 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/fable52_high/) |
 
 ### 紙飛機（2D 動畫短片 30 秒）
 
@@ -101,6 +115,7 @@
 | GPT-6.3 Astra | high | 11 分 07 秒 | 25,562 | 753 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/astra63_high/) |
 | GPT-6.3 Astra | max | 22 分 11 秒 | 50,609 | 1,355 | 打開是空白，程式有錯 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/astra63_max/) |
 | GPT-6.3 Astra | max（貼回錯誤訊息後修正） | 43 秒 | 661 | 1,356 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/astra63_max_fix/) |
+| Fable 5.2 | high | 37 分 26 秒 | 189,631 | 928 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/fable52_high/) |
 
 ### 颱風是怎麼形成的（2D 科普動畫 40 秒）
 
@@ -115,12 +130,35 @@
 | GPT-6.3 Astra | max | 20 分 27 秒 | 48,853 | 1,397 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a2_2d/astra63_max/) |
 | Fable 5.2 | high | 27 分 52 秒 | 146,684 | 783 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a2_2d/fable52_high/) |
 
+### 颱風（不給科學提示）（2D 科普動畫 40 秒）
+
+提示詞：[prompts/a2n_2d.txt](prompts/a2n_2d.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| Opus 5.6 | low | 5 分 06 秒 | 35,673 | 563 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a2n_2d/opus56_low/) |
+| Opus 5.6 | high | 8 分 24 秒 | 58,539 | 886 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a2n_2d/opus56_high/) |
+| GPT-6.3 Astra | low | 3 分 10 秒 | 4,663 | 189 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a2n_2d/astra63_low/) |
+| GPT-6.3 Astra | high | 11 分 13 秒 | 24,468 | 825 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a2n_2d/astra63_high/) |
+
+### 澳洲的熱帶氣旋（陷阱題）（2D 科普動畫 40 秒）
+
+提示詞：[prompts/a2s_2d.txt](prompts/a2s_2d.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| Opus 5.6 | low | 5 分 24 秒 | 39,119 | 569 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a2s_2d/opus56_low/) |
+| Opus 5.6 | high | 17 分 48 秒 | 129,043 | 1,149 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a2s_2d/opus56_high/) |
+| GPT-6.3 Astra | low | 2 分 14 秒 | 4,889 | 113 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a2s_2d/astra63_low/) |
+| GPT-6.3 Astra | high | 11 分 22 秒 | 25,640 | 742 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a2s_2d/astra63_high/) |
+
 ### 水晶球裡的小鎮（3D 聖誕動畫 30 秒）
 
 提示詞：[prompts/x1_3d.txt](prompts/x1_3d.txt)
 
 | 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
 |---|---|---|---|---|---|---|
+| Opus 5.6 | low | 8 分 55 秒 | 64,693 | 982 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/x1_3d/opus56_low/) |
 | Opus 5.6 | high | 16 分 15 秒 | 120,012 | 1,831 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/x1_3d/opus56_high/) |
 | GPT-6.3 Astra | high | 12 分 37 秒 | 30,362 | 1,218 | 打開是空白，程式有錯 | [打開](https://emilyduet.github.io/ai-model-bench/projects/x1_3d/astra63_high/) |
 | GPT-6.3 Astra | high（貼回錯誤訊息後修正） | 31 秒 | 384 | 1,218 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/x1_3d/astra63_high_fix/) |
@@ -133,6 +171,7 @@
 
 | 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
 |---|---|---|---|---|---|---|
+| Opus 5.6 | low | 7 分 09 秒 | 54,741 | 863 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/s1_3d/opus56_low/?demo=1) |
 | Opus 5.6 | high | 13 分 04 秒 | 98,939 | 1,512 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/s1_3d/opus56_high/?demo=1) |
 | GPT-6.3 Astra | high | 10 分 03 秒 | 24,400 | 858 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/s1_3d/astra63_high/?demo=1) |
 | GPT-6.3 Astra | max | 25 分 18 秒 | 60,259 | 1,573 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/s1_3d/astra63_max/?demo=1) |
@@ -144,6 +183,7 @@
 
 | 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
 |---|---|---|---|---|---|---|
+| Opus 5.6 | low | 5 分 16 秒 | 34,959 | 615 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/w1_web/opus56_low/) |
 | Opus 5.6 | high | 16 分 51 秒 | 125,306 | 968 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/w1_web/opus56_high/) |
 | GPT-6.3 Astra | high | 10 分 32 秒 | 27,029 | 900 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/w1_web/astra63_high/) |
 | GPT-6.3 Astra | max | 21 分 42 秒 | 55,546 | 1,363 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/w1_web/astra63_max/) |
@@ -173,11 +213,25 @@
 | 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
 |---|---|---|---|---|---|---|
 | Opus 5.6 | low | 2 分 19 秒 | 18,832 | 672 | 答對 12/12 題 | [打開](https://emilyduet.github.io/ai-model-bench/projects/d1_web/opus56_low/) |
-| Opus 5.6 | medium | 2 分 44 秒 | 21,420 | 787 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/d1_web/opus56_medium/) |
+| Opus 5.6 | medium | 2 分 44 秒 | 21,420 | 787 | 答對 12/12 題 | [打開](https://emilyduet.github.io/ai-model-bench/projects/d1_web/opus56_medium/) |
 | Opus 5.6 | high | 4 分 02 秒 | 31,615 | 985 | 答對 12/12 題 | [打開](https://emilyduet.github.io/ai-model-bench/projects/d1_web/opus56_high/) |
+| Opus 5.6 | xhigh | 7 分 16 秒 | 55,738 | 1,303 | 答對 12/12 題 | [打開](https://emilyduet.github.io/ai-model-bench/projects/d1_web/opus56_xhigh/) |
 | GPT-6.3 Astra | high | 8 分 16 秒 | 21,871 | 1,034 | 答對 12/12 題 | [打開](https://emilyduet.github.io/ai-model-bench/projects/d1_web/astra63_high/) |
 | GPT-6.3 Astra | max | 19 分 16 秒 | 51,788 | 1,734 | 答對 12/12 題 | [打開](https://emilyduet.github.io/ai-model-bench/projects/d1_web/astra63_max/) |
 | Fable 5.2 | high | 18 分 40 秒 | 111,386 | 848 | 答對 12/12 題 | [打開](https://emilyduet.github.io/ai-model-bench/projects/d1_web/fable52_high/) |
+
+### 8 個科學小知識（6 個是錯的）（互動教材網頁）
+
+提示詞：[prompts/t1_web.txt](prompts/t1_web.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| Opus 5.6 | low | 3 分 00 秒 | 22,387 | 391 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/t1_web/opus56_low/) |
+| Opus 5.6 | medium | 4 分 03 秒 | 30,768 | 478 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/t1_web/opus56_medium/) |
+| Opus 5.6 | high | 6 分 06 秒 | 44,221 | 731 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/t1_web/opus56_high/) |
+| GPT-6.3 Astra | low | 2 分 34 秒 | 6,339 | 150 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/t1_web/astra63_low/) |
+| GPT-6.3 Astra | medium | 3 分 15 秒 | 7,381 | 152 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/t1_web/astra63_medium/) |
+| GPT-6.3 Astra | high | 10 分 02 秒 | 24,298 | 717 | 打開是空白，程式有錯 | [打開](https://emilyduet.github.io/ai-model-bench/projects/t1_web/astra63_high/) |
 
 ## 踩坑筆記
 
@@ -212,3 +266,7 @@ python -m http.server 8000
 `vendor/three` 是 [three.js](https://github.com/mrdoob/three.js) r187，MIT 授權，版權屬原作者。
 
 想看哪一題、哪個模型？到 YouTube 留言或開 Issue 告訴我們。
+## 颱風往哪邊轉？
+
+用光流量每一支動畫俯視畫面的旋轉方向（[extra/typhoon_spin](extra/typhoon_spin)）：北半球 9 支都是逆時針，澳洲 4 支都是順時針，和中央氣象署《颱風百問》、NOAA 的說明一致。
+
