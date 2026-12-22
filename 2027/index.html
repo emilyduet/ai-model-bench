@@ -3,14 +3,14 @@
 <head>
 <!-- EmilyDuet:start -->
 <!--
-  台北跨年煙火
+  台北跨年煙火（有聲音、可以改祝福）
   製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
   原版：https://emilyduet.github.io/ai-model-bench/2027/
   專案：https://github.com/emilyduet/ai-model-bench
   授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
 -->
-<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/2027/"><meta property="og:title" content="台北跨年煙火倒數 2027"><meta property="og:description" content="12 月 31 日晚上打開放在電視上，一起倒數，點一下放一發煙火。免費，不用註冊。"><meta property="og:image" content="https://emilyduet.github.io/ai-model-bench/docs/2027.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "台北跨年煙火", "url": "https://emilyduet.github.io/ai-model-bench/2027/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/2027/"><meta property="og:title" content="台北跨年煙火倒數 2027"><meta property="og:description" content="12 月 31 日晚上打開放在電視上，一起倒數，有煙火聲，點一下放一發煙火，祝福可以改成自己的話。免費，不用註冊。"><meta property="og:image" content="https://emilyduet.github.io/ai-model-bench/docs/2027.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "台北跨年煙火（有聲音、可以改祝福）", "url": "https://emilyduet.github.io/ai-model-bench/2027/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
 <!-- EmilyDuet:end -->
 
 <meta charset="utf-8">
@@ -70,6 +70,29 @@ footer svg{width:calc(2.08*var(--u));height:calc(2.08*var(--u));color:var(--gold
   #happy{top:19%}#year{font-size:23vw}.celebrate{font-size:7.4vw}
   footer{font-size:2.9vw}footer svg{width:4vw;height:4vw}
 }
+/* 聲音與祝福的按鈕：放在畫面最下方，避開上方的倒數與祝福 */
+.extras{position:fixed;right:max(3.25vw,env(safe-area-inset-right));bottom:max(2.2vh,env(safe-area-inset-bottom));display:flex;gap:.6em;font-size:max(14px,calc(1.6*var(--u)))}
+.extras button,.wish button{width:auto;height:auto;min-height:max(44px,2.7em);padding:0 1.1em;border-radius:99em;font:inherit;letter-spacing:.08em;white-space:nowrap;background:#0d1835b3}
+.extras button:hover,.wish button:hover{background:#2c3150d9}
+.extras button.on{border-color:var(--gold)}
+#note{position:absolute;right:0;bottom:calc(100% + .7em);width:max-content;max-width:min(92vw,30em);pointer-events:none;line-height:1.5}
+#note:not(:empty){padding:.5em 1em;border-radius:1em;background:#0b1430e6;color:#fff1cf}
+.wish{position:fixed;top:46%;left:50%;transform:translateX(-50%);width:min(92vw,max(340px,calc(46*var(--u))));display:grid;gap:.6em;padding:1em;border:1px solid #fce7bf59;border-radius:1em;background:#0b1430f2;font-size:max(15px,calc(1.7*var(--u)))}
+.wish input{width:100%;min-height:44px;padding:.3em .6em;border:1px solid #fce7bf80;border-radius:.4em;background:#060c23;color:#fff5de;font:inherit;font-size:max(16px,1.2em);user-select:text;-webkit-user-select:text}
+.wish div{display:flex;align-items:center;gap:.6em}
+.wish output{margin-right:auto;color:var(--gold);font-variant-numeric:tabular-nums}
+.celebrate.own{min-height:1.45em}
+.celebrate.own .orn{flex:none}
+.celebrate.tight{gap:0}
+.celebrate.tight .orn{display:none}
+.celebrate.tight span{letter-spacing:.12em;padding-left:.12em}
+@media(max-aspect-ratio:1/1),(max-width:820px){
+  .extras{right:auto;left:50%;transform:translateX(-50%);bottom:calc(max(3.2vh,env(safe-area-inset-bottom)) + 4vw + 14px)}
+  #note{right:auto;left:50%;transform:translateX(-50%)}
+}
+/* 沒有動靜時慢慢淡出；過渡只寫在這裡，所以一動就立刻出現 */
+.idle .extras button,.idle footer{opacity:0;pointer-events:none;transition:opacity 2s}
+.idle,.idle *{cursor:none!important}
 </style>
 <script type="importmap">
 {
@@ -124,6 +147,17 @@ footer svg{width:calc(2.08*var(--u));height:calc(2.08*var(--u));color:var(--gold
   </section>
 </main>
 <footer><svg viewBox="0 0 26 26" stroke="currentColor" stroke-linecap="round" stroke-width="1.45" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="3"/><path d="M16 11a5 5 0 1 0-5 5M19.8 10a9 9 0 1 0-9.8 9.9M12 12l4.2 11 1.9-4.5 4.9-2Z" fill-rule="evenodd"/></svg>點擊畫面施放煙火</footer>
+<div class="extras">
+  <button id="sound" type="button">開聲音</button>
+  <button id="edit" type="button">改祝福</button>
+  <button id="copy" type="button">複製連結</button>
+  <div id="note" role="status"></div>
+</div>
+<form id="wishForm" class="wish" autocomplete="off" hidden>
+  <label for="wishInput">零點要出現的祝福（最多 10 個字）</label>
+  <input id="wishInput" type="text" placeholder="新年快樂" enterkeyhint="done">
+  <div><output id="wishCount" for="wishInput"></output><button id="wishCancel" type="button">取消</button><button type="submit">完成</button></div>
+</form>
 <script type="module">
 import * as THREE from 'three';
 
@@ -946,6 +980,7 @@ function updateTime(ms,now){
   if(change){
     for(const name of ['normal','last','happy'])el(name).hidden=name!==mode;
     if(mode==='happy'){
+      fitWish();
       jetGroup=0;nextJet=now;nextShow=now;
       if(phase&&ms-target<40000){
         const factor=Math.min(1,W/1400);
@@ -1029,7 +1064,7 @@ function animate(){
   if(prevTime===undefined||now-prevTime>3){
     shells=[];jets=[];initialSky(now,elapsed>=0);nextJet=now;
   }
-  schedule(now,elapsed);paint(now);
+  schedule(now,elapsed);sound.follow(now,ms);paint(now);
   prevTime=now;
   requestAnimationFrame(animate);
 }
@@ -1062,6 +1097,319 @@ let resizeTimer;
 window.addEventListener('resize',()=>{
   clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{rebuild=true},135);
 });
+
+// 聲音：全部即時合成。只讀取畫面上的煙火狀態，亂數用 Math.random，不影響煙火本身的排程。
+const sound=(()=>{
+  let ctx,master,fire,front,white,rumble,crackle,on=false,struck=-1,retry=0,rest;
+  const live=new Set(),maxVoices=30,fireLevel=.55;
+  const dice=(a,b)=>a+(b-a)*Math.random();
+  function build(){
+    const a=new (window.AudioContext||window.webkitAudioContext)();
+    const rate=a.sampleRate,size=Math.floor(rate*5);
+    const buffer=fill=>{const b=a.createBuffer(1,size,rate);fill(b.getChannelData(0));return b};
+    white=buffer(d=>{for(let i=0;i<size;i++)d[i]=Math.random()*2-1});
+    rumble=buffer(d=>{
+      let v=0,top=0;
+      for(let i=0;i<size;i++){v=(v+.02*(Math.random()*2-1))/1.02;d[i]=v;top=Math.max(top,Math.abs(v))}
+      for(let i=0;i<size;i++)d[i]*=.95/top;
+    });
+    crackle=buffer(d=>{
+      for(let n=0;n<420;n++){
+        const len=Math.floor(rate*dice(.001,.006)),from=Math.floor(Math.random()*(size-len)),k=dice(.15,.9);
+        for(let i=0;i<len;i++)d[from+i]=(Math.random()*2-1)*k*Math.pow(1-i/len,3);
+      }
+    });
+    const squeeze=(threshold,knee,ratio,attack,release)=>{
+      const c=a.createDynamicsCompressor();
+      c.threshold.value=threshold;c.knee.value=knee;c.ratio.value=ratio;c.attack.value=attack;c.release.value=release;
+      return c;
+    };
+    // 煙火先壓縮，再和鐘聲一起進限幅器；最後的曲線保證輸出不超過 0.98。
+    fire=a.createGain();fire.gain.value=fireLevel;
+    front=a.createGain();front.gain.value=.8;
+    master=a.createGain();master.gain.value=0;
+    const glue=squeeze(-20,20,6,.003,.3),limit=squeeze(-6,0,20,.001,.2);
+    const trim=a.createGain();trim.gain.value=.85/3;
+    const guard=a.createWaveShaper(),curve=new Float32Array(2049);
+    for(let i=0;i<2049;i++){
+      const v=(i/1024-1)*3,m=Math.abs(v);
+      curve[i]=m<=.7?v:Math.sign(v)*(.7+.28*Math.tanh((m-.7)/.28));
+    }
+    guard.curve=curve;
+    fire.connect(glue);glue.connect(limit);front.connect(limit);
+    limit.connect(master);master.connect(trim);trim.connect(guard);guard.connect(a.destination);
+    ctx=a;
+  }
+  function close(v){live.delete(v);v.out.disconnect();v.tail.disconnect()}
+  function kill(v){
+    for(const s of v.sources){s.onended=null;try{s.stop()}catch{}s.disconnect()}
+    close(v);
+  }
+  function open(bus,pan,cutoff,keep=false){
+    if(live.size>=maxVoices)for(const old of live){
+      if(old.keep)continue;
+      // 同時太多聲音時，讓最舊的一個快速淡出
+      const t=ctx.currentTime;
+      old.out.gain.setTargetAtTime(0,t,.015);
+      for(const s of old.sources)try{s.stop(t+.08)}catch{}
+      live.delete(old);
+      break;
+    }
+    const out=ctx.createGain(),air=ctx.createBiquadFilter();
+    air.type='lowpass';air.frequency.value=cutoff;air.Q.value=.3;
+    out.connect(air);
+    let tail=air;
+    if(ctx.createStereoPanner){tail=ctx.createStereoPanner();tail.pan.value=pan;air.connect(tail)}
+    tail.connect(bus);
+    const v={out,tail,keep,sources:[],left:0};
+    live.add(v);
+    return v;
+  }
+  function play(v,src,from,to,...nodes){
+    let last=src;
+    for(const n of nodes){last.connect(n);last=n}
+    last.connect(v.out);
+    v.left++;v.sources.push(src);
+    // 播完就拆掉節點，開整晚也不會累積
+    src.onended=()=>{src.disconnect();if(--v.left===0)close(v)};
+    if(src.buffer)src.start(from,Math.random()*Math.max(0,src.buffer.duration-(to-from)*src.playbackRate.value));
+    else src.start(from);
+    src.stop(to);
+  }
+  function envelope(t,peak,attack,decay,soft){
+    const g=ctx.createGain();
+    g.gain.value=0;
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.linearRampToValueAtTime(peak,t+attack);
+    if(soft)g.gain.linearRampToValueAtTime(.0001,t+attack+decay);
+    else g.gain.exponentialRampToValueAtTime(.0001,t+attack+decay);
+    return g;
+  }
+  function tone(v,t,f0,f1,slide,peak,attack,decay,soft){
+    const o=ctx.createOscillator();
+    o.frequency.setValueAtTime(f0,t);
+    if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+slide);
+    play(v,o,t,t+attack+decay+.02,envelope(t,peak,attack,decay,soft));
+  }
+  function hiss(v,t,buffer,speed,type,f0,f1,slide,q,peak,attack,decay,soft){
+    const s=ctx.createBufferSource(),f=ctx.createBiquadFilter();
+    s.buffer=buffer;s.playbackRate.value=speed;
+    f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);
+    if(f1!==f0)f.frequency.exponentialRampToValueAtTime(f1,t+slide);
+    play(v,s,t,t+attack+decay+.02,f,envelope(t,peak,attack,decay,soft));
+  }
+  // 大小決定音高、長度與音量；遠近決定悶度、延遲與音量。
+  function place(s){
+    const big=clamp((s.size/Math.min(1,W/1200)-65)/130);
+    const far=s.manual?0:clamp(.6*clamp((s.y-180)/400)+.4*(1-big));
+    return {big,far,pan:clamp((s.x/W*2-1)*.8,-.9,.9),loud:(.35+.65*big)*(1-.68*far),cutoff:mix(11000,1100,Math.sqrt(far))};
+  }
+  function rise(s,left){
+    const {big,far,pan,loud,cutoff}=place(s),t=ctx.currentTime+.005,v=open(fire,pan,cutoff);
+    tone(v,t,mix(170,110,big),50,.16,.35*loud,.004,.22);
+    hiss(v,t,white,1,'bandpass',500,mix(2800,1500,big),left,1.2,.5*loud,.1,left-.1,true);
+    if(Math.random()<.45){
+      const f=mix(1500,850,big)*dice(.9,1.12);
+      tone(v,t,f,f*1.9,left,.06*(1-.6*far),.12,left-.12,true);
+    }
+  }
+  function burst(s){
+    const {big,far,pan,loud,cutoff}=place(s),t=ctx.currentTime+.005+far*.22,v=open(fire,pan,cutoff);
+    const pitch=dice(.92,1.08),soft=mix(.003,.022,far);
+    tone(v,t,mix(170,95,big)*pitch,mix(75,42,big)*pitch,.25,.8*loud,soft,mix(.35,.85,big));
+    hiss(v,t,white,1,'lowpass',mix(5600,3600,big),mix(600,260,big),.25,.5,.55*loud,soft,mix(.22,.5,big));
+    hiss(v,t,rumble,mix(1.5,.75,big)*pitch,'lowpass',1600,220,1.2,.4,.8*loud,soft*2,.9+1.5*big+.5*far);
+    if(s.kind==='willow'||s.kind==='palm'||s.kind==='crown')
+      hiss(v,t+.3,crackle,dice(.8,1.3),'highpass',1300,1300,0,.5,.5*loud,.25,2);
+  }
+  function fountain(jet){
+    const f=mix(3600,1200,clamp((jet.y-415)/365));
+    hiss(open(fire,0,9000),ctx.currentTime+.005,white,1,'bandpass',f,f*1.3,.5,.8,.14,.05,.6);
+  }
+  function knock(t){
+    const v=open(front,0,14000,true);
+    tone(v,t,880,880,0,.42,.002,.55);
+    tone(v,t,2429,2429,0,.16,.002,.28);
+    tone(v,t,4752,4752,0,.07,.002,.12);
+    hiss(v,t,white,1,'bandpass',2600,2600,0,1,.25,.001,.03);
+  }
+  function bell(t){
+    const v=open(front,0,9000,true);
+    for(const [ratio,k,len] of [[.5,.2,10],[1,.2,8],[1.004,.08,8],[1.2,.16,6],[1.5,.09,5],[2,.16,4.6],[2.67,.08,2.8],[3.01,.06,2.2],[4.1,.05,1.5],[5.4,.03,.9]])
+      tone(v,t,164*ratio,164*ratio,0,k,.004,len);
+    hiss(v,t,white,1,'lowpass',2200,500,.08,.5,.35,.002,.12);
+    // 鐘響時煙火先讓開一點
+    fire.gain.setTargetAtTime(fireLevel*.45,t,.03);
+    fire.gain.setTargetAtTime(fireLevel,t+1.6,.8);
+  }
+  function follow(now,ms){
+    const left=(target-ms)/1000,count=Math.ceil(left);
+    if(!on){struck=count;return}
+    if(ctx.state!=='running'){
+      struck=count;
+      if(now>retry){retry=now+2;ctx.resume().catch(()=>{})}
+      return;
+    }
+    try{
+      // 提早一點點排進音訊時鐘，敲擊才會準
+      for(const k of [count,count-1]){
+        const wait=left-k;
+        if(k<0||k>10||k===struck||wait>.15||wait<-.35)continue;
+        struck=k;
+        (k===0?bell:knock)(ctx.currentTime+Math.max(0,wait));
+      }
+      for(const s of shells){
+        const age=now-s.born;
+        if(age<0){
+          if(s.rocket&&!s.risen&&age>=-.97){s.risen=true;if(age<-.3)rise(s,-age)}
+        }else if(!s.burst){s.burst=true;if(age<.3)burst(s)}
+      }
+      for(const jet of jets)if(!jet.heard){
+        jet.heard=true;
+        if(jet.x<W*.5&&now-jet.when<.2)fountain(jet);
+      }
+    }catch(error){console.warn('聲音播放失敗',error)}
+  }
+  function toggle(){
+    if(!ctx)build();
+    on=!on;clearTimeout(rest);
+    const t=ctx.currentTime;
+    master.gain.cancelScheduledValues(t);
+    master.gain.setTargetAtTime(on?1:0,t,.025);
+    if(on)ctx.resume().catch(()=>{});
+    else rest=setTimeout(()=>{for(const v of [...live])kill(v);ctx.suspend().catch(()=>{})},180);
+    return on;
+  }
+  return {toggle,follow};
+})();
+let noteTimer;
+function note(text){
+  el('note').textContent=text;
+  clearTimeout(noteTimer);noteTimer=setTimeout(()=>{el('note').textContent=''},4500);
+}
+el('sound').addEventListener('click',()=>{
+  try{
+    const active=sound.toggle();
+    el('sound').textContent=active?'關聲音':'開聲音';
+    el('sound').classList.toggle('on',active);
+  }catch{note('這個瀏覽器不能播放聲音')}
+});
+
+// 祝福：只存在網址 # 後面，瀏覽器不會把這一段傳給伺服器。
+const wishLine=document.querySelector('.celebrate'),wishText=wishLine.querySelector('span');
+const plainWish=wishText.textContent,wishForm=el('wishForm'),wishInput=el('wishInput'),wishMax=10;
+const splitter=window.Intl&&Intl.Segmenter?new Intl.Segmenter('zh-Hant',{granularity:'grapheme'}):null;
+const letters=s=>splitter?Array.from(splitter.segment(s),p=>p.segment):Array.from(s);
+const cutWish=s=>letters(s).slice(0,wishMax).join('');
+let wish=plainWish;
+function tidyWish(s){
+  s=s.normalize('NFC').replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu,' ')
+    .replace(/[\p{Cs}​‎‏‪-‮⁠-⁩﻿]/gu,'')
+    .replace(/(\p{Mn}{3})\p{Mn}+/gu,'$1').trim();
+  s=cutWish(s).trim();
+  return /[\p{L}\p{N}\p{P}\p{S}]/u.test(s)?s:plainWish;
+}
+// 放不下時先收掉兩側裝飾與字距，還是放不下才縮小字。
+function fitWish(){
+  wishLine.classList.remove('own','tight');wishText.style.fontSize='';
+  if(wish===plainWish||el('happy').hidden)return;
+  wishLine.classList.add('own');
+  const room=document.documentElement.clientWidth*.9;
+  const side=wishLine.querySelector('.orn').offsetWidth+(parseFloat(getComputedStyle(wishLine).columnGap)||0);
+  if(wishText.offsetWidth+side*2<=room)return;
+  wishLine.classList.add('tight');
+  const wide=wishText.offsetWidth;
+  if(wide>room)wishText.style.fontSize=Math.floor(room/wide*980)/1000+'em';
+}
+function setWish(s){wish=tidyWish(s);wishText.textContent=wish;fitWish()}
+function wishLink(){
+  const url=new URL(location.href);
+  // 標點也編碼，免得通訊軟體把網址結尾的符號切掉
+  url.hash=wish===plainWish?'':'wish='+encodeURIComponent(wish).replace(/[!'()*._~-]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
+  return url.href;
+}
+// 給家人的連結不帶排練用的 demo；網址列維持原樣，重新整理還是排練
+function shareLink(){
+  const url=new URL(wishLink());
+  if(demo)url.searchParams.delete('demo');
+  return url.href;
+}
+function readWish(){setWish(new URLSearchParams(location.hash.slice(1)).get('wish')||'')}
+function saveWish(){
+  setWish(wishInput.value);
+  try{history.replaceState(history.state,'',wishLink())}catch{location.hash=new URL(wishLink()).hash}
+  closeWish();
+}
+function closeWish(){
+  if(wishForm.contains(document.activeElement))document.activeElement.blur();
+  wishForm.hidden=true;scrollTo(0,0);
+}
+function limitWish(event){
+  // 注音、拼音還在組字時先不要截斷
+  if(event&&event.type==='input'&&event.isComposing)return;
+  const kept=cutWish(wishInput.value);
+  if(kept!==wishInput.value)wishInput.value=kept;
+  el('wishCount').textContent=letters(kept).length+'／'+wishMax;
+}
+async function copyText(text){
+  try{await navigator.clipboard.writeText(text);return true}catch{}
+  // 不是 https 的網址沒有剪貼簿功能，改用舊方法
+  const box=document.createElement('textarea');
+  box.value=text;box.readOnly=true;
+  box.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px;user-select:text;-webkit-user-select:text';
+  document.body.append(box);box.select();box.setSelectionRange(0,text.length);
+  let done=false;
+  try{done=document.execCommand('copy')}catch{}
+  box.remove();
+  return done;
+}
+el('edit').addEventListener('click',()=>{
+  if(!wishForm.hidden){closeWish();return}
+  wishInput.value=wish;limitWish();
+  wishForm.hidden=false;wishInput.focus();wishInput.select();
+});
+wishInput.addEventListener('input',limitWish);
+wishInput.addEventListener('compositionend',limitWish);
+wishForm.addEventListener('submit',event=>{
+  event.preventDefault();saveWish();
+  note('祝福是「'+wish+'」'+(phase==='happy'?'':'，零點會出現'));
+});
+wishForm.addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.isComposing)closeWish()});
+el('wishCancel').addEventListener('click',closeWish);
+el('copy').addEventListener('click',async()=>{
+  if(!wishForm.hidden)saveWish();
+  note(await copyText(shareLink())?'連結已複製，祝福是「'+wish+'」':'沒辦法自動複製，請直接複製網址列的網址'+(demo?'，再刪掉 demo=1':''));
+});
+
+// 放在電視上：10 秒沒有動靜就藏起按鈕、提示和游標，一動就出現。
+let idle=false,idleTimer,wakingPress=false,lastPoint='';
+function setIdle(value){idle=value;document.documentElement.classList.toggle('idle',value)}
+function wake(){
+  if(idle)setIdle(false);
+  clearTimeout(idleTimer);
+  // 正在打祝福就不藏，重新計時
+  idleTimer=setTimeout(()=>{if(wishForm.hidden)setIdle(true);else wake()},10000);
+}
+function onActivity(event){
+  if(event.type==='pointermove'){
+    // 畫面變動時瀏覽器可能補送位置沒變的移動事件，不算有人動
+    const point=event.screenX+','+event.screenY;
+    if(point===lastPoint)return;
+    lastPoint=point;
+  }else if(!event.repeat)wakingPress=idle;
+  wake();
+}
+for(const type of ['pointermove','pointerdown','wheel','keydown'])window.addEventListener(type,onActivity,{capture:true,passive:true});
+// 把按鈕叫出來的那一下，不能同時按到剛出現的按鈕
+window.addEventListener('click',event=>{
+  if(!(idle||wakingPress)||!event.target.closest('.extras'))return;
+  event.preventDefault();event.stopPropagation();
+  wake();
+},true);
+wake();
+window.addEventListener('hashchange',readWish);
+window.addEventListener('resize',fitWish);
+readWish();
 sizeView();
 boot=performance.now();
 animate();

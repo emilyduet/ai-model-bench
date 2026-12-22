@@ -10,7 +10,7 @@
 
 📺 影片比較：[YouTube @EmilyDuet](https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ)
 
-🎆 **跨年倒數煙火網頁，12/31 晚上打開放電視**：[https://emilyduet.github.io/ai-model-bench/2027/](https://emilyduet.github.io/ai-model-bench/2027/)（免費，最後 10 秒大樓一節一節亮，點一下放一發煙火；想先看效果打開 [https://emilyduet.github.io/ai-model-bench/2027/?demo=1](https://emilyduet.github.io/ai-model-bench/2027/?demo=1)）
+🎆 **跨年倒數煙火網頁，12/31 晚上打開放電視**：[https://emilyduet.github.io/ai-model-bench/2027/](https://emilyduet.github.io/ai-model-bench/2027/)（免費，有倒數聲和煙火聲，祝福可以改成自己的話，點一下放一發煙火；想先看效果打開 [https://emilyduet.github.io/ai-model-bench/2027/?demo=1](https://emilyduet.github.io/ai-model-bench/2027/?demo=1)）
 
 💌 **寄一架紙飛機給家人**：[https://emilyduet.github.io/ai-model-bench/letter/](https://emilyduet.github.io/ai-model-bench/letter/)（打上想說的話，30 秒動畫最後就是你寫的字；免費、不用註冊，字只放在連結裡）
 
