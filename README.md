@@ -23,6 +23,7 @@
 - [3 大 AI 做同一款 3D 遊戲！Claude、GPT-6.3 誰好玩？我花 token，你少踩坑](https://youtu.be/3UnTnyMsM-w)
 - [2 分鐘做出 3D 遊戲！GPT-6.3 開最低強度就能玩，ChatGPT、Codex 強度這樣調](https://youtu.be/1WLlBpedK58)
 - [1 段提示詞做出 3D 太陽系！GPT-6.3 寫的，手機就能點，免費送你和孩子玩](https://youtu.be/qClbs_vM1k8)
+- [8 分鐘寫好記帳整理工具！GPT-6.3 把亂帳本變整齊，手機貼上就能用，免費送你](https://youtu.be/-rIpEwqorv0)
 
 ## 題目和成績
 
@@ -174,11 +175,13 @@ python -m http.server 8000
 - Claude 用 Claude Code 2.1.329（只開讀寫檔工具），GPT 用 Codex CLI 0.172.0（它有自己的指令工具），都不載入個人設定。
 - 每種設定只跑一次，這是實測紀錄，不是排行榜。時間會受網路和服務負載影響；各家 token 切法不同，跨公司只能粗略參考。
 - 測試和整理由 Claude Code（Opus 5.6）執行，它也是參賽模型之一，所以這裡只列數據和看得到的現象，不打總分。
-- 收錄時只把 three.js 的路徑改成共用資料夾，其他程式碼都是模型的原樣，做壞的也照放。
+- 收錄時只改兩個地方：three.js 的路徑改成共用資料夾、加上 EmilyDuet 署名（`EmilyDuet:start` 到 `EmilyDuet:end` 之間）。其他程式碼都是模型的原樣，做壞的也照放；行數和時間是加署名之前的。
 - 測試日期從 2026 年 12 月 22 日起。沒有收任何廠商的錢。
 
 ## 授權
 
-本專案以 MIT 授權釋出。`vendor/three` 是 [three.js](https://github.com/mrdoob/three.js) r187，MIT 授權，版權屬原作者。
+自製內容採 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant)：歡迎分享和修改，請標示 EmilyDuet 並附上本專案連結，不可以商業使用。商業合作請來信 iii.emily.duet@gmail.com。2026 年 12 月 22 日以前以 MIT 釋出的版本，仍適用當時的授權。
+
+`vendor/three` 是 [three.js](https://github.com/mrdoob/three.js) r187，MIT 授權，版權屬原作者。
 
 想看哪一題、哪個模型？到 YouTube 留言或開 Issue 告訴我們。
