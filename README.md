@@ -14,7 +14,7 @@
 
 🐉 **一句話，把鯨魚換成金龍**：[https://emilyduet.github.io/ai-model-bench/dragon/](https://emilyduet.github.io/ai-model-bench/dragon/)；**可以存成影片檔的 3D 動畫**：[https://emilyduet.github.io/ai-model-bench/whale/](https://emilyduet.github.io/ai-model-bench/whale/)（按右下角「下載影片」，電腦 Chrome 測過，40 秒 1080p MP4）
 
-🎄 **打上朋友的名字，送一張會動的 3D 聖誕卡**：[{P}card/]({P}card/)（免費、不用註冊，名字只放在連結裡）
+🎄 **打上朋友的名字，送一張會動的 3D 聖誕卡**：[https://emilyduet.github.io/ai-model-bench/card/](https://emilyduet.github.io/ai-model-bench/card/)（免費、不用註冊，名字只放在連結裡）
 
 ## 3 步驟使用
 
