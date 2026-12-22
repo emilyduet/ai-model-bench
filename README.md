@@ -1,8 +1,12 @@
 # AI 模型同題實測：我花 token，你少踩坑
 
-同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷，把做出來的遊戲、3D 影片和動畫全部放在這裡。目前收錄 37 個成品，持續增加。
+同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷，把做出來的遊戲、3D 影片和動畫全部放在這裡。目前收錄 39 個成品，持續增加。
 
 ▶ **線上直接玩：https://emilyduet.github.io/ai-model-bench/**
+
+### 對應影片
+
+- [3 大 AI 做同一款 3D 遊戲！Claude、GPT-6.3 誰好玩？我花 token，你少踩坑](https://youtu.be/3UnTnyMsM-w)
 
 📺 影片比較：[YouTube @EmilyDuet](https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ)
 
@@ -112,6 +116,8 @@
 
 | 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
 |---|---|---|---|---|---|---|
+| GPT-6.3 Astra | low | 0 分 46 秒 | 1,625 | 136 | 修好 12/12 題 | [打開](https://emilyduet.github.io/ai-model-bench/projects/b1_fix/astra63_low/) |
+| GPT-6.3 Astra | medium | 0 分 46 秒 | 1,719 | 145 | 修好 12/12 題 | [打開](https://emilyduet.github.io/ai-model-bench/projects/b1_fix/astra63_medium/) |
 | GPT-6.3 Astra | high | 1 分 18 秒 | 3,164 | 155 | 修好 12/12 題 | [打開](https://emilyduet.github.io/ai-model-bench/projects/b1_fix/astra63_high/) |
 | GPT-6.3 Astra | max | 2 分 16 秒 | 5,992 | 151 | 修好 12/12 題 | [打開](https://emilyduet.github.io/ai-model-bench/projects/b1_fix/astra63_max/) |
 

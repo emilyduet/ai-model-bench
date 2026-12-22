@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>接湯圓</title>
+<style>
+  body { margin: 0; background: #1b2340; color: #fff; font-family: "Microsoft JhengHei", sans-serif; display: flex; flex-direction: column; align-items: center; }
+  #bar { display: flex; gap: 32px; font-size: 26px; margin: 18px; }
+  canvas { background: #2a3560; border-radius: 12px; }
+  #status { font-size: 24px; margin: 14px; height: 32px; }
+  button { font-size: 20px; padding: 8px 22px; margin: 0 6px; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <span>分數 <b id="score">0</b></span><span>生命 <b id="lives">3</b></span>
+  <span>時間 <b id="time">60</b></span><span>等級 <b id="level">1</b></span><span>最高 <b id="best">0</b></span>
+</div>
+<canvas id="cv" width="800" height="560"></canvas>
+<div id="status">按「開始」</div>
+<div><button id="start">開始</button><button id="pause">暫停</button></div>
+<script>
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+const W = 800, H = 560, BOWL_W = 120, BOWL_H = 40, R = 18;
+const keys = {};
+let loopId = 0, last = 0, untilSpawn = 0.8;
+
+const game = window.game = {
+  score: 0, lives: 3, timeLeft: 60, level: 1, best: 0,
+  running: false, paused: false, over: false,
+  x: (W - BOWL_W) / 2, balls: []
+};
+
+try {
+  game.best = Number(localStorage.getItem('best')) || 0;
+} catch { /* 瀏覽器停用儲存時，仍可在本頁遊玩。 */ }
+
+function clearKeys() {
+  keys.ArrowLeft = keys.ArrowRight = false;
+}
+
+function start() {
+  cancelAnimationFrame(loopId);
+  game.score = 0; game.lives = 3; game.timeLeft = 60; game.level = 1;
+  game.running = true; game.paused = false; game.over = false;
+  game.x = (W - BOWL_W) / 2;
+  game.balls.length = 0;
+  clearKeys();
+  untilSpawn = 0.8;
+  last = performance.now();
+  $('status').textContent = '遊戲中';
+  draw();
+  loopId = requestAnimationFrame(loop);
+}
+
+function spawn() {
+  game.balls.push({
+    x: R + Math.random() * (W - 2 * R), y: -R, points: 10,
+    speed: 160 + (game.level - 1) * 40
+  });
+}
+
+function update(dt) {
+  // 移動：每秒 480 像素
+  if (keys.ArrowLeft) game.x -= 480 * dt;
+  if (keys.ArrowRight) game.x += 480 * dt;
+  game.x = Math.max(0, Math.min(W - BOWL_W, game.x));
+
+  // 倒數
+
+  game.timeLeft = Math.max(0, game.timeLeft - dt);
+  if (game.timeLeft < 1e-9) game.timeLeft = 0;
+  const top = H - BOWL_H - 10;
+  for (let i = game.balls.length - 1; i >= 0; i--) {
+    const b = game.balls[i];
+    if (b.speed == null) b.speed = 160 + (game.level - 1) * 40;
+    b.y += b.speed * dt;
+    if (b.y + R >= top && b.y - R <= top + BOWL_H && b.x >= game.x && b.x <= game.x + BOWL_W) {
+      game.score += 10;
+      game.balls.splice(i, 1);
+    } else if (b.y - R > H) {
+      game.balls.splice(i, 1);
+      game.lives = Math.max(0, game.lives - 1);
+      if (game.lives === 0) break;
+    }
+  }
+
+  // 每 100 分升一級
+  game.level = Math.floor(game.score / 100) + 1;
+  if (game.score > game.best) {
+    game.best = game.score;
+    try { localStorage.setItem('best', String(game.best)); } catch { /* 保留本頁最高分。 */ }
+  }
+
+  if (game.lives <= 0 || game.timeLeft <= 0) end();
+}
+
+function end() {
+  game.over = true; game.running = false;
+  $('status').textContent = '遊戲結束，得到 ' + game.score + ' 分';
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#fff';
+  for (const b of game.balls) { ctx.beginPath(); ctx.arc(b.x, b.y, R, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#ffb45c';
+  ctx.fillRect(game.x, H - BOWL_H - 10, BOWL_W, BOWL_H);
+  $('score').textContent = game.score; $('lives').textContent = game.lives;
+  $('time').textContent = Math.ceil(game.timeLeft); $('level').textContent = game.level; $('best').textContent = game.best;
+}
+
+function loop(now) {
+  let remaining = Math.max(0, (now - last) / 1000);
+  last = Math.max(last, now);
+  // 在生成時刻切分時間，避免新湯圓多走一幀或掉幀時穿過碗。
+  while (game.running && !game.paused && remaining > 0) {
+    const dt = Math.min(remaining, untilSpawn, game.timeLeft, 1 / 60);
+    update(dt);
+    remaining -= dt;
+    untilSpawn -= dt;
+    if (game.running && untilSpawn < 1e-9) {
+      spawn();
+      untilSpawn = 0.8;
+    }
+  }
+  draw();
+  if (game.running) loopId = requestAnimationFrame(loop);
+}
+
+$('start').onclick = start;
+$('pause').onclick = () => {
+  if (!game.running) return;
+  game.paused = !game.paused;
+  last = performance.now();
+  $('status').textContent = game.paused ? '暫停中' : '遊戲中';
+};
+addEventListener('keydown', e => { keys[e.key] = true; });
+addEventListener('keyup', e => { keys[e.key] = false; });
+addEventListener('blur', clearKeys);
+draw();
+</script>
+</body>
+</html>
