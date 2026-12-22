@@ -1,0 +1,49 @@
+<!doctype html>
+<!--
+  會動的 3D 聖誕卡｜製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/card/
+  授權：CC BY-NC 4.0，分享請標示 EmilyDuet 並附上原版連結，不可以商業使用
+  3D 場景由 GPT-6.3 Astra 寫，填名字的功能由 Claude Code 寫。名字和祝福只存在連結的 # 後面，不會傳到伺服器。
+-->
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>送你一張會動的聖誕卡｜EmilyDuet</title>
+<meta name="description" content="打上朋友的名字，馬上變成一張會下雪、會亮燈的 3D 聖誕卡，免費，不用註冊。">
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/card/"><link rel="icon" href="data:,"><meta name="theme-color" content="#071322">
+<meta property="og:type" content="website"><meta property="og:title" content="有一張會動的聖誕卡要給你"><meta property="og:description" content="打開看看，水晶球裡正在下雪。"><meta property="og:url" content="https://emilyduet.github.io/ai-model-bench/card/"><meta property="og:image" content="https://emilyduet.github.io/ai-model-bench/docs/card.jpg"><meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#071322;color:#fff6dc;font:17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+iframe,#still{position:fixed;inset:0;width:100%;height:100%;border:0}#still{background:url(../docs/card.jpg) center/cover}
+.t{position:fixed;left:50%;transform:translateX(-50%);width:min(84vw,900px);text-align:center;pointer-events:none;opacity:0;transition:opacity 1.2s;font-family:"Songti TC","Noto Serif TC","Noto Serif CJK TC","PMingLiU",serif;color:#ffe9b8;text-shadow:0 2px 4px #1c0b06,0 0 18px #1c0b06,0 0 34px #1c0b06;overflow-wrap:anywhere;text-wrap:balance}
+#to{top:max(5.5vh,env(safe-area-inset-top));font-size:clamp(26px,8vw,46px);letter-spacing:.08em}#msg{top:63vh;font-size:clamp(20px,5.6vw,34px);line-height:1.5}#from{top:92.5vh;font-size:clamp(17px,4.4vw,26px)}
+@media(min-aspect-ratio:7/5){.t{left:75.5%;width:36vw}#to{top:15vh;font-size:min(3.6vw,7vh)}#msg{top:57vh;width:30vw;font-size:min(2.3vw,5vh)}#from{top:76vh;font-size:min(1.9vw,4.2vh)}#msg,#from{padding:.35em 0;background:radial-gradient(closest-side,#120a0acc,#120a0a88 55%,#120a0a00)}}
+.on{opacity:1}
+#make{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom));background:linear-gradient(#07132200 20%,#071322e6 62%)}
+form{width:min(100%,460px);display:grid;gap:10px}h1{font-size:26px;line-height:1.3;margin:0;text-wrap:balance}label{display:grid;gap:3px;font-size:15px;color:#e9dcc0}
+input{font:inherit;font-size:17px;width:100%;padding:10px 12px;border-radius:8px;border:1px solid #c9a566;background:#fffaf0;color:#2a1b10}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+.r{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{font:inherit;font-weight:700;padding:12px;border-radius:8px;border:1px solid #ffd27a;background:#ffd27a;color:#3a2208;cursor:pointer}button.s{background:#1b2a40;color:#fff0cf}button:active{transform:translateY(1px)}
+#say{margin:0;font-size:14px;color:#d8ccb4;min-height:1.6em}#again{position:fixed;right:12px;top:max(12px,env(safe-area-inset-top));display:none;padding:7px 13px;font-size:15px;font-weight:500;background:#0b1829cc;color:#ffe9b8}
+</style></head><body>
+<div id="still"></div>
+<div class="t" id="to"></div><div class="t" id="msg"></div><div class="t" id="from"></div>
+<div id="make"><form id="f" autocomplete="off"><h1>打上名字，送一張會動的聖誕卡</h1>
+<div class="r"><label>送給誰<input id="a" maxlength="12" placeholder="小美" required></label><label>你的名字<input id="c" maxlength="12" placeholder="阿明"></label></div>
+<label>想說的話<input id="b" maxlength="36" placeholder="今年謝謝你，明年也要一起吃飯"></label>
+<div class="r"><button type="button" class="s" id="pv">先看看</button><button>傳給朋友</button></div><p id="say" role="status">名字和祝福只放在連結裡，不會上傳到網站。</p></form></div>
+<button id="again" type="button">我也要做一張</button>
+<script>
+const $=i=>document.getElementById(i),enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),
+dec=s=>{try{const a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));return Array.isArray(a)?a.map(x=>String(x)):null}catch{return null}};
+let card=null,start=0,fr=null;
+const gl=()=>{try{return!!document.createElement('canvas').getContext('webgl2')}catch{return false}};
+function scene(){if(fr)fr.remove();fr=null;start=performance.now();if(!gl())return;fr=document.createElement('iframe');fr.title='水晶球裡的聖誕小鎮';fr.src='../projects/x1_3d/astra63_max/';$('still').after(fr);fr.onload=()=>start=performance.now()}
+function show(a){card=a;$('to').textContent='給 '+a[0].slice(0,12);$('msg').replaceChildren(...((a[1]||'').slice(0,36).match(/[^，。！？,!?]+[，。！？,!?]*|[，。！？,!?]+/g)||[]).map(x=>{const e=document.createElement('span');e.style.display='inline-block';e.textContent=x;return e}));$('from').textContent=a[2]?a[2].slice(0,12)+' 送給你':'';$('make').style.display='none';$('again').style.display='none';scene()}
+function edit(){card=null;for(const i of['to','msg','from'])$(i).classList.remove('on');$('again').style.display='none';$('make').style.display='flex'}
+const val=()=>[$('a').value.trim(),$('b').value.trim(),$('c').value.trim()],link=()=>location.href.split('#')[0]+'#'+enc(val());
+function tick(){if(card){const t=(performance.now()-start)/1000;let end=!fr;try{if(fr)end=+fr.contentDocument.getElementById('wish').style.opacity>.35}catch{}
+ $('to').classList.toggle('on',t>.6&&t<6||end);$('msg').classList.toggle('on',end);$('from').classList.toggle('on',end);if(t>29)$('again').style.display='block'}requestAnimationFrame(tick)}
+$('pv').onclick=()=>{if(!$('f').reportValidity())return;history.replaceState(null,'',link());show(val());setTimeout(()=>{$('again').textContent='回去改';$('again').style.display='block'},1500)};
+$('again').onclick=()=>{$('again').textContent='我也要做一張';edit()};
+$('f').onsubmit=async e=>{e.preventDefault();const u=link(),n=val()[0];if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'聖誕卡',text:n+'，有一張聖誕卡給你',url:u});return}catch(x){if(x.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(u);$('say').textContent='連結複製好了，貼到 LINE 或訊息裡就能送出。'}catch{prompt('複製這個連結，傳給朋友：',u)}};
+function route(){const a=location.hash.length>1&&dec(location.hash.slice(1));if(a&&a[0])show(a);else{edit();if(!fr)scene()}}addEventListener('hashchange',route);route();tick();
+</script></body></html>
