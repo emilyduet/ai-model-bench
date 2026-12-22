@@ -2,7 +2,7 @@
 
 **Same prompt, one shot: Claude Opus 5.6 vs GPT-6.3-Astra vs Claude Fable 5.2.** Playable 3D games, three.js scenes, animations, web tools and a bug-fixing exam, with prompts, timings and token counts. Everything runs in your browser.
 
-同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 112 個成品，做壞的也照放。
+同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 118 個成品，做壞的也照放。
 
 [![各模型做出來的遊戲和動畫畫面](docs/cover.jpg)](https://emilyduet.github.io/ai-model-bench/)
 
@@ -103,9 +103,10 @@
 | Opus 5.6 | xhigh | 25 分 11 秒 | 185,306 | 1,878 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/opus56_xhigh/) |
 | Opus 5.6 | max | 48 分 50 秒 | 350,749 | 1,625 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/opus56_max/) |
 | GPT-6.3 Astra | high | 10 分 54 秒 | 26,437 | 923 | 打開是空白，程式有錯 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/astra63_high/) |
-| GPT-6.3 Astra | high（貼回錯誤訊息後修正） | 42 秒 | 796 | 926 | 修好後前 20 秒仍全黑 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/astra63_high_fix/) |
+| GPT-6.3 Astra | high（貼回錯誤訊息後修正） | 42 秒 | 796 | 926 | 修好後前 25 秒仍全黑 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/astra63_high_fix/) |
 | GPT-6.3 Astra | max | 23 分 18 秒 | 55,041 | 1,673 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/astra63_max/) |
 | Fable 5.2 | high | 39 分 14 秒 | 203,750 | 1,306 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/fable52_high/) |
+| Fable 5.2 | max | 69 分 25 秒 | 377,666 | 2,248 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/fable52_max/) |
 
 ### 紙飛機（2D 動畫短片 30 秒）
 
@@ -117,10 +118,12 @@
 | Opus 5.6 | medium | 9 分 09 秒 | 65,419 | 896 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/opus56_medium/) |
 | Opus 5.6 | high | 21 分 15 秒 | 149,091 | 798 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/opus56_high/) |
 | Opus 5.6 | xhigh | 30 分 29 秒 | 212,962 | 1,324 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/opus56_xhigh/) |
+| Opus 5.6 | max | 64 分 20 秒 | 458,321 | 1,405 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/opus56_max/) |
 | GPT-6.3 Astra | high | 11 分 07 秒 | 25,562 | 753 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/astra63_high/) |
 | GPT-6.3 Astra | max | 22 分 11 秒 | 50,609 | 1,355 | 打開是空白，程式有錯 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/astra63_max/) |
 | GPT-6.3 Astra | max（貼回錯誤訊息後修正） | 43 秒 | 661 | 1,356 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/astra63_max_fix/) |
 | Fable 5.2 | high | 37 分 26 秒 | 189,631 | 928 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/fable52_high/) |
+| Fable 5.2 | max | 69 分 35 秒 | 361,740 | 1,290 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/fable52_max/) |
 
 ### 颱風是怎麼形成的（2D 科普動畫 40 秒）
 
@@ -279,6 +282,16 @@
 | Opus 5.6 | low | 3 分 21 秒 | 26,251 | 957 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/w3_web/opus56_low/) |
 | GPT-6.3 Astra | low | 2 分 11 秒 | 4,077 | 860 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/w3_web/astra63_low/) |
 
+### 台北跨年煙火（3D 倒數網頁）
+
+提示詞：[prompts/n1_3d.txt](prompts/n1_3d.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| GPT-6.3 Astra | low | 1 分 58 秒 | 5,072 | 216 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/n1_3d/astra63_low/?demo=1) |
+| GPT-6.3 Astra | high | 9 分 55 秒 | 25,751 | 1,057 | 零點後沒有煙火 | [打開](https://emilyduet.github.io/ai-model-bench/projects/n1_3d/astra63_high/?demo=1) |
+| GPT-6.3 Astra | high（告訴它沒有煙火後修正） | 25 秒 | 413 | 1,058 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/n1_3d/astra63_high_fix/?demo=1) |
+
 ## 踩坑筆記
 
 1. **先用低強度試方向。** Opus 5.6 的 low 七分多鐘就做得出能玩的 3D 遊戲；滿意了再開高強度重做。
@@ -341,4 +354,20 @@ python -m http.server 8000
 **改成另一家店**（[w2_web](prompts/w2_web.txt)、[w3_web](prompts/w3_web.txt)）：4 份都換掉店名、地點、營業時間、公休日和菜單，舊的字沒有殘留，五樣各點一份都算出 165 元。回覆原文：[w2_web opus56_low](replies/w2_web/opus56_low.md)、[w2_web astra63_low](replies/w2_web/astra63_low.md)、[w3_web opus56_low](replies/w3_web/opus56_low.md)、[w3_web astra63_low](replies/w3_web/astra63_low.md)
 
 點餐單只會算錢，不會把訂單傳到店裡；店名、地址、價格都是範例。
+
+## 夜市疊疊樂，亂按、狂點、手機玩玩看
+
+四項實測：自動展示會不會真的倒、每隔 2 秒多盲按一下、3 秒狂點 30 下、手機直式打開。7 款都真的會倒，盲按都很快就用完三次機會，狂點都沒有當掉，手機直式都能玩（GPT 兩款的字和小吃最大，Fable 的字很小）。
+
+| 成品 | 自動展示疊了幾個 | 倒下前的高度 | 盲按第一局疊上幾個 |
+|---|---|---|---|
+| Opus 5.6 low | 9 個 | 67.5 公分 | 3 個 |
+| Opus 5.6 medium | 10 個 | 56.3 公分 | 0 個 |
+| Opus 5.6 high | 11 個 | 107.9 公分 | 1 個 |
+| Opus 5.6 xhigh | — | 5.7 公尺 | 0 個 |
+| GPT-6.3 Astra high | — | 159 公分 | 2 個 |
+| GPT-6.3 Astra max | 11 個 | 12.8 公尺 | 2 個 |
+| Fable 5.2 high | 10 個 | 164 公分 | 1 個 |
+
+「—」是畫面上沒有顯示數量。提示詞只說要有高度，沒說一個小吃多大，所以單位和比例各做各的；7 款都沒有聲音，因為提示詞沒寫。
 

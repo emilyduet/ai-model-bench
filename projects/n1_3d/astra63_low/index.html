@@ -1,0 +1,234 @@
+﻿<!doctype html>
+<html lang="zh-Hant">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  台北跨年煙火
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/n1_3d/astra63_low/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/n1_3d/astra63_low/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "台北跨年煙火", "url": "https://emilyduet.github.io/ai-model-bench/projects/n1_3d/astra63_low/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>台北跨年煙火</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#050923;color:#fff;font-family:"Microsoft JhengHei",sans-serif}
+canvas{display:block;width:100vw;height:100vh;touch-action:manipulation}
+header{position:absolute;top:5.2vh;left:0;width:100%;text-align:center;pointer-events:none;text-shadow:0 2px 16px #080921}
+h1{margin:0;display:flex;align-items:center;justify-content:center;gap:1em;color:#ffdda1;font:600 min(2.65vh,5vw) "Microsoft JhengHei",sans-serif;letter-spacing:.36em;padding-left:.36em}
+h1 i{width:3.6em;height:1px;background:linear-gradient(90deg,transparent,#ffd692);position:relative}
+h1 i:after{content:"";position:absolute;width:.35em;height:.35em;background:#ffda94;right:0;top:0;transform:translateY(-50%) rotate(45deg);box-shadow:0 0 10px #ffbf55}
+h1 i:last-child{transform:scaleX(-1)}
+#timer{display:flex;justify-content:center;margin-top:1.6vh;font:300 min(10.5vh,14vw)/1.05 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+#timer div{width:1.65em}
+#timer small{display:block;font:400 .19em "Microsoft JhengHei",sans-serif;color:#ffdfa9;margin-top:.48em;letter-spacing:.2em;padding-left:.2em}
+#timer b{font:300 .65em/1.45 "Segoe UI",sans-serif;color:#f9d59b}
+#special{font:bold min(19vh,34vw)/1.1 "Segoe UI",sans-serif;color:#ffe5a7;text-shadow:0 0 30px #ff922c80,0 2px 10px #160b29}
+#special.happy{margin-top:2vh;font-size:min(9vh,11vw);letter-spacing:.08em}
+button{position:fixed;bottom:2.8vh;right:2vw;width:44px;height:44px;border:1px solid #ffffff38;background:#080e2455;border-radius:50%;color:#fff;opacity:.65;cursor:pointer}
+button:hover{opacity:1}
+svg{vertical-align:middle}
+</style>
+<script type="importmap">
+{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<header><h1><i></i>台北跨年煙火<i></i></h1>
+<div id="timer"><div><span></span><small>天</small></div><b>:</b><div><span></span><small>時</small></div><b>:</b><div><span></span><small>分</small></div><b>:</b><div><span></span><small>秒</small></div></div>
+<div id="special"></div></header>
+<button aria-label="切換全螢幕" title="切換全螢幕"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12"/></svg></button>
+<script type="module">
+import * as T from 'three';
+const view=document.querySelector('#view'),ctx=view.getContext('2d'),timer=document.querySelector('#timer'),special=document.querySelector('#special'),digits=document.querySelectorAll('span');
+const demo=new URLSearchParams(location.search).get('demo')==='1',target=Date.parse('2027-01-01T00:00:00+08:00');
+const TAU=Math.PI*2,R=Math.random,rand=(a,b)=>a+R()*(b-a),pick=a=>a[Math.floor(R()*a.length)];
+function layer(){return document.createElement('canvas').getContext('2d')}
+const bg=layer(),world=layer(),building=layer();
+let W,H,sea,S,seed;
+function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+function glow(c,x,y,r,color,alpha=1){
+ const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(.25,color+'69');g.addColorStop(1,color+'00');c.globalAlpha=alpha;c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.globalAlpha=1
+}
+function gradient(c,y,end,stops){let g=c.createLinearGradient(0,y,0,end);for(let [p,k] of stops)g.addColorStop(p,k);return g}
+const stars=[],ripples=[];
+function landscape(){
+ seed=2027;stars.length=ripples.length=0;
+ const c=bg,u=random;
+ c.fillStyle=gradient(c,0,sea,[[0,'#03071c'],[.33,'#101940'],[.6,'#313363'],[.79,'#805781'],[.94,'#fa987c'],[1,'#ffca92']]);c.fillRect(0,0,W,H);
+ glow(c,W*.68,H*.61,H*.42,'#eb709d',.24);glow(c,W*.12,H*.48,H*.49,'#485ada',.22);
+ for(let i=0;i<W*H/1500;i++){
+ let x=u()*W,y=u()*H*.63,r=(.35+u()**5*1.6)*S;
+ c.globalAlpha=(.18+u()*.76)*(1-y/H);c.fillStyle='#e7f1ff';c.beginPath();c.arc(x,y,r*.65,0,TAU);c.fill();c.globalAlpha=1;
+ if(r>1.65*S)stars.push([x,y,u()*6]);
+ }
+ for(let j=0;j<4;j++){
+ c.fillStyle=['#57486d','#39365a','#22294a','#131c38'][j];c.beginPath();c.moveTo(0,sea);
+ let n=0;for(let x=0;x<=W+4;x+=3){
+ n=n*.94+(u()-.5)*.007;
+ let a=x/W,b=a*19+j*3;
+ c.lineTo(x,H*(.62+j*.038-.088*Math.abs(a-.5)*2+.03*Math.sin(b)+.013*Math.sin(b*2.7)+.006*Math.cos(b*6)+n))}
+ c.lineTo(W,sea);c.fill();
+ }
+ for(let j=0;j<4;j++){
+ let x=-10;
+ while(x<W){
+ let w=(8+u()*24)*(1+j*.6)*S,h=(22+u()**2*(68+j*27))*S;
+ if(j===2&&u()<.1)h*=1.46;
+ let y=sea-h,base=['#333451','#222947','#121c37','#080f24'][j];
+ c.fillStyle=base;c.fillRect(x,y,w,h);
+ if(u()<.65)c.fillRect(x+w*.2,y-w*.12,w*.55,w*.15);
+ if(u()<.19){c.fillRect(x+w*.5,y-18*S,S,18*S);glow(c,x+w*.5,y-18*S,4*S,'#ff4949')}
+ c.fillStyle='#050b2055';c.fillRect(x,y,w*.26,h);
+ let step=(3+j*1.25)*S,k=u(),col=k<.3?'#81d6ff':k<.6?'#ffe2a5':'#ffae65';
+ if(j>1&&u()<.25){c.fillStyle=pick(['#58dcff','#fa769d','#ffce89']);c.fillRect(x,y,w,1.6*S);c.fillRect(x,y,1.4*S,h*.6)}
+ for(let yy=y+step;yy<sea;yy+=step)for(let xx=x+2*S;xx<x+w-step*.7;xx+=step*.85){
+ if(u()<.55)continue;c.globalAlpha=.18+u()*.76;c.fillStyle=u()<.75?col:'#fff5d3';c.fillRect(xx,yy,step*.48,step*.32)}
+ c.globalAlpha=1;x+=w*(.77+u()*.39)
+ }}
+ for(let i=0;i<1700;i++){let x=u()*W,y=sea-u()*34*S; c.fillStyle=u()<.7?'#ffc279':'#a9eaff';c.fillRect(x,y,2*S,S)}
+ for(let i=0;i<5200;i++)ripples.push([u()*W,u(),u()*TAU,u()])
+}
+const renderer=new T.WebGLRenderer({alpha:true,antialias:true}),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,4000);
+cam.position.set(0,290,1400);cam.lookAt(0,290,0);
+const tower=new T.Group();scene.add(tower);tower.rotation.y=-.39;
+const mats=new Map(),levels=[];
+function mat(color){if(!mats.has(color))mats.set(color,new T.MeshBasicMaterial({color}));return mats.get(color)}
+function block(y,h,b,t,color){
+ const geo=new T.CylinderGeometry(t/Math.SQRT2,b/Math.SQRT2,h,4,1,false,Math.PI/4);
+ const mesh=new T.Mesh(geo,typeof color==='string'?mat(color):color);mesh.position.y=y+h/2;tower.add(mesh);return mesh
+}
+function facade(y,h,b,t,rows,cols){
+ const c=layer();c.canvas.width=cols*12;c.canvas.height=rows*12;
+ c.fillStyle='#092234';c.fillRect(0,0,c.canvas.width,c.canvas.height);
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+ c.fillStyle=R()<.28?pick(['#ffc982','#fff1c1','#7de6db']):pick(['#145362','#0d364c','#196370','#103044']);
+ c.fillRect(i*12+1,j*12+1,9,7);
+ }
+ const tex=new T.CanvasTexture(c.canvas);tex.wrapS=T.RepeatWrapping;tex.repeat.x=4;tex.colorSpace=T.SRGBColorSpace;
+ const mesh=block(y,h,b,t,new T.MeshBasicMaterial({map:tex,vertexColors:true}));
+ const p=mesh.geometry.attributes.position,colors=[];
+ for(let i=0;i<p.count;i++){let v=[.95,1,.28,.4,.95][i%5];colors.push(v,v,v)}
+ mesh.geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ for(let a of [-1,1])for(let d of [-1,1]){
+ const line=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(a*b/2,y,d*b/2),new T.Vector3(a*t/2,y+h,d*t/2)]),new T.LineBasicMaterial({color:0x71eadb}));tower.add(line)}
+}
+facade(0,112,104,72,23,18);
+for(let i=0;i<10;i++){
+ let y=112+i*33,b=65-i*1.65,t=b+10;
+ block(y,4,b+2,b,'#09182a');facade(y+4,26,b,t,6,15);
+ block(y+29,3,t+2,t+3,'#133b46');
+ let m=new T.MeshBasicMaterial({color:'#62ffe2'});levels.push(m);block(y+32,2,t+3,t+3,m);
+ block(y+27,1,t,t,'#ffe3a3');
+}
+facade(442,29,42,37,6,9);block(471,3,40,40,'#ffda86');facade(474,25,24,23,5,6);
+block(499,4,26,26,'#fff2b5');block(503,24,13,8,'#bc9660');block(527,32,5,2,'#ffdf9b');block(559,11,2,1,'#fff7dc');
+let lit=-1;
+function renderTower(count){
+ lit=count;levels.forEach((m,i)=>m.color.set(i<count?'#fff0a2':'#60fbe0'));
+ renderer.render(scene,cam);building.clearRect(0,0,W,H);building.drawImage(renderer.domElement,Math.round((W-renderer.domElement.width)/2),sea-590*S);
+ for(let i=0;i<count;i++)glow(building,W/2,sea-(144+i*33)*S,65*S,'#ffb22d',.48);
+}
+function resize(){
+ W=view.width=Math.round(innerWidth*Math.min(devicePixelRatio,1.5));H=view.height=Math.round(innerHeight*Math.min(devicePixelRatio,1.5));S=H/1080;sea=Math.round(H*.804);
+ for(let c of [bg,world,building]){c.canvas.width=W;c.canvas.height=H}
+ renderer.setSize(Math.ceil(200*S),Math.ceil(590*S),false);cam.left=-100;cam.right=100;cam.top=300;cam.bottom=-290;cam.updateProjectionMatrix();landscape();renderTower(Math.max(0,lit))
+}
+resize();addEventListener('resize',resize);
+const palette=['#ff496b','#ffbd44','#76efff','#bb83ff','#ff75da','#63ffbd','#fff0b0'],particles=[],flashes=[];
+function spark(x,y,vx,vy,col,life,size,g){
+ particles.push({x,y,vx:vx*S,vy:vy*S,col,life,max:life,size:size*S,g:g*S})
+}
+function burst(x,y){
+ let col=pick(palette),col2=pick(palette),kind=Math.floor(R()*5),speed=rand(135,285),life=rand(1.5,2.5);
+ flashes.push({x,y,col,t:.42});
+ for(let i=0;i<175;i++){
+ let a=i*2.4,r=speed*Math.sqrt(1-R()**2),k=col;
+ if(kind===0)r=speed*rand(.97,1.02);
+ if(kind===1){a=Math.floor(R()*12)*TAU/12+rand(-.035,.035);r*=1.2}
+ if(kind===2){r=speed*(.75+.25*Math.cos(5*a))*rand(.91,1);k=i%3?col:col2}
+ if(kind===3){k='#ffce69';life=2.85}
+ if(i<36){r*=.42;k=col2}
+ spark(x,y,r*Math.cos(a),r*Math.sin(a)-32,k,life*rand(.72,1.1),rand(1.3,2.9),kind===3?108:67)
+ }}
+function jets(i){
+ let y=sea-(144+i*33)*S,col=pick(['#ffca62','#fff4c4','#ff7654']);
+ for(let d of [-1,1]){
+ let x=W/2+d*(43-i)*S;flashes.push({x,y,col,t:.32});
+ for(let j=0;j<42;j++){let a=rand(.15,1.22),v=rand(70,240);spark(x,y,d*v*Math.cos(a),-v*Math.sin(a),col,rand(.55,1.4),rand(1,2.8),165)}
+ }}
+function fireworks(c,dt){
+ c.globalCompositeOperation='lighter';
+ for(let i=flashes.length-1;i>=0;i--){let f=flashes[i];glow(c,f.x,f.y,135*S,f.col,f.t);if((f.t-=dt)<=0)flashes.splice(i,1)}
+ const drag=Math.exp(-dt*1.13);
+ for(let i=particles.length-1;i>=0;i--){
+ let p=particles[i];if((p.life-=dt)<=0){particles[i]=particles[particles.length-1];particles.pop();continue}
+ p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=drag;p.vy=p.vy*drag+p.g*dt;
+ let alpha=Math.min(1,p.life*1.7)*(.65+.35*R());
+ c.strokeStyle=p.col;c.globalAlpha=alpha*.55;c.lineWidth=p.size*.82;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x-p.vx*.105,p.y-p.vy*.105);c.stroke();
+ c.globalAlpha=alpha;c.fillStyle=p.col;c.fillRect(p.x-p.size/2,p.y-p.size/2,p.size,p.size)
+ }
+ c.globalAlpha=1;c.globalCompositeOperation='source-over'
+}
+function river(t){
+ let depth=H-sea;
+ ctx.fillStyle='#07132e';ctx.fillRect(0,sea,W,depth);
+ for(let j=0;j<depth;){
+ let f=j/depth,h=Math.max(1,Math.round(S*(1+f*3))),dx=S*(2+f*17)*(Math.sin(j*42+t*2)+.6*Math.sin(j*.41-t*3));
+ ctx.globalAlpha=.74-.45*f;ctx.drawImage(world.canvas,0,sea-1-j*1.65,W,1+4*f,dx-32*S,sea+j,W+64*S,h);j+=h
+ }
+ ctx.globalAlpha=1;
+ ctx.fillStyle=gradient(ctx,sea,H,[[0,'#111b430c'],[1,'#02071eae']]);ctx.fillRect(0,sea,W,depth);
+ for(let [x,f,a,k] of ripples){
+ let q=(1+Math.sin(a+t*1.7+f*20))*.5;
+ ctx.globalAlpha=q*(.06+k*.22)*(1-f*.65);
+ ctx.fillStyle=Math.abs(x-W/2)<(30+70*f)*S?(k>.4?'#5bffe2':'#ffcd77'):k>.83?'#ffb36d':'#799ed8';
+ ctx.fillRect(x+q*7*S,sea+depth*f*f,(2+k*19*f)*S,S*(.5+f))
+ }
+ ctx.globalAlpha=1
+}
+const start=performance.now();let prev=start,next=0,jet=0,celebrating=false,lastSec=-1;
+function frame(now){
+ let t=(now-start)/1000,dt=Math.min(.05,(now-prev)/1000);prev=now;
+ let left=demo?15-t:(target-Date.now())/1000,sec=Math.max(0,Math.ceil(left));
+ if(sec!==lastSec){
+ lastSec=sec;timer.style.display=sec>10?'flex':'none';
+ if(sec>10){[Math.floor(sec/86400),Math.floor(sec/3600)%24,Math.floor(sec/60)%60,sec%60].forEach((v,i)=>digits[i].textContent=String(v).padStart(2,'0'));special.textContent=''}
+ else{special.classList.toggle('happy',!sec);special.textContent=sec||'2027 新年快樂'}
+ let n=sec>10?0:Math.min(10,11-sec);if(n!==lit)renderTower(n)
+ }
+ if(!sec){
+ let intense=-left<36;
+ if(!celebrating){celebrating=true;for(let x of [.17,.78,.91])burst(W*x,H*rand(.25,.48));next=t+.25}
+ if(t>=next){burst(W*rand(.08,.92),H*rand(.18,.55));next=t+(intense?rand(.19,.42):rand(1.3,2.6))}
+ if(t>=jet){let i=jetIndex++%10;jets(i);jet=t+(i===9?(intense?1.4:7):intense?.135:.32)}
+ }
+ const c=world;c.drawImage(bg.canvas,0,0);
+ for(let [x,y,a] of stars)glow(c,x,y,4*S,'#dceaff',.36+.28*Math.sin(t*1.5+a));
+ c.drawImage(building.canvas,0,0);
+ glow(c,W/2,sea-570*S,13*S,'#ff5643',.65+.35*Math.cos(t*4));
+ c.fillStyle='#fff7bd';c.fillRect(W/2-S,sea-571*S,2*S,2*S);
+ for(let i=0;i<96;i++){let x=W*i/95;glow(c,x,sea-5*S,10*S,'#ffab44',.65);c.fillStyle='#ffe4a3';c.fillRect(x-1,sea-6*S,3*S,2*S)}
+ fireworks(c,dt);ctx.drawImage(c.canvas,0,0);river(t);
+ requestAnimationFrame(frame)
+}
+let jetIndex=0;
+view.addEventListener('pointerdown',e=>burst(e.clientX*W/innerWidth,e.clientY*H/innerHeight));
+document.querySelector('button').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+requestAnimationFrame(frame);
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/n1_3d/astra63_low/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/n1_3d/astra63_low/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>
