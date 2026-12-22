@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  巷口早餐
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/w1_web/opus56_high/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/w1_web/opus56_high/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "巷口早餐", "url": "https://emilyduet.github.io/ai-model-bench/projects/w1_web/opus56_high/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>巷口早餐｜台南的蛋餅、鐵板麵、飯糰、紅茶</title>
+<meta name="description" content="台南巷口早餐，賣蛋餅、鐵板麵、飯糰、紅茶。每天 6:00～13:00，週一公休。">
+<meta name="theme-color" content="#c9281b">
+<style>
+:root{
+  --ink:#1c2b24;
+  --ink-soft:#40524a;
+  --tile:#d5e8de;
+  --tile-line:#bcd6c9;
+  --red:#c9281b;
+  --red-deep:#9d1a10;
+  --yolk:#ffc234;
+  --yolk-deep:#f39a0b;
+  --paper:#fffdf7;
+  --slip:#fff0ee;
+  --slip-line:#e2a49d;
+  --green:#17493a;
+  --sans:"PingFang TC","Microsoft JhengHei UI","Microsoft JhengHei","Noto Sans TC","Noto Sans CJK TC","Heiti TC",sans-serif;
+  --kai:"DFKai-SB","BiauKai","BiauKaiTC","Kaiti TC","標楷體","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+  --gut:clamp(20px,4.2vw,80px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;font-family:var(--sans);font-size:18px;line-height:1.75;color:var(--ink);background:var(--paper);line-break:strict;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+canvas,svg{display:block}
+[hidden]{display:none!important}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px;border-radius:6px}
+.hours :focus-visible,.foot :focus-visible{outline-color:var(--yolk)}
+.wrap{max-width:1680px;margin:0 auto;padding-inline:var(--gut)}
+h2{font-weight:900;font-size:clamp(38px,5vw,76px);line-height:1.15;letter-spacing:.02em;text-wrap:balance}
+.num{font-variant-numeric:tabular-nums}
+.nb{white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ───── 主視覺：騎樓下的攤子 ───── */
+.shop{
+  position:relative;overflow:hidden;
+  background-color:var(--tile);
+  background-image:
+    linear-gradient(180deg,rgba(28,43,36,.26),rgba(28,43,36,0) 190px),
+    linear-gradient(var(--tile-line) 2px,transparent 2px),
+    linear-gradient(90deg,var(--tile-line) 2px,transparent 2px);
+  background-size:100% 100%,56px 56px,56px 56px;
+  background-position:0 0,center 0,center 0;
+}
+.awning{width:100%;height:clamp(48px,5vw,88px);filter:drop-shadow(0 8px 6px rgba(28,43,36,.28))}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 32px;padding-block:14px 0}
+.chip{display:inline-flex;align-items:center;gap:10px;background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:4px 18px 4px 12px;font-weight:700;font-size:17px;text-decoration:none}
+.lamp{flex:none;width:14px;height:14px;border-radius:50%;background:#8a928e}
+.is-open .lamp{background:#1f9d4d;box-shadow:0 0 0 4px rgba(31,157,77,.25)}
+.top nav{display:flex;gap:4px clamp(14px,2vw,34px);flex-wrap:wrap}
+.top nav a{font-weight:700;font-size:17px;text-decoration:none;padding:8px 0;border-bottom:3px solid transparent}
+.top nav a:hover{border-color:var(--red)}
+.sign-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(28px,4.4vw,88px);padding-block:clamp(16px,2vw,36px) 0}
+.sign{
+  position:relative;background:var(--paper);border:clamp(5px,.5vw,9px) solid var(--green);border-radius:10px;
+  padding:clamp(12px,1.3vw,24px) clamp(14px,1.7vw,32px);
+  box-shadow:0 10px 0 -2px rgba(28,43,36,.22),0 0 70px 14px rgba(255,250,220,.85);
+}
+.sign h1{display:flex;font-weight:900;font-size:clamp(56px,10.4vw,198px);line-height:1;color:var(--red);letter-spacing:0}
+.sign h1 span{position:relative;display:block;width:1em;text-align:center}
+.sign h1 span:nth-child(1){transform:rotate(-1.5deg)}
+.sign h1 span:nth-child(3){transform:translateY(.015em) rotate(1.2deg)}
+.sign h1 span:nth-child(4){transform:rotate(-.8deg)}
+.sign h1 svg{position:absolute;left:50%;top:51%;width:.36em;height:.36em;transform:translate(-50%,-50%)}
+.pitch p:first-child{font-family:var(--kai);font-weight:700;font-size:clamp(30px,3.3vw,60px);line-height:1.3}
+.pitch p:first-child span{display:block}
+.pitch .sub{margin-top:10px;font-size:clamp(18px,1.25vw,22px);max-width:26em}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:8px 30px;border-radius:12px;border:3px solid var(--ink);background:var(--paper);font-weight:800;font-size:20px;text-decoration:none;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(2px)}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff}
+
+.counter{position:relative;margin-top:clamp(18px,1.6vw,30px);padding-bottom:clamp(24px,2.4vw,44px)}
+.counter::before{
+  content:"";position:absolute;inset:clamp(60px,8vw,150px) 0 0;
+  background:
+    linear-gradient(180deg,#fff 0 3px,rgba(255,255,255,0) 3px),
+    linear-gradient(100deg,rgba(255,255,255,0) 12%,rgba(255,255,255,.55) 26%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 60%,rgba(255,255,255,.45) 74%,rgba(255,255,255,0) 88%),
+    repeating-linear-gradient(180deg,rgba(40,60,60,.045) 0 1px,transparent 1px 4px),
+    linear-gradient(180deg,#aebbb9,#cdd6d4 45%,#b4c0be);
+  box-shadow:0 -6px 14px rgba(28,43,36,.16);
+}
+.dishes{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.4vw,28px)}
+.dish{position:relative;display:block;width:100%;padding:0;border:0;background:none;text-align:center}
+.dish canvas{width:100%;height:auto;aspect-ratio:600/480;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.dish:hover canvas{transform:translateY(-6px) scale(1.02)}
+.dish:active canvas{transform:scale(.97)}
+.tag{
+  position:relative;display:inline-flex;align-items:center;gap:14px;margin-top:4px;padding:8px 10px 8px 20px;
+  background:var(--paper);border:2px solid var(--ink);border-radius:6px;box-shadow:0 5px 0 rgba(28,43,36,.25);text-align:left;
+}
+.dish:nth-child(odd) .tag{transform:rotate(-1.4deg)}
+.dish:nth-child(even) .tag{transform:rotate(1deg)}
+.tag b{display:block;font-family:var(--kai);font-size:clamp(18px,1.5vw,27px);line-height:1.25}
+.tag i{display:block;font-style:normal;font-weight:800;color:var(--red);font-size:clamp(18px,1.3vw,23px);line-height:1.3}
+.plus{flex:none;display:grid;place-items:center;min-width:44px;height:44px;padding-inline:6px;border-radius:22px;background:var(--red);color:#fff;font-weight:900;font-size:20px;line-height:1}
+.plus.has{background:var(--yolk);color:var(--ink)}
+.pop{position:absolute;left:50%;top:32%;z-index:3;font-weight:900;font-size:44px;line-height:1;color:var(--red);-webkit-text-stroke:8px #fff;paint-order:stroke fill;pointer-events:none;animation:pop .8s ease-out forwards}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,20px) scale(.6)}25%{opacity:1;transform:translate(-50%,-6px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-70px) scale(1)}}
+.steam{position:absolute;left:28%;top:-6%;width:44%;height:56%;pointer-events:none;overflow:visible;filter:blur(7px)}
+.steam path{fill:none;stroke:#fff;stroke-width:15;stroke-linecap:round;opacity:0;animation:steam 5.5s ease-in-out infinite}
+.steam path:nth-child(2){animation-delay:-1.9s}
+.steam path:nth-child(3){animation-delay:-3.6s}
+@keyframes steam{0%{opacity:0;transform:translateY(34px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-34px)}}
+
+/* ───── 招牌菜單 ───── */
+.menu{background:var(--yolk);padding-block:clamp(56px,6.5vw,120px)}
+.menu-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 48px;margin-bottom:clamp(24px,3vw,52px)}
+.menu-head p{max-width:27em;font-size:clamp(18px,1.2vw,21px)}
+.board{display:grid;grid-template-columns:minmax(0,1fr);border-top:5px solid var(--ink)}
+.kind{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:clamp(16px,2.4vw,40px);padding-block:clamp(22px,2.4vw,40px);border-bottom:5px solid var(--ink)}
+.kind h3{writing-mode:vertical-rl;font-weight:900;font-size:clamp(46px,4.6vw,84px);line-height:1;letter-spacing:.06em;color:var(--red-deep)}
+.kind canvas{width:100%;height:auto;aspect-ratio:600/480}
+.kind li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px 16px;padding-block:12px}
+.kind li+li{border-top:2px dashed rgba(28,43,36,.4)}
+.kind li b{display:block;font-size:clamp(20px,1.4vw,25px);line-height:1.35}
+.kind li small{display:block;font-size:16px;line-height:1.5}
+.price{font-weight:900;font-size:clamp(26px,1.9vw,34px);line-height:1;white-space:nowrap}
+.price small{font-size:17px!important;display:inline!important;font-weight:700;margin-left:2px}
+.add{min-width:92px;min-height:48px;padding:4px 14px;border-radius:10px;border:0;background:var(--ink);color:#fff;font-weight:700;font-size:17px;white-space:nowrap;transition:background .15s}
+.add:hover{background:var(--red-deep)}
+.add.has{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
+
+/* ───── 點餐單 ───── */
+.order{
+  background-color:var(--tile);
+  background-image:linear-gradient(var(--tile-line) 2px,transparent 2px),linear-gradient(90deg,var(--tile-line) 2px,transparent 2px);
+  background-size:56px 56px;background-position:center 0;
+  padding-block:clamp(56px,6.5vw,120px);
+}
+.desk{position:relative;max-width:1180px;margin:0 auto}
+.pencil{position:absolute;right:-150px;top:120px;width:90px;display:none}
+.slip{position:relative;background:var(--slip);padding:clamp(48px,4.4vw,72px) clamp(18px,4vw,64px) clamp(26px,3vw,48px);box-shadow:0 18px 40px -12px rgba(28,43,36,.4),0 2px 0 #fff inset}
+.slip::before{content:"";position:absolute;left:0;right:0;top:22px;border-top:3px dotted var(--slip-line)}
+.slip::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:12px;background:conic-gradient(from -45deg at 50% 100%,var(--slip) 90deg,transparent 0) 0 0/24px 12px repeat-x}
+.slip-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 40px;padding-bottom:18px;border-bottom:4px double var(--red)}
+.slip-head h2{color:var(--red);font-family:var(--kai);font-size:clamp(44px,4.6vw,72px);letter-spacing:.12em}
+.way{border:0;margin:0;padding:0;display:flex;gap:22px}
+.way label{display:inline-flex;align-items:center;gap:10px;min-height:48px;font-weight:700;font-size:20px;cursor:pointer}
+.way input{width:26px;height:26px;margin:0;accent-color:var(--red)}
+.groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px clamp(28px,5vw,72px);padding-block:22px}
+.group h3{font-family:var(--kai);font-size:26px;line-height:1.4;color:var(--red);padding-top:10px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding-block:9px;border-bottom:1.5px solid var(--slip-line)}
+.line .nm{font-weight:700;font-size:19px;line-height:1.35}
+.line .pr{font-size:18px;white-space:nowrap}
+.step{display:grid;grid-template-columns:46px 42px 46px;align-items:center;text-align:center}
+.step button{width:46px;height:46px;border-radius:50%;border:2.5px solid var(--ink);background:#fff;font-weight:900;font-size:24px;line-height:1;padding:0}
+.step button:hover:not(:disabled){background:var(--yolk)}
+.step button:disabled{opacity:.32;cursor:not-allowed}
+.step output{font-weight:900;font-size:23px}
+.line.on .nm{color:var(--red-deep)}
+.line.on output{color:var(--red)}
+.sum{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;padding-top:20px;border-top:4px double var(--red)}
+.sum .cnt{font-size:20px;font-weight:700}
+.sum .tot{display:flex;align-items:baseline;gap:12px;font-weight:800;font-size:22px}
+.sum .tot strong{font-weight:900;font-size:clamp(56px,5.4vw,88px);line-height:1;color:var(--red)}
+.slip .note{margin-top:14px;font-size:17px}
+.clear{min-height:52px;padding:6px 28px;border-radius:10px;border:2.5px solid var(--ink);background:transparent;font-weight:800;font-size:19px}
+.clear:hover:not(:disabled){background:var(--ink);color:#fff}
+.clear:disabled{opacity:.4;cursor:not-allowed}
+
+/* ───── 營業時間 ───── */
+.hours{background:var(--red);color:#fff;padding-block:clamp(56px,6vw,110px);overflow:hidden}
+.hours .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:clamp(28px,6vw,120px)}
+.clock{width:100%;max-width:600px;margin:0 auto;overflow:visible}
+.state{display:flex;align-items:center;gap:20px;margin-top:18px;font-weight:900;font-size:clamp(46px,5.4vw,92px);line-height:1.15;color:var(--yolk)}
+.state-note{font-size:clamp(19px,1.5vw,25px);font-weight:700}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(5px,.8vw,14px);max-width:620px;margin-top:28px}
+.week li{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:#fff;color:var(--ink);font-weight:900;font-size:clamp(20px,1.7vw,28px);line-height:1}
+.week li.off{background:transparent;color:#fff;box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.75)}
+.week li.today{background:var(--yolk);color:var(--ink);box-shadow:0 0 0 4px var(--red),0 0 0 7px var(--yolk)}
+.week li.off.today{background:var(--red-deep);color:#fff}
+.times{margin-top:24px;font-size:clamp(20px,1.5vw,25px);font-weight:700;line-height:1.7}
+.times div{display:flex;gap:1.2em}
+.times dt{min-width:6em}
+
+/* ───── 怎麼來 ───── */
+.way-in{padding-block:clamp(56px,6.5vw,120px)}
+.way-in .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:clamp(28px,5vw,100px)}
+.map{width:100%;height:auto;border-radius:14px}
+.map text{font-family:var(--sans);font-weight:800}
+.addr{margin-top:22px;border-block:4px solid var(--ink)}
+.addr div{display:flex;gap:1.4em;padding-block:14px;font-size:clamp(20px,1.5vw,25px);font-weight:800}
+.addr div+div{border-top:2px solid rgba(28,43,36,.25)}
+.addr dt{color:var(--red)}
+.steps{margin-top:22px;display:grid;gap:16px}
+.steps b{display:block;font-size:21px}
+
+/* ───── 常見問題 ───── */
+.faq{background:var(--tile);padding-block:clamp(56px,6.5vw,120px) 0;overflow:hidden}
+.faq .wrap{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:20px clamp(28px,6vw,120px)}
+.faq .qa{grid-column:2;grid-row:1/3}
+.qa{padding-bottom:clamp(48px,6vw,110px)}
+.qa details{border-bottom:3px solid var(--ink)}
+.qa details:first-child{border-top:3px solid var(--ink)}
+.qa summary{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:18px;font-weight:800;font-size:clamp(20px,1.5vw,25px);line-height:1.45;cursor:pointer;list-style:none}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"";flex:none;width:22px;height:22px;background:linear-gradient(var(--red),var(--red)) center/22px 5px no-repeat,linear-gradient(var(--red),var(--red)) center/5px 22px no-repeat}
+.qa details[open] summary::after{background-size:22px 5px,0 0}
+.qa p{padding:0 40px 22px 0;max-width:38em}
+.stools{align-self:end;width:min(100%,430px)}
+
+.foot{background:var(--green);color:#fff;padding-block:34px 110px}
+.foot .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 48px}
+.foot strong{font-weight:900;font-size:30px}
+
+/* ───── 跟著走的小計 ───── */
+.bar{position:fixed;z-index:20;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translate(-50%,160%);visibility:hidden;width:min(560px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 24px;border-radius:16px;background:var(--ink);color:#fff;text-decoration:none;font-weight:800;font-size:19px;box-shadow:0 12px 30px rgba(0,0,0,.35);transition:transform .3s cubic-bezier(.3,1.3,.5,1),visibility .3s}
+.bar.show{transform:translate(-50%,0);visibility:visible}
+.bar span:last-child{background:var(--yolk);color:var(--ink);border-radius:10px;padding:8px 18px;white-space:nowrap}
+
+@media (min-width:1500px){
+  .kind{grid-template-columns:auto 430px minmax(0,1fr)}
+  .kind ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-self:stretch;padding-block:20px}
+  .kind li{grid-template-columns:minmax(0,1fr);align-content:center;gap:16px;padding:0 24px}
+  .kind li,.kind li+li{border-top:0;border-left:2px dashed rgba(28,43,36,.4)}
+  .kind li .price{font-size:52px}
+  .kind li .add{justify-self:start;min-width:132px;min-height:54px;font-size:19px}
+  .pencil{display:block}
+}
+@media (max-width:1000px){
+  .groups{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:900px){
+  .sign-row{grid-template-columns:minmax(0,1fr);gap:18px}
+  .sign{justify-self:center}
+  .sign h1{font-size:clamp(50px,19vw,150px)}
+  .dishes{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}
+  .hours .wrap,.way-in .wrap,.faq .wrap{grid-template-columns:minmax(0,1fr)}
+  .clock{max-width:400px}
+  .faq .qa{grid-column:1;grid-row:auto;order:2;padding-bottom:36px}
+  .stools{order:3;justify-self:center;width:300px}
+}
+@media (max-width:680px){
+  .top{gap:4px 20px}
+  .top nav{width:100%;justify-content:space-between;gap:0 8px}
+  .acts .btn{flex:1 1 auto;padding-inline:18px}
+  :root{--gut:16px}
+  .tag{gap:4px;padding:6px 6px 6px 10px}
+  .tag b{font-size:17px}
+  .kind{grid-template-columns:auto minmax(0,1fr);gap:8px 14px}
+  .kind h3{font-size:54px}
+  .kind ul{grid-column:1/-1}
+  .kind li{gap:4px 12px}
+  .line{gap:8px}
+  .step{grid-template-columns:44px 34px 44px}
+  .step button{width:44px;height:44px}
+  .sum .tot{width:100%;justify-content:space-between}
+  .clear{width:100%}
+  .bar{padding-left:18px;font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .steam path{opacity:.45}
+}
+</style>
+</head>
+<body>
+
+<header class="shop" id="top">
+  <svg class="awning" aria-hidden="true">
+    <defs>
+      <pattern id="aw" width="112" height="100%" patternUnits="userSpaceOnUse">
+        <rect width="56" height="70%" fill="#c9281b"/><ellipse cx="28" cy="70%" rx="28" ry="24%" fill="#c9281b"/>
+        <rect x="56" width="56" height="70%" fill="#fffdf7"/><ellipse cx="84" cy="70%" rx="28" ry="24%" fill="#fffdf7"/>
+        <rect width="112" height="12%" fill="#1c2b24" opacity=".22"/>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#aw)"/>
+  </svg>
+
+  <div class="wrap">
+    <div class="top">
+      <a class="chip" href="#hours" data-state><span class="lamp"></span><span data-state-short>每天 6:00～13:00</span></a>
+      <nav aria-label="主選單">
+        <a href="#menu">菜單</a><a href="#order">點餐單</a><a href="#hours">營業時間</a><a href="#visit">怎麼來</a><a href="#faq">常見問題</a>
+      </nav>
+    </div>
+
+    <div class="sign-row">
+      <div class="sign">
+        <h1 aria-label="巷口早餐"><span aria-hidden="true">巷</span><span aria-hidden="true">口<svg viewBox="0 0 100 100"><path d="M50 6c17-3 30 7 36 20 5 10 11 18 7 32-4 15-16 20-26 29-11 9-27 9-39 1C15 80 5 71 5 56c0-13 6-20 12-31C24 12 34 8 50 6z" fill="#fff" stroke="#d9983f" stroke-width="5"/><circle cx="50" cy="50" r="23" fill="#ffb21c"/><path d="M36 45c2-7 8-11 14-11" fill="none" stroke="#fff3c4" stroke-width="6" stroke-linecap="round"/></svg></span><span aria-hidden="true">早</span><span aria-hidden="true">餐</span></h1>
+      </div>
+      <div class="pitch">
+        <p><span>蛋餅剛翻面，</span><span>紅茶剛放涼。</span></p>
+        <p class="sub">台南巷口的早餐攤，鐵板從清晨六點熱到下午一點。想吃哪一盤，直接點它。</p>
+        <div class="acts"><a class="btn main" href="#order">開始點餐</a><a class="btn" href="#menu">看全部菜單</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="counter">
+    <div class="wrap"><div class="dishes" id="dishes"></div></div>
+  </div>
+</header>
+
+<main>
+<section class="menu" id="menu" aria-labelledby="h-menu">
+  <div class="wrap">
+    <div class="menu-head">
+      <h2 id="h-menu">今天吃哪一樣？</h2>
+      <p>蛋餅和麵都是點了才下鐵板。看到想吃的按「加一份」，下面的點餐單會幫你算好。</p>
+    </div>
+    <div class="board" id="board"></div>
+  </div>
+</section>
+
+<section class="order" id="order" aria-labelledby="h-order">
+  <div class="wrap">
+    <div class="desk">
+      <div class="slip" id="slip">
+        <div class="slip-head">
+          <h2 id="h-order">點餐單</h2>
+          <fieldset class="way">
+            <legend class="sr">用餐方式</legend>
+            <label><input type="radio" name="way" value="內用" checked>內用</label>
+            <label><input type="radio" name="way" value="外帶">外帶</label>
+          </fieldset>
+        </div>
+        <div class="groups" id="groups"></div>
+        <div class="sum">
+          <button class="clear" id="clear" type="button" disabled>清空</button>
+          <span class="cnt num" id="cnt">還沒點餐</span>
+          <div class="tot" aria-live="polite" aria-atomic="true"><span>合計</span><span><strong class="num" id="tot">0</strong> 元</span></div>
+        </div>
+        <p class="note">點好以後，把這個畫面拿給櫃台看就可以了。</p>
+      </div>
+      <svg class="pencil" viewBox="0 0 90 520" aria-hidden="true">
+        <g transform="rotate(7 45 260)">
+          <rect x="30" y="20" width="34" height="34" rx="9" fill="#e98b84"/><rect x="28" y="50" width="38" height="26" fill="#b9c4c2"/><path d="M28 58h38M28 67h38" stroke="#88958f" stroke-width="3"/>
+          <rect x="28" y="76" width="13" height="350" fill="#1f6a53"/><rect x="41" y="76" width="13" height="350" fill="#2b8468"/><rect x="54" y="76" width="12" height="350" fill="#17493a"/>
+          <path d="M28 426l19 66 19-66-6 7-7-7-6 7-6-7-7 7z" fill="#efcf9b"/><path d="M41 471l6 21 6-21z" fill="#1c2b24"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="hours" id="hours" aria-labelledby="h-hours">
+  <div class="wrap">
+    <svg class="clock" viewBox="-4 -4 408 408" role="img" aria-label="荷包蛋造型的時鐘，標出早上六點到下午一點的營業時段">
+      <path d="M196 4c48-6 92 10 128 42 34 30 66 62 70 112 4 44-4 88-28 124-26 40-62 84-112 104-46 18-98 14-142-6-46-22-88-60-102-110C-4 222-2 166 22 118 44 72 92 18 196 4z" transform="translate(6 12)" fill="#7d120a" opacity=".55"/>
+      <path d="M196 4c48-6 92 10 128 42 34 30 66 62 70 112 4 44-4 88-28 124-26 40-62 84-112 104-46 18-98 14-142-6-46-22-88-60-102-110C-4 222-2 166 22 118 44 72 92 18 196 4z" fill="#fffdf7" stroke="#d9983f" stroke-width="7"/>
+      <g fill="none" stroke="#e7b565" stroke-width="4" stroke-linecap="round"><path d="M26 236c4 16 8 28 16 40M338 74c14 12 24 24 32 40M150 382c18 5 34 6 50 4M52 98c6-10 12-17 20-25"/></g>
+      <path d="M200 355A155 155 0 1 1 277.5 65.8" fill="none" stroke="#c9281b" stroke-width="15" stroke-linecap="round"/>
+      <defs><radialGradient id="yk" cx=".4" cy=".34" r=".72"><stop offset="0" stop-color="#ffd95e"/><stop offset=".6" stop-color="#ffb71f"/><stop offset="1" stop-color="#f08f05"/></radialGradient></defs>
+      <circle cx="201" cy="204" r="88" fill="#e9d9b4" opacity=".6"/>
+      <circle cx="200" cy="200" r="86" fill="url(#yk)"/>
+      <path d="M142 176c6-22 20-36 42-42" fill="none" stroke="#fff6d2" stroke-width="10" stroke-linecap="round"/>
+      <g id="clock-nums" font-weight="900" font-size="25" text-anchor="middle" fill="#1c2b24"></g>
+      <g stroke="#1c2b24" stroke-linecap="round">
+        <line id="hand-h" x1="200" y1="212" x2="200" y2="140" stroke-width="13"/>
+        <line id="hand-m" x1="200" y1="216" x2="200" y2="104" stroke-width="8"/>
+      </g>
+      <circle cx="200" cy="200" r="10" fill="#c9281b"/>
+    </svg>
+    <div>
+      <h2 id="h-hours">營業時間</h2>
+      <p class="state" data-state aria-live="polite"><span data-state-big>6:00～13:00</span></p>
+      <p class="state-note num" data-state-note>週二到週日營業，週一公休</p>
+      <ul class="week" id="week" aria-label="每週營業日"></ul>
+      <dl class="times num">
+        <div><dt>週二到週日</dt><dd>6:00～13:00</dd></div>
+        <div><dt>週一</dt><dd>公休</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="way-in" id="visit" aria-labelledby="h-visit">
+  <div class="wrap">
+    <svg class="map" viewBox="0 0 640 520" role="img" aria-label="手繪示意圖：巷口早餐在大馬路和巷子交會的轉角">
+      <defs>
+        <pattern id="aw2" width="28" height="40" patternUnits="userSpaceOnUse"><rect width="14" height="40" fill="#c9281b"/><rect x="14" width="14" height="40" fill="#fffdf7"/></pattern>
+      </defs>
+      <rect width="640" height="520" fill="#bcd9ca"/>
+      <!-- 路 -->
+      <path d="M0 372h640v112H0zM276 0h92v380h-92z" fill="#f4ead2"/>
+      <path d="M0 484h640v36H0z" fill="#a9cbb9"/>
+      <path d="M20 432h236M392 432h40M600 432h40" stroke="#d6c59b" stroke-width="5" stroke-dasharray="26 18"/>
+      <!-- 房子 -->
+      <g stroke="#1c2b24" stroke-width="4" stroke-linejoin="round">
+        <path d="M30 40h100v120H30z" fill="#f7d9a6"/><path d="M22 40l58-26 58 26z" fill="#d8735c"/>
+        <path d="M152 66h100v94H152z" fill="#fffdf7"/><path d="M146 52h112v16H146z" fill="#17493a"/>
+        <path d="M394 34h104v124H394z" fill="#e9b9a8"/><path d="M388 22h116v14H388z" fill="#9d1a10"/>
+        <path d="M520 70h96v88h-96z" fill="#fffdf7"/><path d="M512 70l56-34 56 34z" fill="#e2a03c"/>
+        <path d="M400 216h204v138H400z" fill="#d6e2f0"/><path d="M392 202h220v16H392z" fill="#5b7487"/>
+      </g>
+      <g fill="#8fb7c4" stroke="#1c2b24" stroke-width="3">
+        <path d="M46 62h28v30H46zM86 62h28v30H86zM168 84h28v30h-28zM210 84h28v30h-28zM410 54h30v32h-30zM452 54h30v32h-30zM410 104h30v32h-30zM452 104h30v32h-30zM536 88h26v28h-26zM574 88h26v28h-26z"/>
+        <path d="M420 238h44v40h-44zM480 238h44v40h-44zM540 238h44v40h-44z"/>
+      </g>
+      <path d="M426 300h152v54H426z" fill="#b7c4cb" stroke="#1c2b24" stroke-width="3"/><path d="M426 314h152M426 328h152M426 342h152" stroke="#7f919a" stroke-width="2.5"/>
+      <!-- 樹 -->
+      <path d="M36 352v-52" stroke="#7a5230" stroke-width="9" stroke-linecap="round"/>
+      <path d="M36 218c20-4 34 12 32 28 14 12 8 38-12 40-12 14-34 12-42-2-20-4-24-30-8-40-2-16 14-28 30-26z" fill="#2f7d5f"/>
+      <path d="M22 250c4-8 10-12 18-12M34 272c8 0 14-3 18-9" stroke="#7fbf9f" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <!-- 店 -->
+      <g stroke="#1c2b24" stroke-width="4" stroke-linejoin="round">
+        <path d="M88 236h176v126H88z" fill="#ffc234"/>
+        <path d="M80 196h192v48H80z" fill="#fffdf7"/>
+        <path d="M82 248h188l10 34H72z" fill="url(#aw2)"/>
+        <path d="M100 312h110v50H100z" fill="#cdd6d4"/>
+        <path d="M222 292h32v70h-32z" fill="#17493a"/>
+      </g>
+      <path d="M96 312h118" stroke="#1c2b24" stroke-width="7" stroke-linecap="round"/>
+      <g stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"><path d="M124 306c-7-8 7-12 0-20M150 306c-7-8 7-12 0-20"/></g>
+      <text x="176" y="232" font-size="35" text-anchor="middle" fill="#c9281b" textLength="160">巷口早餐</text>
+      <!-- 路線 -->
+      <path d="M612 402H214" stroke="#c9281b" stroke-width="8" stroke-dasharray="2 17" stroke-linecap="round" fill="none"/>
+      <path d="M168 370l-15 30h30z" fill="#c9281b"/><path d="M168 396v12" stroke="#c9281b" stroke-width="9" stroke-linecap="round"/>
+      <!-- 荷包蛋圖釘 -->
+      <path d="M176 192c-9-20-42-32-42-62a42 42 0 0 1 84 0c0 30-33 42-42 62z" fill="#c9281b" stroke="#fffdf7" stroke-width="5"/>
+      <path d="M176 104c14-3 27 8 27 25 0 16-11 27-27 27s-28-10-27-26c1-15 13-23 27-26z" fill="#fffdf7"/><circle cx="176" cy="130" r="13" fill="#ffb21c"/>
+      <!-- 機車 -->
+      <g transform="translate(300 268)">
+        <circle cx="14" cy="60" r="13" fill="#1c2b24"/><circle cx="64" cy="60" r="13" fill="#1c2b24"/><circle cx="14" cy="60" r="5" fill="#cdd6d4"/><circle cx="64" cy="60" r="5" fill="#cdd6d4"/>
+        <path d="M4 46c2-14 12-18 32-17l3 17h10l7-34h8l4 34c-6 2-10 8-12 14H28c-2-9-12-14-24-14z" fill="#2b8468"/><path d="M8 28h28" stroke="#1c2b24" stroke-width="8" stroke-linecap="round"/><path d="M48 10l16-3" stroke="#1c2b24" stroke-width="6" stroke-linecap="round"/>
+      </g>
+      <text x="516" y="464" font-size="34" text-anchor="middle" fill="#5d4c22">大馬路</text>
+      <text font-size="34" text-anchor="middle" fill="#5d4c22"><tspan x="322" y="120">巷</tspan><tspan x="322" y="160">子</tspan></text>
+    </svg>
+    <div>
+      <h2 id="h-visit">怎麼來</h2>
+      <dl class="addr">
+        <div><dt>地址</dt><dd>範例地址</dd></div>
+        <div><dt>電話</dt><dd>範例電話</dd></div>
+      </dl>
+      <ul class="steps">
+        <li><b>走路來</b>沿著大馬路走，看到紅白條紋的雨遮就是，店在轉角。</li>
+        <li><b>騎車來</b>到巷口先放慢，靠邊停好再過來點，別擋到鄰居出入。</li>
+        <li><b>第一次來</b>找不到就打電話，我們站到門口跟你揮手。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq" aria-labelledby="h-faq">
+  <div class="wrap">
+    <h2 id="h-faq">常見問題</h2>
+    <div class="qa">
+      <details open><summary>在網頁上點好，店裡就會開始做嗎？</summary><p>還不會。點餐單是幫你先想好、算好錢，不會自動送出。到店裡把畫面拿給櫃台看，或打電話唸給我們聽，才會下鐵板。</p></details>
+      <details><summary>可以先打電話點，再過去拿嗎？</summary><p>可以。營業時間內打「範例電話」，告訴我們品項、數量和幾點到。</p></details>
+      <details><summary>鐵板麵的蛋可以全熟嗎？</summary><p>可以，點餐時說一聲「蛋要全熟」就好。沒特別說的話，蛋黃會留一點流動。</p></details>
+      <details><summary>不吃肉可以點什麼？</summary><p>原味、玉米和起司蛋餅裡面沒有放肉。不過大家共用同一塊鐵板，如果你吃全素，或對蛋、奶、麩質過敏，請先問過我們再點。</p></details>
+      <details><summary>紅茶可以少糖嗎？</summary><p>古早味紅茶是整桶煮好、先加了糖的，沒辦法調甜度，怕甜可以多加冰塊。鮮奶紅茶是現調的，可以少糖。</p></details>
+      <details><summary>為什麼週一沒開？</summary><p>一個禮拜有六天要天沒亮就起床，週一讓我們睡飽一點。週二早上六點，鐵板會準時熱好。</p></details>
+    </div>
+    <svg class="stools" viewBox="0 -72 430 324" aria-hidden="true">
+      <ellipse cx="215" cy="240" rx="205" ry="12" fill="#1c2b24" opacity=".16"/>
+      <g id="stool">
+        <path d="M52 62l-24 178h22l26-170zM168 62l24 178h-22L144 70z" fill="#a51c11"/>
+        <path d="M74 70l-10 150h16l12-150zM146 70l10 150h-16l-12-150z" fill="#861309"/>
+        <path d="M44 128h132l3 20H41z" fill="#c9281b"/>
+        <path d="M36 44h148l-8 38H44z" fill="#c9281b"/>
+        <ellipse cx="110" cy="44" rx="76" ry="19" fill="#e2432f"/><ellipse cx="110" cy="43" rx="15" ry="5" fill="#861309"/>
+        <path d="M50 40c14-8 32-11 50-11" stroke="#ff9c86" stroke-width="5" fill="none" stroke-linecap="round"/>
+      </g>
+      <use href="#stool" x="206" y="0"/>
+      <!-- 凳子上的紅茶 -->
+      <g transform="translate(284 -34)">
+        <path d="M8 14h54l-7 62c-10 5-30 5-40 0z" fill="#b8481a"/><path d="M8 14h54l-2 16H10z" fill="#e9b28a"/><ellipse cx="35" cy="14" rx="27" ry="7" fill="#fffdf7"/><path d="M38 14l10-44" stroke="#2b8468" stroke-width="6" stroke-linecap="round"/><path d="M18 34l4 34" stroke="#f0a56b" stroke-width="5" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <strong>巷口早餐</strong>
+    <span class="num">週二到週日 6:00～13:00</span>
+    <span>台南・範例地址</span>
+    <span>範例電話</span>
+    <a href="#top">回到最上面</a>
+  </div>
+</footer>
+
+<a class="bar" id="bar" href="#order"><span class="num" id="bar-txt">點了 0 份</span><span>看點餐單</span></a>
+
+<script>
+'use strict';
+/* ───── 菜單資料：改品項和價格只要改這裡 ───── */
+const MENU = [
+  { kind:'蛋餅', art:'danbing', opt:{corn:true, seed:41}, alt:'玉米蛋餅的插圖，切成六塊，切面看得到蛋和玉米', items:[
+    { id:'db1', name:'原味蛋餅', price:35, desc:'蔥花蛋煎到邊邊微焦，淋醬油膏' },
+    { id:'db2', name:'玉米蛋餅', price:45, desc:'玉米粒塞好塞滿，咬下去會爆汁' },
+    { id:'db3', name:'起司蛋餅', price:45, desc:'趁熱吃，起司還會牽絲' } ]},
+  { kind:'鐵板麵', art:'noodles', opt:{mushroom:true, seed:23}, alt:'蘑菇鐵板麵的插圖，麵上有蘑菇醬和荷包蛋', items:[
+    { id:'nd1', name:'黑胡椒鐵板麵', price:65, desc:'胡椒夠嗆，附一顆荷包蛋' },
+    { id:'nd2', name:'蘑菇鐵板麵', price:65, desc:'醬香微甜，小朋友也愛，附荷包蛋' },
+    { id:'nd3', name:'雙醬鐵板麵', price:70, desc:'黑胡椒、蘑菇各一半，附荷包蛋' } ]},
+  { kind:'飯糰', art:'riceball', opt:{purple:true, seed:15}, alt:'紫米飯糰的插圖，切面有油條、肉鬆和蛋', items:[
+    { id:'rb1', name:'傳統飯糰', price:45, desc:'油條、肉鬆、菜脯、酸菜包緊緊' },
+    { id:'rb2', name:'加蛋飯糰', price:55, desc:'多包一片現煎的蔥蛋' },
+    { id:'rb3', name:'紫米加蛋飯糰', price:60, desc:'紫米有嚼勁，越吃越香' } ]},
+  { kind:'紅茶', art:'tea', opt:{milk:true, seed:9}, alt:'鮮奶紅茶的插圖，杯子裡有冰塊和奶茶的漸層', items:[
+    { id:'tea1', name:'古早味紅茶', price:20, desc:'大桶慢煮，帶一點決明子香' },
+    { id:'tea2', name:'古早味紅茶（大杯）', price:25, desc:'天氣熱，直接喝大杯的' },
+    { id:'tea3', name:'鮮奶紅茶', price:40, desc:'紅茶加鮮奶，不加奶精' } ]}
+];
+/* 主視覺檯面上的四樣 */
+const FRONT = [
+  { id:'db1', art:'danbing', opt:{seed:7}, steam:true },
+  { id:'nd1', art:'noodles', opt:{seed:5}, steam:true },
+  { id:'rb2', art:'riceball', opt:{seed:3} },
+  { id:'tea1', art:'tea', opt:{seed:2} }
+];
+const MAX = 99;
+/* ───── 畫食物：全部用 Canvas 一筆一筆畫，畫布座標 600×480 ───── */
+const TAU = Math.PI * 2;
+function rng(s) {
+  return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const bt = (r, a, b) => a + (b - a) * r();
+const pick = (r, a) => a[Math.floor(r() * a.length)];
+function ell(c, x, y, rx, ry, rot) { c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, TAU); }
+function stops(g, list) { list.forEach(s => g.addColorStop(s[0], s[1])); return g; }
+function lin(c, x0, y0, x1, y1, list) { return stops(c.createLinearGradient(x0, y0, x1, y1), list); }
+/* 橢圓形的柔邊光或影 */
+function glow(c, x, y, rx, ry, list) {
+  c.save(); c.translate(x, y); c.scale(1, ry / rx);
+  c.fillStyle = stops(c.createRadialGradient(0, 0, 0, 0, 0, rx), list);
+  c.beginPath(); c.arc(0, 0, rx, 0, TAU); c.fill(); c.restore();
+}
+function drop(c, x, y, rx, ry, a) { glow(c, x, y, rx, ry, [[0, `rgba(45,28,12,${a})`], [.7, `rgba(45,28,12,${a * .75})`], [1, 'rgba(45,28,12,0)']]); }
+/* 通過中點的平滑曲線 */
+function curve(c, p, closed) {
+  const n = p.length, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  c.beginPath();
+  if (closed) {
+    const s = mid(p[n - 1], p[0]); c.moveTo(s[0], s[1]);
+    for (let i = 0; i < n; i++) { const m = mid(p[i], p[(i + 1) % n]); c.quadraticCurveTo(p[i][0], p[i][1], m[0], m[1]); }
+    c.closePath();
+  } else {
+    c.moveTo(p[0][0], p[0][1]);
+    for (let i = 1; i < n - 1; i++) { const m = mid(p[i], p[i + 1]); c.quadraticCurveTo(p[i][0], p[i][1], m[0], m[1]); }
+    c.lineTo(p[n - 1][0], p[n - 1][1]);
+  }
+}
+function line(c, p, color, w) { c.strokeStyle = color; c.lineWidth = w; curve(c, p); c.stroke(); }
+function wobble(r, n, w) { return Array.from({ length:n }, () => 1 + (r() - .5) * 2 * w); }
+function blob(c, k, x, y, rx, ry) { curve(c, k.map((m, i) => { const a = i / k.length * TAU; return [x + Math.cos(a) * rx * m, y + Math.sin(a) * ry * m]; }), true); }
+function hull(pts) {
+  const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = list => { const h = []; for (const q of list) { while (h.length > 1 && cross(h[h.length - 2], h[h.length - 1], q) <= 0) h.pop(); h.push(q); } h.pop(); return h; };
+  return half(p).concat(half(p.reverse()));
+}
+function poly(c, p) { c.beginPath(); p.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); }
+
+function scallion(c, r, x, y, s) {
+  c.save(); c.translate(x, y); c.rotate(r() * TAU); c.scale(s, s);
+  ell(c, .8, 1.4, 5.4, 3.7); c.fillStyle = 'rgba(40,40,10,.35)'; c.fill();
+  ell(c, 0, 0, 5.2, 3.5); c.fillStyle = pick(r, ['#3f8f35', '#5aa83f', '#2f7a30']); c.fill();
+  ell(c, 0, 0, 2.5, 1.4); c.fillStyle = '#bfe08a'; c.fill(); c.restore();
+}
+function kernel(c, r, x, y) {
+  c.save(); c.translate(x, y); c.rotate(r() * TAU);
+  ell(c, .6, 1, 6.4, 5.2); c.fillStyle = '#c47f0c'; c.fill();
+  ell(c, 0, 0, 5.8, 4.6); c.fillStyle = pick(r, ['#ffdc3a', '#ffd021', '#ffe566']); c.fill();
+  ell(c, -1.6, -1.4, 1.9, 1.1); c.fillStyle = 'rgba(255,255,255,.85)'; c.fill(); c.restore();
+}
+function friedEgg(c, r, x, y, R, sq) {
+  const k = wobble(r, 13, .1);
+  drop(c, x + 2, y + R * sq * .16, R * 1.16, R * sq * 1.16, .5);
+  blob(c, k, x, y + 2, R * 1.05, R * sq * 1.05); c.fillStyle = '#a8621d'; c.fill();
+  blob(c, k, x, y, R * 1.01, R * sq * 1.01); c.fillStyle = '#e2aa57'; c.fill();
+  blob(c, k, x, y - 1, R * .93, R * sq * .92);
+  c.fillStyle = lin(c, x - R, y - R * sq, x + R * .6, y + R * sq, [[0, '#ffffff'], [.6, '#fffaf0'], [1, '#f6e3c2']]); c.fill();
+  for (let i = 0; i < 46; i++) {
+    const a = r() * TAU, d = bt(r, .8, .97);
+    ell(c, x + Math.cos(a) * R * d, y + Math.sin(a) * R * sq * d, bt(r, .012, .038) * R, bt(r, .01, .026) * R);
+    c.fillStyle = pick(r, ['rgba(186,112,34,.5)', 'rgba(222,164,84,.55)', 'rgba(255,255,255,.8)']); c.fill();
+  }
+  const yx = x - R * .06, yy = y - R * sq * .1, q = R * .37, qh = q * (sq + 1) / 2;
+  ell(c, yx + 2, yy + q * .16, q * 1.12, qh * 1.08); c.fillStyle = 'rgba(214,160,70,.45)'; c.fill();
+  c.save(); c.translate(yx, yy); c.scale(1, qh / q);
+  c.fillStyle = stops(c.createRadialGradient(-q * .3, -q * .4, q * .08, 0, 0, q), [[0, '#ffe37a'], [.45, '#ffbe26'], [.85, '#fb9a0c'], [1, '#e67c04']]);
+  c.beginPath(); c.arc(0, 0, q, 0, TAU); c.fill();
+  c.strokeStyle = 'rgba(255,255,240,.92)'; c.lineCap = 'round'; c.lineWidth = q * .13;
+  c.beginPath(); c.arc(0, 0, q * .68, Math.PI * 1.08, Math.PI * 1.45); c.stroke();
+  c.beginPath(); c.arc(0, 0, q * .68, Math.PI * 1.56, Math.PI * 1.6); c.stroke();
+  c.restore();
+}
+function plate(c, x, y, rx, ry, rim) {
+  drop(c, x + 6, y + 22, rx * 1.05, ry * 1.08, .5);
+  ell(c, x, y + 10, rx * .985, ry * .985); c.fillStyle = '#b9ae98'; c.fill();
+  ell(c, x, y, rx, ry); c.fillStyle = lin(c, x - rx, y - ry, x + rx * .4, y + ry, [[0, '#ffffff'], [.55, '#fbf6ea'], [1, '#e4dac5']]); c.fill();
+  c.strokeStyle = rim; c.lineWidth = 7; ell(c, x, y, rx * .935, ry * .925); c.stroke();
+  c.lineWidth = 2; ell(c, x, y, rx * .885, ry * .865); c.stroke();
+  ell(c, x, y + 3, rx * .77, ry * .74); c.fillStyle = lin(c, 0, y - ry * .7, 0, y + ry * .75, [[0, '#ded3bd'], [.3, '#f6f0e2'], [1, '#fffdf6']]); c.fill();
+}
+
+const ART = {
+  danbing(c, r, o) {
+    plate(c, 300, 276, 286, 168, o.corn ? '#c9281b' : '#2b8468');
+    /* 盤底先流一圈醬油膏 */
+    blob(c, wobble(r, 16, .1), 306, 312, 192, 84); c.fillStyle = 'rgba(92,40,12,.5)'; c.fill();
+    const piece = (x, y) => {
+      const tilt = bt(r, -7, 7), D = [bt(r, -2, 12), 46], W = [65, tilt], H = [bt(r, -3, 3), -37];
+      const at = (u, t, k) => {
+        const a = Math.cos(t), b = Math.sin(t), ca = Math.sign(a) * Math.abs(a) ** .8 * k, sb = Math.sign(b) * Math.abs(b) ** .8 * k;
+        return [x + D[0] * u + W[0] * ca + H[0] * sb, y + D[1] * u + W[1] * ca + H[1] * sb];
+      };
+      const ring = (u, k) => Array.from({ length:52 }, (_, i) => at(u, i / 52 * TAU, k));
+      const body = hull(ring(0, 1).concat(ring(1, 1)));
+      drop(c, x + D[0] + 4, y + D[1] + 26, 84, 26, .55);
+      c.save(); poly(c, body); c.fillStyle = lin(c, 0, y - 40, 0, y + 26, [[0, '#d99a48'], [.35, '#f7d994'], [.75, '#f3c873'], [1, '#d28d38']]); c.fill(); c.clip();
+      for (let i = 0; i < 44; i++) {
+        const p = at(r(), bt(r, .1, 3.04), 1);
+        ell(c, p[0], p[1], bt(r, 2, 13), bt(r, 1.2, 5), bt(r, -.4, .4));
+        c.fillStyle = `rgba(${pick(r, ['170,92,26', '146,70,16', '196,120,40'])},${bt(r, .14, .46)})`; c.fill();
+      }
+      const flap = bt(r, .7, 1.1);
+      line(c, [at(0, flap, 1), at(.5, flap + .06, 1), at(1, flap, 1)], 'rgba(130,66,16,.75)', 3);
+      line(c, [at(.08, 2.1, .98), at(.5, 2.06, .98), at(.86, 2.12, .98)], 'rgba(255,252,230,.6)', 6);
+      c.restore();
+      poly(c, body); c.strokeStyle = '#a4611f'; c.lineWidth = 2; c.stroke();
+      /* 切面：一層餅皮一層蛋 */
+      poly(c, ring(1, 1)); c.fillStyle = '#f9dd9f'; c.fill(); c.strokeStyle = '#b26d26'; c.lineWidth = 3.5; c.stroke();
+      poly(c, ring(1, .87)); c.fillStyle = lin(c, 0, y + 14, 0, y + 80, [[0, '#ffd651'], [1, '#f7b428']]); c.fill();
+      const sp = Array.from({ length:64 }, (_, i) => { const k = i / 63; return at(1, 2.6 - k * TAU * 2.05, .74 - .64 * k); });
+      line(c, sp, '#d98a1e', 9); line(c, sp, '#fff2cd', 5.6);
+      for (let i = 0; i < 9; i++) { const p = at(1, r() * TAU, bt(r, .15, .8)); scallion(c, r, p[0], p[1], .62); }
+      if (o.corn) for (let i = 0; i < 13; i++) { const p = at(1, r() * TAU, bt(r, .1, .76)); kernel(c, r, p[0], p[1]); }
+      /* 醬油膏淋上去，再從邊緣滴下來 */
+      const zig = Array.from({ length:26 }, (_, i) => { const k = i / 25; return at(.52 + .34 * Math.sin(k * TAU * 1.6 + tilt), 2.75 - 2.3 * k, 1.01); });
+      const drips = [bt(r, 1.75, 2.15), bt(r, .95, 1.35)].map(t => { const e = at(1, t, 1), l = bt(r, 10, 30); return [at(.6, t, 1.01), at(.85, t, 1.01), e, [e[0] + 1, e[1] + l * .6], [e[0], e[1] + l]]; });
+      [zig, ...drips].forEach((p, i) => line(c, p, '#35140a', i ? 8 : 9));
+      drips.forEach(p => { const e = p[4]; ell(c, e[0], e[1], 5.4, 6.4); c.fillStyle = '#35140a'; c.fill(); });
+      c.save(); c.translate(-1.4, -2); line(c, zig, 'rgba(255,206,150,.6)', 2); drips.forEach(p => line(c, p.slice(2), 'rgba(255,206,150,.55)', 1.8)); c.restore();
+      for (let i = 0; i < 7; i++) { const p = at(bt(r, .1, .9), bt(r, .6, 2.6), 1.02); scallion(c, r, p[0], p[1], .95); }
+    };
+    [[158, 178], [298, 170], [438, 179], [166, 276], [306, 284], [446, 275]].forEach(p => piece(p[0], p[1]));
+    for (let i = 0; i < 16; i++) { const a = bt(r, .1, 3.04); const x = 300 + Math.cos(a) * bt(r, 190, 212), y = 280 + Math.sin(a) * bt(r, 104, 118); o.corn && i % 2 ? kernel(c, r, x, y) : scallion(c, r, x, y, 1); }
+  },
+
+  noodles(c, r, o) {
+    /* 木墊和鐵盤 */
+    drop(c, 306, 312, 300, 168, .5);
+    ell(c, 300, 300, 288, 160); c.fillStyle = '#6d3d17'; c.fill();
+    ell(c, 300, 285, 288, 160); c.fillStyle = lin(c, 20, 130, 560, 440, [[0, '#dca260'], [.5, '#c0803f'], [1, '#9a5d28']]); c.fill();
+    c.save(); ell(c, 300, 285, 286, 158); c.clip();
+    for (let i = 0; i < 24; i++) { const y = 130 + i * 14; line(c, [[0, y], [150, y + bt(r, -9, 9)], [320, y + bt(r, -9, 9)], [470, y + bt(r, -9, 9)], [600, y]], 'rgba(100,52,16,.3)', bt(r, 1, 3)); }
+    c.restore();
+    drop(c, 302, 292, 264, 140, .6);
+    ell(c, 300, 284, 254, 134); c.fillStyle = '#0e1112'; c.fill();
+    ell(c, 300, 275, 254, 134); c.fillStyle = lin(c, 60, 150, 520, 400, [[0, '#6d7678'], [.3, '#363c3e'], [1, '#23282a']]); c.fill();
+    ell(c, 300, 279, 234, 119); c.fillStyle = lin(c, 0, 160, 0, 400, [[0, '#131617'], [1, '#33393b']]); c.fill();
+    const dark = !o.mushroom, sauce = dark ? '#3c1a0a' : '#7a4319';
+    blob(c, wobble(r, 18, .06), 296, 284, 220, 106); c.fillStyle = sauce; c.fill();
+    c.strokeStyle = 'rgba(255,214,160,.4)'; c.lineWidth = 2.5; c.stroke();
+    for (let i = 0; i < 60; i++) { const a = r() * TAU, s = bt(r, 1.5, 5); ell(c, 296 + Math.cos(a) * bt(r, 204, 222), 284 + Math.sin(a) * bt(r, 97, 108), s, s * .7); c.fillStyle = 'rgba(255,220,170,.28)'; c.fill(); c.strokeStyle = 'rgba(255,236,206,.5)'; c.lineWidth = 1; c.stroke(); }
+    /* 一根一根的麵 */
+    const cx = 292, cy = 276, R = 188;
+    const put = (X, Y) => { const q = Math.min(1, (X * X + Y * Y) / (R * R)); return [cx + X, cy + Y * .5 - 56 * (1 - q)]; };
+    blob(c, wobble(r, 16, .04), cx, cy - 16, R * .97, 104); c.fillStyle = '#6a3410'; c.fill();
+    const strand = (d, n) => {
+      const a0 = r() * TAU; let X = Math.cos(a0) * d * R, Y = Math.sin(a0) * d * R, h = a0 + Math.PI / 2 + bt(r, -.9, .9), k = bt(r, -.2, .2);
+      const p = [];
+      for (let i = 0; i < n; i++) {
+        p.push(put(X, Y));
+        const far = Math.hypot(X, Y) / R;
+        if (far > .88) { const want = Math.atan2(-Y, -X); let df = want - h; df = Math.atan2(Math.sin(df), Math.cos(df)); h += df * .4; }
+        h += k; if (r() < .12) k = bt(r, -.2, .2);
+        X += Math.cos(h) * 15; Y += Math.sin(h) * 15;
+      }
+      const w = bt(r, 6.4, 8.4);
+      line(c, p, '#74390f', w + 3.2);
+      line(c, p, pick(r, ['#eebb5c', '#e3a545', '#f5cd78', '#d8953a', '#edb250']), w);
+      c.save(); c.translate(-.8, -1.7); line(c, p, 'rgba(255,246,208,.72)', 1.8); c.restore();
+    };
+    for (let i = 0; i < 150; i++) strand(Math.sqrt(1 - i / 158) * .93, 9 + Math.floor(r() * 8));
+    glow(c, 330, 330, 190, 60, [[0, 'rgba(80,34,6,.42)'], [1, 'rgba(80,34,6,0)']]);
+    /* 醬 */
+    const k = wobble(r, 15, .2);
+    blob(c, k, 214, 236, 106, 50); c.fillStyle = dark ? 'rgba(40,14,4,.5)' : 'rgba(84,42,12,.5)'; c.fill();
+    blob(c, k, 212, 231, 103, 48); c.fillStyle = lin(c, 120, 190, 290, 280, dark ? [[0, '#7a3a17'], [.45, '#4c200c'], [1, '#341306']] : [[0, '#c98a4a'], [.5, '#a5662c'], [1, '#83491b']]); c.fill();
+    for (let i = 0; i < 26; i++) { const a = r() * TAU, d = Math.sqrt(r()) * .82, x = 212 + Math.cos(a) * 100 * d, y = 231 + Math.sin(a) * 44 * d; blob(c, wobble(r, 7, .25), x, y, bt(r, 4, 9), bt(r, 3, 6)); c.fillStyle = pick(r, dark ? ['#8a4b22', '#6a3213', '#9c5b2c'] : ['#8e5524', '#d9a566', '#b97a3c']); c.fill(); }
+    if (o.mushroom) [[150, 226, -.5], [196, 206, .3], [246, 222, -.2], [186, 250, .6], [262, 252, -.7], [134, 252, .2]].forEach(m => {
+      c.save(); c.translate(m[0], m[1]); c.rotate(m[2]); c.scale(1.15, .95);
+      c.beginPath(); c.moveTo(-20, 3); c.bezierCurveTo(-22, -20, 22, -20, 20, 3); c.bezierCurveTo(18, 9, 9, 7, 6, 4); c.lineTo(7, 17); c.quadraticCurveTo(0, 22, -7, 17); c.lineTo(-6, 4); c.bezierCurveTo(-9, 7, -18, 9, -20, 3); c.closePath();
+      c.fillStyle = '#f0d9ae'; c.fill(); c.strokeStyle = '#7b4a1e'; c.lineWidth = 2.6; c.stroke();
+      line(c, [[-13, 0], [0, -4], [13, 0]], '#b98a54', 2.4); c.restore();
+    });
+    for (let i = 0; i < 46; i++) { const a = r() * TAU, d = Math.sqrt(r()); ell(c, 214 + Math.cos(a) * 116 * d, 230 + Math.sin(a) * 52 * d, bt(r, 1, 2.3), bt(r, .9, 1.7)); c.fillStyle = dark ? '#120804' : '#4a2a10'; c.fill(); }
+    line(c, [[134, 222], [154, 204], [184, 196]], 'rgba(255,240,215,.75)', 5);
+    line(c, [[200, 193], [212, 192], [220, 193]], 'rgba(255,240,215,.75)', 4);
+    line(c, [[238, 262], [262, 256], [280, 244]], 'rgba(255,240,215,.4)', 3);
+    friedEgg(c, r, 382, 232, 98, .62);
+    for (let i = 0; i < 26; i++) { const a = r() * TAU, d = bt(r, .25, .95), p = put(Math.cos(a) * R * d, Math.sin(a) * R * d); if (Math.hypot(p[0] - 376, (p[1] - 226) / .62) > 52) scallion(c, r, p[0], p[1], 1.15); }
+    for (let i = 0; i < 16; i++) { const y = bt(r, 146, 232); ell(c, 382 + bt(r, -44, 44), y + 10, 1.5, 1.2); c.fillStyle = '#2a1a10'; c.fill(); }
+  },
+
+  riceball(c, r, o) {
+    /* 紅白條紋紙 */
+    const A = [34, 296], B = [292, 142], C = [568, 288], E = [306, 446];
+    drop(c, 306, 312, 280, 150, .38);
+    c.save(); poly(c, [A, B, C, E]); c.fillStyle = '#fffdf7'; c.fill(); c.clip();
+    for (let i = 0; i < 9; i++) {
+      const f = (i + .22) / 9, g = (i + .66) / 9, q = (m, n, t) => [m[0] + (n[0] - m[0]) * t, m[1] + (n[1] - m[1]) * t];
+      poly(c, [q(A, E, f), q(B, C, f), q(B, C, g), q(A, E, g)]); c.fillStyle = '#d8392a'; c.fill();
+    }
+    c.fillStyle = lin(c, 100, 160, 480, 430, [[0, 'rgba(255,255,255,.28)'], [.5, 'rgba(255,255,255,0)'], [1, 'rgba(70,30,10,.2)']]); c.fillRect(0, 0, 600, 480);
+    c.restore();
+    const P = o.purple;
+    const tones = P ? ['#6d3c60', '#8a507a', '#542b4b', '#9c6489', '#7b4569', '#d3bccb'] : ['#fffdf5', '#fdf6e4', '#f7edd4', '#ffffff', '#fbf2dc'];
+    const base = P ? '#43203b' : '#e3d2aa', low = P ? 'rgba(30,6,26,.55)' : 'rgba(134,88,34,.42)';
+    const grain = (x, y, rot, s) => {
+      c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s);
+      ell(c, .8, 1.7, 7.6, 3.9); c.fillStyle = P ? 'rgba(30,6,26,.5)' : 'rgba(158,116,54,.42)'; c.fill();
+      ell(c, 0, 0, 7.3, 3.6); c.fillStyle = pick(r, tones); c.fill();
+      ell(c, -1.6, -1.1, 3, .95); c.fillStyle = P ? 'rgba(255,230,250,.4)' : 'rgba(255,255,255,.95)'; c.fill(); c.restore();
+    };
+    /* 後面那半顆 */
+    drop(c, 196, 316, 142, 46, .5);
+    const bk = wobble(r, 14, .025);
+    c.save(); c.translate(192, 242); c.rotate(-.24);
+    blob(c, bk, 0, 0, 136, 94); c.fillStyle = base; c.fill();
+    for (let i = 0; i < 760; i++) { const a = r() * TAU, d = Math.sqrt(r()) * .97; grain(Math.cos(a) * 132 * d, Math.sin(a) * 90 * d, r() * Math.PI, bt(r, .9, 1.12)); }
+    blob(c, bk, 0, 0, 142, 99); c.clip();
+    c.fillStyle = lin(c, -50, -90, 40, 100, [[0, 'rgba(255,255,255,.16)'], [.42, 'rgba(255,255,255,0)'], [1, low]]); c.fillRect(-160, -120, 320, 240); c.restore();
+    /* 前面這半顆：先畫身體，再畫切面 */
+    const F = [352, 284], rx = 116, ry = 108;
+    const ring = (x, y, k) => Array.from({ length:48 }, (_, i) => { const a = i / 48 * TAU; return [x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k]; });
+    drop(c, 398, 372, 150, 44, .55);
+    const body = hull(ring(F[0], F[1], 1).concat(ring(F[0] + 78, F[1] - 40, .84)));
+    c.save(); poly(c, body); c.fillStyle = base; c.fill(); c.clip();
+    for (let i = 0; i < 900; i++) { const x = bt(r, 232, 540), y = bt(r, 150, 396); grain(x, y, r() * Math.PI, bt(r, .9, 1.12)); }
+    c.fillStyle = lin(c, 400, 150, 500, 390, [[0, 'rgba(255,255,255,.12)'], [.35, 'rgba(255,255,255,0)'], [1, low]]); c.fillRect(200, 120, 380, 300); c.restore();
+    ell(c, F[0] + 3, F[1] + 2, rx * 1.01, ry * 1.01); c.fillStyle = P ? 'rgba(30,6,26,.45)' : 'rgba(150,104,44,.4)'; c.fill();
+    ell(c, F[0], F[1], rx, ry); c.fillStyle = base; c.fill();
+    /* 餡 */
+    const fk = wobble(r, 12, .07), fx = F[0] - 2, fy = F[1] + 2;
+    blob(c, fk, fx, fy, 80, 74); c.fillStyle = '#7c4516'; c.fill();
+    for (let i = 0; i < 420; i++) {
+      const a = r() * TAU, d = Math.sqrt(r()) * 72, x = fx + Math.cos(a) * d, y = fy + Math.sin(a) * d * .93, h = r() * TAU, l = bt(r, 5, 11);
+      line(c, [[x, y], [x + Math.cos(h) * l * .5 + bt(r, -3, 3), y + Math.sin(h) * l * .5 + bt(r, -3, 3)], [x + Math.cos(h) * l, y + Math.sin(h) * l]], pick(r, ['#c98b46', '#a9682b', '#e2b678', '#b87734', '#8d521e']), bt(r, 1.2, 2.4));
+    }
+    /* 蔥蛋 */
+    const arc = (a0, a1, d) => Array.from({ length:16 }, (_, i) => { const a = a0 + (a1 - a0) * i / 15; return [fx + Math.cos(a) * d, fy + Math.sin(a) * d * .92 + Math.sin(i * 1.3) * 1.6]; });
+    line(c, arc(2.2, 5.1, 57), '#b9720f', 20); line(c, arc(2.2, 5.1, 57), '#ffcf3d', 16); line(c, arc(2.3, 5, 59), '#ffe486', 5);
+    for (let i = 0; i < 8; i++) { const a = bt(r, 2.3, 5); scallion(c, r, fx + Math.cos(a) * bt(r, 52, 62), fy + Math.sin(a) * bt(r, 48, 57), .75); }
+    /* 油條：外酥內空 */
+    const yk = wobble(r, 11, .1);
+    blob(c, yk, fx + 6, fy + 5, 39, 34); c.fillStyle = '#8f4e12'; c.fill();
+    blob(c, yk, fx + 5, fy + 4, 36, 31); c.fillStyle = '#d68f35'; c.fill();
+    blob(c, yk, fx + 5, fy + 4, 29, 24.5); c.fillStyle = '#f8dc9c'; c.fill();
+    for (let i = 0; i < 13; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 20; blob(c, wobble(r, 7, .2), fx + 5 + Math.cos(a) * d, fy + 4 + Math.sin(a) * d * .85, bt(r, 2.5, 6.5), bt(r, 2, 5)); c.fillStyle = pick(r, ['#d9a04e', '#c98a38', '#e7b768']); c.fill(); }
+    /* 菜脯、酸菜 */
+    for (let i = 0; i < 30; i++) {
+      const a = bt(r, -1.1, 2.3), d = bt(r, 44, 68); c.save(); c.translate(fx + Math.cos(a) * d, fy + Math.sin(a) * d * .93); c.rotate(r() * TAU);
+      c.fillStyle = 'rgba(60,30,5,.4)'; c.fillRect(-4, -2, 10, 6.5); c.fillStyle = pick(r, ['#d9a43a', '#b9801f', '#8a9a34', '#6f8428', '#e6bb58']); c.fillRect(-5, -3, 10, 6); c.restore();
+    }
+    for (let i = 0; i < 620; i++) { const a = r() * TAU, d = bt(r, .7, .98); grain(F[0] + Math.cos(a) * rx * d, F[1] + Math.sin(a) * ry * d, r() * Math.PI, bt(r, .86, 1.06)); }
+    glow(c, F[0] + 20, F[1] + 88, 100, 30, [[0, P ? 'rgba(30,6,26,.3)' : 'rgba(140,92,36,.26)'], [1, 'rgba(120,80,30,0)']]);
+    for (let i = 0; i < 9; i++) grain(bt(r, 190, 450), bt(r, 398, 418), r() * Math.PI, 1);
+  },
+
+  tea(c, r, o) {
+    const cup = (milk) => {
+      drop(c, 312, 428, 118, 30, .5);
+      glow(c, 388, 434, 100, 22, [[0, milk ? 'rgba(240,196,150,.6)' : 'rgba(240,120,30,.62)'], [1, 'rgba(240,130,40,0)']]);
+      const shell = () => { c.beginPath(); c.moveTo(196, 78); c.lineTo(226, 418); c.ellipse(300, 418, 74, 21, 0, Math.PI, 0, true); c.lineTo(404, 78); c.ellipse(300, 78, 104, 30, 0, 0, Math.PI, true); c.closePath(); };
+      shell(); c.fillStyle = 'rgba(240,250,248,.5)'; c.fill();
+      ell(c, 300, 78, 104, 30); c.fillStyle = 'rgba(255,255,255,.4)'; c.fill();
+      c.save(); shell(); c.clip();
+      /* 茶湯 */
+      c.beginPath(); c.moveTo(196, 122); c.ellipse(300, 122, 101, 28, 0, Math.PI, 0); c.lineTo(410, 460); c.lineTo(190, 460); c.closePath();
+      c.fillStyle = lin(c, 0, 100, 0, 440, milk ? [[0, '#a4582a'], [.3, '#bf7c48'], [.62, '#e2b285'], [1, '#fbe9d2']] : [[0, '#7c2407'], [.35, '#a5390b'], [.72, '#cf5d14'], [1, '#f09a35']]); c.fill();
+      if (milk) for (let i = 0; i < 15; i++) { const x = bt(r, 210, 380), y = bt(r, 170, 330), w = bt(r, 14, 34); line(c, [[x, y], [x + w, y + 24], [x - w * .6, y + 56], [x + w * .5, y + 96]], `rgba(255,240,220,${bt(r, .12, .34)})`, bt(r, 6, 18)); }
+      c.fillStyle = lin(c, 200, 0, 400, 0, [[0, 'rgba(60,14,0,.5)'], [.2, 'rgba(60,14,0,.06)'], [.55, 'rgba(255,170,80,.16)'], [.82, 'rgba(60,14,0,.08)'], [1, 'rgba(60,14,0,.45)']]); c.fillRect(190, 122, 220, 330);
+      ell(c, 300, 122, 100, 27); c.fillStyle = milk ? '#c88a58' : '#a03a0e'; c.fill();
+      c.strokeStyle = milk ? '#f1d0ac' : '#ef9a4c'; c.lineWidth = 2.5; c.stroke();
+      /* 吸管在茶裡的那段 */
+      c.globalAlpha = .45; c.lineCap = 'butt'; line(c, [[322, 360], [340, 220], [352, 126]], '#17493a', 15); c.globalAlpha = 1; c.lineCap = 'round';
+      /* 冰塊 */
+      [[238, 176, .3], [300, 196, -.4], [362, 180, .15], [262, 236, .7], [336, 246, -.15], [250, 122, -.22], [306, 134, .35]].forEach((q, i) => {
+        const s = i > 4 ? 27 : 29; c.save(); c.translate(q[0], q[1]); c.rotate(q[2] + bt(r, -.15, .15));
+        c.beginPath(); c.moveTo(-s + 8, -s); c.lineTo(s - 8, -s); c.quadraticCurveTo(s, -s, s, -s + 8); c.lineTo(s, s - 8); c.quadraticCurveTo(s, s, s - 8, s); c.lineTo(-s + 8, s); c.quadraticCurveTo(-s, s, -s, s - 8); c.lineTo(-s, -s + 8); c.quadraticCurveTo(-s, -s, -s + 8, -s); c.closePath();
+        c.fillStyle = lin(c, -s, -s, s, s, [[0, 'rgba(255,255,255,.66)'], [.5, 'rgba(255,226,196,.2)'], [1, 'rgba(255,255,255,.38)']]); c.fill();
+        c.strokeStyle = 'rgba(255,248,238,.72)'; c.lineWidth = 2.4; c.stroke();
+        line(c, [[-s + 9, 4], [-s + 8, -s + 14], [-s + 14, -s + 8], [4, -s + 8]], 'rgba(255,255,255,.85)', 3.4); c.restore();
+      });
+      c.restore();
+      /* 吸管露出來的那段 */
+      c.lineCap = 'butt'; line(c, [[350, 128], [358, 76], [368, 14]], '#17493a', 17); line(c, [[350, 128], [358, 76], [368, 14]], '#2b8468', 13);
+      line(c, [[347, 126], [355, 75], [364.5, 14]], 'rgba(255,255,255,.6)', 3); c.lineCap = 'round';
+      ell(c, 368, 14, 8, 3, .15); c.fillStyle = '#0f3a2d'; c.fill();
+      /* 杯身反光、水珠 */
+      c.beginPath(); c.moveTo(214, 122); c.lineTo(232, 122); c.lineTo(250, 398); c.lineTo(239, 394); c.closePath(); c.fillStyle = 'rgba(255,255,255,.42)'; c.fill();
+      c.beginPath(); c.moveTo(384, 140); c.lineTo(390, 140); c.lineTo(367, 390); c.lineTo(363, 390); c.closePath(); c.fillStyle = 'rgba(255,255,255,.36)'; c.fill();
+      friedEgg(c, r, 303, 322, 40, .96);
+      for (let i = 0; i < 54; i++) {
+        const y = bt(r, 140, 402), w = 98 - (y - 78) * 30 / 340, x = 300 + bt(r, -w, w), s = bt(r, 1.6, 4.6);
+        if (Math.hypot(x - 303, y - 322) < 48) continue;
+        ell(c, x, y + .8, s, s * 1.25); c.fillStyle = 'rgba(70,20,0,.32)'; c.fill(); ell(c, x, y, s * .9, s * 1.12); c.fillStyle = 'rgba(255,240,226,.42)'; c.fill(); ell(c, x - s * .3, y - s * .4, s * .34, s * .34); c.fillStyle = '#fff'; c.fill();
+      }
+      c.strokeStyle = 'rgba(70,96,92,.55)'; c.lineWidth = 3; shell(); c.stroke();
+      ell(c, 300, 78, 104, 30); c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 5; c.stroke();
+      c.strokeStyle = 'rgba(70,96,92,.5)'; c.lineWidth = 1.6; ell(c, 300, 78, 107, 32.5); c.stroke();
+    };
+    c.save(); c.translate(-54, 46); c.scale(.8, .8); cup(false); c.restore();
+    c.save(); c.translate(70, 14); cup(!!o.milk); c.restore();
+  }
+};
+function paint(canvas, art, opt) {
+  const c = canvas.getContext('2d');
+  if (!c) return;
+  c.setTransform(canvas.width / 600, 0, 0, canvas.height / 480, 0, 0);
+  c.clearRect(0, 0, 600, 480);
+  c.lineCap = c.lineJoin = 'round';
+  ART[art](c, rng(opt.seed), opt);
+}
+/* ───── 畫面與點餐 ───── */
+const $ = s => document.querySelector(s);
+const ITEMS = new Map(MENU.flatMap(k => k.items).map(i => [i.id, i]));
+const qty = new Map([...ITEMS.keys()].map(id => [id, 0]));
+
+$('#dishes').innerHTML = FRONT.map((f, n) => {
+  const it = ITEMS.get(f.id);
+  return `<button class="dish" type="button" data-add="${f.id}" aria-label="${it.name}，${it.price} 元，加一份">
+    <canvas width="1200" height="960" data-front="${n}" aria-hidden="true"></canvas>
+    ${f.steam ? '<svg class="steam" viewBox="0 0 200 200" aria-hidden="true"><path d="M50 170c-26-34 24-52 0-92s12-44 4-62"/><path d="M104 176c-24-36 26-54 2-94s14-46 2-70"/><path d="M154 170c-22-30 22-50 0-86s10-42 4-58"/></svg>' : ''}
+    <span class="tag"><span><b>${it.name}</b><i class="num">${it.price} 元</i></span><span class="plus num" data-badge="${f.id}">＋</span></span>
+  </button>`;
+}).join('');
+
+$('#board').innerHTML = MENU.map((k, n) => `
+  <article class="kind">
+    <h3>${k.kind}</h3>
+    <canvas width="1200" height="960" data-kind="${n}" role="img" aria-label="${k.alt}"></canvas>
+    <ul>${k.items.map(i => `
+      <li><span><b>${i.name}</b><small>${i.desc}</small></span>
+        <span class="price num">${i.price}<small>元</small></span>
+        <button class="add num" type="button" data-add="${i.id}" data-addbtn="${i.id}" aria-label="${i.name}加一份">加一份</button></li>`).join('')}
+    </ul>
+  </article>`).join('');
+
+$('#groups').innerHTML = MENU.map(k => `
+  <div class="group"><h3>${k.kind}</h3>${k.items.map(i => `
+    <div class="line" data-line="${i.id}">
+      <span class="nm">${i.name}</span><span class="pr num">${i.price} 元</span>
+      <span class="step" role="group" aria-label="${i.name}數量">
+        <button type="button" data-sub="${i.id}" aria-label="${i.name}減一份" disabled>－</button>
+        <output class="num" data-q="${i.id}">0</output>
+        <button type="button" data-add="${i.id}" aria-label="${i.name}加一份">＋</button>
+      </span>
+    </div>`).join('')}</div>`).join('');
+
+const clearBtn = $('#clear'), bar = $('#bar');
+let slipSeen = false;
+
+function change(id, d) {
+  const now = qty.get(id);
+  if (now === undefined) return false;
+  const next = Math.min(MAX, Math.max(0, now + d));
+  if (next === now) return false;
+  qty.set(id, next);
+  render();
+  return true;
+}
+function render() {
+  let count = 0, total = 0;
+  for (const [id, n] of qty) {
+    count += n;
+    total += n * ITEMS.get(id).price;
+    const line = document.querySelector(`[data-line="${id}"]`);
+    line.classList.toggle('on', n > 0);
+    line.querySelector('output').textContent = n;
+    line.querySelector('[data-sub]').disabled = n === 0;
+    line.querySelector('[data-add]').disabled = n >= MAX;
+    const add = document.querySelector(`[data-addbtn="${id}"]`);
+    add.textContent = n ? `已點 ${n} 份` : '加一份';
+    add.classList.toggle('has', n > 0);
+    const badge = document.querySelector(`[data-badge="${id}"]`);
+    if (badge) { badge.textContent = n || '＋'; badge.classList.toggle('has', n > 0); }
+  }
+  $('#tot').textContent = total.toLocaleString('en-US');
+  $('#cnt').textContent = count ? `共 ${count} 份` : '還沒點餐';
+  $('#bar-txt').textContent = `點了 ${count} 份，${total.toLocaleString('en-US')} 元`;
+  clearBtn.disabled = count === 0;
+  bar.classList.toggle('show', count > 0 && !slipSeen);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-add],[data-sub]');
+  if (!b) return;
+  if (b.dataset.sub) {
+    change(b.dataset.sub, -1);
+    /* 減到 0 時按鈕會停用，把鍵盤焦點交給旁邊的加號 */
+    if (b.disabled) b.parentElement.querySelector('[data-add]').focus({ preventScroll:true });
+    return;
+  }
+  if (change(b.dataset.add, 1) && b.classList.contains('dish')) {
+    const p = document.createElement('span');
+    p.className = 'pop'; p.textContent = '＋1'; p.setAttribute('aria-hidden', 'true');
+    b.append(p);
+    setTimeout(() => p.remove(), 800);
+  }
+});
+clearBtn.addEventListener('click', () => {
+  for (const id of qty.keys()) qty.set(id, 0);
+  render();
+});
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(es => { slipSeen = es[es.length - 1].isIntersecting; render(); }, { rootMargin:'0px 0px -80px 0px' }).observe($('#slip'));
+}
+render();
+
+/* ───── 營業狀態：一律用台灣時間（UTC+8）判斷 ───── */
+const OPEN = 6 * 60, CLOSE = 13 * 60, OFF = 1;   /* OFF：週一 */
+$('#week').innerHTML = [1,2,3,4,5,6,0].map(d => `<li data-d="${d}" class="${d === OFF ? 'off' : ''}">${'日一二三四五六'[d]}</li>`).join('');
+$('#clock-nums').innerHTML = Array.from({ length:12 }, (_, i) => {
+  const a = (i + 1) * Math.PI / 6;
+  return `<text x="${(200 + Math.sin(a) * 121).toFixed(1)}" y="${(209 - Math.cos(a) * 121).toFixed(1)}">${i + 1}</text>`;
+}).join('');
+
+function span(min) {
+  const h = Math.floor(min / 60), m = min % 60;
+  return (h ? `${h} 小時` : '') + (h && m ? ' ' : '') + (m ? `${m} 分鐘` : '');
+}
+function tick() {
+  const t = new Date(Date.now() + 8 * 3600e3);
+  const day = t.getUTCDay(), min = t.getUTCHours() * 60 + t.getUTCMinutes();
+  const open = day !== OFF && min >= OPEN && min < CLOSE;
+  let note;
+  if (open) note = `今天賣到下午 1:00，還有 ${span(CLOSE - min)}`;
+  else if (day === OFF) note = '今天週一公休，明天早上 6:00 開門';
+  else if (min < OPEN) note = `今天早上 6:00 開門，再等 ${span(OPEN - min)}`;
+  else if ((day + 1) % 7 === OFF) note = '今天賣完了，明天週一公休，週二早上 6:00 見';
+  else note = '今天賣完了，明天早上 6:00 開門';
+  const word = open ? '營業中' : '休息中';
+  const put = (el, s) => { if (el.textContent !== s) el.textContent = s; };
+  put($('[data-state-big]'), word);
+  put($('[data-state-note]'), note);
+  put($('[data-state-short]'), open ? '營業中，賣到 13:00' : day === OFF ? '休息中，今天公休' : min < OPEN ? '休息中，6:00 開門' : '休息中，今天賣完了');
+  document.querySelectorAll('[data-state]').forEach(el => el.classList.toggle('is-open', open));
+  document.querySelectorAll('#week li').forEach(li => {
+    const on = +li.dataset.d === day;
+    li.classList.toggle('today', on);
+    if (on) li.setAttribute('aria-current', 'date'); else li.removeAttribute('aria-current');
+  });
+  $('#hand-h').setAttribute('transform', `rotate(${(min % 720) / 2} 200 200)`);
+  $('#hand-m').setAttribute('transform', `rotate(${(min % 60) * 6} 200 200)`);
+}
+tick();
+setInterval(tick, 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+
+/* 最後才畫圖：就算畫圖出錯，點餐和營業時間照樣能用 */
+document.querySelectorAll('[data-front]').forEach(c => { const f = FRONT[c.dataset.front]; paint(c, f.art, f.opt); });
+document.querySelectorAll('[data-kind]').forEach(c => { const k = MENU[c.dataset.kind]; paint(c, k.art, k.opt); });
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/w1_web/opus56_high/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/w1_web/opus56_high/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  颱風是怎麼形成的
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/a2_2d/opus56_high/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/a2_2d/opus56_high/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "颱風是怎麼形成的", "url": "https://emilyduet.github.io/ai-model-bench/projects/a2_2d/opus56_high/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>颱風是怎麼形成的</title>
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#061a30}
+canvas{display:block;position:fixed;left:0;top:0;width:100vw;height:100vh}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(function(){
+'use strict';
+/* ========== 基本工具 ========== */
+var DUR=40, TAU=Math.PI*2;
+var cv=document.getElementById('c'), ctx=cv.getContext('2d');
+var FONT='"Microsoft JhengHei","PingFang TC","Noto Sans TC","Noto Sans CJK TC","Heiti TC",sans-serif';
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function lerp(a,b,k){return a+(b-a)*k;}
+function sm(a,b,v){var k=clamp((v-a)/(b-a),0,1);return k*k*(3-2*k);}
+function ease(k){k=clamp(k,0,1);return k*k*k*(k*(k*6-15)+10);}
+function frac(v){return v-Math.floor(v);}
+function rng(seed){var a=seed|0;return function(){a=(a+0x6D2B79F5)|0;var r=Math.imul(a^(a>>>15),1|a);r=(r+Math.imul(r^(r>>>7),61|r))^r;return((r^(r>>>14))>>>0)/4294967296;};}
+/* 關鍵影格曲線：[[時間,數值],...] */
+function kf(k,t){
+  if(t<=k[0][0])return k[0][1];
+  for(var i=1;i<k.length;i++)if(t<k[i][0])return lerp(k[i-1][1],k[i][1],sm(k[i-1][0],k[i][0],t));
+  return k[k.length-1][1];
+}
+/* 淡入淡出的時間窗 */
+function win(t,a,b,f){f=f||0.35;return clamp((t-a)/f,0,1)*clamp((b-t)/f,0,1);}
+function mix(c1,c2,k){return 'rgb('+Math.round(lerp(c1[0],c2[0],k))+','+Math.round(lerp(c1[1],c2[1],k))+','+Math.round(lerp(c1[2],c2[2],k))+')';}
+
+/* ========== 視窗：1920x1080 為安全區，背景往外延伸填滿 ========== */
+var SC=1,OX=0,OY=0,vx0=0,vx1=1920,vy0=0,vy1=1080;
+function resize(){
+  var w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);
+  var d=Math.min(window.devicePixelRatio||1,2);
+  if(w*d>2560)d=2560/w;
+  cv.width=Math.round(w*d);cv.height=Math.round(h*d);
+  SC=Math.min(cv.width/1920,cv.height/1080);
+  OX=(cv.width-1920*SC)/2;OY=(cv.height-1080*SC)/2;
+  vx0=-OX/SC;vx1=1920+OX/SC;vy0=-OY/SC;vy1=1080+OY/SC;
+}
+window.addEventListener('resize',resize);
+resize();
+
+/* ========== 鏡頭：俯仰角 0 度=剖面，90 度=俯視 ==========
+   世界座標：x 向東、y 向北、z 向上，颱風中心在原點 */
+var CAM=[
+ /* 時間, 角度, 縮放, 焦點x, 焦點y, 焦點z */
+ [0,   90,0.80,-470,-10,0],
+ [3.2, 90,0.92,-405,-10,0],
+ [4.9, 0, 1.90,0,0,95],
+ [8.8, 0, 2.00,0,0,97],
+ [10.2,0, 1.15,0,0,270],
+ [13.4,0, 1.20,0,0,270],
+ [14.7,0, 0.92,0,0,300],
+ [18.2,0, 0.95,0,0,302],
+ [20.2,90,0.80,150,-40,0],
+ [24.2,90,0.86,140,-38,0],
+ [25.9,90,1.90,0,-20,0],
+ [28.8,90,2.05,0,-19,0],
+ [30.8,0, 1.20,0,0,262],
+ [34.2,0, 1.24,0,0,260],
+ [36.0,90,0.76,0,-52,0],
+ [40,  90,0.72,0,-55,0]
+];
+var Z=1,FX=0,FY=0,FZ=0,sp=1,cp=0,Q=1,SEC=0;
+function setCam(t){
+  var i=1;while(i<CAM.length-1&&t>=CAM[i][0])i++;
+  var a=CAM[i-1],b=CAM[i],k=ease((t-a[0])/(b[0]-a[0]));
+  var p=lerp(a[1],b[1],k)*Math.PI/180;
+  Z=Math.exp(lerp(Math.log(a[2]),Math.log(b[2]),k));
+  FX=lerp(a[3],b[3],k);FY=lerp(a[4],b[4],k);FZ=lerp(a[5],b[5],k);
+  sp=Math.sin(p);cp=Math.cos(p);
+  Q=sm(0.15,0.85,sp);          /* 俯視程度 */
+  SEC=1-sm(0.10,0.55,sp);      /* 剖面程度 */
+}
+function PX(x){return 960+Z*(x-FX);}
+function PY(y,z){return 540-Z*((y-FY)*sp+(z-FZ)*cp);}
+
+/* ========== 故事曲線 ========== */
+var K={
+  storm:[[0,1],[3.0,1],[4.2,0],[19.8,0],[22.8,0.88],[25,1],[37,1],[39.4,0.32]],
+  size:[[0,1],[5,1],[5.1,0.55],[19.6,0.55],[23.8,1],[37,1],[39.6,1.14]],
+  swirl:[[0,1],[4.4,1],[5,0],[20.1,0],[22.4,1],[40,1]],
+  eye:[[0,1],[4.4,1],[5,0],[24.8,0],[26.8,1],[37,1],[38.8,0]],
+  power:[[0,1],[36.8,1],[39.3,0.2]],
+  flow:[[0,0.75],[3.0,0.75],[3.6,0],[13.5,0],[14.7,1],[28.7,1],[29.2,0],[30.4,0],[31,1],[34.2,1],[34.6,0],[35.5,0],[36.1,1],[37.2,1],[39.3,0.12]],
+  evap:[[4.5,0],[5.3,1],[13.2,1],[14.5,0.45],[18.1,0.45],[18.8,0],[30.6,0],[31.3,0.5],[34,0.5],[34.5,0]],
+  gather:[[8.8,0],[10.6,1],[14,0.6],[28,0.6],[29,0]],
+  tower:[[9.2,0],[12.6,1.25]],
+  cluster:[[13.4,0],[16.2,1.25]],
+  heat:[[10.6,0],[11.6,1],[13.4,1],[14.6,0.55],[18,0.55],[18.8,0]],
+  warm:[[0,0.5],[4,0.6],[5.5,1],[9,1],[11,0.6],[40,0.6]],
+  land:[[34.0,-1500],[38.6,240]]
+};
+/* 旋轉角度：把轉速對時間積分成表 */
+var ROT=[0];
+(function(){for(var i=1;i<=DUR*30;i++){var t=i/30;
+  ROT[i]=ROT[i-1]+(0.12+1.05*kf(K.swirl,t)*lerp(0.35,1,kf(K.eye,t)))*lerp(0.3,1,kf(K.power,t))/30;}})();
+function rotAt(t){var f=clamp(t*30,0,DUR*30-1.001),i=Math.floor(f);return lerp(ROT[i],ROT[i+1],f-i);}
+
+/* ========== 雜訊與材質 ========== */
+var PERM=new Float32Array(65536);
+(function(){var r=rng(77);for(var i=0;i<65536;i++)PERM[i]=r();})();
+function vn(x,y){
+  var xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi;
+  fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
+  var x0=xi&255,x1=(xi+1)&255,y0=(yi&255)<<8,y1=((yi+1)&255)<<8;
+  var a=PERM[y0|x0],b=PERM[y0|x1],c=PERM[y1|x0],d=PERM[y1|x1];
+  return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy;
+}
+function fbm(x,y,o){var s=0,a=0.5,n=0;for(var i=0;i<o;i++){s+=a*vn(x,y);n+=a;x=x*2.03+17.1;y=y*2.03+9.7;a*=0.55;}return s/n;}
+function mk(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+
+/* 俯視的颱風雲圖。空氣逆時針往內轉，所以雲帶滿足「角度增加、半徑變小」 */
+var EYE=70;
+function makeStorm(res,R,mode){
+  var c=mk(res,res),g=c.getContext('2d'),im=g.createImageData(res,res),px=im.data;
+  var d=new Float32Array(res*res),h=res/2,x,y,i;
+  for(y=0;y<res;y++)for(x=0;x<res;x++){
+    var wx=(x+0.5-h)/h*R,wy=-(y+0.5-h)/h*R,r=Math.sqrt(wx*wx+wy*wy);
+    if(r>=R){continue;}
+    var k=mode==='outer'?3.1:3.9;
+    var phi=Math.atan2(wy,wx)+k*Math.log(Math.max(r,14)/100);
+    var ux=r*Math.cos(phi),uy=r*Math.sin(phi),v=0,n;
+    if(mode==='outer'){
+      n=fbm(ux/92+40,uy/92+40,5);
+      var arms=0.5+0.5*Math.cos(2*phi+(n-0.5)*3.2);
+      var arms2=0.5+0.5*Math.cos(5*phi+1.3+(n-0.5)*4);
+      var rn=r/R;
+      var body=(1-sm(0.20,0.52,rn))*(0.62+0.75*n);
+      var band=sm(0.50,0.98,arms*0.52+arms2*0.14+n*0.66)*(1-sm(0.55,0.98,rn));
+      v=Math.max(body,band*0.95)*sm(EYE-10,EYE+16,r);
+    }else if(mode==='inner'){
+      n=fbm(ux/38+80,uy/38+80,5);
+      v=(0.70+0.62*n)*sm(EYE-9,EYE+9,r)*(1-sm(R*0.62,R*0.99,r));
+    }else{
+      n=fbm(ux/30+10,uy/30+10,4);
+      v=(0.66+0.6*n)*(1-sm(R*0.6,R*0.98,r));
+    }
+    d[y*res+x]=clamp(v,0,1.25);
+  }
+  var o=Math.max(2,Math.round(res/300));
+  for(y=0;y<res;y++)for(x=0;x<res;x++){
+    i=y*res+x;var a=d[i];if(a<=0.003)continue;
+    var xx=x-o<0?0:x-o,yy=y-o<0?0:y-o,l=(a-d[yy*res+xx])*1.5;
+    var b=clamp(0.80+(a-0.72)*0.34+l,0.52,1);
+    px[i*4]=clamp(255*(b*1.04-0.05),0,255);px[i*4+1]=clamp(255*(b*1.01-0.012),0,255);px[i*4+2]=clamp(255*(b*0.90+0.105),0,255);
+    px[i*4+3]=255*clamp(a*1.12,0,1);
+  }
+  g.putImageData(im,0,0);return c;
+}
+var texOuter=makeStorm(1024,700,'outer'),texInner=makeStorm(860,270,'inner'),texCore=makeStorm(320,135,'core');
+var texShadow=mk(512,512);
+(function(){var g=texShadow.getContext('2d');g.drawImage(texOuter,0,0,512,512);g.globalCompositeOperation='source-in';g.fillStyle='#04203c';g.fillRect(0,0,512,512);})();
+
+/* 柔邊圓形貼圖（雲朵、光點） */
+function blob(r,g,b,hard){
+  var c=mk(128,128),x=c.getContext('2d'),G=x.createRadialGradient(64,64,0,64,64,64),s='rgba('+r+','+g+','+b+',';
+  G.addColorStop(0,s+'1)');G.addColorStop(hard,s+'0.93)');G.addColorStop(lerp(hard,1,0.5),s+'0.42)');G.addColorStop(1,s+'0)');
+  x.fillStyle=G;x.fillRect(0,0,128,128);return c;
+}
+var PUFF=[blob(150,170,200,0.5),blob(196,211,231,0.5),blob(228,237,248,0.52),blob(255,255,255,0.52)];
+var SHADE=[blob(74,94,132,0.45),blob(104,126,164,0.45),blob(142,166,201,0.45),blob(176,199,226,0.45)];
+var G_CYAN=blob(150,238,255,0.18),G_WHITE=blob(255,255,255,0.2),G_HOT=blob(255,150,60,0.12),G_SUN=blob(255,236,150,0.2);
+function spr(img,x,y,r){ctx.drawImage(img,x-r,y-r,r*2,r*2);}
+
+/* ========== 場景資料 ========== */
+var R0=rng(2024),i0;
+function rr(a,b){return a+(b-a)*R0();}
+var glyph=[];for(i0=0;i0<210;i0++)glyph.push([rr(-2000,2000),rr(-1400,1400),rr(9,20),rr(0,TAU)]);
+var hills=[];for(i0=0;i0<70;i0++)hills.push([-rr(110,1500),rr(-900,900),rr(34,88)]);
+hills.sort(function(a,b){return b[1]-a[1];});
+/* 剖面：剛長出來的積雨雲 */
+var tower=[];
+for(i0=0;i0<74;i0++){
+  var th=i0/74,tw=th>0.8?210:(66+70*Math.sin(th*Math.PI*0.9));
+  tower.push({x:rr(-1,1)*tw,z:242+th*268+rr(-10,10),s:th>0.8?rr(38,58):rr(46,72),h:th,p:rr(0,TAU)});
+}
+var cluster=[];
+[[-300,0.72],[300,0.78],[-520,0.45],[540,0.5]].forEach(function(q){
+  for(var i=0;i<26;i++){var h=i/26;cluster.push({x:q[0]+rr(-1,1)*(80+30*Math.sin(h*3)),z:236+h*250*q[1]+rr(-8,8),s:rr(36,56),h:h,p:rr(0,TAU)});}
+});
+/* 剖面：成熟颱風 */
+var wall=[],anvil=[],bands=[];
+[-1,1].forEach(function(s){var i;
+  for(i=0;i<64;i++)wall.push({s:s,h:(i+R0())/64,j:R0(),r:rr(42,64),p:rr(0,TAU)});
+  for(i=0;i<50;i++)anvil.push({s:s,c:(i+R0())/50,j:rr(-1,1),r:rr(46,66),p:rr(0,TAU)});
+  [[430,0.8],[660,0.55]].forEach(function(b){for(i=0;i<20;i++){var h=i/20;bands.push({x:s*(b[0]+rr(-55,55)+h*22),z:112+h*300*b[1],s:rr(38,56),h:h,p:rr(0,TAU)});}});
+});
+var FL=[];for(i0=0;i0<560;i0++)FL.push({u:R0(),j:R0(),k:R0(),l:R0(),side:i0&1?0:Math.PI,sp:rr(-Math.PI/2,Math.PI/2),v:rr(0.9,1.12)/8});
+var EV=[];for(i0=0;i0<230;i0++)EV.push({x:rr(-1,1),u:R0(),v:rr(0.24,0.38),p:rr(0,TAU),r:rr(3,6.5)});
+var HOT=[];for(i0=0;i0<80;i0++)HOT.push({u:R0(),a:rr(-0.25,Math.PI+0.25),v:rr(0.35,0.6),r:rr(5,11),d:rr(0.7,1.15),p:rr(0,TAU)});
+var RAIN=[];for(i0=0;i0<330;i0++)RAIN.push({k:R0(),x:R0(),s:i0&1?1:-1,u:R0(),v:rr(1.7,2.5)});
+var WISP=[];for(i0=0;i0<18;i0++)WISP.push({x:-560+i0*66+rr(-18,18),u:R0(),p:rr(0,TAU)});
+function coast(y){return 60*Math.sin(y*0.0062+1)+34*Math.sin(y*0.017)+16*Math.sin(y*0.043+2);}
+function eyeEdge(h){return EYE+10+78*Math.pow(h,1.6);}
+
+/* ========== 天空 ========== */
+function drawSky(t,mature){
+  var top=PY(1500,0);if(top<vy0-5&&sp>0.3)return;
+  var storm=Math.max(mature,0.45*sm(13.5,16,t)*(1-sm(24,25,t)));
+  var g=ctx.createLinearGradient(0,vy0,0,Math.max(vy0+10,Math.min(top,vy1)));
+  g.addColorStop(0,mix([24,104,182],[30,54,92],storm));
+  g.addColorStop(0.6,mix([88,176,226],[72,110,150],storm));
+  g.addColorStop(1,mix([190,230,240],[134,168,190],storm));
+  ctx.fillStyle=g;ctx.fillRect(vx0,vy0,vx1-vx0,vy1-vy0);
+}
+function drawSun(t){
+  var a=win(t,3.6,10.2,0.9)*SEC;if(a<=0)return;
+  var x=1610,y=265+90*(1-sm(3.6,5.2,t))+(PY(0,95)-540)*0.35,i;
+  ctx.save();ctx.globalAlpha=a*0.55;spr(G_SUN,x,y,250+10*Math.sin(t*2));
+  ctx.globalAlpha=a;ctx.translate(x,y);ctx.rotate(t*0.25);ctx.strokeStyle='#ffe27a';ctx.lineWidth=9;ctx.lineCap='round';
+  ctx.beginPath();for(i=0;i<12;i++){var an=i/12*TAU,l=116+8*Math.sin(t*4+i*2);ctx.moveTo(Math.cos(an)*94,Math.sin(an)*94);ctx.lineTo(Math.cos(an)*l,Math.sin(an)*l);}ctx.stroke();
+  ctx.fillStyle='#ffd84a';ctx.beginPath();ctx.arc(0,0,76,0,TAU);ctx.fill();
+  ctx.fillStyle='rgba(255,246,190,.75)';ctx.beginPath();ctx.arc(0,0,57,0,TAU);ctx.fill();
+  ctx.restore();
+}
+function miniCloud(x,z,s,a,t){
+  if(a<=0)return;var X=PX(x+Math.sin(t*0.3+x)*8),Y=PY(0,z),k=s*Z,q=[[-1.1,0,0.7],[-0.35,-0.35,0.95],[0.5,-0.2,0.85],[1.2,0.05,0.62],[0.1,0.1,0.8]],i;
+  ctx.globalAlpha=a*0.8;for(i=0;i<5;i++)spr(SHADE[3],X+q[i][0]*k,Y+(q[i][1]+0.2)*k,q[i][2]*k);
+  ctx.globalAlpha=a;for(i=0;i<5;i++)spr(PUFF[3],X+q[i][0]*k,Y+q[i][1]*k,q[i][2]*k);
+  ctx.globalAlpha=1;
+}
+
+/* ========== 海面（俯視的平面）與陸地 ========== */
+function drawSea(t,landX){
+  var yt=PY(1500,0),yb=PY(-1500,0);if(yb-yt<2)return;
+  var a=Math.max(yt,vy0),b=Math.min(yb,vy1);if(b<=a)return;
+  var g=ctx.createLinearGradient(0,a,0,b);
+  g.addColorStop(0,mix([70,170,196],[24,120,164],sp));g.addColorStop(1,mix([20,120,160],[10,82,130],sp));
+  ctx.fillStyle=g;ctx.fillRect(vx0,a,vx1-vx0,b-a);
+  /* 波紋 */
+  var scroll=landX+1500,i;
+  ctx.strokeStyle='rgba(190,238,250,'+(0.30*sm(0.05,0.5,sp)).toFixed(3)+')';ctx.lineWidth=2.4;ctx.lineCap='round';ctx.beginPath();
+  for(i=0;i<glyph.length;i++){
+    var q=glyph[i],x=((q[0]+scroll+2000)%4000+4000)%4000-2000+Math.sin(t*0.9+q[3])*7,X=PX(x),Y=PY(q[1],0),w=q[2]*Math.min(Z,1.5),h=w*0.45*sp;
+    if(X<vx0-40||X>vx1+40||Y<vy0-20||Y>vy1+20)continue;
+    ctx.moveTo(X-w,Y);ctx.quadraticCurveTo(X-w*0.5,Y-h,X,Y);ctx.quadraticCurveTo(X+w*0.5,Y+h,X+w,Y);
+  }
+  ctx.stroke();
+}
+function coastPath(L,off){
+  ctx.beginPath();ctx.moveTo(Math.min(vx0-60,PX(L-3500)),PY(1500,0));
+  for(var y=1500;y>=-1500;y-=30)ctx.lineTo(PX(L+coast(y)+off),PY(y,0));
+  ctx.lineTo(Math.min(vx0-60,PX(L-3500)),PY(-1500,0));ctx.closePath();
+}
+function drawLand(t,L){
+  if(t<34.02||sp<0.03||PX(L+130)<vx0)return;
+  var i,q;
+  coastPath(L,34+4*Math.sin(t*1.8));ctx.fillStyle='rgba(130,226,226,.38)';ctx.fill();
+  coastPath(L,13+3*Math.sin(t*1.8+1));ctx.fillStyle='rgba(226,250,246,.55)';ctx.fill();
+  coastPath(L,0);ctx.fillStyle='#ead9a0';ctx.fill();
+  coastPath(L,-20);ctx.fillStyle='#6fb561';ctx.fill();
+  coastPath(L,-95);ctx.fillStyle='#5aa352';ctx.fill();
+  for(i=0;i<hills.length;i++){
+    q=hills[i];var X=PX(L+q[0]+coast(q[1])),Y=PY(q[1],0),s=q[2]*Z;if(X<vx0-90||X>vx1+90)continue;
+    ctx.fillStyle='#3f8445';ctx.beginPath();ctx.moveTo(X-s,Y+s*0.42);ctx.quadraticCurveTo(X-s*0.25,Y-s*0.2,X,Y-s*0.62);ctx.quadraticCurveTo(X+s*0.25,Y-s*0.2,X+s,Y+s*0.42);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#74b765';ctx.beginPath();ctx.moveTo(X-s,Y+s*0.42);ctx.quadraticCurveTo(X-s*0.25,Y-s*0.2,X,Y-s*0.62);ctx.quadraticCurveTo(X-s*0.12,Y,X-s*0.18,Y+s*0.42);ctx.closePath();ctx.fill();
+  }
+}
+
+/* ========== 海水剖面與波浪 ========== */
+function waveAmp(x,m){
+  var a=Math.abs(x),w=2+24*sm(66,130,a)*(1-0.55*sm(260,420,a));return lerp(5,w,m);
+}
+function waveZ(x,t,m){return waveAmp(x,m)*(0.62*Math.sin(x*0.024+t*1.7)+0.38*Math.sin(x*0.053-t*2.3));}
+function drawSeaFace(t,m){
+  var near=PY(-1500,0);if(near>vy1+70)return;
+  var warm=kf(K.warm,t),L=430,X,wx,pass;
+  for(pass=0;pass<2;pass++){
+    ctx.beginPath();ctx.moveTo(vx0-10,vy1+10);
+    for(X=vx0-10;X<=vx1+12;X+=12){wx=FX+(X-960)/Z;ctx.lineTo(X,near-Z*cp*(waveZ(wx+(pass?0:90),t+(pass?0:1.4),m)+(pass?0:4)));}
+    ctx.lineTo(vx1+12,vy1+10);ctx.closePath();
+    if(!pass){ctx.fillStyle=mix([120,206,214],[120,160,180],m);}
+    else{
+      var g=ctx.createLinearGradient(0,near-15,0,near+L);
+      g.addColorStop(0,mix([42,160,186],[250,142,84],warm*0.92));
+      g.addColorStop(0.22,mix([26,132,170],[226,120,96],warm*0.62));
+      g.addColorStop(0.55,'rgb(18,92,142)');g.addColorStop(1,'rgb(8,42,84)');
+      ctx.fillStyle=g;
+    }
+    ctx.fill();
+  }
+  /* 水中的熱流線 */
+  ctx.strokeStyle='rgba(255,226,170,'+(0.26*warm*SEC).toFixed(3)+')';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();
+  for(var i=0;i<26;i++){
+    var x0=vx0+(i+0.5)*(vx1-vx0)/26,u=frac(t*0.22+i*0.37),y0=near+175-u*145;
+    ctx.moveTo(x0+7*Math.sin(y0*0.06+i),y0);
+    for(var s=1;s<=5;s++){var yy=y0-s*8;ctx.lineTo(x0+7*Math.sin(yy*0.06+i),Math.max(yy,near+20));}
+  }
+  ctx.stroke();
+}
+
+/* ========== 剖面的雲 ========== */
+function puffPass(list,n,al){
+  var i,p;
+  for(i=0;i<n;i++){
+    p=list[i];if(p.a<=0||p.X<vx0-p.R*2||p.X>vx1+p.R*2)continue;
+    ctx.globalAlpha=al*p.a*0.62;spr(SHADE[p.c],p.X+p.R*0.08,p.Y+p.R*0.26,p.R*1.04);
+    ctx.globalAlpha=al*p.a;spr(PUFF[p.c],p.X,p.Y,p.R*0.94);
+  }
+  ctx.globalAlpha=1;
+}
+var BUF=[];for(i0=0;i0<420;i0++)BUF.push({X:0,Y:0,R:0,a:0,c:0});
+function put(n,x,z,r,a,c){var b=BUF[n];b.X=PX(x);b.Y=PY(0,z);b.R=r*Z;b.a=clamp(a,0,1);b.c=c;return n+1;}
+function drawTower(arr,grow,al,t,dark){
+  if(al<=0||grow<=0)return;var n=0,i,c,g;
+  for(i=0;i<arr.length;i++){c=arr[i];g=clamp((grow-c.h)/0.22,0,1);if(g<=0)continue;
+    var e=g*(2-g);
+    n=put(n,c.x*(0.7+0.3*e)+5*Math.sin(t*0.9+c.p),c.z-26*(1-e)+4*Math.sin(t*1.3+c.p*2),c.s*(0.45+0.55*e)*(1+0.05*Math.sin(t*1.8+c.p)),g,clamp(Math.floor((c.h*3.6+0.9)-dark),0,3));}
+  puffPass(BUF,n,al);
+}
+function drawEyeSky(t,al){
+  if(al<=0)return;var i,h;
+  ctx.save();ctx.globalAlpha=al;ctx.beginPath();
+  for(i=0;i<=12;i++){h=i/12;ctx[i?'lineTo':'moveTo'](PX(-eyeEdge(h)-34),PY(0,h*560-20));}
+  for(i=12;i>=0;i--){h=i/12;ctx.lineTo(PX(eyeEdge(h)+34),PY(0,h*560-20));}
+  ctx.closePath();
+  var g=ctx.createLinearGradient(0,PY(0,560),0,PY(0,0));g.addColorStop(0,'#3f9fe8');g.addColorStop(0.6,'#9bdcfb');g.addColorStop(1,'#e2f7ff');
+  ctx.fillStyle=g;ctx.fill();ctx.clip();
+  ctx.globalCompositeOperation='lighter';
+  for(i=0;i<5;i++){
+    var x=-90+i*42+10*Math.sin(t*0.5+i),w=13+5*Math.sin(t*0.8+i*2);
+    ctx.globalAlpha=al*(0.13+0.05*Math.sin(t*1.1+i*1.7));ctx.fillStyle='#fff1b0';ctx.beginPath();
+    ctx.moveTo(PX(x+40-w*0.5),PY(0,570));ctx.lineTo(PX(x+40+w*0.5),PY(0,570));ctx.lineTo(PX(x+w),PY(0,0));ctx.lineTo(PX(x-w),PY(0,0));ctx.fill();
+  }
+  ctx.restore();
+}
+function drawMature(t,al){
+  if(al<=0)return;var n=0,i,c,h,r;
+  /* 高空雲砧：雲一直往外流 */
+  for(i=0;i<anvil.length;i++){c=anvil[i];h=frac(c.c+t*0.035);r=c.r*(1-0.5*h);
+    n=put(n,c.s*(185+h*860),500+c.j*22+16*h,r,Math.min(1,h*9)*(1-h)*1.35,3);}
+  /* 外圍雨帶 */
+  for(i=0;i<bands.length;i++){c=bands[i];n=put(n,c.x+5*Math.sin(t+c.p),c.z+4*Math.sin(t*1.4+c.p),c.s*(1+0.05*Math.sin(t*2+c.p)),0.96,clamp(Math.floor(c.h*3.2),0,3));}
+  /* 眼牆：雲不停往上翻騰 */
+  for(i=0;i<wall.length;i++){c=wall[i];h=frac(c.h+t*0.075);
+    n=put(n,c.s*(eyeEdge(h)+c.r*0.72+c.j*96),84+h*428,c.r*(1+0.06*Math.sin(t*2.4+c.p)),Math.min(1,h*9,(1-h)*9),clamp(Math.floor(h*3.9),0,3));}
+  puffPass(BUF,n,al);
+}
+function drawLightning(t,al){
+  var ev=[[31.55,1,3],[32.75,-1,8],[33.6,1,15]],i,j;
+  for(i=0;i<3;i++){
+    var d=t-ev[i][0];if(d<0||d>0.34)continue;
+    var a=al*(d<0.08?1:d<0.14?0.35:1-(d-0.14)/0.2),r=rng(ev[i][2]),x=ev[i][1]*200,z=270;
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*0.4;spr(G_WHITE,PX(x),PY(0,300),150*Z);ctx.restore();
+    ctx.globalAlpha=a;ctx.strokeStyle='#fff6b8';ctx.lineWidth=6;ctx.lineJoin='miter';ctx.beginPath();ctx.moveTo(PX(x),PY(0,z));
+    for(j=0;j<7;j++){x+=(r()-0.5)*46;z-=36;ctx.lineTo(PX(x),PY(0,z));}
+    ctx.stroke();ctx.globalAlpha=1;
+  }
+}
+function drawRain(t,m,light){
+  var i,q,x,z,top,lean,X,Y,strong;
+  for(var pass=0;pass<2;pass++){
+    strong=pass===0;var al=strong?m:Math.max(m*0.75,light*0.5);if(al<=0.01)continue;
+    ctx.strokeStyle='rgba(206,232,255,'+(al*(strong?0.72:0.6)).toFixed(3)+')';ctx.lineWidth=strong?3:2.2;ctx.lineCap='round';ctx.beginPath();
+    for(i=0;i<RAIN.length;i++){
+      q=RAIN[i];if((q.k<0.66)!==strong)continue;
+      if(strong){x=q.s*(100+q.x*165);top=175;lean=26;}
+      else if(m>0.01){x=q.s*((q.k<0.86?375:612)+q.x*110);top=140;lean=12;}
+      else{x=q.s*q.x*330;top=235;lean=3;}
+      z=top*(1-frac(q.u+t*q.v*(strong?1.25:0.8)));
+      X=PX(x-q.s*lean*(1-z/top));Y=PY(0,z);
+      ctx.moveTo(X,Y);ctx.lineTo(X+q.s*lean*0.2*Z,Y-(strong?30:21)*Z);
+    }
+    ctx.stroke();
+  }
+}
+function drawBoat(t,al){
+  if(al<=0)return;var x=PX(-6),y=PY(0,3+1.5*Math.sin(t*1.4)),k=Z;
+  ctx.save();ctx.globalAlpha=al;ctx.translate(x,y);ctx.rotate(0.03*Math.sin(t*1.2));ctx.scale(k,k);
+  ctx.fillStyle='#7a4a2c';ctx.fillRect(-1.2,-46,2.6,40);
+  ctx.fillStyle='#ff7a59';ctx.beginPath();ctx.moveTo(3,-45);ctx.quadraticCurveTo(26,-26,25,-10);ctx.lineTo(3,-10);ctx.fill();
+  ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.moveTo(-3,-40);ctx.quadraticCurveTo(-17,-24,-19,-10);ctx.lineTo(-3,-10);ctx.fill();
+  ctx.fillStyle='#b5653a';ctx.beginPath();ctx.moveTo(-27,-7);ctx.lineTo(29,-7);ctx.lineTo(19,8);ctx.lineTo(-18,8);ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+
+/* ========== 俯視的颱風 ========== */
+function disc(img,R,z,ang,al){
+  if(al<=0.003||sp<0.06)return;var w=img.width;
+  ctx.save();ctx.globalAlpha=clamp(al,0,1);ctx.translate(PX(0),PY(0,z));ctx.scale(Z*R*2/w,Z*sp*R*2/w);ctx.rotate(-ang);ctx.drawImage(img,-w/2,-w/2);ctx.restore();
+}
+function drawStormTop(t){
+  var a=kf(K.storm,t)*sm(0.12,0.6,sp);if(a<=0)return;
+  var s=kf(K.size,t),e=kf(K.eye,t),r=rotAt(t);
+  /* 颱風眼裡陽光照到的海面 */
+  ctx.save();ctx.translate(PX(0),PY(0,0));ctx.scale(1,Math.max(sp,0.01));ctx.globalAlpha=a*e*0.75;spr(blobEye,0,0,EYE*1.35*Z);ctx.restore();
+  ctx.save();ctx.translate(16*Z,20*Z);disc(texShadow,700*s,0,r*0.5,a*0.36);ctx.restore();
+  disc(texOuter,700*s,150,r*0.5,a);
+  disc(texCore,135,190,r*0.95,a*(1-e));
+  disc(texInner,270,260,r,a*lerp(0,1,Math.max(e,0)));
+}
+var blobEye=blob(70,200,224,0.35);
+
+/* ========== 空氣流動粒子：低空流入、中心上升、高空流出 ========== */
+var P=[0,0,0];
+function flowPos(f,u,S,e){
+  var rw=lerp(26,EYE+22,e)+f.j*lerp(34,48,e),R=1060+f.k*120,sw=0,r,z,zl=24+f.l*74,zt=lerp(486,520,e)+f.l*44,a;
+  if(u<0.5){
+    a=u*2;r=lerp(R*Math.pow(rw/R,a),lerp(R,rw,a),0.45);z=zl+50*Math.pow(a,7);
+    sw=3.1*Math.log(R/r);
+  }else if(u<0.72){
+    a=(u-0.5)/0.22;r=rw+lerp(14,82,e)*a*a;z=lerp(zl+50,zt,a);sw=3.1*Math.log(R/rw)+1.9*a;
+  }else{
+    a=(u-0.72)/0.28;var r2=rw+lerp(14,82,e);r=lerp(r2,R,Math.pow(a,1.2));z=zt+26*Math.sin(a*Math.PI/2);
+    sw=3.1*Math.log(R/rw)+1.9+0.7*a-1.9*a*a;     /* 高空外流：越往外越轉成順時針 */
+  }
+  var th=f.side+Q*(f.sp+S*sw);
+  P[0]=PX(r*Math.cos(th));P[1]=PY(r*Math.sin(th),z);
+}
+var TX=new Float32Array(12),TY=new Float32Array(12);
+var FC=[['rgba(120,232,255,','#dffaff'],['rgba(255,170,84,','#ffe9c4'],['rgba(214,196,255,','#ffffff']];
+function drawFlow(t){
+  var al=kf(K.flow,t);if(al<=0.01)return;
+  var S=kf(K.swirl,t),e=kf(K.eye,t),k=Math.pow(Z,0.35),i,j,n;
+  ctx.lineCap='round';ctx.lineJoin='round';
+  for(i=0;i<FL.length;i++){
+    var f=FL[i],u=frac(f.u+t*f.v),ph=u<0.5?0:u<0.72?1:2,a=al*clamp(u/0.05,0,1)*clamp((1-u)/0.08,0,1);
+    if(ph===2)a*=1-Q*0.96;else if(ph===1)a*=1-Q*0.45;
+    if(a<0.02)continue;
+    n=0;for(j=0;j<10;j++){var v=u-j*0.0046;if(v<0)break;flowPos(f,v,S,e);TX[n]=P[0];TY[n]=P[1];n++;}
+    if(n<3||TX[0]<vx0-160||TX[0]>vx1+160||TY[0]<vy0-160||TY[0]>vy1+160)continue;
+    var c=FC[ph][0];
+    ctx.strokeStyle=c+(a*0.34).toFixed(3)+')';ctx.lineWidth=2.4*k;ctx.beginPath();ctx.moveTo(TX[0],TY[0]);for(j=1;j<n;j++)ctx.lineTo(TX[j],TY[j]);ctx.stroke();
+    ctx.strokeStyle=c+(a*0.8).toFixed(3)+')';ctx.lineWidth=3.6*k;ctx.beginPath();ctx.moveTo(TX[0],TY[0]);for(j=1;j<Math.min(n,5);j++)ctx.lineTo(TX[j],TY[j]);ctx.stroke();
+    ctx.globalAlpha=a;ctx.fillStyle=FC[ph][1];ctx.beginPath();ctx.arc(TX[0],TY[0],3*k,0,TAU);ctx.fill();ctx.globalAlpha=1;
+  }
+}
+
+/* ========== 蒸發的水氣、凝結放熱 ========== */
+function drawVapor(t,m){
+  var al=kf(K.evap,t)*SEC;if(al<=0.01)return;
+  var g=kf(K.gather,t),i,j,q;
+  var wa=al*(1-sm(9.2,10.4,t));
+  if(wa>0.01){
+    ctx.lineCap='round';ctx.lineWidth=7;
+    for(i=0;i<WISP.length;i++){q=WISP[i];var u=frac(q.u+t*0.3),z0=6+u*180;ctx.strokeStyle='rgba(255,255,255,'+(0.34*wa*Math.sin(u*Math.PI)).toFixed(3)+')';ctx.beginPath();
+      for(j=0;j<=9;j++){var z=z0+j*6,x=q.x+7*Math.sin(z*0.085+q.p-t*1.5);ctx[j?'lineTo':'moveTo'](PX(x),PY(0,z));}ctx.stroke();}
+  }
+  for(i=0;i<EV.length;i++){
+    q=EV[i];var h=frac(q.u+t*q.v),H=lerp(250,m>0.5?95:262,Math.max(g,m)),xx=q.x*lerp(560,640,g);
+    if(m>0.5&&Math.abs(xx)<96)continue;
+    if(m<=0.5)xx*=1-0.80*g*h;
+    xx+=9*Math.sin(h*9+q.p);
+    var a=al*clamp(h/0.1,0,1)*clamp((1-h)/0.16,0,1),r=q.r*2.1*Math.pow(Z,0.6);
+    ctx.globalAlpha=a*(1-g*sm(0.6,0.95,h));spr(G_CYAN,PX(xx),PY(0,h*H+3),r);
+    if(g>0){ctx.globalAlpha=a*g*sm(0.6,0.95,h);spr(G_WHITE,PX(xx),PY(0,h*H+3),r*1.25);}
+  }
+  ctx.globalAlpha=1;
+}
+function drawHeat(t){
+  var al=kf(K.heat,t)*SEC;if(al<=0.01)return;var i,q;
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(i=0;i<3;i++){ctx.globalAlpha=al*(0.30+0.12*Math.sin(t*3+i*2));spr(G_HOT,PX([-45,50,0][i]),PY(0,[330,370,430][i]),(125+12*Math.sin(t*2.6+i))*Z);}
+  ctx.restore();
+  for(i=0;i<HOT.length;i++){
+    q=HOT[i];var u=frac(q.u+t*q.v),d=(60+u*230)*q.d;
+    ctx.globalAlpha=al*Math.sin(u*Math.PI)*0.95;
+    spr(G_HOT,PX(Math.cos(q.a)*d*1.05+7*Math.sin(u*10+q.p)),PY(0,365+Math.sin(q.a)*d*0.72),q.r*1.7*Z);
+  }
+  ctx.globalAlpha=1;
+}
+
+/* ========== 箭頭 ========== */
+var CY='#5fe3ff',OR='#ff9a3d',PU='#cdb8ff';
+function arrow(pts,w,col,prog,al,t){
+  if(al<=0.01||prog<=0.03||pts.length<2)return;
+  var len=[0],i,n=pts.length;
+  for(i=1;i<n;i++)len[i]=len[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  var L=len[n-1]*Math.min(prog,1),hd=Math.min(w*2.3,L*0.8);
+  function at(s){for(var j=1;j<n-1&&len[j]<s;j++);var k=clamp((s-len[j-1])/Math.max(0.001,len[j]-len[j-1]),0,1);return [lerp(pts[j-1][0],pts[j][0],k),lerp(pts[j-1][1],pts[j][1],k)];}
+  var tip=at(L),b=at(L-hd),dx=tip[0]-b[0],dy=tip[1]-b[1],m=Math.hypot(dx,dy)||1;dx/=m;dy/=m;
+  function body(){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(var j=1;j<n&&len[j]<L-hd;j++)ctx.lineTo(pts[j][0],pts[j][1]);ctx.lineTo(b[0]+dx*2,b[1]+dy*2);}
+  function head(){ctx.beginPath();ctx.moveTo(b[0]-dy*w*1.35,b[1]+dx*w*1.35);ctx.lineTo(tip[0],tip[1]);ctx.lineTo(b[0]+dy*w*1.35,b[1]-dx*w*1.35);ctx.closePath();}
+  ctx.save();ctx.globalAlpha=al;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.strokeStyle='#0b2747';ctx.lineWidth=w+9;body();ctx.stroke();ctx.lineWidth=9;head();ctx.stroke();
+  ctx.strokeStyle=col;ctx.lineWidth=w;body();ctx.stroke();ctx.fillStyle=col;head();ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=w*0.32;ctx.setLineDash([w*1.1,w*2.1]);ctx.lineDashOffset=-t*110;body();ctx.stroke();
+  ctx.restore();
+}
+/* 世界座標的剖面箭頭（x,z），可帶一點彎度 */
+function secArrow(x0,z0,x1,z1,bend,w,col,t,a,b){
+  var al=win(t,a,b)*SEC;if(al<=0.01)return;var p=[],i;
+  for(i=0;i<=14;i++){var k=i/14;p.push([PX(lerp(x0,x1,k)),PY(0,lerp(z0,z1,k)+bend*Math.sin(k*Math.PI))]);}
+  arrow(p,w,col,ease((t-a)/0.8),al,t);
+}
+/* 俯視的螺旋箭頭：角度增加=逆時針 */
+function spiralArrow(th,r0,r1,turn,w,col,t,a,b){
+  var al=win(t,a,b)*Q;if(al<=0.01)return;var p=[],i;
+  for(i=0;i<=30;i++){var k=i/30,r=r0*Math.pow(r1/r0,k),q=th+turn*k;p.push([PX(r*Math.cos(q)),PY(r*Math.sin(q),0)]);}
+  arrow(p,w,col,ease((t-a)/1.1),al,t);
+}
+
+/* ========== 文字元件 ========== */
+function box(x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function font(s,b){ctx.font=(b||700)+' '+s+'px '+FONT;}
+function text(s,x,y,col,al){ctx.textAlign=al||'center';ctx.textBaseline='middle';ctx.fillStyle=col;ctx.fillText(s,x,y);}
+/* 標籤：位置固定在畫面上，引線跟著世界座標的目標 */
+function label(s,x,y,col,t,a,b,ax,ay){
+  var al=win(t,a,b,0.3);if(al<=0.01)return;
+  font(36);var w=ctx.measureText(s).width+64,h=62,k=clamp((t-a)/0.45,0,1),pop=1+Math.sin(k*Math.PI)*0.09-(1-k)*0.25;
+  ctx.save();ctx.globalAlpha=al;
+  if(ax!==undefined){
+    var ex=lerp(x,ax,ease(k)),ey=lerp(y,ay,ease(k));
+    ctx.lineCap='round';ctx.strokeStyle='#0b2747';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ex,ey);ctx.stroke();
+    ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ex,ey);ctx.stroke();
+    ctx.fillStyle='#0b2747';ctx.beginPath();ctx.arc(ex,ey,12,0,TAU);ctx.fill();
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(ex,ey,8,0,TAU);ctx.fill();
+  }
+  ctx.translate(x,y);ctx.scale(pop,pop);
+  box(-w/2,-h/2+5,w,h,31);ctx.fillStyle='rgba(5,24,48,.35)';ctx.fill();
+  box(-w/2,-h/2,w,h,31);ctx.fillStyle='#fdfeff';ctx.fill();ctx.lineWidth=5;ctx.strokeStyle=col;ctx.stroke();
+  text(s,0,2,'#0d2c50');
+  ctx.restore();
+}
+
+/* 低氣壓符號：圓圈一直往內縮，表示把空氣吸進來 */
+function lowSign(t,a,b){
+  var al=win(t,a,b,0.5);if(al<=0.01)return;var x=PX(0),y=PY(0,62),i;
+  ctx.save();ctx.lineWidth=4;
+  for(i=0;i<3;i++){var u=frac(t*0.55+i/3);ctx.globalAlpha=al*Math.sin(u*Math.PI)*0.75;ctx.strokeStyle='#d9f6ff';ctx.beginPath();ctx.arc(x,y,lerp(135,46,u),0,TAU);ctx.stroke();}
+  ctx.globalAlpha=al;ctx.fillStyle='#d8344e';ctx.beginPath();ctx.arc(x,y,42,0,TAU);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.stroke();
+  font(48,800);text('低',x,y+3,'#fff');ctx.restore();
+}
+/* 溫度計 */
+function thermo(t){
+  var al=win(t,5.0,9.0)*SEC;if(al<=0)return;var x=190,y0=390,y1=720,lv=lerp(0.25,0.82,ease((t-5.2)/1.6))+0.012*Math.sin(t*5),yy=lerp(y1,y0+16,lv),i;
+  ctx.save();ctx.globalAlpha=al;
+  box(x-26,y0-14,52,y1-y0+30,26);ctx.fillStyle='#fdfeff';ctx.fill();ctx.beginPath();ctx.arc(x,y1+34,46,0,TAU);ctx.fill();
+  ctx.fillStyle='#f0563f';ctx.beginPath();ctx.arc(x,y1+34,33,0,TAU);ctx.fill();box(x-10,yy,20,y1+20-yy,10);ctx.fill();
+  ctx.strokeStyle='#0d2c50';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();for(i=0;i<8;i++){ctx.moveTo(x+15,y0+22+i*38);ctx.lineTo(x+(i%2?21:24),y0+22+i*38);}ctx.stroke();
+  ctx.restore();
+}
+
+/* ========== 地球自轉小圖 ========== */
+var CONT=[[0.1,0.75,0.50],[0.55,0.55,0.42],[0.9,0.85,0.34],[0.35,0.15,0.22],[1.35,-0.42,0.30],[2.7,0.70,0.40],[3.05,0.35,0.26],[3.4,-0.25,0.36],[3.5,-0.65,0.22],[4.7,0.45,0.32],[4.95,0.0,0.38],[5.1,-0.42,0.27],[5.3,0.85,0.30]];
+function globe(t){
+  var al=win(t,20.0,24.5,0.45);if(al<=0)return;
+  var x=1670,y=335,r=118,i,g,off=(1-ease((t-20)/0.7))*60;
+  ctx.save();ctx.globalAlpha=al;ctx.translate(off,0);
+  box(1480,165,380,440,34);ctx.fillStyle='rgba(6,28,56,.80)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=3;ctx.stroke();
+  ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,TAU);
+  g=ctx.createRadialGradient(x-40,y-45,10,x,y,r*1.1);g.addColorStop(0,'#6cc7f2');g.addColorStop(1,'#13639f');ctx.fillStyle=g;ctx.fill();ctx.clip();
+  /* 由西往東轉：陸地從左往右移 */
+  for(i=0;i<CONT.length;i++){
+    var c=CONT[i],lon=c[0]+t*0.95,cz=Math.cos(lon)*Math.cos(c[1]);if(cz<0.02)continue;
+    var X=x+r*Math.cos(c[1])*Math.sin(lon),Y=y-r*Math.sin(c[1]);
+    ctx.fillStyle='#6fc06a';ctx.beginPath();ctx.ellipse(X,Y,r*c[2]*Math.max(0.08,Math.cos(lon))*0.95,r*c[2]*0.72,0,0,TAU);ctx.fill();
+  }
+  g=ctx.createRadialGradient(x-45,y-50,r*0.5,x,y,r*1.05);g.addColorStop(0,'rgba(0,20,50,0)');g.addColorStop(1,'rgba(0,20,50,.5)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);
+  ctx.restore();
+  ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y-r-22);ctx.lineTo(x,y-r);ctx.moveTo(x,y+r);ctx.lineTo(x,y+r+16);ctx.stroke();
+  var p=[];for(i=0;i<=20;i++){var an=-1.15+i/20*2.3;p.push([x+150*Math.sin(an),y+8+38*Math.cos(an)]);}
+  arrow(p,13,'#ffd84a',ease((t-20.3)/0.9),al,t);
+  ctx.globalAlpha=al;font(40,800);text('地球自轉',x,515,'#ffffff');font(29);text('由西向東轉',x,565,'#ffe27a');
+  ctx.restore();
+}
+/* 颱風強度表 */
+function gauge(t){
+  var al=win(t,35.7,39.6,0.4);if(al<=0)return;var v=kf(K.power,t),i;
+  ctx.save();ctx.globalAlpha=al;
+  box(1480,165,380,150,30);ctx.fillStyle='rgba(6,28,56,.80)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=3;ctx.stroke();
+  font(36,800);text('颱風強度',1670,210,'#fff');
+  for(i=0;i<10;i++){var on=clamp(v*10-i,0,1);box(1514+i*31.6,247,26,42,7);ctx.fillStyle='rgba(255,255,255,.16)';ctx.fill();
+    if(on>0){ctx.globalAlpha=al*on;ctx.fillStyle=i<3?'#6fdc8c':i<6?'#ffd84a':i<8?'#ff9a3d':'#f0563f';ctx.fill();ctx.globalAlpha=al;}}
+  ctx.restore();
+}
+
+/* ========== 步驟、字幕 ========== */
+var STEP=[
+ [4.2,9.0,'海水蒸發','溫暖的海水不斷蒸發，變成水氣升上天空'],
+ [9.0,13.6,'凝結成雲','水氣上升後變冷，凝結成雲，同時放出熱量'],
+ [13.6,18.5,'氣壓降低','暖空氣上升，中心氣壓變低，把四周空氣吸進來'],
+ [18.5,24.5,'開始旋轉','地球自轉讓氣流偏轉，在北半球逆時針轉進中心'],
+ [24.5,28.9,'颱風眼形成','越轉越快，空氣擠不進正中央，形成了颱風眼'],
+ [28.9,34.4,'成熟的颱風','颱風眼裡晴朗、風小，包圍它的眼牆風雨最強'],
+ [34.4,39.7,'登陸減弱','登陸後少了溫暖海水供應水氣，颱風慢慢減弱']
+];
+function ui(t){
+  var i,s,al,w;
+  for(i=0;i<STEP.length;i++){
+    s=STEP[i];al=win(t,s[0],s[1],0.3);if(al<=0)continue;
+    ctx.save();ctx.globalAlpha=al;
+    /* 左上：步驟名稱 */
+    font(44,800);w=ctx.measureText(s[2]).width;
+    box(60,40,w+142,76,38);ctx.fillStyle='rgba(6,28,56,.84)';ctx.fill();
+    ctx.fillStyle='#ffd84a';ctx.beginPath();ctx.arc(98,78,29,0,TAU);ctx.fill();
+    font(42,800);text(String(i+1),98,81,'#0d2c50');font(44,800);text(s[2],146,80,'#fff','left');
+    /* 下方：字幕 */
+    var fs=48;font(fs);w=ctx.measureText(s[3]).width;if(w>1600){fs=Math.floor(fs*1600/w);font(fs);w=ctx.measureText(s[3]).width;}
+    var dy=(1-ease((t-s[0])/0.5))*18;
+    box(960-w/2-56,934+dy,w+112,88,44);ctx.fillStyle='rgba(6,28,56,.88)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=3;ctx.stroke();
+    text(s[3],960,980+dy,'#fff');
+    ctx.restore();
+  }
+  /* 右上：目前視角 */
+  var show=win(t,4.2,39.7,0.3),v=sp>0.6?1:0,str=v?'俯視圖：從天空往下看':'剖面圖：從側面看進去';
+  al=show*clamp(Math.abs(sp-0.6)/0.18,0,1);
+  if(al>0){
+    ctx.save();ctx.globalAlpha=al;font(34);w=ctx.measureText(str).width;var bx=1860-w-116;
+    box(bx,44,w+116,68,34);ctx.fillStyle='rgba(6,28,56,.84)';ctx.fill();
+    ctx.strokeStyle='#8fe9ff';ctx.fillStyle='#8fe9ff';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();
+    var cx=bx+48;
+    if(v){ctx.arc(cx,78,18,0.4,TAU*0.9);ctx.stroke();ctx.beginPath();ctx.arc(cx,78,5,0,TAU);ctx.fill();}
+    else{ctx.moveTo(cx-20,92);ctx.lineTo(cx+20,92);ctx.moveTo(cx-9,84);ctx.lineTo(cx-14,64);ctx.moveTo(cx+9,84);ctx.lineTo(cx+14,64);ctx.stroke();}
+    text(str,bx+84,80,'#fff','left');ctx.restore();
+  }
+  /* 最下方：七段進度 */
+  if(show>0){
+    ctx.save();ctx.globalAlpha=show;
+    for(i=0;i<7;i++){s=STEP[i];var k=clamp((t-s[0])/(s[1]-s[0]),0,1);
+      box(610+i*101,1041,92,10,5);ctx.fillStyle='rgba(255,255,255,.32)';ctx.fill();
+      if(k>0.06){box(610+i*101,1041,92*k,10,Math.min(5,46*k));ctx.fillStyle='#ffd84a';ctx.fill();}}
+    ctx.restore();
+  }
+}
+function title(t){
+  var al=win(t,0.35,3.3,0.45);if(al<=0)return;
+  ctx.save();ctx.globalAlpha=al;
+  var g=ctx.createLinearGradient(vx0,0,1050,0);g.addColorStop(0,'rgba(4,22,46,.86)');g.addColorStop(0.6,'rgba(4,22,46,.55)');g.addColorStop(1,'rgba(4,22,46,0)');
+  ctx.fillStyle=g;ctx.fillRect(vx0,vy0,1050-vx0,vy1-vy0);
+  var d=(1-ease((t-0.3)/0.9))*-60;ctx.translate(d,0);
+  ctx.lineJoin='round';ctx.textAlign='left';ctx.textBaseline='middle';ctx.strokeStyle='#062038';
+  font(210,900);ctx.lineWidth=20;ctx.strokeText('颱風',110,400);text('颱風',110,400,'#ffd84a','left');
+  font(96,900);ctx.lineWidth=16;ctx.strokeText('是怎麼形成的？',116,580);text('是怎麼形成的？',116,580,'#fff','left');
+  font(40);text('跟著空氣，看颱風從出生到減弱',120,692,'#bfeeff','left');
+  ctx.restore();
+}
+
+/* ========== 各步驟的箭頭與標籤 ========== */
+function notes(t){
+  var i;
+  /* 1 蒸發 */
+  secArrow(-137,24,-137,158,0,20,CY,t,5.6,8.8);secArrow(0,24,0,158,0,20,CY,t,5.8,8.8);secArrow(137,24,137,158,0,20,CY,t,6.0,8.8);
+  label('水氣上升',960,330,CY,t,6.3,8.8);
+  label('海水蒸發',400,600,CY,t,5.6,8.8,PX(-205),PY(0,6));
+  label('溫暖海水：約 26.5°C 以上',960,832,OR,t,5.1,8.8);
+  /* 2 凝結放熱 */
+  secArrow(-125,40,-125,205,0,20,CY,t,9.9,13.3);secArrow(125,40,125,205,0,20,CY,t,10.1,13.3);
+  secArrow(-190,405,-292,446,0,18,OR,t,11.7,13.3);secArrow(190,405,292,446,0,18,OR,t,11.8,13.3);
+  label('水氣上升',560,730,CY,t,10.3,13.3,PX(-139),PY(0,110));
+  label('變冷，凝結成雲',1480,520,'#8fb4dc',t,10.9,13.3,PX(120),PY(0,330));
+  label('放出熱量',430,330,OR,t,11.8,13.3,PX(-110),PY(0,325));
+  /* 3 氣壓降低 */
+  lowSign(t,14.6,24.4);
+  secArrow(-830,64,-215,64,0,24,CY,t,14.5,18.2);secArrow(830,64,215,64,0,24,CY,t,14.5,18.2);
+  secArrow(0,150,0,440,0,28,OR,t,15.2,18.2);
+  secArrow(150,520,640,560,18,20,PU,t,16.0,18.2);secArrow(-150,520,-640,560,18,20,PU,t,16.0,18.2);
+  label('四周空氣流進來',400,660,CY,t,15.0,18.2);
+  label('四周空氣流進來',1520,660,CY,t,15.0,18.2);
+  label('暖空氣上升',1300,480,OR,t,15.7,18.2,PX(18),PY(0,330));
+  label('高空空氣往外流',1500,215,PU,t,16.4,18.2);
+  label('中心氣壓變低',960,880,'#e4506a',t,14.9,18.2);
+  /* 4 旋轉 */
+  for(i=0;i<3;i++)spiralArrow(0.35+i*TAU/3,470,185,1.95,22,CY,t,21.2+i*0.15,24.3);
+  label('逆時針轉進中心',290,800,CY,t,21.9,24.3,PX(-283),PY(-81,0));
+  /* 5 颱風眼 */
+  spiralArrow(0.6+(t-26)*0.9,172,150,2.3,18,CY,t,26.2,28.7);spiralArrow(0.6+Math.PI+(t-26)*0.9,172,150,2.3,18,CY,t,26.2,28.7);
+  label('颱風眼',1500,270,'#38b6e8',t,26.4,28.7,PX(16),PY(12,0));
+  label('眼牆',1540,660,OR,t,26.8,28.7,PX(108),PY(-48,0));
+  label('螺旋雨帶',300,790,'#8fb4dc',t,27.1,28.7,PX(-275),PY(-95,0));
+  /* 6 成熟颱風 */
+  secArrow(-770,42,-275,42,0,22,CY,t,30.9,34.1);secArrow(770,42,275,42,0,22,CY,t,30.9,34.1);
+  secArrow(-150,130,-222,420,0,24,OR,t,31.4,34.1);secArrow(150,130,222,420,0,24,OR,t,31.4,34.1);
+  secArrow(-270,508,-690,524,8,20,PU,t,31.9,34.1);secArrow(270,508,690,524,8,20,PU,t,31.9,34.1);
+  label('颱風眼：晴朗、風小',960,168,'#38b6e8',t,31.0,34.1,PX(0),PY(0,330));
+  label('眼牆：風雨最強',1500,560,OR,t,31.6,34.1,PX(205),PY(0,225));
+  label('高空：空氣往外流',1580,318,PU,t,32.2,34.1);
+  label('低空：空氣轉進來',330,708,CY,t,31.3,34.1);
+  /* 7 登陸 */
+  label('陸地',190,330,'#6fb561',t,36.4,39.4);
+  label('溫暖海水',1640,800,OR,t,35.9,39.4);
+  label('水氣變少、摩擦變大',400,790,'#8fb4dc',t,37.2,39.4,PX(-190),PY(-150,0));
+}
+
+/* ========== 主迴圈 ========== */
+function render(t){
+  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  ctx.fillStyle='#0a3d66';ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.setTransform(SC,0,0,SC,OX,OY);
+  setCam(t);
+  var M=t>28?SEC*sm(28.9,30.2,t)*(1-sm(34.6,35.6,t)):0,landX=kf(K.land,t);
+  drawSky(t,t>28?sm(28,29.5,t):0);
+  drawSun(t);
+  var ca=win(t,3.8,11.5,0.9)*SEC;miniCloud(-345,268,34,ca,t);miniCloud(120,292,26,ca,t);
+  drawSea(t,landX);
+  drawLand(t,landX);
+  /* 剖面的雲雨 */
+  if(SEC>0){
+    drawEyeSky(t,M);
+    var early=t<22?SEC:0,cl=kf(K.cluster,t);
+    if(early>0){drawRain(t,0,early*sm(14.6,16,t));drawTower(cluster,cl,early,t,0.5*sm(14,17,t));drawTower(tower,kf(K.tower,t),early,t,0.5*sm(14,17,t));}
+    if(M>0){drawRain(t,M,0);drawMature(t,M);drawLightning(t,M);drawBoat(t,M*sm(30.2,30.9,t));}
+  }
+  drawHeat(t);
+  drawSeaFace(t,t>28?M:0);
+  drawStormTop(t);
+  drawFlow(t);
+  drawVapor(t,t>28?1:0);
+  /* 四周稍微壓暗，讓視線集中 */
+  var g=ctx.createRadialGradient(960,520,560,960,540,Math.max(1180,(vx1-vx0)*0.62));g.addColorStop(0,'rgba(2,14,32,0)');g.addColorStop(1,'rgba(2,14,32,.42)');
+  ctx.fillStyle=g;ctx.fillRect(vx0,vy0,vx1-vx0,vy1-vy0);
+  title(t);
+  notes(t);
+  thermo(t);globe(t);gauge(t);
+  ui(t);
+  /* 循環接點淡入淡出 */
+  var f=Math.max(1-sm(0,0.5,t),sm(39.5,39.98,t));
+  if(f>0){ctx.globalAlpha=f;ctx.fillStyle='#061a30';ctx.fillRect(vx0-2,vy0-2,vx1-vx0+4,vy1-vy0+4);ctx.globalAlpha=1;}
+}
+var T0=null;
+function frame(now){
+  if(T0===null)T0=now;
+  render(((now-T0)/1000)%DUR);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/a2_2d/opus56_high/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/a2_2d/opus56_high/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>
