@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一杯珍珠奶茶</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0705;overflow:hidden}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #copy{
+    position:fixed;left:7.5vw;top:50%;transform:translateY(-54%);
+    color:#fff3df;pointer-events:none;user-select:none;visibility:hidden;
+    font-family:"Noto Serif TC","Noto Serif CJK TC","Source Han Serif TC","Songti TC","LiSong Pro","PMingLiU","MingLiU","Microsoft JhengHei",serif;
+    text-shadow:0 .04em .5em rgba(40,16,4,.55);
+  }
+  #copy .t{font-size:min(6.1vw,12vh);font-weight:700;letter-spacing:.09em;line-height:1.2;white-space:nowrap}
+  #copy .t span{display:inline-block;will-change:transform,opacity,filter}
+  #copy .r{height:2px;width:100%;margin:2.6vh 0 2.8vh;transform-origin:0 50%;
+    background:linear-gradient(90deg,#f0c48a,rgba(240,196,138,.5) 60%,rgba(240,196,138,0))}
+  #copy .s{font-size:min(2.35vw,4.6vh);font-weight:500;letter-spacing:.62em;color:#f6d6a8;white-space:nowrap}
+  #msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;
+    color:#f6d6a8;font:20px/1.8 "Microsoft JhengHei","PingFang TC",sans-serif;padding:2em}
+  @media (max-aspect-ratio:1/1){
+    #copy{left:0;right:0;top:9vh;transform:none;text-align:center}
+    #copy .t{font-size:12vw} #copy .s{font-size:5vw;text-indent:.62em}
+  }
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"../../../vendor/three/build/three.module.js",
+  "three/addons/":"../../../vendor/three/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<div id="copy"><div class="t"></div><div class="r"></div><div class="s">來自台灣</div></div>
+<div id="msg"></div>
+<script>
+  // 模組載入失敗（例如直接用檔案方式開啟）或無法使用 WebGL 時，給一句中文提示
+  function showMessage(s){var m=document.getElementById('msg');m.textContent=s;m.style.display='flex';}
+  window.addEventListener('error',function(){ if(!window.__started) showMessage('畫面無法載入，請用本機伺服器開啟這個頁面，並確認瀏覽器支援 WebGL 2。'); },true);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+/* ───────────────────────── 基本工具 ───────────────────────── */
+const DURATION = 30, TAU = Math.PI * 2, DEG = Math.PI / 180;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const lin = (a, b, t) => clamp((t - a) / (b - a));
+const ss = (a, b, t) => { const k = lin(a, b, t); return k * k * (3 - 2 * k); };
+const easeOut = k => 1 - Math.pow(1 - k, 3);
+const easeInOut = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const hash = (a, b, c) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
+
+/* ───────────────────────── 杯子尺寸（單位：約 5.4 公分） ───────────────────────── */
+const FY = 0.22;          // 杯內底部高度（厚底）
+const RA = 0.70;          // 杯內底半徑
+const RK = 0.0968;        // 杯壁外擴斜率
+const WALL = 0.062;       // 杯壁厚度
+const RIM = 2.66;         // 杯口高度
+const FULL = 2.16;        // 倒滿後的液面
+const FLOOR_Y = -0.004;
+const innerR = y => RA + RK * (y - FY);
+const FACETS = 12;
+function facet(th, y) {   // 杯身下半部的切面：旋轉時看得出折射變化
+  const amt = (1 - ss(.62, 1.12, y)) * ss(.0, .09, y);
+  const seg = TAU / FACETS, p = ((th % seg) + seg) % seg - seg / 2;
+  return lerp(1, Math.cos(seg / 2) / Math.cos(p), amt);
+}
+const outerR = (th, y) => (innerR(y) + WALL) * facet(th, y);
+
+/* ───────────────────────── 時間軸函式 ───────────────────────── */
+const G = 14, POUR_V0 = 2.2, POUR_Y = 5.2;
+const fall = s => POUR_V0 * s + .5 * G * s * s;
+const TEA  = { t0: 11.85, hit: 12.5, t1: 15.9, end: 16.6, x: -.27, z: .10, r: .082 };
+const MILK = { t0: 14.0,  hit: 14.65, t1: 18.2, end: 18.88, x: .28, z: -.04, r: .074 };
+const flow = (a, b, t) => { const k = lin(a, b, t); return .55 * k + .45 * k * k * (3 - 2 * k); };
+const levelAt = t => FY + (FULL - FY) * (.5 * flow(TEA.hit, TEA.end, t) + .5 * flow(MILK.hit, MILK.end, t));
+
+const spinTable = (() => {            // 杯子的旋轉角（角速度平滑遞減）
+  const n = 1801, a = new Float32Array(n); let s = -.4;
+  for (let i = 0; i < n; i++) { a[i] = s; const t = i / 60; s += (.10 + .30 * (1 - ss(4.6, 8, t))) / 60; }
+  return a;
+})();
+const spinAt = t => { const f = clamp(t, 0, 29.99) * 60, i = Math.floor(f); return lerp(spinTable[i], spinTable[i + 1], f - i); };
+
+// 吸管：穿過杯蓋中心孔，最後定裝時向畫面右側傾斜
+const STRAW_LEN = 3.35, STRAW_R = .095, HOLE_Y = 3.02;
+const strawAz = 118 * DEG - spinAt(28.5), strawTilt = 7.5 * DEG;
+const strawDir = new THREE.Vector3(Math.sin(strawTilt) * Math.sin(strawAz), Math.cos(strawTilt), Math.sin(strawTilt) * Math.cos(strawAz));
+function strawDepth(t) {
+  let d = lerp(-2.6, -.12, easeOut(lin(21.2, 22.0, t)));
+  d = lerp(d, 2.3, easeInOut(lin(22.1, 22.7, t)));
+  const k = t - 22.7; if (k > 0) d -= .035 * Math.exp(-k * 7) * Math.sin(k * 26);
+  return d;
+}
+
+/* ───────────────────────── 鏡頭關鍵影格 ───────────────────────── */
+//        秒     方位  仰角  距離  看的高度 側移  視角
+const CAM = [
+  [ 0.0,  -40,   8,   7.6,  1.45,  0,    28],
+  [ 3.0,  -16,  12,   6.5,  1.36,  0,    28],
+  [ 6.0,    8,  23,   5.6,  1.14,  0,    29],
+  [ 8.5,   21,  15,   4.4,   .78,  0,    30],
+  [11.2,   30,   9,   3.8,   .64,  0,    30],
+  [13.4,   23,  11,   4.6,   .98,  0,    30],
+  [16.1,    5,  17,   4.9,  1.42,  0,    30],
+  [18.8,  -14,  24,   4.9,  1.76,  0,    30],
+  [20.8,  -23,  14,   6.1,  2.10,  0,    30],
+  [22.6,  -20,  10,   6.0,  2.12,  0,    30],
+  [24.3,   -8,   4,   3.0,  1.66,  .10,  30],
+  [25.8,    3,   3,   2.8,  1.48,  .06,  30],
+  [28.2,   14,   6,   9.8,  1.90, -1.34, 28],
+  [30.0,   17,   6.2, 10.1, 1.90, -1.40, 28],
+];
+const camSlopes = (() => {            // 單調三次曲線：速度連續又不會衝過頭
+  const n = CAM.length, m = CAM.map(k => k.map(() => 0));
+  for (let c = 1; c < 7; c++) for (let i = 0; i < n; i++) {
+    const a = i > 0 ? (CAM[i][c] - CAM[i - 1][c]) / (CAM[i][0] - CAM[i - 1][0]) : null;
+    const b = i < n - 1 ? (CAM[i + 1][c] - CAM[i][c]) / (CAM[i + 1][0] - CAM[i][0]) : null;
+    if (a === null) m[i][c] = b * .8; else if (b === null) m[i][c] = a * .3;
+    else m[i][c] = a * b <= 0 ? 0 : 2 * a * b / (a + b);
+  }
+  return m;
+})();
+function camAt(t) {
+  let i = 0; while (i < CAM.length - 2 && t >= CAM[i + 1][0]) i++;
+  const A = CAM[i], B = CAM[i + 1], h = B[0] - A[0], u = clamp((t - A[0]) / h), u2 = u * u, u3 = u2 * u, o = [t];
+  for (let c = 1; c < 7; c++)
+    o[c] = (2 * u3 - 3 * u2 + 1) * A[c] + (u3 - 2 * u2 + u) * h * camSlopes[i][c] + (-2 * u3 + 3 * u2) * B[c] + (u3 - u2) * h * camSlopes[i + 1][c];
+  return o;
+}
+
+/* ───────────────────────── 渲染器 ───────────────────────── */
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.autoUpdate = false;
+renderer.setClearColor(0x000000, 1);
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(28, 16 / 9, .3, 120);
+const mirrorCam = new THREE.PerspectiveCamera(28, 16 / 9, .3, 120);
+const mirrorRT = new THREE.WebGLRenderTarget(960, 540, { type: THREE.HalfFloatType, samples: 4 });
+
+/* ───────────────────────── 程式生成貼圖 ───────────────────────── */
+function makeNoise3D() {              // 可無縫重複的 3D 碎形雜訊（四個獨立通道）
+  const S = 64, data = new Uint8Array(S * S * S * 4), rand = rng(77), acc = new Float32Array(S * S * S);
+  for (let ch = 0; ch < 4; ch++) {
+    acc.fill(0);
+    for (const [f, amp] of [[4, 1], [8, .5], [16, .25]]) {
+      const L = new Float32Array(f * f * f); for (let i = 0; i < L.length; i++) L[i] = rand();
+      const i0 = new Int32Array(S), i1 = new Int32Array(S), w = new Float32Array(S);
+      for (let i = 0; i < S; i++) { const x = i / S * f, k = Math.floor(x), u = x - k; i0[i] = k % f; i1[i] = (k + 1) % f; w[i] = u * u * u * (u * (u * 6 - 15) + 10); }
+      let p = 0;
+      for (let z = 0; z < S; z++) for (let y = 0; y < S; y++) {
+        const a = (i0[z] * f + i0[y]) * f, b = (i0[z] * f + i1[y]) * f, c = (i1[z] * f + i0[y]) * f, d = (i1[z] * f + i1[y]) * f, wy = w[y], wz = w[z];
+        for (let x = 0; x < S; x++, p++) {
+          const x0 = i0[x], x1 = i1[x], wx = w[x];
+          const A = L[a + x0] + (L[a + x1] - L[a + x0]) * wx, B = L[b + x0] + (L[b + x1] - L[b + x0]) * wx;
+          const C = L[c + x0] + (L[c + x1] - L[c + x0]) * wx, D = L[d + x0] + (L[d + x1] - L[d + x0]) * wx;
+          const E = A + (B - A) * wy, F = C + (D - C) * wy;
+          acc[p] += amp * (E + (F - E) * wz);
+        }
+      }
+    }
+    let lo = 1e9, hi = -1e9; for (const v of acc) { if (v < lo) lo = v; if (v > hi) hi = v; }
+    for (let i = 0; i < acc.length; i++) data[i * 4 + ch] = Math.round((acc[i] - lo) / (hi - lo) * 255);
+  }
+  const tex = new THREE.Data3DTexture(data, S, S, S);
+  tex.format = THREE.RGBAFormat; tex.type = THREE.UnsignedByteType;
+  tex.minFilter = tex.magFilter = THREE.LinearFilter;
+  tex.wrapS = tex.wrapT = tex.wrapR = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+function makeBeadNormalMap() {        // 杯身凝結的細小水霧顆粒（法線貼圖）
+  const S = 1024, d = new Uint8Array(S * S * 4), rand = rng(5);
+  for (let i = 0; i < S * S; i++) { d[i * 4] = 128; d[i * 4 + 1] = 128; d[i * 4 + 2] = 255; d[i * 4 + 3] = 255; }
+  for (let k = 0; k < 6500; k++) {
+    const r = 1.8 + Math.pow(rand(), 3) * 7, cx = rand() * S, cy = rand() * S, R = Math.ceil(r);
+    for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) {
+      const q = Math.hypot(x, y) / r; if (q >= 1) continue;
+      const s = .85 * q * Math.min(1, (1 - q) * 5), a = Math.atan2(y, x);
+      const i = ((Math.floor(cy + y) + S) % S * S + (Math.floor(cx + x) + S) % S) * 4;
+      d[i] = 128 + 127 * s * Math.cos(a); d[i + 1] = 128 + 127 * s * Math.sin(a); d[i + 2] = 128 + 127 * Math.sqrt(1 - s * s);
+    }
+  }
+  const t = new THREE.DataTexture(d, S, S);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true;
+  return t;
+}
+
+/* ───────────────────────── 攝影棚燈光環境（反射用） ───────────────────────── */
+const envTex = (() => {
+  const s = new THREE.Scene();
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 20), new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'varying vec3 p;void main(){float y=normalize(p).y;vec3 c=mix(vec3(.20,.115,.065),vec3(.045,.032,.028),smoothstep(-.25,.35,y));gl_FragColor=vec4(c,1.);}'
+  })));
+  const box = (x, y, z, w, h, r, g, b) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({
+      side: THREE.DoubleSide, uniforms: { c: { value: new THREE.Vector3(r, g, b) } },
+      vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: 'varying vec2 v;uniform vec3 c;void main(){vec2 e=smoothstep(vec2(0.),vec2(.16,.07),v)*smoothstep(vec2(0.),vec2(.16,.07),1.-v);gl_FragColor=vec4(c*(e.x*e.y*(.75+.25*v.y))+.03,1.);}'
+    }));
+    m.position.set(x, y, z); m.lookAt(0, 1.2, 0); s.add(m);
+  };
+  box(-5.2, 3.2,  2.6, 1.5, 6.2, 21, 20, 18.6);   // 左側長條柔光箱（主光）
+  box( 5.4, 3.0,  1.2,  .7, 6.0, 16, 13.6, 10.8); // 右側細長燈
+  box(-3.6, 3.0, -5.2,  .8, 6.0, 12, 10.6, 9);    // 後方輪廓光
+  box( 4.0, 3.0, -5.0, 1.0, 6.0, 14, 10.4, 6.8);
+  box( 0.0, 8.2,  0.4, 5.0, 4.6, 4.4, 4.2, 3.9);  // 頂光
+  box( 0.6, 2.0,  9.5, 6.0, 2.6, .8, .7, .6);     // 正面補光
+  const g = new THREE.PMREMGenerator(renderer), rt = g.fromScene(s, .012);
+  g.dispose();
+  return rt.texture;
+})();
+scene.environment = envTex;
+
+const key = new THREE.SpotLight(0xfff1de, 165, 30, .33, .85, 2);
+key.position.set(-4.4, 7.2, 4.6); key.target.position.set(0, 1, 0);
+key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.camera.near = 3; key.shadow.camera.far = 16;
+key.shadow.bias = -.0005; key.shadow.normalBias = .012; key.shadow.radius = 4;
+const rimLight = new THREE.DirectionalLight(0xffc98f, 1.1); rimLight.position.set(4, 4, -5);
+scene.add(key, key.target, rimLight);
+
+/* ───────────────────────── 共用 GLSL：奶茶的體積、混色與遮蔽 ───────────────────────── */
+const U = {
+  uNoise: { value: makeNoise3D() }, uTime: { value: 0 }, uLevel: { value: FY }, uShift: { value: -1.7 }, uContrast: { value: 1.9 },
+  uSwirl: { value: 0 }, uFall: { value: 0 }, uPlume: { value: 0 }, uRip: { value: 0 }, uCup: { value: 0 }, uSyrup: { value: 1 },
+  uImp: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] },
+  uPl: { value: new THREE.Vector2(MILK.x, MILK.z) }, uBack: { value: new THREE.Vector3(1, .6, .3) },
+};
+const F = x => x.toFixed(5);
+const LIQ = /* glsl */`
+precision highp sampler3D;
+uniform sampler3D uNoise;
+uniform float uTime,uLevel,uShift,uContrast,uSwirl,uFall,uPlume,uRip,uCup,uSyrup;
+uniform vec4 uImp[3];
+uniform vec2 uPl;
+uniform vec3 uBack;
+const float FY=${F(FY)},RA=${F(RA)},RK=${F(RK)},FULLY=${F(FULL)};
+float cupR(float y){return RA+RK*(y-FY);}
+
+// 液面波紋：倒入點的同心圓漣漪＋晃動＋杯壁的彎月面
+float waveH(vec2 q){
+  float h=0.;
+  for(int i=0;i<3;i++){
+    float d=length(q-uImp[i].xy);
+    h+=uImp[i].z*(sin(d*25.-uTime*15.)*exp(-d*3.)-1.1*exp(-d*d*70.));
+  }
+  h+=uRip*(sin(q.x*7.+uTime*4.3)*cos(q.y*6.-uTime*3.7)+.6*sin((q.x+q.y)*11.-uTime*6.1));
+  float e=clamp(1.-(cupR(uLevel)-length(q))/.075,0.,1.);
+  return h+.02*e*e;
+}
+vec3 waveN(vec2 q){
+  const float e=.012; float h=waveH(q);
+  return normalize(vec3(h-waveH(q+vec2(e,0.)),e,h-waveH(q+vec2(0.,e))));
+}
+// 視線與「裝著液體的圓錐台」的交點
+vec2 segLiquid(vec3 ro,vec3 rd){
+  float a=cupR(ro.y);
+  float A=dot(rd.xz,rd.xz)-RK*RK*rd.y*rd.y;
+  float B=dot(ro.xz,rd.xz)-RK*rd.y*a;
+  float C=dot(ro.xz,ro.xz)-a*a;
+  float D=B*B-A*C;
+  if(D<=0.||A<=1e-5) return vec2(1.,0.);
+  D=sqrt(D);
+  vec2 c=vec2(-B-D,-B+D)/A;
+  float iy=1./(abs(rd.y)<1e-5?1e-5:rd.y);
+  float y0=(FY-ro.y)*iy,y1=(uLevel-ro.y)*iy;
+  return vec2(max(c.x,min(y0,y1)),min(c.y,max(y0,y1)));
+}
+// 牛奶濃度場：0＝純茶、1＝純奶；用扭曲過的 3D 雜訊做出流動紋路
+float milkField(vec3 p){
+  float h=clamp((p.y-FY)/(FULLY-FY),0.,1.);
+  float depth=max(uLevel-p.y,0.);
+  float dp=length(p.xz-uPl);
+  float pl=uPlume*1.5*exp(-dp*dp*15./(1.+depth*2.4))*exp(-depth*.75);
+  float a=uSwirl*(1.2-.55*length(p.xz));
+  float cs=cos(a),sn=sin(a);
+  p.xz=mat2(cs,-sn,sn,cs)*p.xz;
+  vec3 q=p*.40; q.y+=uFall;
+  vec3 w=textureLod(uNoise,q*.85+vec3(.1,uTime*.010,.3),0.).gba-.5;
+  float n=textureLod(uNoise,q*vec3(1.,.62,1.)+w*.55,0.).r;
+  float n2=textureLod(uNoise,q*2.4+w*1.15-vec3(0.,uTime*.016,0.),0.).r;
+  float f=(n-.5)*1.45+(n2-.5)*.55;
+  return smoothstep(0.,1.,mix(-.18,1.02,pow(h,.75))+uShift+f*uContrast+pl);
+}
+vec3 liquidAlbedo(vec3 p,float m){
+  vec3 c=mix(vec3(.30,.080,.014),vec3(.55,.235,.075),smoothstep(0.,.35,m));
+  c=mix(c,vec3(.80,.505,.265),smoothstep(.3,.7,m));
+  c=mix(c,vec3(.96,.83,.65),smoothstep(.68,1.,m));
+  // 黑糖漿：杯底沉澱＋沿杯壁往上的虎紋
+  float h=(p.y-FY)/(FULLY-FY),r=length(p.xz);
+  float th=atan(p.x,p.z)-uCup;
+  float s=textureLod(uNoise,vec3(sin(th)*.62,p.y*.17,cos(th)*.62)+.17,0.).g;
+  float stripe=smoothstep(.56,.72,s-h*.22+.05)*smoothstep(.84,.98,r/cupR(p.y))*(1.-smoothstep(.45,.95,h));
+  float pool=smoothstep(.17,.0,h+(s-.5)*.16);
+  return mix(c,vec3(.085,.024,.006),uSyrup*clamp(stripe*.8+pool*.75,0.,1.));
+}
+float liquidLight(vec3 p){
+  vec3 n=vec3(p.x,0.,p.z)/cupR(p.y);
+  float k=.5+.5*dot(n,vec3(-.66,0.,.75));
+  float b=max(dot(n,vec3(.80,0.,-.60)),0.);
+  return .34+.92*k*k+.30*b*b+.22*exp(-max(uLevel-p.y,0.)*3.);
+}
+// 從液體表面往內逐步累積散射
+vec3 liquidShade(vec3 ro,vec3 rd){
+  float edge=.6*smoothstep(uLevel-.06,uLevel-.01,ro.y);   // 波紋高過平均液面時，避免邊緣漏光
+  ro.y=min(ro.y,uLevel-.002);
+  float len=clamp(max(segLiquid(ro,rd).y,edge),0.,2.4),T=1.,t=0.,dt=.034;
+  vec3 acc=vec3(0.);
+  for(int i=0;i<8;i++){
+    if(t>=len||T<.02) break;
+    float d=min(dt,len-t);
+    vec3 p=ro+rd*(t+d*.5);
+    float m=milkField(p),a=1.-exp(-mix(1.7,13.,m)*d);
+    acc+=T*a*liquidAlbedo(p,m)*liquidLight(p);
+    T*=1.-a; t+=dt; dt*=1.6;
+  }
+  return acc+T*uBack*exp(-len*vec3(.6,1.9,4.8));
+}
+// 物件泡在奶茶裡時，還看得到多少
+float liquidT(vec3 wp){
+  if(uLevel<FY+.012) return 1.;
+  vec3 rd=wp-cameraPosition; float D=length(rd); rd/=D;
+  vec2 s=segLiquid(cameraPosition,rd);
+  float t0=max(s.x,0.),len=min(s.y,D)-t0;
+  if(len<=0.) return 1.;
+  float m=(milkField(cameraPosition+rd*(t0+len*.17))+milkField(cameraPosition+rd*(t0+len*.5))+milkField(cameraPosition+rd*(t0+len*.83)))/3.;
+  return exp(-mix(1.7,13.,m)*len);
+}
+`;
+
+/* 把內建的物理材質接上「泡在奶茶裡」的效果 */
+let patchId = 0;
+function patch(mat, o = {}) {
+  const id = 'boba' + patchId++;
+  mat.customProgramCacheKey = () => id;
+  mat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, U);
+    let v = sh.vertexShader, f = sh.fragmentShader;
+    v = v.replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\nvarying vec3 vOPos;\n' + (o.wave ? LIQ : ''));
+    if (o.begin) v = v.replace('#include <begin_vertex>', o.begin);
+    v = v.replace('#include <project_vertex>', `#include <project_vertex>
+      vOPos=position;
+      vec4 wpX=vec4(transformed,1.);
+      #ifdef USE_INSTANCING
+        wpX=instanceMatrix*wpX;
+      #endif
+      vWPos=(modelMatrix*wpX).xyz;`);
+    f = f.replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\nvarying vec3 vOPos;\n' + LIQ);
+    if (o.color) f = f.replace('#include <color_fragment>', '#include <color_fragment>\n' + o.color);
+    if (o.normal) f = f.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + o.normal);
+    if (o.emissive) f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + o.emissive);
+    if (o.thickness) f = f.replace('#include <transmission_fragment>', THREE.ShaderChunk.transmission_fragment.replace('material.thickness = thickness;', o.thickness));
+    if (o.pre) f = f.replace('#include <opaque_fragment>', o.pre + '\n#include <opaque_fragment>');
+    if (o.out) f = f.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n' + o.out);
+    sh.vertexShader = v; sh.fragmentShader = f;
+  };
+  return mat;
+}
+// 在不透明佇列中混色（玻璃折射才看得到它們）；保留目標 alpha
+function blendInOpaque(mat, premultiplied) {
+  mat.blending = THREE.CustomBlending;
+  mat.blendSrc = premultiplied ? THREE.OneFactor : THREE.SrcAlphaFactor;
+  mat.blendDst = THREE.OneMinusSrcAlphaFactor;
+  mat.blendSrcAlpha = THREE.ZeroFactor; mat.blendDstAlpha = THREE.OneFactor;
+  return mat;
+}
+const phys = p => new THREE.MeshPhysicalMaterial({ envMap: envTex, ...p });
+const submerged = 'gl_FragColor.a=liquidT(vWPos);';
+
+/* ───────────────────────── 旋轉體幾何 ───────────────────────── */
+function fixSeam(geo, seg, rows, radii) {
+  const n = geo.attributes.normal, w = seg + 1;
+  for (let j = 0; j < rows; j++) {
+    const a = j * w, b = a + seg;
+    if (radii && radii[j] < 1e-6) {
+      let x = 0, y = 0, z = 0; for (let i = 0; i <= seg; i++) { x += n.getX(a + i); y += n.getY(a + i); z += n.getZ(a + i); }
+      const l = Math.hypot(x, y, z) || 1; for (let i = 0; i <= seg; i++) n.setXYZ(a + i, x / l, y / l, z / l);
+      continue;
+    }
+    const x = n.getX(a) + n.getX(b), y = n.getY(a) + n.getY(b), z = n.getZ(a) + n.getZ(b), l = Math.hypot(x, y, z) || 1;
+    n.setXYZ(a, x / l, y / l, z / l); n.setXYZ(b, x / l, y / l, z / l);
+  }
+}
+function revolve(profile, seg, mod) { // 輪廓由下往上走時，法線朝外
+  const rows = profile.length, w = seg + 1, pos = new Float32Array(rows * w * 3), uv = new Float32Array(rows * w * 2), idx = [];
+  for (let j = 0; j < rows; j++) for (let i = 0; i <= seg; i++) {
+    const th = (i % seg) / seg * TAU, [pr, y] = profile[j], r = pr * (mod ? mod(th, y) : 1), k = j * w + i;
+    pos[k * 3] = Math.sin(th) * r; pos[k * 3 + 1] = y; pos[k * 3 + 2] = Math.cos(th) * r;
+    uv[k * 2] = i / seg * 2; uv[k * 2 + 1] = y / 2.7;
+    if (i < seg && j < rows - 1) idx.push(k, k + 1, k + w, k + 1, k + w + 1, k + w);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals(); fixSeam(g, seg, rows, profile.map(p => p[0]));
+  return g;
+}
+
+/* ───────────────────────── 背景與地板 ───────────────────────── */
+const BG = {
+  uNoise: U.uNoise, uTime: U.uTime,
+  uLow: { value: new THREE.Color() }, uTop: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() },
+  uGlowAz: { value: Math.PI }, uBokeh: { value: 0 },
+};
+const backdrop = new THREE.Mesh(new THREE.SphereGeometry(42, 64, 40), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, uniforms: BG,
+  vertexShader: 'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: /* glsl */`
+  varying vec3 vP; uniform vec3 uLow,uTop,uGlow; uniform float uGlowAz,uBokeh,uTime;
+  float h1(float n){return fract(sin(n*91.345)*47453.5453);}
+  float wrapA(float a){return mod(a+3.14159265,6.2831853)-3.14159265;}
+  void main(){
+    vec3 d=normalize(vP);
+    float az=wrapA(atan(d.x,d.z)-uGlowAz),el=d.y;
+    vec3 c=mix(uLow,uTop,smoothstep(-.04,.62,el));
+    float g=exp(-(az*az*2.1+(el-.07)*(el-.07)*11.));
+    c+=uGlow*(g+.35*exp(-(az*az*9.+(el-.05)*(el-.05)*40.)));
+    // 失焦的光點
+    for(int i=0;i<16;i++){
+      float f=float(i);
+      vec2 o=vec2((h1(f+1.)-.5)*1.9+.03*sin(uTime*.25+f*2.),-.02+h1(f+7.3)*.42+.012*sin(uTime*.31+f));
+      float r=mix(.022,.058,h1(f+3.7));
+      float q=length(vec2(az*sqrt(1.-el*el),el)-o)/r;
+      float disc=smoothstep(1.,.86,q)*(.65+.5*smoothstep(.4,.95,q));
+      c+=mix(vec3(1.,.50,.18),vec3(1.,.80,.52),h1(f+5.1))*disc*uBokeh*mix(.10,.34,h1(f+9.9));
+    }
+    gl_FragColor=vec4(c,1.);
+  }`
+}));
+backdrop.renderOrder = -10; scene.add(backdrop);
+
+const FL = {
+  uNoise: U.uNoise, uTime: U.uTime, uCup: U.uCup, uMirror: { value: mirrorRT.texture }, uMirrorVP: { value: new THREE.Matrix4() },
+  uFloor: { value: new THREE.Color() }, uFill: { value: 0 },
+};
+const floor = new THREE.Mesh(new THREE.CircleGeometry(41, 96).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
+  uniforms: FL,
+  vertexShader: 'varying vec3 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader: /* glsl */`
+  precision highp sampler3D;
+  varying vec3 vP; uniform sampler3D uNoise; uniform sampler2D uMirror; uniform mat4 uMirrorVP;
+  uniform vec3 uFloor; uniform float uTime,uFill,uCup;
+  void main(){
+    vec4 c4=uMirrorVP*vec4(vP,1.);
+    vec2 uv=c4.xy/c4.w*.5+.5;
+    float r=length(vP.xz);
+    // 微霧面反射：離杯子越遠越模糊
+    float b=.0016+.0042*smoothstep(.6,3.,r);
+    vec3 mir=texture2D(uMirror,uv).rgb*.2;
+    for(int i=0;i<8;i++){
+      float a=float(i)*2.39996+.7,k=sqrt((float(i)+.6)/8.);
+      mir+=min(texture2D(uMirror,uv+vec2(cos(a),sin(a)*1.6)*k*b).rgb,vec3(4.))*.1;
+    }
+    vec3 V=normalize(cameraPosition-vP);
+    float fr=.16+.62*pow(1.-clamp(V.y,0.,1.),4.);
+    // 接觸陰影與主光方向的柔影
+    float contact=1.-.82*exp(-max(r-.66,0.)*3.4);
+    vec2 S=normalize(vec2(.70,-.71));
+    float al=dot(vP.xz,S),pe=dot(vP.xz,vec2(-S.y,S.x));
+    float w=.80+al*.10;
+    float mask=smoothstep(w+.18+al*.08,w-.22-al*.05,abs(pe))*smoothstep(-.3,.6,al)*exp(-max(al-.4,0.)*.52);
+    float shade=1.-mask*mix(.30,.62,uFill);
+    // 玻璃聚光的焦散紋
+    float ca=cos(uCup),sa=sin(uCup);
+    vec3 nq=vec3(mat2(ca,sa,-sa,ca)*vP.xz*.34,.2+uTime*.004);
+    vec4 n=textureLod(uNoise,nq,0.);
+    float rid=pow(1.-abs(n.r*2.-1.),13.)+.6*pow(1.-abs(textureLod(uNoise,nq*1.9+n.gba*.3,0.).g*2.-1.),15.);
+    float focus=exp(-pe*pe*26.)*smoothstep(.5,.9,al)*exp(-max(al-.8,0.)*1.5);
+    float rd=(length(vec2(al-.62,pe))-1.02)*13.;
+    float rimc=exp(-rd*rd)*smoothstep(.3,1.3,al);
+    vec3 cau=mix(vec3(1.,.90,.76),vec3(1.,.42,.10),uFill)*mask*(rid*.85+focus*.75+rimc*.5)*mix(.62,.34,uFill);
+    vec3 pool=uFloor*(.22+.95*exp(-r*r*.045));
+    vec3 col=pool*contact*shade+cau*(.06+uFloor*1.5)*1.6+mir*fr*mix(1.,contact,.45);
+    col=mix(col,mir,smoothstep(5.,20.,r));
+    gl_FragColor=vec4(col,1.);
+  }`
+}));
+floor.position.y = FLOOR_Y; floor.renderOrder = -9; scene.add(floor);
+
+/* ───────────────────────── 玻璃杯 ───────────────────────── */
+const cup = new THREE.Group(); scene.add(cup);
+const outerProfile = (() => {
+  const p = [[0, .016], [.3, .016], [.54, .016], [.60, .006], [.64, 0]], R0 = innerR(.06) + WALL;
+  for (let i = 0; i <= 7; i++) { const a = -Math.PI / 2 + i / 7 * Math.PI / 2; p.push([R0 - .06 + .06 * Math.cos(a), .06 + .06 * Math.sin(a)]); }
+  for (let i = 1; i <= 46; i++) { const y = lerp(.06, RIM - .012, i / 46); p.push([innerR(y) + WALL, y]); }
+  const m = innerR(RIM) + WALL / 2;
+  for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI; p.push([m + WALL / 2 * Math.cos(a), RIM + WALL / 2 * Math.sin(a)]); }
+  return p;
+})();
+const innerProfile = (() => {
+  const p = [], f = .08, Rb = innerR(FY + f);
+  for (let i = 0; i <= 26; i++) { const y = lerp(RIM, FY + f, i / 26); p.push([innerR(y), y]); }
+  for (let i = 1; i <= 7; i++) { const a = -i / 7 * Math.PI / 2; p.push([Rb - f + f * Math.cos(a), FY + f + f * Math.sin(a)]); }
+  p.push([.45, FY], [.22, FY], [0, FY]);
+  return p;
+})();
+const glassParams = { color: 0xffffff, transmission: 1, roughness: 0, metalness: 0, ior: 1.5, thickness: .4, dispersion: 2.2, side: THREE.DoubleSide, specularIntensity: 1 };
+const edgeTint = `{
+  float fe=pow(1.-saturate(abs(dot(normal,normalize(vViewPosition)))),2.4);
+  outgoingLight-=totalDiffuse*fe*vec3(.62,.50,.54);
+}`;
+const thickBase = 'material.thickness=thickness*mix(2.6,1.,smoothstep(.10,.36,vWorldPosition.y));';
+const glassOuterMat = patch(phys({ ...glassParams, normalMap: makeBeadNormalMap(), normalScale: new THREE.Vector2(0, 0) }), { thickness: thickBase, pre: edgeTint });
+const glassInnerMat = patch(phys({ ...glassParams, ior: 1.35 }), { thickness: thickBase });
+const glassOuter = new THREE.Mesh(revolve(outerProfile, 240, facet), glassOuterMat);
+const glassInner = new THREE.Mesh(revolve(innerProfile, 128), glassInnerMat);
+glassOuter.renderOrder = 2; glassInner.renderOrder = 1;
+cup.add(glassInner, glassOuter);
+
+// 透明塑膠／倒影用的簡化玻璃：漫射依透明度、反光維持全強度
+const clearOut = a => `{ float nv=saturate(abs(dot(normal,normalize(vViewPosition)))); float al=${a}; gl_FragColor=vec4(totalDiffuse*al+totalSpecular,al); }`;
+const mirrorGlassMat = blendInOpaque(patch(phys({ color: 0xd8cfc6, roughness: .03, transparent: true, depthWrite: false }), { out: clearOut('.05+.30*pow(1.-nv,2.5)') }), true);
+
+/* ───────────────────────── 珍珠：物理模擬（載入時一次算好，每輪重播都一致） ───────────────────────── */
+const PEARLS = 60, FPS = 60, P_T0 = 6, P_T1 = 20.6;
+const pearlR = new Float32Array(PEARLS), pearlBorn = new Float32Array(PEARLS);
+const pearlFrames = Math.round((P_T1 - P_T0) * FPS) + 1;
+const pearlData = new Float32Array(pearlFrames * PEARLS * 7);
+(function bakePearls() {
+  const N = PEARLS, SUB = 5, H = 1 / (FPS * SUB), rand = rng(20), cosA = 1 / Math.hypot(1, RK), sinA = RK * cosA;
+  const x = new Float64Array(N * 3), o = new Float64Array(N * 3), v = new Float64Array(N * 3), pv = new Float64Array(N * 3), w = new Float64Array(N * 3), q = new Float64Array(N * 4);
+  for (let i = 0; i < N; i++) {
+    pearlR[i] = .108 + rand() * .014;
+    pearlBorn[i] = 6.05 + 4.75 * Math.pow(i / (N - 1), .6);
+    const a = rand() * TAU, r = .36 * Math.sqrt(rand());
+    x[i * 3] = Math.cos(a) * r; x[i * 3 + 1] = 4.5; x[i * 3 + 2] = Math.sin(a) * r;
+    v[i * 3] = (rand() - .5) * .5; v[i * 3 + 1] = -2.4; v[i * 3 + 2] = (rand() - .5) * .5;
+    for (let k = 0; k < 3; k++) w[i * 3 + k] = (rand() - .5) * 9;
+    q[i * 4 + 3] = 1;
+  }
+  const bounds = i => {               // 最後一定夾回杯內：珍珠不可能穿出玻璃
+    const a = i * 3, r = pearlR[i];
+    if (x[a + 1] < FY + r) x[a + 1] = FY + r;
+    const lim = innerR(x[a + 1]) - r / cosA - .004, rho = Math.hypot(x[a], x[a + 2]);
+    if (rho > lim) { const s = lim / rho; x[a] *= s; x[a + 2] *= s; }
+  };
+  let t = P_T0;
+  for (let f = 0; f < pearlFrames; f++) {
+    for (let i = 0; i < N; i++) {
+      const k = (f * N + i) * 7;
+      pearlData[k] = x[i * 3]; pearlData[k + 1] = x[i * 3 + 1]; pearlData[k + 2] = x[i * 3 + 2];
+      for (let c = 0; c < 4; c++) pearlData[k + 3 + c] = q[i * 4 + c];
+    }
+    for (let s = 0; s < SUB; s++, t += H) {
+      let n = 0; while (n < N && pearlBorn[n] <= t) n++;
+      const lvl = levelAt(t), stir = ss(12.5, 13.2, t) * (1 - ss(17, 19, t));
+      for (let i = 0; i < n; i++) {
+        const a = i * 3, wet = x[a + 1] < lvl;
+        v[a + 1] -= G * (wet ? .35 : 1) * H;
+        if (wet) {
+          const d = Math.exp(-3.2 * H); v[a] *= d; v[a + 1] *= d; v[a + 2] *= d;
+          v[a] += stir * 1.5 * Math.sin(t * 3.1 + x[a + 2] * 6 + i) * H; v[a + 2] += stir * 1.5 * Math.cos(t * 2.7 + x[a] * 6 + i * 2) * H;
+          v[a + 1] += stir * 1.4 * Math.max(0, Math.sin(t * 2.3 + i * 1.7)) * H;
+        }
+        for (let c = 0; c < 3; c++) { o[a + c] = x[a + c]; pv[a + c] = v[a + c]; x[a + c] += v[a + c] * H; }
+      }
+      for (let it = 0; it < 5; it++) {
+        for (let i = 1; i < n; i++) for (let j = 0; j < i; j++) {
+          const a = i * 3, b = j * 3, R = pearlR[i] + pearlR[j], dy = x[a + 1] - x[b + 1]; if (dy > R || dy < -R) continue;
+          const dx = x[a] - x[b], dz = x[a + 2] - x[b + 2], d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 >= R * R || d2 < 1e-12) continue;
+          const d = Math.sqrt(d2), m = (R - d) * .5 / d;
+          x[a] += dx * m; x[a + 1] += dy * m; x[a + 2] += dz * m; x[b] -= dx * m; x[b + 1] -= dy * m; x[b + 2] -= dz * m;
+        }
+        for (let i = 0; i < n; i++) bounds(i);
+      }
+      for (let i = 0; i < n * 3; i++) v[i] = (x[i] - o[i]) / H;
+      // 速度修正：回彈與摩擦
+      for (let i = 1; i < n; i++) for (let j = 0; j < i; j++) {
+        const a = i * 3, b = j * 3, R = pearlR[i] + pearlR[j] + 2e-4, dy = x[a + 1] - x[b + 1]; if (dy > R || dy < -R) continue;
+        const dx = x[a] - x[b], dz = x[a + 2] - x[b + 2], d2 = dx * dx + dy * dy + dz * dz; if (d2 >= R * R || d2 < 1e-12) continue;
+        const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, nz = dz / d;
+        const pre = (pv[a] - pv[b]) * nx + (pv[a + 1] - pv[b + 1]) * ny + (pv[a + 2] - pv[b + 2]) * nz;
+        const rx = v[a] - v[b], ry = v[a + 1] - v[b + 1], rz = v[a + 2] - v[b + 2], cur = rx * nx + ry * ny + rz * nz;
+        const want = pre < -.6 ? -.34 * pre : Math.min(cur, Math.max(pre, 0)), m = (want - cur) * .5;
+        const tx = (rx - cur * nx) * .006, ty = (ry - cur * ny) * .006, tz = (rz - cur * nz) * .006;
+        v[a] += nx * m - tx; v[a + 1] += ny * m - ty; v[a + 2] += nz * m - tz;
+        v[b] -= nx * m - tx; v[b + 1] -= ny * m - ty; v[b + 2] -= nz * m - tz;
+      }
+      for (let i = 0; i < n; i++) {
+        const a = i * 3, r = pearlR[i], rho = Math.hypot(x[a], x[a + 2]);
+        if (rho > innerR(x[a + 1]) - r / cosA - .0045 && rho > 1e-6) {
+          const nx = -x[a] / rho * cosA, ny = sinA, nz = -x[a + 2] / rho * cosA;
+          const pre = pv[a] * nx + pv[a + 1] * ny + pv[a + 2] * nz, cur = v[a] * nx + v[a + 1] * ny + v[a + 2] * nz;
+          const m = (pre < -.4 ? -.45 * pre : 0) - cur; v[a] += nx * m; v[a + 1] += ny * m; v[a + 2] += nz * m;
+        }
+        if (x[a + 1] < FY + r + 2e-4) {
+          v[a + 1] = pv[a + 1] < -.7 ? -.46 * pv[a + 1] : 0;
+          v[a] *= .988; v[a + 2] *= .988;
+          w[a] += (v[a + 2] / r - w[a]) * .12; w[a + 1] *= .97; w[a + 2] += (-v[a] / r - w[a + 2]) * .12;
+        } else if (x[a + 1] < 1) { w[a] *= .99; w[a + 1] *= .99; w[a + 2] *= .99; }
+        const sp = Math.hypot(v[a], v[a + 1], v[a + 2]); if (sp > 9) { const k = 9 / sp; v[a] *= k; v[a + 1] *= k; v[a + 2] *= k; }
+        const b = i * 4, X = q[b], Y = q[b + 1], Z = q[b + 2], W = q[b + 3], h = .5 * H, p = w[a], u = w[a + 1], z = w[a + 2];
+        q[b] += h * (p * W + u * Z - z * Y); q[b + 1] += h * (u * W + z * X - p * Z); q[b + 2] += h * (z * W + p * Y - u * X); q[b + 3] -= h * (p * X + u * Y + z * Z);
+        const l = 1 / Math.hypot(q[b], q[b + 1], q[b + 2], q[b + 3]); for (let c = 0; c < 4; c++) q[b + c] *= l;
+      }
+    }
+  }
+})();
+const pearlGeo = (() => {             // 手工搓圓的感覺：帶一點不規則
+  const g = new THREE.SphereGeometry(1, 40, 28), p = g.attributes.position, n = g.attributes.normal;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const d = .012 * (Math.sin(3.1 * x + 1) + Math.sin(3.7 * y + 2.2) + Math.sin(3.4 * z + 4)) - .012;
+    const gx = .012 * 3.1 * Math.cos(3.1 * x + 1), gy = .012 * 3.7 * Math.cos(3.7 * y + 2.2), gz = .012 * 3.4 * Math.cos(3.4 * z + 4), k = gx * x + gy * y + gz * z;
+    p.setXYZ(i, x * (1 + d), y * (1 + d), z * (1 + d));
+    const a = x - (gx - k * x) * 1.6, b = y - (gy - k * y) * 1.6, c = z - (gz - k * z) * 1.6, l = Math.hypot(a, b, c); n.setXYZ(i, a / l, b / l, c / l);
+  }
+  return g;
+})();
+const pearlMat = blendInOpaque(patch(phys({ color: new THREE.Color(.030, .0095, .0042), roughness: .30, clearcoat: 1, clearcoatRoughness: .055, ior: 1.45, envMapIntensity: 1.05 }), {
+  emissive: `{
+    float nv=saturate(dot(normal,normalize(vViewPosition)));
+    totalEmissiveRadiance+=vec3(.26,.068,.011)*pow(1.-nv,2.6)*.62+vec3(.010,.0028,.0006);   // 邊緣透出的黑糖琥珀光
+  }`,
+  pre: 'outgoingLight*=mix(.30,1.,smoothstep(-.95,.45,(vec4(normal,0.)*viewMatrix).y));',      // 堆疊時下緣的遮蔽
+  out: submerged,
+}));
+const pearls = new THREE.InstancedMesh(pearlGeo, pearlMat, PEARLS);
+pearls.castShadow = pearls.receiveShadow = true; pearls.frustumCulled = false; pearls.renderOrder = 2;
+cup.add(pearls);
+
+/* ───────────────────────── 冰塊：浮力模擬 ───────────────────────── */
+const ICE = 5, ICE_H = .19, I_T0 = 14.9, iceDrop = [15.0, 15.35, 15.8, 16.2, 16.65], iceHit = [];
+const iceFrames = Math.round((30 - I_T0) * FPS) + 2, iceData = new Float32Array(iceFrames * ICE * 7);
+(function bakeIce() {
+  const rand = rng(9), H = 1 / 240, b = [];
+  for (let i = 0; i < ICE; i++) {
+    const a = i * TAU * 2 / ICE + .5;
+    b.push({ p: new THREE.Vector3(Math.sin(a) * .34, 4.6, Math.cos(a) * .34), v: new THREE.Vector3((rand() - .5) * .3, -2.4, (rand() - .5) * .3),
+      q: new THREE.Quaternion().setFromEuler(new THREE.Euler(rand() * 6, rand() * 6, rand() * 6)),
+      goal: new THREE.Quaternion().setFromEuler(new THREE.Euler((rand() - .5) * .55, rand() * 6, (rand() - .5) * .55)),
+      w: new THREE.Vector3(rand() - .5, rand() - .5, rand() - .5).multiplyScalar(6), wet: false });
+  }
+  const dq = new THREE.Quaternion(), ax = new THREE.Vector3(), yaw = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
+  let t = I_T0;
+  for (let f = 0; f < iceFrames; f++) {
+    b.forEach((c, i) => { const k = (f * ICE + i) * 7; iceData.set([c.p.x, c.p.y, c.p.z, c.q.x, c.q.y, c.q.z, c.q.w], k); });
+    for (let s = 0; s < 4; s++, t += H) {
+      const lvl = levelAt(t);
+      b.forEach((c, i) => {
+        if (t < iceDrop[i]) return;
+        const sub = clamp((lvl - (c.p.y - ICE_H)) / (2 * ICE_H));
+        if (sub > 0 && !c.wet) { c.wet = true; iceHit[i] = t; c.v.y *= .42; }
+        c.v.y += (-G + G * sub / .70) * H;
+        if (c.wet) {
+          c.v.multiplyScalar(Math.exp(-(1 + 4.2 * sub) * H));
+          const st = 1 - ss(18, 20, t);
+          c.v.x += st * .8 * Math.sin(t * 2.1 + i * 2) * H; c.v.z += st * .8 * Math.cos(t * 1.9 + i * 3) * H;
+          yaw.setFromAxisAngle(Y, .16 * H * (i % 2 ? 1 : -1)); c.goal.premultiply(yaw);
+          c.w.multiplyScalar(Math.exp(-3 * H)); c.q.slerp(c.goal, 1 - Math.exp(-1.7 * H));
+        }
+        const l = c.w.length(); if (l > 1e-4) { dq.setFromAxisAngle(ax.copy(c.w).divideScalar(l), l * H); c.q.premultiply(dq); }
+        c.p.addScaledVector(c.v, H);
+      });
+      for (let it = 0; it < 3; it++) {
+        for (let i = 1; i < ICE; i++) for (let j = 0; j < i; j++) {
+          if (t < iceDrop[i] || t < iceDrop[j]) continue;
+          const A = b[i], B = b[j]; ax.subVectors(A.p, B.p); const d = ax.length(), R = .50;
+          if (d < R && d > 1e-5) {
+            ax.divideScalar(d); A.p.addScaledVector(ax, (R - d) / 2); B.p.addScaledVector(ax, (d - R) / 2);
+            const rv = (A.v.x - B.v.x) * ax.x + (A.v.y - B.v.y) * ax.y + (A.v.z - B.v.z) * ax.z;
+            if (rv < 0) { A.v.addScaledVector(ax, -rv * .6); B.v.addScaledVector(ax, rv * .6); }
+          }
+        }
+        b.forEach((c, i) => {
+          if (t < iceDrop[i]) return;
+          const dep = strawDepth(t), tipY = HOLE_Y - dep * strawDir.y;   // 吸管插入時把冰塊推開
+          if (c.p.y + ICE_H > tipY) {
+            const s = (c.p.y - HOLE_Y) / strawDir.y, sx = strawDir.x * s, sz = strawDir.z * s; let dx = c.p.x - sx, dz = c.p.z - sz; const d = Math.hypot(dx, dz) || 1e-4;
+            if (d < .35) { const m = (.35 - d) * .08; c.p.x += dx / d * m; c.p.z += dz / d * m; }
+          }
+          if (c.p.y < .95) { c.p.y = .95; c.v.y = Math.max(0, c.v.y); }
+          const lim = innerR(c.p.y) - .315, r = Math.hypot(c.p.x, c.p.z);
+          if (r > lim) { c.p.x *= lim / r; c.p.z *= lim / r; c.v.x *= .9; c.v.z *= .9; }
+        });
+      }
+    }
+  }
+})();
+const iceMat = blendInOpaque(patch(phys({ color: new THREE.Color(.80, .90, .96), roughness: .05, ior: 1.31, specularIntensity: 1, envMapIntensity: 1 }), {
+  normal: 'normal=normalize(normal+(viewMatrix*vec4((textureLod(uNoise,vOPos*.75+.2,0.).gba-.5)*.42,0.)).xyz);',
+  out: `{
+    float nv=saturate(dot(normal,normalize(vViewPosition)));
+    vec3 q=abs(vOPos)/${F(ICE_H)};
+    float hi=max(q.x,max(q.y,q.z)),lo=min(q.x,min(q.y,q.z)),mid=q.x+q.y+q.z-hi-lo;
+    float cl=textureLod(uNoise,vOPos*1.7+.4,0.).r;
+    float crack=pow(1.-abs(textureLod(uNoise,vOPos*1.1+.7,0.).g*2.-1.),18.);
+    float al=clamp(.17+.50*pow(1.-nv,2.2)+.26*smoothstep(.74,.96,mid)+.34*smoothstep(.5,.85,cl)*(1.-.5*mid)+.30*crack,0.,.94);
+    float tt=liquidT(vWPos);
+    gl_FragColor=vec4((totalDiffuse*al+totalSpecular)*tt,al*tt);
+  }`,
+}), true);
+const ice = new THREE.InstancedMesh(new RoundedBoxGeometry(ICE_H * 2, ICE_H * 2, ICE_H * 2, 5, .055), iceMat, ICE);
+ice.castShadow = ice.receiveShadow = true; ice.frustumCulled = false; ice.renderOrder = 4; cup.add(ice);
+
+/* ───────────────────────── 奶茶本體與液面 ───────────────────────── */
+const bodyVert = /* glsl */`${LIQ}
+varying vec3 vP;
+void main(){
+  float v=position.y,y=mix(FY+.003,uLevel,v),R=cupR(y)-.006;
+  float k=.08-(y-FY); if(k>0.) R-=.08-sqrt(max(.0064-k*k,0.));   // 杯底圓角
+  vec3 p=vec3(position.x*R,y,position.z*R);
+  p.y+=waveH(p.xz)*smoothstep(.8,1.,v)*smoothstep(0.,.1,uLevel-FY);
+  vP=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+}`;
+const bodyGeo = (() => { const p = []; for (let i = 0; i <= 48; i++) p.push([1, Math.pow(i / 48, 1.7)]); return revolve(p, 128); })();
+const topGeo = new THREE.RingGeometry(0, 1, 128, 30).rotateX(-Math.PI / 2);
+const topBegin = 'vec3 transformed=vec3(position.x,0.,position.z)*(cupR(uLevel)-.006); transformed.y=uLevel+waveH(transformed.xz)*smoothstep(0.,.1,uLevel-FY);';
+
+const bodyMat = new THREE.ShaderMaterial({ uniforms: U, depthWrite: false, vertexShader: bodyVert,
+  fragmentShader: `${LIQ}\nvarying vec3 vP;void main(){gl_FragColor=vec4(liquidShade(vP,normalize(vP-cameraPosition)),1.);}` });
+const topMat = patch(phys({ color: 0x000000, roughness: .06, ior: 1.36, depthWrite: false, envMapIntensity: 1.1 }), {
+  wave: true, begin: topBegin,
+  normal: 'normal=normalize((viewMatrix*vec4(waveN(vWPos.xz),0.)).xyz);',
+  emissive: `{
+    vec3 lc=liquidShade(vWPos,normalize(vWPos-cameraPosition));
+    // 杯壁邊緣與倒入點附近的細緻奶泡
+    float er=cupR(uLevel)-length(vWPos.xz);
+    float fo=smoothstep(.13,.0,er+(textureLod(uNoise,vec3(vWPos.xz*1.3,.3),0.).r-.5)*.14);
+    fo+=clamp(uImp[1].z*60.,0.,1.)*smoothstep(.30,.08,length(vWPos.xz-uImp[1].xy));
+    float bub=textureLod(uNoise,vec3(vWPos.xz*4.6,.6+uTime*.01),0.).g;
+    float mk=clamp(uShift+1.6,0.,1.);
+    totalEmissiveRadiance=mix(lc,mix(vec3(.62,.30,.11),vec3(.93,.77,.57),mk)*(.75+.35*bub),clamp(fo,0.,1.)*smoothstep(.36,.62,bub)*.62);
+  }`,
+});
+const depthOnly = v => new THREE.ShaderMaterial({ uniforms: U, colorWrite: false, vertexShader: v, fragmentShader: 'void main(){gl_FragColor=vec4(0.);}' });
+const liquid = new THREE.Group(); scene.add(liquid);
+for (const [geo, mat, order] of [
+  [bodyGeo, bodyMat, 0], [topGeo, topMat, 1],
+  // 內容物畫完後才補寫深度，讓玻璃後壁被奶茶正確遮住
+  [bodyGeo, depthOnly(bodyVert), 6],
+  [topGeo, depthOnly(`${LIQ}\nvoid main(){${topBegin} gl_Position=projectionMatrix*viewMatrix*vec4(transformed,1.);}`), 6],
+]) { const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; m.renderOrder = order; liquid.add(m); }
+
+/* ───────────────────────── 倒下的茶與牛奶 ───────────────────────── */
+function makeStream(S, mat) {
+  const seg = 24, rows = 64, prof = []; for (let i = 0; i < rows; i++) prof.push([1, i]);
+  const geo = revolve(prof, seg), mesh = new THREE.Mesh(geo, mat), pos = geo.attributes.position;
+  pos.setUsage(THREE.DynamicDrawUsage); geo.attributes.normal.setUsage(THREE.DynamicDrawUsage);
+  mesh.frustumCulled = false; mesh.renderOrder = 3; scene.add(mesh);
+  mesh.userData.update = t => {
+    const a = t - S.t0, b = t - S.t1, lvl = levelAt(t), goal = Math.max(lvl - .24, FY + .03);
+    const lead = POUR_Y - fall(Math.max(a, 0)), bot = Math.max(lead, goal), top = b > 0 ? POUR_Y - fall(b) : POUR_Y;
+    mesh.visible = a > 0 && top > bot + .03; if (!mesh.visible) return;
+    for (let j = 0, k = 0; j < rows; j++) {
+      const y = lerp(bot, top, j / (rows - 1)), s = POUR_Y - y;
+      let r = S.r * (.62 + .55 / Math.sqrt(1 + .8 * s));
+      r *= 1 + .06 * Math.sin(y * 8 + t * 24) + .04 * Math.sin(y * 15 + t * 37);
+      if (lead > goal) r *= .12 + .88 * ss(0, .5, y - bot);
+      if (b > 0) r *= .10 + .90 * ss(0, .7, top - y);
+      r *= 1 + .8 * Math.exp(-Math.abs(y - lvl) * 16);
+      const cx = S.x + .010 * Math.sin(y * 2.2 + t * 5.2), cz = S.z + .010 * Math.cos(y * 1.9 + t * 4.4);
+      for (let i = 0; i <= seg; i++, k++) {
+        const th = (i % seg) / seg * TAU, q = r * (1 + .13 * Math.cos(2 * th + y * 2.6 + t * 3) + .05 * Math.cos(3 * th - y * 4 - t * 6));
+        pos.setXYZ(k, cx + Math.sin(th) * q, y, cz + Math.cos(th) * q);
+      }
+    }
+    pos.needsUpdate = true; geo.computeVertexNormals(); fixSeam(geo, seg, rows); geo.attributes.normal.needsUpdate = true;
+  };
+  return mesh;
+}
+const teaStream = makeStream(TEA, blendInOpaque(patch(phys({ color: new THREE.Color(.36, .095, .016), roughness: .07, clearcoat: 1, clearcoatRoughness: .02 }), {
+  emissive: 'totalEmissiveRadiance+=vec3(.46,.135,.018)*(.22+.9*pow(1.-saturate(dot(normal,normalize(vViewPosition))),1.6));', out: submerged })));
+const milkStream = makeStream(MILK, blendInOpaque(patch(phys({ color: new THREE.Color(.90, .82, .70), roughness: .16, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: .72 }), {
+  emissive: 'totalEmissiveRadiance+=vec3(.10,.085,.062);', out: submerged })));
+
+/* 飛濺的小水花 */
+const SPL = 64, SPLI = 14, splashN = SPL + ICE * SPLI;
+const splash = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), phys({ color: 0xffffff, roughness: .1, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: .8 }), splashN);
+splash.frustumCulled = false; splash.renderOrder = 5; scene.add(splash);
+for (let i = 0; i < splashN; i++) splash.setColorAt(i, i < SPL ? (i % 2 ? new THREE.Color(.90, .78, .62) : new THREE.Color(.40, .12, .025)) : new THREE.Color(.74, .45, .22));
+
+/* ───────────────────────── 杯蓋與吸管 ───────────────────────── */
+const lidProfile = (() => {
+  const R = innerR(RIM) + WALL + .028, p = [[R + .010, 2.555], [R + .022, 2.560], [R + .026, 2.575], [R + .026, 2.70]];
+  for (let i = 1; i <= 6; i++) { const a = i / 6 * Math.PI / 2; p.push([R - .014 + .040 * Math.cos(a), 2.70 + .040 * Math.sin(a)]); }
+  p.push([R - .05, 2.735], [R - .07, 2.728], [R - .09, 2.735]);
+  for (let i = 1; i <= 26; i++) { const a = i / 26 * Math.PI / 2; p.push([.155 + (R - .245) * Math.cos(a), 2.735 + .27 * Math.pow(Math.sin(a), .8)]); }
+  p.push([.140, 3.012], [.128, 3.008], [.124, 2.995], [.124, 2.965]);
+  return p;
+})();
+const lidMat = blendInOpaque(patch(phys({ color: 0xfff6ea, roughness: .07, ior: 1.5, transparent: true, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: .95 }), {
+  out: clearOut('mix(.045,.40,smoothstep(2.742,2.725,vOPos.y))+.34*pow(1.-nv,2.6)+.16*smoothstep(.17,.13,length(vOPos.xz))') }), true);
+const lid = new THREE.Mesh(revolve(lidProfile, 160), lidMat); lid.renderOrder = 5; cup.add(lid);
+
+const straw = new THREE.Mesh(revolve([
+  [STRAW_R - .006, 0], [STRAW_R, .006], ...Array.from({ length: 30 }, (_, i) => [STRAW_R, lerp(.02, STRAW_LEN - .01, i / 29)]),
+  [STRAW_R - .004, STRAW_LEN - .002], [STRAW_R - .009, STRAW_LEN], [STRAW_R - .015, STRAW_LEN - .004],
+  ...Array.from({ length: 12 }, (_, i) => [STRAW_R - .017, lerp(STRAW_LEN - .02, .0, i / 11)]),
+], 48), blendInOpaque(patch(phys({ color: 0xffffff, roughness: .24, clearcoat: .9, clearcoatRoughness: .08, envMapIntensity: .62 }), {
+  color: `{
+    float sp=fract(atan(vOPos.x,vOPos.z)*.159155+vOPos.y*1.15);
+    float aa=fwidth(vOPos.y)*1.6+.004;
+    float st=smoothstep(.30-aa,.30+aa,abs(sp-.5));
+    diffuseColor.rgb=mix(vec3(.47,.085,.022),vec3(.88,.79,.64),st);
+    if(length(vOPos.xz)<${F(STRAW_R - .012)}) diffuseColor.rgb*=.42;
+  }`, out: submerged })));
+straw.castShadow = straw.receiveShadow = true; straw.renderOrder = 3; cup.add(straw);
+straw.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), strawDir);
+
+/* ───────────────────────── 杯身的小水珠 ───────────────────────── */
+const drops = [];
+(function placeDrops() {
+  const rand = rng(31);
+  for (let tries = 0; tries < 9000 && drops.length < 720; tries++) {
+    const big = drops.length < 60, s = big ? .021 + rand() * .017 : .006 + Math.pow(rand(), 2.2) * .016;
+    const th = rand() * TAU, y = .14 + rand() * 2.34, R = outerR(th, y);
+    if (drops.some(d => { const dt = Math.abs(((d.th - th + Math.PI * 3) % TAU) - Math.PI) * R; return Math.hypot(dt, d.y - y) < (d.s + s) * 1.12; })) continue;
+    drops.push({ th, y, s, born: 21.6 + rand() * 2.6 + (big ? .3 : 0), slide: big && rand() < .34 ? 23.7 + rand() * 3.2 : 0, len: .35 + rand() * .7, sq: 1 + rand() * .25 });
+  }
+})();
+const dropMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 12),
+  phys({ color: 0xffffff, transmission: 1, roughness: 0, ior: 1.33, thickness: .075, specularIntensity: 1, envMapIntensity: 1.25 }), drops.length);
+dropMesh.frustumCulled = false; dropMesh.renderOrder = 3; cup.add(dropMesh);
+
+/* ───────────────────────── 後製 ───────────────────────── */
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
+composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(960, 540), .10, .55, 1.05));
+composer.addPass(new OutputPass());
+const grade = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uFade: { value: 0 }, uSeed: { value: 0 }, uAsp: { value: 16 / 9 } },
+  vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: /* glsl */`
+  varying vec2 vUv; uniform sampler2D tDiffuse; uniform float uFade,uSeed,uAsp;
+  void main(){
+    vec3 c=texture2D(tDiffuse,vUv).rgb;
+    vec2 q=(vUv-.5)*vec2(uAsp/1.78,1.);
+    c*=mix(1.,smoothstep(.95,.22,length(q)),.42);
+    c=mix(c,c*c*(3.-2.*c),.16);
+    float g=fract(sin(dot(gl_FragCoord.xy+uSeed*61.7,vec2(12.9898,78.233)))*43758.5453);
+    c+=(g-.5)*.014;
+    gl_FragColor=vec4(clamp(c,0.,1.)*uFade,1.);
+  }`
+});
+composer.addPass(grade);
+
+/* ───────────────────────── 文字 ───────────────────────── */
+const copy = document.getElementById('copy'), titleEl = copy.querySelector('.t'), ruleEl = copy.querySelector('.r'), subEl = copy.querySelector('.s');
+const chars = [...'一杯珍珠奶茶'].map(c => { const s = document.createElement('span'); s.textContent = c; titleEl.append(s); return s; });
+function updateCopy(t) {
+  const on = t > 26.6; copy.style.visibility = on ? 'visible' : 'hidden'; if (!on) return;
+  copy.style.opacity = 1 - ss(29.45, 29.95, t);
+  chars.forEach((s, i) => {
+    const k = easeOut(lin(26.75 + i * .12, 27.65 + i * .12, t));
+    s.style.opacity = k; s.style.transform = `translateY(${(1 - k) * .42}em)`; s.style.filter = k < 1 ? `blur(${(1 - k) * 10}px)` : 'none';
+  });
+  ruleEl.style.transform = `scaleX(${easeOut(lin(27.5, 28.4, t))})`;
+  const k = easeOut(lin(27.8, 28.6, t)); subEl.style.opacity = k; subEl.style.transform = `translateX(${(1 - k) * -1.2}em)`;
+}
+
+/* ───────────────────────── 每格更新：所有狀態只由時間 t 決定 ───────────────────────── */
+const M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), SC = new THREE.Vector3(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
+const B1 = new THREE.Vector3(), B2 = new THREE.Vector3(), B3 = new THREE.Vector3(), target = new THREE.Vector3();
+let aspect = 16 / 9;
+
+function bakedPose(data, count, frames, i, f) {
+  f = clamp(f, 0, frames - 1.001); const a = Math.floor(f), k = f - a, p = (a * count + i) * 7, q = p + count * 7;
+  P.set(lerp(data[p], data[q], k), lerp(data[p + 1], data[q + 1], k), lerp(data[p + 2], data[q + 2], k));
+  Q.set(data[p + 3], data[p + 4], data[p + 5], data[p + 6]); Q2.set(data[q + 3], data[q + 4], data[q + 5], data[q + 6]); Q.slerp(Q2, k);
+}
+const mixColor = (c, a, b, k) => c.setRGB(lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k));
+
+function update(t) {
+  /* 鏡頭 */
+  const [, az0, el0, d0, ty, side0, fov] = camAt(t);
+  const wide = clamp((aspect - 1) / .6), dist = d0 * Math.max(1, (d0 > 7 ? 1.5 : 1.05) / aspect);
+  const az = (az0 + .35 * Math.sin(t * .9)) * DEG, el = (el0 + .2 * Math.sin(t * .7 + 1)) * DEG, side = side0 * wide;
+  target.set(Math.cos(az) * side, ty + (wide < .1 ? .35 * ss(26.5, 28, t) : 0), -Math.sin(az) * side);
+  camera.position.set(target.x + Math.sin(az) * Math.cos(el) * dist, target.y + Math.sin(el) * dist, target.z + Math.cos(az) * Math.cos(el) * dist);
+  camera.lookAt(target);
+  if (camera.fov !== fov || camera.aspect !== aspect) { camera.fov = fov; camera.aspect = aspect; camera.updateProjectionMatrix(); }
+  camera.updateMatrixWorld();
+
+  /* 棚燈氣氛：深色棚拍 → 溫暖焦糖色 */
+  const warm = ss(10, 27.5, t), close = ss(22.8, 24.2, t) * (1 - ss(26, 27.8, t));
+  mixColor(BG.uLow.value, [.055, .030, .018], [.300, .140, .058], warm);
+  mixColor(BG.uTop.value, [.007, .0045, .004], [.075, .030, .012], warm);
+  mixColor(BG.uGlow.value, [.52, .30, .155], [.78, .46, .22], warm);
+  mixColor(FL.uFloor.value, [.050, .030, .019], [.230, .105, .044], warm);
+  BG.uGlowAz.value = Math.PI + az * .72 + .06;
+  BG.uBokeh.value = .42 + .85 * close + .2 * warm;
+  U.uBack.value.set(1.05, .60, .27).multiplyScalar(lerp(.75, 1, warm));
+
+  /* 杯子 */
+  const spin = spinAt(t); cup.rotation.y = spin; U.uCup.value = spin;
+  const cold = ss(21.3, 24.6, t);
+  glassOuterMat.thickness = glassInnerMat.thickness = lerp(.42, .12, ss(4.8, 7.4, t));
+  glassOuterMat.normalScale.setScalar(.62 * cold); glassOuterMat.roughness = .035 * cold;
+
+  /* 珍珠 */
+  pearls.visible = t >= P_T0;
+  if (pearls.visible) {
+    for (let i = 0; i < PEARLS; i++) {
+      if (t < pearlBorn[i]) { pearls.setMatrixAt(i, ZERO); continue; }
+      bakedPose(pearlData, PEARLS, pearlFrames, i, (t - P_T0) * FPS); pearls.setMatrixAt(i, M.compose(P, Q, SC.setScalar(pearlR[i])));
+    }
+    pearls.instanceMatrix.needsUpdate = true;
+  }
+
+  /* 奶茶 */
+  const lvl = levelAt(t), full = (lvl - FY) / (FULL - FY), teaOn = ss(TEA.hit, TEA.hit + .3, t) * (1 - ss(TEA.end - .15, TEA.end + .1, t)), milkOn = ss(MILK.hit, MILK.hit + .3, t) * (1 - ss(MILK.end - .15, MILK.end + .1, t));
+  liquid.visible = lvl > FY + .012;
+  U.uTime.value = t; U.uLevel.value = lvl; FL.uFill.value = full;
+  const mk = lin(14.6, 20.2, t); U.uShift.value = -1.75 * Math.pow(1 - mk, 1.7) + .03 * ss(20, 26, t);
+  U.uContrast.value = lerp(1.75, 1.02, ss(16, 24, t));
+  U.uSwirl.value = 2.3 * (1 - Math.exp(-Math.max(0, t - 12.4) / 4.2)) + .045 * t;
+  U.uFall.value = .62 * (1 - Math.exp(-Math.max(0, t - 14.4) / 3.2)) + .006 * t;
+  U.uPlume.value = milkOn;
+  U.uRip.value = .0010 + .0042 * Math.max(teaOn, milkOn) + .0045 * ss(22.2, 22.45, t) * Math.exp(-Math.max(0, t - 22.45) * 2);
+  U.uImp.value[0].set(TEA.x, TEA.z, .017 * teaOn, 0); U.uImp.value[1].set(MILK.x, MILK.z, .017 * milkOn, 0);
+  let hx = 0, hz = 0, ha = 0;
+  for (let i = 0; i < ICE; i++) { const s = t - iceHit[i]; if (s > 0 && s < 2) { const a = .034 * Math.exp(-s * 3) * ss(0, .06, s); if (a > ha) { ha = a; bakedPose(iceData, ICE, iceFrames, i, (iceHit[i] - I_T0) * FPS); P.applyAxisAngle(B1.set(0, 1, 0), spin); hx = P.x; hz = P.z; } } }
+  U.uImp.value[2].set(hx, hz, ha, 0);
+  teaStream.userData.update(t); milkStream.userData.update(t);
+
+  /* 冰塊 */
+  ice.visible = t >= iceDrop[0];
+  if (ice.visible) {
+    for (let i = 0; i < ICE; i++) {
+      if (t < iceDrop[i]) { ice.setMatrixAt(i, ZERO); continue; }
+      bakedPose(iceData, ICE, iceFrames, i, (t - I_T0) * FPS);
+      if (iceHit[i] && t > iceHit[i]) P.y += .008 * Math.sin(t * 1.9 + i * 1.7) * ss(0, 1.5, t - iceHit[i]);
+      ice.setMatrixAt(i, M.compose(P, Q, SC.setScalar(1)));
+    }
+    ice.instanceMatrix.needsUpdate = true;
+  }
+
+  /* 水花 */
+  splash.visible = t > TEA.hit && t < 19;
+  if (splash.visible) {
+    Q.identity();
+    for (let i = 0; i < splashN; i++) {
+      let x, z, age, vr, vy, a, size, ok;
+      if (i < SPL) {
+        const S = i % 2 ? MILK : TEA, per = .42 + .2 * hash(i, 1, 1), tt = t - S.hit - hash(i, 2, 3) * per, n = Math.floor(tt / per);
+        age = tt - n * per; ok = n >= 0 && t - age < S.end - .1;
+        a = hash(i, n, 5) * TAU; vr = .25 + .6 * hash(i, n, 6); vy = 1.1 + 1.5 * hash(i, n, 7); size = .006 + .013 * hash(i, n, 8); x = S.x; z = S.z;
+      } else {
+        const k = Math.floor((i - SPL) / SPLI); age = t - iceHit[k]; ok = age > 0 && age < .8;
+        if (ok) { bakedPose(iceData, ICE, iceFrames, k, (iceHit[k] - I_T0) * FPS); P.applyAxisAngle(B1.set(0, 1, 0), spin); x = P.x; z = P.z; }
+        a = hash(i, 3, 5) * TAU; vr = .3 + .7 * hash(i, 4, 6); vy = 1.6 + 1.9 * hash(i, 5, 7); size = .008 + .016 * hash(i, 6, 8);
+      }
+      const y = lvl + vy * age - .5 * G * age * age;
+      if (!ok || y < lvl - .02) { splash.setMatrixAt(i, ZERO); continue; }
+      x += Math.cos(a) * (vr * age + .06); z += Math.sin(a) * (vr * age + .06);
+      const lim = innerR(y) - size - .02, r = Math.hypot(x, z); if (r > lim) { x *= lim / r; z *= lim / r; }
+      splash.setMatrixAt(i, M.compose(P.set(x, y, z), Q, SC.set(size, size * (1 + .3 * hash(i, 1, 9)), size)));
+    }
+    splash.instanceMatrix.needsUpdate = true;
+  }
+
+  /* 杯蓋與吸管 */
+  lid.visible = t > 19.9;
+  if (lid.visible) {
+    let y = lerp(3.1, .13, easeOut(lin(19.9, 20.85, t))); y = lerp(y, 0, ss(20.85, 21.05, t));
+    const k = t - 21.05; if (k > 0) y -= .012 * Math.exp(-k * 9) * Math.sin(k * 30);
+    lid.position.y = y; lid.rotation.y = (1 - easeOut(lin(19.9, 21.05, t))) * -1.1;
+  }
+  straw.visible = t > 21.15;
+  if (straw.visible) straw.position.set(0, HOLE_Y, 0).addScaledVector(strawDir, -strawDepth(t));
+
+  /* 水珠：長出來、變大，幾顆大的往下滑 */
+  dropMesh.visible = t > 21.5;
+  if (dropMesh.visible) {
+    for (let i = 0; i < drops.length; i++) {
+      const d = drops[i], g = easeOut(lin(d.born, d.born + 1.5, t)); if (g <= 0) { dropMesh.setMatrixAt(i, ZERO); continue; }
+      let y = d.y, st = d.sq;
+      if (d.slide && t > d.slide) { const s = t - d.slide, k = lin(0, 3.4, s), e = k * k * (3 - 2 * k) + .02 * Math.sin(k * 18) * k * (1 - k); y = Math.max(.12, y - d.len * e); st += .35 * Math.sin(Math.PI * k); }
+      const R = outerR(d.th, y), sn = Math.sin(d.th), cs = Math.cos(d.th), s = d.s * g;
+      B3.set(sn, -RK, cs).normalize(); B1.set(cs, 0, -sn); B2.crossVectors(B3, B1);
+      M.makeBasis(B1, B2, B3); M.scale(SC.set(s, s * st, s * .52)); M.setPosition(sn * R, y, cs * R);
+      dropMesh.setMatrixAt(i, M);
+    }
+    dropMesh.instanceMatrix.needsUpdate = true;
+  }
+
+  grade.uniforms.uFade.value = ss(0, .8, t) * (1 - ss(29.5, 29.98, t));
+  grade.uniforms.uSeed.value = Math.floor(t * 24) % 97; grade.uniforms.uAsp.value = aspect;
+  updateCopy(t);
+}
+
+function renderFrame(t) {
+  update(t);
+  renderer.shadowMap.needsUpdate = true;
+
+  /* 先畫地板倒影：把鏡頭鏡射到地板下方 */
+  mirrorCam.fov = camera.fov; mirrorCam.aspect = camera.aspect; mirrorCam.updateProjectionMatrix();
+  mirrorCam.position.set(camera.position.x, 2 * FLOOR_Y - camera.position.y, camera.position.z);
+  mirrorCam.lookAt(target.x, 2 * FLOOR_Y - target.y, target.z); mirrorCam.updateMatrixWorld();
+  FL.uMirrorVP.value.multiplyMatrices(mirrorCam.projectionMatrix, mirrorCam.matrixWorldInverse);
+  const dv = dropMesh.visible;
+  floor.visible = false; dropMesh.visible = false; glassInner.visible = false; glassOuter.material = mirrorGlassMat;
+  renderer.setRenderTarget(mirrorRT); renderer.render(scene, mirrorCam); renderer.setRenderTarget(null);
+  floor.visible = true; dropMesh.visible = dv; glassInner.visible = true; glassOuter.material = glassOuterMat;
+
+  composer.render(1 / 60);
+}
+
+/* ───────────────────────── 尺寸與自動畫質 ───────────────────────── */
+let quality = 1;
+function resize() {
+  const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight); aspect = w / h;
+  const pr = Math.min(devicePixelRatio || 1, Math.sqrt(2.4e6 / (w * h))) * quality;
+  renderer.setPixelRatio(pr); renderer.setSize(w, h);
+  composer.setPixelRatio(pr); composer.setSize(w, h);
+  mirrorRT.setSize(Math.max(2, Math.round(w * pr * .5)), Math.max(2, Math.round(h * pr * .5)));
+}
+addEventListener('resize', resize);
+resize();
+
+/* ───────────────────────── 播放：載入後自動開始，30 秒循環 ───────────────────────── */
+let clock = 0, last = 0, slow = 0, ema = 16;
+function tick(now) {
+  const dt = (now - last) / 1000; last = now;
+  clock = (clock + clamp(dt, 0, .25)) % DURATION;
+  renderFrame(clock);
+  if (dt < .2) {                      // 電腦跑不動時，自動降低解析度以維持順暢
+    ema = lerp(ema, dt * 1000, .06); slow = ema > 27 ? slow + 1 : 0;
+    if (slow > 45 && quality > .5) { quality *= .82; slow = 0; ema = 18; resize(); }
+  }
+}
+requestAnimationFrame(() => {
+  // 預先把每一段都畫一次，避免播放中途因編譯著色器而卡頓
+  for (const t of [1, 8, 15.6, 17, 20.5, 24.5, 28]) renderFrame(t);
+  updateCopy(0);
+  window.__started = true;
+  last = performance.now(); clock = 0;
+  renderer.setAnimationLoop(tick);
+});
+</script>
+</body>
+</html>

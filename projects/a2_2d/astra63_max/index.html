@@ -1,0 +1,1397 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06466b">
+<title>颱風是怎麼形成的？</title>
+<style>
+  * { box-sizing: border-box }
+  html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#074965 }
+  canvas { display:block; width:100%; height:100% }
+</style>
+</head>
+<body>
+<canvas id="film" role="img" aria-label="颱風是怎麼形成的？四十秒循環動畫。從溫暖海水蒸發，到北半球的颱風形成、登陸及減弱。">颱風是怎麼形成的？</canvas>
+<script>
+(() => {
+'use strict';
+
+const canvas = document.getElementById('film');
+const screenCtx = canvas.getContext('2d', {alpha:false});
+let c = screenCtx;
+const PI = Math.PI, TAU = 2 * PI;
+const {sin,cos,sqrt,abs,pow,min,max,floor,round,hypot,atan2} = Math;
+const sat = x => max(0,min(1,x));
+const mix = (a,b,f) => a+(b-a)*f;
+const frac = x => x-floor(x);
+function smooth(a,b,x) {
+  const u = sat((x-a)/(b-a));
+  return u*u*(3-2*u);
+}
+const during = (t,a,b,d=.35) => smooth(a,a+d,t)*(1-smooth(b-d,b,t));
+const noise = n => frac(sin(n*136.71+32.371)*47541.297);
+function randomSource(seed) {
+  let n=seed>>>0;
+  return () => ((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);
+}
+let W,H,S,L,R,T,B,VW,VH;
+function resize() {
+  const w=max(1,window.innerWidth), h=max(1,window.innerHeight);
+  const px=min(window.devicePixelRatio||1,2.25,3200/max(w,h),sqrt(5700000/(w*h)));
+  W=canvas.width=max(1,round(w*px));
+  H=canvas.height=max(1,round(h*px));
+  S=min(W/1920,H/1080);
+  VW=W/S; VH=H/S;
+  L=960-VW/2; R=960+VW/2; T=540-VH/2; B=540+VH/2;
+}
+resize();
+window.addEventListener('resize',resize,{passive:true});
+
+function layer(a,draw) {
+  if (a<=.001) return;
+  c.save(); c.globalAlpha*=min(1,a); draw(); c.restore();
+}
+function sheet(w,h,draw) {
+  const surface=document.createElement('canvas');
+  surface.width=w; surface.height=h;
+  const prev=c;
+  c=surface.getContext('2d');
+  c.lineCap='round'; c.lineJoin='round';
+  draw();
+  c=prev;
+  return surface;
+}
+function colors(gradient,stops) {
+  stops.forEach((v,i)=> {
+    if (Array.isArray(v)) gradient.addColorStop(v[0],v[1]);
+    else gradient.addColorStop(i/(stops.length-1),v);
+  });
+  return gradient;
+}
+function lin(x,y,a,b,...stops) {
+  return colors(c.createLinearGradient(x,y,a,b),stops);
+}
+function rad(x,y,r,...stops) {
+  return colors(c.createRadialGradient(x,y,0,x,y,r),stops);
+}
+function fill(v) { c.fillStyle=v; c.fill(); }
+function stroke(v,w=1) { c.strokeStyle=v; c.lineWidth=w; c.stroke(); }
+function rect(x,y,w,h,v) { c.fillStyle=v; c.fillRect(x,y,w,h); }
+function dot(x,y,r,v) {
+  if (r<=0) return;
+  c.beginPath(); c.arc(x,y,r,0,TAU); fill(v);
+}
+function oval(x,y,rx,ry,v,a=0) {
+  if (rx<=0 || ry<=0) return;
+  c.beginPath(); c.ellipse(x,y,rx,ry,a,0,TAU); fill(v);
+}
+function ring(x,y,r,v,w=2) {
+  c.beginPath(); c.arc(x,y,r,0,TAU); stroke(v,w);
+}
+function line(x,y,u,v,color,w=2) {
+  c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); stroke(color,w);
+}
+function poly(pts,v) {
+  c.beginPath(); c.moveTo(pts[0],pts[1]);
+  for(let i=2;i<pts.length;i+=2) c.lineTo(pts[i],pts[i+1]);
+  c.closePath(); fill(v);
+}
+function box(x,y,w,h,r) {
+  r=min(r,w/2,h/2);
+  c.beginPath(); c.moveTo(x+r,y);
+  c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath();
+}
+function glow(x,y,rx,ry,color) {
+  if(rx<=0 || ry<=0) return;
+  c.save(); c.translate(x,y); c.scale(rx,ry);
+  rect(-1,-1,2,2,rad(0,0,1,color,'rgba(255,255,255,0)')); c.restore();
+}
+function sparkle(x,y,r,v) {
+  if(r<=.1) return;
+  c.beginPath(); c.moveTo(x,y-r);
+  c.quadraticCurveTo(x+r*.09,y-r*.12,x+r*.75,y);
+  c.quadraticCurveTo(x+r*.1,y+r*.12,x,y+r);
+  c.quadraticCurveTo(x-r*.09,y+r*.12,x-r*.75,y);
+  c.quadraticCurveTo(x-r*.1,y-r*.12,x,y-r); fill(v);
+}
+function bez(x0,y0,x1,y1,x2,y2,x3,y3) {
+  return p => {
+    const q=1-p, a=q*q*q, b=3*q*q*p, d=3*q*p*p, e=p*p*p;
+    return [a*x0+b*x1+d*x2+e*x3,a*y0+b*y1+d*y2+e*y3];
+  };
+}
+function trace(fn,n=40,a=0,b=1) {
+  c.beginPath();
+  for(let j=0;j<=n;j++) {
+    const p=fn(mix(a,b,j/n));
+    if(j) c.lineTo(p[0],p[1]); else c.moveTo(p[0],p[1]);
+  }
+}
+function ribbon(fn,width,color,n=50) {
+  const edge=[];
+  c.beginPath();
+  for(let i=0;i<=n;i++) {
+    const u=i/n, p=fn(u), q=fn(u+.0002), dx=q[0]-p[0],dy=q[1]-p[1];
+    const k=width(u)/(hypot(dx,dy)||1), x=-dy*k, y=dx*k;
+    if(i) c.lineTo(p[0]+x,p[1]+y); else c.moveTo(p[0]+x,p[1]+y);
+    edge.push([p[0]-x,p[1]-y]);
+  }
+  for(let i=n;i>=0;i--) c.lineTo(edge[i][0],edge[i][1]);
+  c.closePath(); fill(color);
+}
+
+// 每條氣流的粒子與箭頭共用一條有方向的曲線。
+const UP=['#ff872f','#ffbe32','#a84b1e','#ffed9b'];
+const HEAT=['#ffad32','#ff6434','#b23c27','#ffe5a3'];
+const IN=['#00acac','#03deb1','#00576e','#a3fff0'];
+const OUT=['#257fdf','#5aceff','#115a96','#c6f6ff'];
+function particles(fn,clock,count,spread,pal,scale=1) {
+  const initial=c.globalAlpha;
+  for(let j=0;j<count;j++) {
+    const s=noise(j+51), f=noise(j+89);
+    const u=frac(clock*(.71+.48*f)+noise(j+27));
+    const p=fn(u), q=fn(u+.002), dx=q[0]-p[0], dy=q[1]-p[1];
+    const m=hypot(dx,dy)||1, nx=dx/m, ny=dy/m;
+    const off=spread*((2*s-1)+.075*sin(8*u+j));
+    const x=p[0]-ny*off, y=p[1]+nx*off, r=(1.5+3.25*f)*scale;
+    c.globalAlpha=initial*min(1,u*8,(1-u)*8)*(.55+.45*s);
+    const len=r*(1.3+3.3*noise(j+71));
+    line(x-nx*len,y-ny*len,x,y,pal[3],r*1.05);
+    dot(x,y,r+.95,pal[2]+'65');
+    dot(x,y,r,j%3===0?pal[3]:'#ffffff');
+  }
+  c.globalAlpha=initial;
+}
+function flow(fn,w,pal,clock,count=20,spread=34) {
+  const n=56, pts=[];
+  let total=0;
+  for(let i=0;i<=n;i++) {
+    const q=fn(i/n);
+    if(i) total+=hypot(q[0]-pts[i-1][0],q[1]-pts[i-1][1]);
+    pts.push([q[0],q[1],total]);
+  }
+  if(total<4) return;
+  let h=n-1;
+  while(h>2 && total-pts[h][2]<min(total*.29,w*2.12)) h--;
+  const end=pts[n], base=pts[h], start=pts[0];
+  const edges=[];
+  c.beginPath();
+  for(let j=0;j<=h;j++) {
+    const a=pts[max(0,j-1)], b=pts[j+1], p=pts[j];
+    const dx=b[0]-a[0],dy=b[1]-a[1], k=w*(.13+.37*smooth(0,.35,j/h))/(hypot(dx,dy)||1);
+    const x=-dy*k, y=dx*k;
+    if(!j) c.moveTo(p[0]+x,p[1]+y); else c.lineTo(p[0]+x,p[1]+y);
+    edges.push([p[0]-x,p[1]-y]);
+  }
+  const dx=end[0]-base[0],dy=end[1]-base[1], k=1.14*w/(hypot(dx,dy)||1);
+  c.lineTo(base[0]-dy*k-dx*.12,base[1]+dx*k-dy*.12);
+  c.lineTo(end[0],end[1]);
+  c.lineTo(base[0]+dy*k-dx*.12,base[1]-dx*k-dy*.12);
+  for(let j=h;j>=0;j--) c.lineTo(edges[j][0],edges[j][1]);
+  c.closePath();
+  stroke(pal[2]+'9c',max(4,w*.46));
+  stroke('#fffef1',max(2.7,w*.285));
+  fill(lin(start[0],start[1],end[0],end[1],pal[0],pal[1]));
+  const a=c.globalAlpha;
+  for(let j=0;j<4;j++) {
+    const u=frac(clock+j*.25);
+    c.globalAlpha=a*.66*sin(PI*u);
+    const p=fn(u*.83);
+    dot(p[0],p[1],w*.115,'#ffffff');
+  }
+  c.globalAlpha=a;
+  if(count) particles(fn,clock,count,spread,pal,min(1.25,w/16));
+}
+
+// 雲的外輪廓、受光面與底層陰影都用圓弧繪成，預先保留不同的雲朵。
+const puffTiles=[];
+function makePuff(k,v) {
+  const rng=randomSource(1347+v*513+k*31);
+  const tones=[
+    ['#fffef4','#f1fcff','#caedf6','#93d0e7','#73b8d3'],
+    ['#fffffa','#e4f6ff','#abd6ec','#669fc9','#477fae'],
+    ['#e9f6ff','#bddbf1','#80accc','#4c7da6','#2b587e'],
+    ['#b7d6ed','#85aecf','#5885aa','#355f86','#254766']
+  ][k];
+  return sheet(780,480,()=>{
+    c.scale(1.5,1.5);
+    const main=[];
+    const ellipse=(x,y,rx,ry)=>main.push([x,y,rx,ry]);
+    ellipse(258,212,208,69);
+    ellipse(108,193,73,65);
+    ellipse(406,191,78,70);
+    ellipse(254+(rng()-.5)*80,138,112,106);
+    for(let i=0;i<8;i++) {
+      const p=i/7;
+      const x=60+p*397, y=215-89*sin(PI*p)+(rng()-.5)*28;
+      const r=39+34*sin(PI*p)+rng()*12;
+      ellipse(x,y,r*(.92+rng()*.24),r);
+    }
+    for(let i=0;i<9;i++) {
+      const p=i/8, r=25+sin(PI*p)*23+rng()*13;
+      ellipse(73+373*p,233+13*sin(PI*p)+rng()*9,r*1.21,r*.78);
+    }
+    function silhouette() {
+      c.beginPath();
+      for(const [x,y,rx,ry] of main) {
+        c.moveTo(x+rx,y); c.ellipse(x,y,rx,ry,0,0,TAU);
+      }
+    }
+    silhouette();
+    fill(lin(0,18,32,302,tones[0],[.44,tones[1]],[.73,tones[2]],tones[3]));
+    c.clip();
+    for(const [x,y,rx,ry] of main.slice(1,12)) {
+      oval(x,y,rx,ry,lin(x,y-ry,x+rx*.3,y+ry*.77,
+        tones[0]+'f8',tones[1]+'88',tones[2]+'00'));
+    }
+    for(let j=0;j<25;j++) {
+      const x=20+rng()*486,y=260+rng()*52,r=31+rng()*60;
+      oval(x,y,r*1.4,r,lin(x,y-r,x,y+r*.38,tones[3]+'36',tones[4]+'52'));
+    }
+    for(let j=0;j<19;j++) {
+      const x=23+rng()*463,y=155+rng()*95,r=22+rng()*45;
+      oval(x,y,r*1.15,r,lin(x,y-r,x+r*.25,y+r*.42,
+        tones[0]+'76',tones[1]+'34',tones[2]+'00'));
+    }
+    for(let j=0;j<11;j++) {
+      const x=33+j*45,y=265+rng()*31,r=17+rng()*32;
+      oval(x,y,r*1.6,r,lin(x,y-r,x,y+r*.9,tones[3]+'00',tones[4]+'58'));
+    }
+  });
+}
+for(let k=0;k<4;k++) {
+  puffTiles[k]=[];
+  for(let j=0;j<4;j++) puffTiles[k].push(makePuff(k,j));
+}
+function cloud(k,v,x,y,w,h,a=1,rot=0) {
+  if(w<=0 || h<=0 || a<.001) return;
+  c.save(); c.globalAlpha*=min(1,a); c.translate(x,y);
+  if(rot) c.rotate(rot);
+  if(v&4) c.scale(-1,1);
+  c.drawImage(puffTiles[k][v&3],-w*.5,-h*.5,w,h);
+  c.restore();
+}
+function puffBank(x,y,w,h,k,t,seed,n=6,alpha=1) {
+  for(let i=0;i<n;i++) {
+    const id=seed+i, p=(i+.5)/n;
+    const dx=w*(p-.5), size=.63+.41*noise(id+98);
+    cloud(k,id,x+dx+9*sin(.28*t+id),y+(.15-noise(id)*.3)*h+5*sin(.51*t+i),
+      w/n*(1.8+noise(id+413)),h*size,alpha);
+  }
+}
+
+// 俯視雲帶沿對數螺線展開，外側較疏，眼牆附近最密。
+const arms=[682,554,717,565,650];
+function arm(j,u,offset=0) {
+  const r=75+(arms[j]-75)*u;
+  const a=j*TAU/5+2.56*Math.log((r+92)/180)+.085*sin(u*10+j*8)+.13;
+  const b=a+1.5708+Math.atan(2.56*r/(r+92));
+  return [r*cos(a)+offset*cos(b),r*sin(a)+offset*sin(b)];
+}
+const vortexTile=sheet(1920,1920,()=>{
+  c.translate(960,960); c.scale(1.19,1.19);
+  const rnd=randomSource(671);
+  dot(0,0,615,rad(0,0,615,'#e7f9ffed','#94d5e873','#addfea00'));
+  for(let j=0;j<5;j++) {
+    const breadth=u=>max(0,1-u)**1.16*(90+10*sin(u*22+j*2))+1;
+    c.save(); c.translate(10,16);
+    ribbon(u=>arm(j,u),u=>breadth(u)*1.46,'rgba(3,60,99,.24)',130);
+    c.restore();
+    for(let k=0;k<6;k++) {
+      const off=(k-3.1)*.49;
+      ribbon(u=>arm(j,u,breadth(u)*off+5*sin(u*30+k)),
+        u=>(breadth(u)*(.2+rnd()*.06)+2.4)*(1-u*u),
+        ['#bdefff62','#caf9ff90','#dbf8ffc0','#eafaffcc','#d2f5ff92','#9cdbee54'][k],150);
+    }
+    for(let i=0;i<74;i++) {
+      const u=i/74, p=arm(j,u,(rnd()-.5)*breadth(u)*1.3);
+      const w=(1-u)**.7*(105+rnd()*137)+7;
+      cloud(1,i+j,p[0]+6,p[1]+9,w,w*(.46+rnd()*.32),.73-.3*u,atan2(p[1],p[0])+1.25);
+    }
+  }
+  dot(0,0,298,rad(0,0,298,'#acdcef','#cceaf9','#e4f8ff00'));
+  for(let j=0;j<5;j++) {
+    for(let i=0;i<130;i++) {
+      const u=rnd()**1.16, f=(rnd()-.57)*1.9;
+      const p=arm(j,u,f*(1-u)**.91*102);
+      const w=(20+103*rnd())*(1-u)**.72+4;
+      const a=atan2(p[1],p[0])+1.16;
+      cloud(i%5===0?1:0,i+j,p[0],p[1],w*1.4,w*(.56+.51*rnd()),.95-.31*u,a);
+    }
+    for(let i=0;i<48;i++) {
+      const lo=.06+rnd()*.66, len=.12+rnd()*.27, f=(rnd()-.5)*240;
+      const fn=q=>{
+        const u=lo+q*len;
+        return arm(j,u,f*(1-.65*u)+5*sin(u*17+i));
+      };
+      const w=.7+rnd()*3.3;
+      ribbon(fn,u=>sin(PI*u)*w,'rgba(249,255,255,'+(.16+.42*rnd())+')',44);
+    }
+  }
+  for(let j=0;j<125;j++) {
+    const a=j*2.4,r=92+rnd()*89, w=33+rnd()*84;
+    cloud(j%6===0?1:0,j,r*cos(a),r*sin(a),w*1.2,w*.82,.93,a+1.4);
+  }
+  dot(0,0,158,rad(0,0,158,'#296791',[.39,'#568cb1'],[.55,'#b3d8eda8'],'#f3fbff00'));
+  for(let j=0;j<65;j++) {
+    const a=TAU*j/65,r=83+rnd()*11,w=23+rnd()*36;
+    cloud(0,j,r*cos(a),r*sin(a),w*1.53,w*.78,.88,a+1.32);
+  }
+  c.globalCompositeOperation='destination-out';
+  dot(0,0,73,rad(0,0,73,'#000',[.73,'#000'],[.90,'#00000073'],'#00000000'));
+});
+
+
+// 鏡頭的仰角從海面高度轉至天頂，再回到穿過颱風眼的垂直切面。
+function camera(t) {
+  const push=smooth(0,5.6,t), lift=smooth(4.5,9,t), build=smooth(6.25,13.3,t);
+  const pressure=smooth(13.35,17.1,t), eye=smooth(25.1,27.85,t);
+  const retreat=smooth(33.35,35.96,t), fade=smooth(35.78,39.9,t);
+  const tilt=smooth(19.95,22.70,t)*(1-smooth(28.0,30.17,t));
+  const pitch=tilt*PI/2, sn=sin(pitch), cs=cos(pitch);
+  const z=1+.15*push-.20*smooth(5.9,10.7,t)-.115*smooth(12.7,17.3,t)
+    +.18*smooth(20,22.7,t)-.09*smooth(22.7,25.5,t)+.55*smooth(25.82,28.68,t)
+    -.285*smooth(28.65,30.5,t)-.51*retreat;
+  const x=960+sn*24*sin((t-21)*.6)+343*smooth(34,39.65,t);
+  const base=mix(665+65*push+14*lift-22*pressure-42*retreat,509,sn*sn);
+  const horizon=base-61-sn*max(1890,VH*1.12);
+  const front=base+28+sn*max(1210,VH*.89);
+  const shore=mix(R+180,488,smooth(33.48,37.8,t));
+  const weather=smooth(6.6,16.6,t)*(1-.8*fade);
+  return {t,push,lift,build,pressure,eye,retreat,fade,tilt,sn,cs,z,x,base,horizon,front,shore,weather};
+}
+
+function sunshine(x,y,r,t,strength,reach) {
+  layer(strength,()=>{
+    glow(x,y,r*4.8,r*4.8,'#fff0a5cc');
+    c.save(); c.translate(x,y);
+    for(let j=0;j<7;j++) {
+      const off=(j-3)*.24+.04*sin(.44*t+j);
+      const left=(reach-y)*off;
+      const w=(reach-y)*(.05+.06*noise(j+7));
+      poly([-r*.32,0,r*.32,0,left+w,reach-y,left-w,reach-y],
+        lin(0,r*.2,0,reach-y,'#ffffd43d','#fffcb710'));
+    }
+    c.rotate(t*.055);
+    for(let j=0;j<16;j++) {
+      c.rotate(TAU/16);
+      const len=(j%2?.24:.44)*r+sin(j*3+t*1.6)*r*.043;
+      line(0,-r*1.24,0,-r*1.24-len,'#ffed9a',r*.085);
+    }
+    c.restore();
+    dot(x,y,r*1.11,'#fffbea43');
+    dot(x,y,r,lin(x,y-r,x,y+r,'#fffde1','#ffe976','#ffbd42'));
+    ring(x,y,r,'#fffbd2',r*.068);
+    dot(x-r*.15,y-r*.19,r*.68,rad(x-r*.26,y-r*.43,r*.85,'#fffffad9','#fffced00'));
+    for(let j=0;j<6;j++) {
+      const a=j*2.38+.2*t, d=r*(1.65+.52*noise(j+50));
+      sparkle(x+cos(a)*d,y+sin(a)*d,3+5*(.5+.5*sin(2.1*t+j*9)),'#fffbd5');
+    }
+  });
+}
+function bird(x,y,w,flap,color) {
+  c.beginPath(); c.moveTo(x-w,y-w*.16*flap);
+  c.quadraticCurveTo(x-w*.48,y-w*.43*flap,x,y+w*.17);
+  c.quadraticCurveTo(x+w*.43,y-w*.48*flap,x+w,y-w*.23*flap);
+  stroke(color,max(1.8,w*.123));
+}
+function sky(m) {
+  const {t,z,base,horizon,push,lift,weather,sn,retreat}=m;
+  if(horizon<T-15) return;
+  const top=min(-40,T*.83), low=max(top+130,horizon);
+  rect(L-2,T-2,VW+4,horizon-T+16,lin(0,top,0,low,
+    '#0a6eae',[.4,'#2aaddb'],[.79,'#91e0ed'],'#fff3cf'));
+  layer(weather,()=>{
+    rect(L-2,T-2,VW+4,horizon-T+16,lin(0,top,0,low,
+      '#143969',[.46,'#2774a3'],[.8,'#67aed0'],'#a6dae0'));
+  });
+  const open=(1-smooth(0,.48,sn));
+  layer(open,()=>{
+    const sx=1485+78*push+177*lift, sy=291-29*push-96*lift;
+    sunshine(sx,sy,94+10*push,t,1-smooth(6.3,11.3,t),base+40);
+    if(t>28) {
+      const b=(1-retreat)*smooth(28.63,30.1,t);
+      glow(m.x,423,312,467,'#82e8ffcb');
+      layer(b,()=>{
+        poly([m.x-171,116,m.x+170,116,m.x+211,base+22,m.x-210,base+22],
+          lin(m.x-198,0,m.x+198,0,'#dffaff00','#fff5bf62','#dffaff00'));
+      });
+      sunshine(m.x,308,57,t,b,base);
+    }
+    for(let j=0;j<13;j++) {
+      const x=L+frac(noise(j+14)+.006*t)*(VW+580)-265;
+      const y=148+noise(j+9)*278+12*sin(t*.21+j);
+      const len=100+220*noise(j+77);
+      ribbon(bez(x,y,x+len*.46,y-6,x+len*.72,y-13,x+len,y-7),
+        u=>(2.5+(j%4)*1.8)*sin(PI*u)**2,'#e9ffff2f',27);
+    }
+    const pc=base-72;
+    for(let j=0;j<max(18,ceilFor(VW,120));j++) {
+      const x=L-110+((j*142+t*4.7)%(VW+285));
+      const w=136+noise(j+15)*196;
+      cloud(0,j,x,pc-10-noise(j+71)*48,w,w*(.22+.09*noise(j)),.59-.31*weather);
+    }
+    const a=1-.57*weather;
+    puffBank(L+128-145*push+19*sin(t*.12),pc-99,671,264,0,t,12,5,a);
+    puffBank(R-76+112*push-23*sin(t*.12),pc-90,659,237,0,t,52,5,a);
+    cloud(0,1,L+62-92*push,pc-199,535,263,a*.92);
+    cloud(0,3,R+36+52*push,pc-170,448,210,a*.84);
+    cloud(0,5,610-92*push+8*sin(.16*t),pc-38,426,123,a*.75);
+    cloud(0,2,1335+147*push,pc-32,502,145,a*.7);
+    layer(1-smooth(4,7.4,t),()=>{
+      for(let i=0;i<4;i++) {
+        bird(290+i*57+t*18,260+abs(i-2)*19-9*sin(.7*t+i*2),i===2?20:14,
+          .55+.62*sin(t*3+i*2),'#175c80c9');
+      }
+    });
+    rect(L-1,pc-31,VW+2,46,lin(0,pc-31,0,pc+15,'#f6ffff00','#edfffe82'));
+  });
+}
+function ceilFor(size,spacing) { return Math.ceil(size/spacing); }
+function waterline(x,m) {
+  const {t,weather,eye,retreat}=m;
+  const dx=abs(x-m.x)/m.z;
+  const calm=eye*(1-retreat)*(1-smooth(107,247,dx));
+  const amp=(1+.95*weather)*(1-.87*calm);
+  return m.front+amp*(4.1*sin(x*.023-t*2.35)+3.3*sin(x*.039+t*1.78)+1.6*sin(x*.087-t*3.2));
+}
+function wavePath(m,offset=0) {
+  c.beginPath();
+  for(let x=L-10;x<=R+16;x+=6) {
+    const y=waterline(x,m)+offset;
+    if(x===L-10) c.moveTo(x,y); else c.lineTo(x,y);
+  }
+}
+function fish(x,y,w,dir,t,shade) {
+  c.save(); c.translate(x,y); c.scale(dir*w,w);
+  c.beginPath(); c.moveTo(.53,0); c.bezierCurveTo(.29,-.23,-.06,-.21,-.34,-.018);
+  c.lineTo(-.57,-.16+.05*sin(t*6)); c.lineTo(-.53,.15+.04*sin(t*6)); c.lineTo(-.33,.024);
+  c.bezierCurveTo(-.09,.2,.37,.15,.53,0); fill(shade);
+  poly([-.14,-.089,.025,-.235,.16,-.08],shade);
+  c.restore();
+}
+function depths(m) {
+  const {t,front,weather,push}=m;
+  if(front>B+28) return;
+  c.save();
+  wavePath(m); c.lineTo(R+20,B+10); c.lineTo(L-20,B+10); c.closePath(); c.clip();
+  const bottom=max(B+12,front+440);
+  rect(L-4,front-40,VW+8,bottom-front+55,lin(0,front-5,0,bottom,
+    '#16ccc3',[.115,'#059fb2'],[.48,'#066892'],'#073256'));
+  layer(weather*.65,()=>rect(L-6,front-40,VW+12,bottom-front+50,
+    lin(0,front,0,bottom,'#086684','#032345')));
+  glow(979,front-4,770,172,'#4ef9d4ae');
+  layer(1-smooth(6.2,14.1,t),()=>{
+    glow(1060,front-8,622,100,'#ffe889ae');
+    for(let j=0;j<17;j++) {
+      const x=380+noise(j+41)*1380, w=18+noise(j)*126;
+      const lean=-(120+noise(j+64)*320)+44*sin(t*.47+j);
+      poly([x,front-22,x+w,front-22,x+lean+w*1.6,bottom,x+lean,bottom],
+        lin(0,front,0,bottom,'#fffeda2b','#a9fcf700'));
+    }
+    for(let j=0;j<10;j++) {
+      const x=130+noise(j+30)*1650;
+      const w=112+noise(j+9)*163;
+      const y=front+24+12*sin(x*.012+t*1.6);
+      ribbon(bez(x-w,y,x-w*.51,y+15,x+w*.28,y-21,x+w,y+3),
+        u=>sin(PI*u)*2.5,'#ffffb884',28);
+    }
+  });
+  for(let i=0;i<4;i++) {
+    const y0=front+19+i*30;
+    c.beginPath();
+    for(let x=L-18;x<R+30;x+=13) {
+      const y=y0+(8+2*i)*sin(.022*x-t*2+i)+5*cos(.067*x+t+i)+4*sin(.01*x+i);
+      if(x===L-18) c.moveTo(x,y); else c.lineTo(x,y);
+    }
+    stroke('#a2fff229',max(1.1,3-i*.52));
+  }
+  for(let j=0;j<105;j++) {
+    const p=frac(noise(j+21)+t*(.03+.047*noise(j+56)));
+    const x=L+noise(j+11)*VW+9*sin(7*p+j);
+    const y=mix(bottom,front+10,p);
+    const r=1+noise(j+5)**3*6;
+    if(j%5===0) {
+      ring(x,y,r,'#b2fff17d',1.45);
+      dot(x-r*.33,y-r*.4,r*.26,'#e7fffeaf');
+    } else dot(x,y,r*.45,'#9dfdf571');
+  }
+  for(let j=0;j<11;j++) {
+    const dir=j<6?1:-1, off=(t*29+noise(j+31)*269)%786;
+    const x=dir===1?L+32+off:R-12-off;
+    const y=front+102+noise(j+50)*120+6*sin(t*.99+j)+push*22;
+    fish(x,y,29+noise(j+9)*46,dir,t+j,'#01466471');
+  }
+  c.restore();
+  wavePath(m,5); stroke('#0b819c8c',8);
+  wavePath(m); stroke('#79f8ea',7);
+  wavePath(m,-2); stroke('#f5ffef',3);
+  for(let j=0;j<31;j++) {
+    const x=L+frac(noise(j+6)+t*.022)*(VW+50)-34;
+    const y=waterline(x,m);
+    oval(x,y-3,8+noise(j+5)*20,1.7+noise(j+32)*2.8,'#e4ffffac',.06*sin(j+t));
+  }
+}
+function ocean(m) {
+  const {t,base,front,horizon,weather,sn,x,z}=m;
+  const start=max(T-10,horizon), end=min(B+22,front+38);
+  if(end<=start) return;
+  rect(L-8,start,VW+16,end-start+2,lin(0,start,0,end,
+    '#147eac',[.3,'#109fc1'],[.82,'#23d9cf'],'#81ede0'));
+  layer(weather*.77,()=>rect(L-8,start,VW+16,end-start+3,lin(0,start,0,end,
+    '#12567e','#097e9a','#11adad')));
+  layer(smooth(.015,.62,sn),()=>{
+    rect(L-8,start,VW+16,end-start+3,rad(x,base,1190,
+      '#2abcbf',[.4,'#087e9e'],[.78,'#075d85'],'#074568'));
+    for(let j=0;j<31;j++) {
+      const rx=90+noise(j+123)*392, ry=12+noise(j)*99;
+      const xx=L+noise(j+10)*VW+19*sin(j+t*.31);
+      const yy=T+noise(j*6+14)*VH;
+      oval(xx,yy,rx,ry,j%2?'#47dcdc0a':'#002f680b',-.24+.22*sin(j));
+    }
+    for(let j=0;j<32;j++) {
+      const r=216+noise(j+50)*834, a=noise(j)*TAU-.036*t;
+      const length=.12+.52*noise(j+13);
+      const path=u=>[x+r*cos(a-u*length)*(1-u*.085),
+        base+r*sn*sin(a-u*length)*(1-u*.085)];
+      ribbon(path,u=>sin(u*PI)*(.7+noise(j+63)*2.1),'#8efdfc25',32);
+    }
+  });
+  c.save();
+  c.beginPath(); c.rect(L-4,start,VW+8,end-start+5); c.clip();
+  const rows=round(10+sn*26);
+  for(let i=0;i<rows;i++) {
+    const f=(i+.5)/rows;
+    const y=mix(start,end-3,f), a=1.25+f*4;
+    const sp=52+95*f+87*sn;
+    for(let j=0;j<ceilFor(VW,sp)+2;j++) {
+      const id=i*134+j;
+      const xx=L-sp+j*sp+frac(noise(id)+t*(.022+.027*f))*sp;
+      const yy=y+(noise(id+18)-.5)*(end-start)/rows+2*sin(1.6*t+id);
+      const len=(10+noise(id+61)*sp*.68)*(.64+.5*f);
+      const color=j%3?'#d7fffa4b':'#034d792f';
+      ribbon(bez(xx,yy,xx+len*.27,yy-a*1.5,xx+len*.57,yy+a,xx+len,yy-a*.3),
+        u=>a*.55*sin(PI*u),color,10);
+    }
+  }
+  layer((1-smooth(6,11,t))*(1-sn),()=>{
+    for(let j=0;j<99;j++) {
+      const u=noise(j+10), xx=1450+(noise(j+4)-.5)*(213+597*u)+sin(t+j*2)*15;
+      const yy=mix(horizon+4,front-2,u)+2*sin(1.3*t+j);
+      const alpha=.56+.42*sin(t*3+j);
+      layer(alpha,()=>oval(xx,yy,5+noise(j+14)*42,.95+1.8*u,'#fff6b5'));
+      if(j%9===0) sparkle(xx,yy,alpha*11,'#fffeda');
+    }
+  });
+  layer(m.eye*(1-m.retreat)*(1-sn),()=>{
+    glow(x,base,157,78,'#f7ffb9c7');
+    for(let i=0;i<18;i++) {
+      const xx=x+(noise(i)*2-1)*111;
+      const yy=base-42+noise(i+9)*65;
+      oval(xx,yy,5+noise(i+81)*29,1.2+sin(t*2+i)*.6,'#fff9c4');
+    }
+  });
+  c.restore();
+  if(horizon>T) line(L,horizon,R,horizon,'#e0ffffb3',2);
+  depths(m);
+}
+function toWorld(m,draw) {
+  c.save(); c.translate(m.x,m.base); c.scale(m.z,m.z); draw(); c.restore();
+}
+function point(m,x,y) { return [m.x+m.z*x,m.base+m.z*y]; }
+
+
+// 剖面中，海面是局部座標的零高度。雲體從一小團上升空氣逐漸長高。
+function rain(x0,x1,y0,y1,slant,t,seed,density=1) {
+  if(density<=.001) return;
+  layer(density,()=>{
+    poly([x0,y0,x1,y0,x1+slant,y1,x0+slant,y1],
+      lin(0,y0,0,y1,'#134b7f9e','#21679258','#67d0df16'));
+    const h=y1-y0;
+    for(let j=0;j<104;j++) {
+      const id=seed+j, f=noise(id+120);
+      const a=frac(t*(1.24+f*.99)+noise(id));
+      const x=mix(x0,x1,noise(id+347))+slant*a;
+      const y=y0+h*a;
+      const k=min(a*h,8+f*29);
+      line(x,y,x-k*slant/h,y-k,j%4?'#c6f1ff9e':'#ebffffed',.75+f*1.98);
+      if(a>.89 && j%3===0) {
+        const q=(a-.89)/.11;
+        c.beginPath(); c.ellipse(x,y1,3+q*11,1+q*2,0,PI,TAU);
+        stroke('#b9fffcca',1.3);
+      }
+    }
+  });
+}
+function vapor(m) {
+  const {t,lift,build}=m;
+  const appear=1-smooth(13.79,14.93,t);
+  layer(appear,()=>{
+    for(let j=-1;j<=1;j++) {
+      const x0=j*(291-67*lift-56*build);
+      const height=mix(331-67*abs(j)+lift*122,258-31*abs(j),smooth(6.67,10.75,t))
+        +6*sin(t*1.37+j);
+      const f=u=>[
+        x0*(1-u*(.14+lift*.2))+sin(TAU*u*1.09+t*1.34+j*1.45)*22*sin(PI*u),
+        -4-height*u];
+      glow(x0,-29,173,90,'#ffda5aa6');
+      for(let n=0;n<4;n++) {
+        const fn=u=>{
+          const p=f(u);
+          return [p[0]+(n-1.5)*35+16*sin(u*10+t+n),p[1]];
+        };
+        ribbon(fn,u=>sin(PI*u)*(15+3*sin(t+n)),'#fff3a929',35);
+      }
+      flow(f,20+3*lift,UP,t*.43+j*.33,29,55+lift*18);
+      for(let k=0;k<13;k++) {
+        const u=frac(k*.618+t*(.227+.079*noise(k+41)));
+        const p=f(u), x=p[0]+(k%2?1:-1)*(36+noise(k+j+30)*57)+sin(t*2+k)*7;
+        const y=p[1]+12, r=(2.2+noise(k+90)*6)*min(1,10*u,(1-u)*7);
+        if(r<.2) continue;
+        dot(x,y,r,'#fff7c4ae');
+        ring(x,y,r,'#ffffeb',1.45);
+      }
+    }
+    for(let j=0;j<41;j++) {
+      const x=(noise(j+22)-.5)*998;
+      const u=frac(t*.39+noise(j+35));
+      const y=-4-u*94;
+      sparkle(x+7*sin(6*u+j),y,8*sin(u*PI),'#fff7cafa');
+    }
+  });
+}
+function cumulus(m) {
+  const {t,build:b,pressure:p}=m;
+  const appear=smooth(5.86,7.76,t);
+  if(!appear) return;
+  layer(appear,()=>{
+    const span=285+b*283+p*145;
+    const cy=-386-b*39;
+    const drift=7*sin(.76*t);
+    const rise=smooth(7.4,11.5,t);
+    layer(p,()=>{
+      for(const d of [-1,1]) {
+        const x=d*(393+8*sin(.6*t));
+        rain(x-123,x+123,-259,-7,-d*56,t,55+30*d,.73);
+      }
+    });
+    for(const d of [-1,1]) {
+      cloud(1,d+4,d*(250+p*210),-486-p*29+drift,554+240*p,209+24*p,
+        smooth(10.4,15.6,t),d*.025);
+      cloud(0,3+d,d*(336+p*200),-535-p*36+drift,500+227*p,116+33*p,
+        smooth(11.8,16.1,t)*.96,d*.047);
+    }
+    cloud(1,1,drift,cy,span*1.12,168+180*b+p*45);
+    cloud(0,5,drift-23,cy-64*b-28*p,span*.86,175+92*b+18*p);
+    for(const d of [-1,1]) {
+      cloud(1,6+d,d*(100+198*b+69*p),-328+21*p+sin(t*.8+d)*10,
+        296+212*b+p*46,159+108*b+p*56,rise);
+      cloud(0,d+2,drift+d*(74+113*b),cy+3+d*12,204+163*b,143+126*b,rise*.97);
+    }
+    for(let i=0;i<8;i++) {
+      const u=frac(.145*t+.125*i);
+      const x=(noise(i+44)-.5)*(287+206*b)+21*sin(u*6+i);
+      const y=-251-u*(205+b*88);
+      cloud(i%3?0:1,i,x,y,135+u*116,107+u*96,rise*.64*sin(PI*u));
+    }
+    cloud(1,2,drift,-307+20*p,391+315*b+182*p,150+75*b+39*p,rise);
+    for(const d of [-1,1]) {
+      cloud(2,5+d,d*(170+101*p)+drift,-265+9*sin(t+d),375+205*p,154+68*p,
+        p*.94);
+      cloud(1,2+d,d*(303+120*p),-338+10*sin(t*.71+d),313+180*p,174+62*p,p*.87);
+    }
+    cloud(0,2,drift,-342-13*b,382+85*b,147+51*b,rise*(.88-.65*p));
+    layer(during(t,8.83,15.42,.75),()=>{
+      glow(0,-362,297,187,'#ffc041a6');
+      for(let i=0;i<24;i++) {
+        const q=frac(noise(i+100)+t*.49);
+        const x=sin(i*38)*(.42+.55*q)*237, y=-259-247*q+23*cos(i);
+        const r=(3+noise(i+54)*7)*sin(PI*q);
+        sparkle(x,y,r,'#fff1a4');
+      }
+      for(const d of [-1,1]) {
+        for(let j=0;j<3;j++) {
+          const a=-.83+j*.63;
+          const path=u=>{
+            const h=178+u*(133+j*13);
+            const wave=sin(u*8.55+t*3+j*.76)*10*sin(PI*u);
+            return [d*(h*cos(a)-wave*sin(a)+102),-385+h*.67*sin(a)+wave*cos(a)];
+          };
+          flow(path,13,HEAT,t*.61+j*.37,6,17);
+        }
+      }
+    });
+  });
+}
+function circulation(m) {
+  const {t}=m;
+  const a=smooth(14.27,15.98,t)*(1-smooth(20.06,21.41,t));
+  layer(a,()=>{
+    for(let k=0;k<3;k++) {
+      const u=frac(.48*t+k/3);
+      c.beginPath();
+      c.ellipse(0,-1,33+206*(1-u),7+31*(1-u),0,0,TAU);
+      stroke('rgba(255,230,164,'+(.75*sin(PI*u))+')',3.3);
+    }
+    for(const d of [-1,1]) {
+      const f=bez(1005*d,-100,765*d,-31,437*d,-68,158*d,-85);
+      flow(f,28,IN,t*.39+.1*d,58,56);
+      const up=bez(114*d,-114,91*d,-238,50*d,-306,105*d,-439);
+      flow(up,23,UP,t*.52+.21*d,32,36);
+      const high=bez(105*d,-474,241*d,-646,652*d,-637,934*d,-536);
+      flow(high,25,OUT,t*.36+.1*d,53,49);
+      const under=bez(770*d,-68,460*d,-39,175*d,-38,132*d,-244);
+      particles(under,t*.45+.5,18,21,IN,1.12);
+    }
+    glow(0,-87,147,85,'#ff9e5985');
+    for(let j=0;j<2;j++) {
+      const yy=-153+j*19+6*sin(3*t);
+      c.beginPath(); c.moveTo(-22,yy); c.lineTo(0,yy+13); c.lineTo(22,yy);
+      stroke('#983733a8',10); stroke('#fff6da',6);
+    }
+  });
+}
+function formation(m) {
+  toWorld(m,()=>{
+    c.scale(1,1-.22*m.sn);
+    const most=1-smooth(.07,.5,m.sn);
+    cumulus(m);
+    layer(most,()=>vapor(m));
+    circulation(m);
+  });
+}
+
+// 從上方看時，螺線朝內的半徑與畫面極角同時遞減，故在北半球逆時針流入。
+function spiral(j,u,t) {
+  const r=439-273*u;
+  const a=.82+j*PI/2-.073*(t-22)-1.91*u;
+  return [r*cos(a),r*sin(a)];
+}
+function spiralZoom(m) { return min(1.027,m.z); }
+function cyclone(m) {
+  const {t,z,sn,cs,x,base,eye}=m;
+  const center=base-239*cs*z;
+  const angle=-(t-22.4)*.137-.26*(1-sn);
+  c.save(); c.translate(x,center); c.scale(z,z);
+  c.save(); c.scale(1,sn);
+  c.rotate(angle);
+  glow(22,34,583,583,'#043c61df');
+  dot(0,0,134,rad(-10,9,142,'#1abec2','#0a83a2','#083e66d6','#0f567100'));
+  for(let k=0;k<9;k++) {
+    const r=11+5*k;
+    c.beginPath(); c.arc(0,0,r,2.19*k-.37*t,2.19*k-.37*t+1.1);
+    stroke('#91fff34d',1.8);
+  }
+  c.drawImage(vortexTile,-806.72,-806.72,1613.44,1613.44);
+  c.restore();
+  for(let i=0;i<55;i++) {
+    const j=i%5, q=frac(noise(i+16)-t*.021);
+    const u=.044+.82*q;
+    const p=arm(j,u,28*sin(i*23.4));
+    const xx=p[0]*cos(angle)-p[1]*sin(angle);
+    const yy=p[0]*sin(angle)+p[1]*cos(angle);
+    const w=(45+noise(i+88)*118)*(1-u*.63);
+    const height=32+noise(i+114)*61;
+    cloud(i%7?0:1,i,xx,yy*sn-height*cs,w*1.24,w*(.48+.35*cs),
+      (.64+.32*cs)*sin(PI*q),sn*(atan2(yy,xx)+1.15));
+  }
+  for(let j=0;j<7;j++) {
+    const r=74+j*16;
+    const a=j*2.72-t*.34;
+    const f=u=>[(r+16*u)*cos(a+u*1.97),sn*(r+16*u)*sin(a+u*1.97)];
+    ribbon(f,u=>sin(PI*u)*(1.9+1.4*cos(j)),'#ffffffc4',48);
+  }
+  layer(1-eye,()=>{
+    for(let i=0;i<8;i++) {
+      const a=.7854*i-t*.48;
+      const r=i===0?0:38+41*eye;
+      cloud(i%3?1:0,i,r*cos(a),sn*r*sin(a),145-48*eye,98-17*eye,.97);
+    }
+  });
+  c.restore();
+
+  layer(during(t,21.28,27.54,.73),()=>{
+    c.save();
+    c.translate(x,base-61*cs*z); c.scale(spiralZoom(m),spiralZoom(m)*sn);
+    for(let j=0;j<12;j++) {
+      const a=j*TAU/12-.109*(t-22);
+      const path=u=>{
+        const r=609-494*u, ang=a-2.89*u;
+        return [r*cos(ang),r*sin(ang)];
+      };
+      particles(path,t*.23+j*.28,14,24,IN,.96);
+    }
+    for(let j=0;j<4;j++) {
+      flow(u=>spiral(j,u,t),21,IN,t*.34+j*.21,43,38);
+    }
+    c.restore();
+  });
+}
+
+function wallClouds(m,d) {
+  const {t,retreat,fade}=m;
+  const gap=155-132*retreat;
+  const shift=gap-155, sway=6*sin(t*.91+d);
+  const xx=a=>d*(a+shift)+sway;
+  const strength=1-.7*fade;
+  const start=xx(226), end=xx(565);
+  rain(min(start,end),max(start,end),-210,-8,-d*51,t,78+32*d,strength);
+  rain(min(xx(342),xx(637)),max(xx(342),xx(637)),-194,-12,-d*74,t,34+28*d,strength*.64);
+  cloud(1,2+d,xx(579),-360,632,210,.87);
+  cloud(1,5+d,xx(414),-332,451,276);
+  cloud(0,3+d,xx(439),-390,475,199,.98);
+  cloud(0,6+d,xx(659),-391,541,125,.94);
+  cloud(2,1+d,xx(476),-232,631,244);
+  cloud(3,6+d,xx(371),-175,464,145,.96);
+  cloud(2,3+d,xx(627),-198,464,163,.91);
+  cloud(1,4+d,xx(260),-243+sway,222,224);
+  cloud(1,2+d,xx(293),-343-sway,214,193);
+  cloud(0,5+d,xx(330),-400,244,158);
+  for(let j=0;j<6;j++) {
+    const q=frac(t*.168+j/6);
+    const x=xx(188+99*q+sin(q*6+j)*11), y=-151-q*261;
+    cloud(q>.5?0:1,j+1,x,y,73+76*q,63+65*q,.88*sin(PI*q));
+  }
+  for(let j=0;j<6;j++) {
+    const y=-29-j*19;
+    const start=735+33*sin(j*6.7+t*1.2);
+    const f=u=>[d*mix(start,221,u),y+4*sin(7*u+t+j)];
+    layer(strength*.87,()=>particles(f,t*.79+j*.4,10,11,IN,.84));
+  }
+}
+function eyeSection(m) {
+  const {t,retreat,fade,sn}=m;
+  toWorld(m,()=>{
+    c.scale(1,1-.25*sn);
+    c.save();
+    c.translate(fade*48,-63*fade);
+    c.scale(1-.19*fade,1-.36*fade);
+    layer(1-.49*fade,()=>{
+      for(const d of [-1,1]) wallClouds(m,d);
+      layer(smooth(34.2,36.4,t),()=>{
+        cloud(2,4,0,-243,515,245,.89);
+        cloud(1,2,0,-321,455,205,.92);
+      });
+    });
+    c.restore();
+    layer(smooth(29.35,30.32,t)*(1-smooth(33.49,35.38,t)),()=>{
+      for(const d of [-1,1]) {
+        flow(bez(726*d,-79,558*d,-43,366*d,-39,205*d,-72),17,IN,t*.62+d*.13,25,25);
+        flow(bez(178*d,-88,147*d,-166,212*d,-263,241*d,-336),15,UP,t*.64,20,19);
+        flow(bez(272*d,-364,383*d,-471,549*d,-437,699*d,-390),17,OUT,t*.49,24,24);
+      }
+    });
+    layer((1-fade)*retreat,()=>{
+      for(const d of [-1,1]) {
+        const f=bez(686*d,-107,535*d,-72,182*d,-45,87*d,-215);
+        particles(f,t*.43,44,38,IN,1.45);
+      }
+    });
+  });
+}
+
+
+// 海岸、山稜和沿海聚落由遠到近繪製。
+function pine(x,y,s,t,id) {
+  c.save(); c.translate(x,y); c.scale(s,s); c.rotate(.05*sin(t*3+id)+.095);
+  line(0,0,0,-32,'#285453',4.3);
+  for(let i=0;i<3;i++) {
+    const h=-8-i*10,w=15-i*3;
+    poly([-w,h,1,h-24,w,h],'#17675d');
+    poly([-w,h,1,h-24,-2,h-3],'#4c9d68');
+  }
+  c.restore();
+}
+function palm(x,y,s,t) {
+  c.save(); c.translate(x,y); c.scale(s,s);
+  c.beginPath(); c.moveTo(-4,1);
+  c.quadraticCurveTo(-12,-38,6,-70);
+  c.quadraticCurveTo(-2,-34,5,1); fill('#74533d');
+  for(let j=0;j<7;j++) {
+    const a=-3.12+j*.58+.13*sin(3*t+j);
+    const len=38+11*noise(j+13);
+    const f=bez(6,-69,6+len*.46*cos(a),-69+len*.72*sin(a)-7,
+      16+len*.79*cos(a),-75+len*sin(a),12+len*cos(a),-51+len*sin(a));
+    ribbon(f,u=>sin(PI*u)*6.2,j%2?'#1a7660':'#328d5d',19);
+  }
+  c.restore();
+}
+function house(x,y,s,v) {
+  c.save(); c.translate(x,y); c.scale(s,s);
+  rect(-27,-31,55,32,'#f8e6ac');
+  rect(10,-31,19,32,'#d19c68');
+  poly([-34,-29,-11,-51,19,-51,34,-29],v?'#c75942':'#a94738');
+  poly([-29,-30,-10,-48,9,-30],'#fff1c6');
+  line(-32,-29,-10,-51,'#863c34',3.4); line(-10,-51,11,-29,'#863c34',3.4);
+  rect(-16,-18,11,19,'#405b61'); rect(14,-20,8,10,'#356679');
+  c.restore();
+}
+function coast(m) {
+  const {t,shore:s,base,fade}=m;
+  if(s>R+75) return;
+  const end=max(2140,R-s+440);
+  layer(smooth(34.31,35.61,t),()=>{
+    const distance=min(379,s-132);
+    for(let i=0;i<3;i++) {
+      const x=distance-195+i*102;
+      const f=u=>[x+26*sin(u*4+t+i)*sin(PI*u)+u*39,base-10-u*(133+26*sin(i*7+.7*t))];
+      flow(f,12,UP,t*.39+i*.34,10,21);
+    }
+  });
+  c.save(); c.translate(s,base);
+  c.beginPath(); c.moveTo(39,19);
+  c.bezierCurveTo(239,-6,245,-116,387,-124);
+  c.lineTo(507,-193); c.lineTo(585,-156); c.lineTo(744,-234);
+  c.lineTo(851,-170); c.lineTo(1010,-284); c.lineTo(1119,-252);
+  c.lineTo(1242,-314); c.lineTo(1495,-142); c.lineTo(1820,-274);
+  c.lineTo(end,-189); c.lineTo(end,41); c.closePath();
+  fill(lin(0,-307,0,9,'#508aa2','#75b4ad'));
+  poly([567,-71,744,-234,714,-158,776,-172,733,-98],'#a1d4bf69');
+  poly([862,-94,1010,-284,982,-221,1015,-224,940,-119],'#9acad0a3');
+  poly([1120,-121,1242,-314,1291,-211,1230,-244,1219,-184],'#a1d4bf8c');
+  c.beginPath(); c.moveTo(25,25);
+  c.bezierCurveTo(129,-25,166,-18,256,-90);
+  c.bezierCurveTo(331,-147,410,-49,534,-111);
+  c.lineTo(699,-193); c.lineTo(789,-144); c.lineTo(907,-215);
+  c.lineTo(984,-162); c.lineTo(1074,-206); c.lineTo(1249,-126);
+  c.lineTo(1465,-272); c.lineTo(1710,-134); c.lineTo(end,-217);
+  c.lineTo(end,35); c.closePath();
+  fill(lin(0,-244,0,12,'#256d77','#459572','#8bc770'));
+  poly([465,-38,699,-193,675,-137,711,-119,565,-64],'#6cb084');
+  poly([711,-69,907,-215,859,-165,886,-156,812,-94],'#82ba88');
+  poly([1124,-33,1465,-272,1405,-193,1425,-165,1291,-119],'#60a67a');
+  c.beginPath(); c.moveTo(9,32); c.quadraticCurveTo(118,-40,264,-32);
+  c.bezierCurveTo(479,-19,522,-126,719,-95);
+  c.bezierCurveTo(871,-66,955,-69,1097,-111);
+  c.quadraticCurveTo(1300,-190,1654,-106);
+  c.lineTo(end,-124); c.lineTo(end,62); c.closePath();
+  fill(lin(0,-129,0,52,'#4d9a68','#a5d676'));
+  for(let j=0;j<41;j++) {
+    const x=151+j*39+noise(j+18)*31;
+    const y=-22-51*smooth(210,550,x)+14*sin(x*.008);
+    pine(x,y,.65+noise(j+28)*.79,t,j);
+  }
+  house(275,-18,.94,1); house(359,-24,1.25,0);
+  house(467,-32,.83,1); house(883,-47,1.04,0);
+  c.beginPath(); c.moveTo(-32,34); c.quadraticCurveTo(72,31,160,-1);
+  c.bezierCurveTo(290,-45,382,-4,521,-47);
+  c.bezierCurveTo(647,-91,864,-30,1014,-69);
+  c.quadraticCurveTo(1223,-125,end,-47);
+  c.lineTo(end,B-base+108); c.lineTo(-397,B-base+108);
+  c.lineTo(-339,274); c.bezierCurveTo(-221,202,-237,172,-128,128);
+  c.quadraticCurveTo(-56,92,-32,34); c.closePath();
+  fill(lin(0,-59,0,345,'#ceae64',[.29,'#ac794e'],[.65,'#76523e'],'#4f4137'));
+  c.save(); c.clip();
+  for(let j=0;j<10;j++) {
+    const h=57+j*40;
+    c.beginPath(); c.moveTo(-100,h);
+    c.bezierCurveTo(286,h-122,545,h-64,931,h-119);
+    c.quadraticCurveTo(1353,h-170,end,h-83);
+    stroke(j%2?'#e8aa5566':'#613c3854',9+17*noise(j));
+  }
+  for(let j=0;j<155;j++) {
+    const x=noise(j+99)*end,y=noise(j+32)*416-62,k=2+11*noise(j);
+    oval(x,y,k,k*.47,j%2?'#f7cf813f':'#63403347',-.13);
+  }
+  c.restore();
+  c.beginPath(); c.moveTo(-32,34); c.quadraticCurveTo(72,31,160,-1);
+  c.bezierCurveTo(290,-45,382,-4,521,-47);
+  c.bezierCurveTo(647,-91,864,-30,1014,-69);
+  c.quadraticCurveTo(1223,-125,end,-47);
+  stroke('#e1bd71',20); stroke('#ffc977',11);
+  c.beginPath(); c.moveTo(116,6);
+  c.bezierCurveTo(290,-53,382,-6,521,-52);
+  c.bezierCurveTo(647,-96,864,-35,1014,-74);
+  c.quadraticCurveTo(1223,-130,end,-52);
+  stroke('#448858',24); stroke('#94cc5c',15);
+  palm(136,1,1.08,t); palm(203,-15,.78,t+.3);
+  pine(504,-42,1.18,t,4); pine(559,-53,1.74,t,7); pine(602,-59,1.23,t,1);
+  for(let j=0;j<18;j++) {
+    const x=724+noise(j+88)*955;
+    pine(x,-54-30*smooth(868,1300,x),.83+noise(j+33)*.92,t,j);
+  }
+  for(let j=0;j<18;j++) {
+    const x=-83+j*9+8*sin(2*t+j*.78), y=30-abs(x+20)*.05+4*cos(t*2.6+j*.58);
+    oval(x,y,8+9*noise(j+19),3+3*noise(j),'#defff4cf');
+  }
+  c.restore();
+  layer(smooth(34.62,35.71,t)*(1-fade)*.62,()=>{
+    rain(m.x-134,m.x+237,m.base-159,m.base-31,38,t,44,.82);
+  });
+}
+
+// 放大觀察雲滴與地球自轉。兩個小圖都在畫面內自行繪製。
+function glassRim(x,y,r) {
+  dot(x,y+8,r+7,'#05385438'); dot(x,y,r+6,'#ffffff');
+  ring(x,y,r+6,'#16587960',2);
+}
+function bead(x,y,r) {
+  const gradient=rad(x-r*.38,y-r*.46,r*1.6,'#e4ffff','#6eeafa','#21a9ec','#0e629c');
+  dot(x+2,y+3,r+2,'#043e7352'); dot(x,y,r,gradient);
+  ring(x,y,r,'#f2ffff',max(1.2,r*.058));
+  oval(x-r*.34,y-r*.36,r*.27,r*.135,'#ffffffdc',-.68);
+  dot(x+r*.27,y+r*.39,r*.082,'#b5ffffdc');
+}
+function condensation(m) {
+  const {t}=m, x=367,y=411,r=147;
+  const anchor=point(m,-196,-379);
+  pinLine(x,y,anchor[0],anchor[1],'#169dcc',0);
+  glassRim(x,y,r);
+  c.save(); c.translate(x,y);
+  dot(0,0,r,rad(-18,-18,201,'#359cc6','#156998','#0c517c')); c.clip();
+  for(let i=0;i<60;i++) {
+    const a=noise(i+4)*TAU+t*.075;
+    const u=frac(t*.39+noise(i+14));
+    const rr=141-u*103;
+    const size=(1.4+2.6*noise(i+101))*sin(.18+2.77*u);
+    dot(rr*cos(a),rr*sin(a),size,'#e6ffffcf');
+  }
+  const q=.5+.5*sin(t*2.7);
+  bead(-25,8,38+4*q);
+  bead(38,-37+q*6,24+2*q);
+  bead(44,43-q*4,17+2*q);
+  for(let j=0;j<3;j++) {
+    const a=.64+j*TAU/3;
+    const f=u=>{
+      const d=70+49*u;
+      return [cos(a)*d-sin(a)*4*sin(7*u+t*2),sin(a)*d+cos(a)*4*sin(7*u+t*2)];
+    };
+    flow(f,7.7,HEAT,t*.61+j*.3,0);
+  }
+  c.restore();
+  tag(x,y+r+34,'凝結成雲滴','drop');
+}
+function globe(t) {
+  const x=294,y=420,r=133;
+  glassRim(x,y,r);
+  c.save(); c.translate(x,y); c.rotate(.20);
+  dot(0,0,r,rad(-46,-52,199,'#4dd6e7','#1487c0','#0b507c'));
+  c.save(); c.clip();
+  const lon0=123-(t-23)*4.7;
+  function sphere(lon,lat) {
+    const lonR=(lon-lon0)*PI/180, latR=lat*PI/180;
+    return [r*cos(latR)*sin(lonR),-r*sin(latR)];
+  }
+  for(let i=-3;i<=3;i++) {
+    const lon=120+i*27;
+    trace(u=>sphere(lon,-90+180*u)); stroke('#afedf081',1.45);
+  }
+  for(let i=-3;i<=3;i++) {
+    const a=i*PI/8, d=r*cos(a);
+    line(-d,r*sin(a),d,r*sin(a),'#c4f6ff73',1.45);
+  }
+  function landmass(coords,color) {
+    const pts=[];
+    for(let i=0;i<coords.length;i+=2) {
+      const p=sphere(coords[i],coords[i+1]); pts.push(p[0],p[1]);
+    }
+    poly(pts,color); stroke('#e4ffc699',1.35);
+  }
+  landmass([36,71,65,77,97,73,113,76,143,71,169,66,179,65,158,58,160,52,147,59,140,55,137,48,132,43,126,40,129,36,126,34,122,40,120,36,123,31,119,25,112,21,107,20,109,12,105,9,101,14,103,3,99,6,98,16,91,22,87,17,81,7,76,13,71,22,56,24,42,33],'#91d074');
+  landmass([130,31,135,34,141,40,142,45,146,43,143,38,139,34,134,32],'#b7e380');
+  landmass([121,25,122,24,121,22,120,23],'#e4ef87');
+  landmass([120,18,123,18,125,12,126,6,122,8,121,13],'#9cda78');
+  landmass([108,6,117,7,119,0,115,-4,109,-3],'#7ac67f');
+  landmass([96,4,106,-5,119,-7,107,-9,99,-6],'#8ccf81');
+  landmass([130,-2,139,-2,149,-6,151,-11,141,-9,135,-6],'#b9df84');
+  landmass([113,-22,121,-17,130,-11,138,-14,142,-10,147,-18,153,-26,151,-34,146,-39,133,-34,129,-32,116,-35,112,-28],'#a9d879');
+  rect(-r,-r,2*r,r,lin(0,-r,0,0,'#fff18c59','#fff18c03'));
+  c.setLineDash([6,7]); line(-r,0,r,0,'#fbffcd',2.5); c.setLineDash([]);
+  dot(0,0,r,rad(-39,-39,181,'#0c5c9000',[.61,'#0c5c9000'],'#053f736d'));
+  c.restore();
+  ring(0,0,r,'#edfcff',4);
+  line(0,-r-22,0,-r+7,'#f7ffff',4); line(0,r-7,0,r+22,'#f7ffff',4);
+  const f=bez(-r-16,-3,-r-51,66,r+24,72,r+19,-4);
+  flow(f,14,UP,t*.44,11,11);
+  c.restore();
+  tag(x,y+r+55,'地球自轉','spin');
+}
+
+
+// 字幕與圖上的引線使用獨立座標，不跟著鏡頭縮放。
+const family='"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC","Source Han Sans TW",sans-serif';
+function setType(size,weight=800,align='left') {
+  c.font=weight+' '+size+'px '+family;
+  c.textAlign=align; c.textBaseline='middle';
+}
+function write(s,x,y,color) {
+  c.fillStyle=color; c.fillText(s,x,y);
+}
+const accents={
+  drop:'#0086be', water:'#e07824', up:'#e87923', cool:'#167ace', heat:'#ec612e',
+  enter:'#008e82', leave:'#237dca', low:'#d95737', spin:'#087f96', spiral:'#008b80',
+  sun:'#d98612', rain:'#3266ad', wall:'#36669a', weak:'#247b70'
+};
+function glyph(kind,x,y,ink) {
+  c.save(); c.translate(x,y);
+  const shaft=(x1,y1,x2,y2,w=3)=>{
+    line(x1,y1,x2,y2,ink,w);
+    const a=atan2(y2-y1,x2-x1);
+    for(const d of [-1,1]) line(x2,y2,x2-5.6*cos(a+d*.73),y2-5.6*sin(a+d*.73),ink,w);
+  };
+  if(kind==='water') {
+    for(let j=0;j<2;j++) {
+      const y0=2+j*8;
+      c.beginPath(); c.moveTo(-15,y0);
+      for(let k=0;k<3;k++) c.quadraticCurveTo(-10+10*k,y0-6,-5+10*k,y0);
+      stroke(ink,2.8);
+    }
+    c.beginPath(); c.arc(0,-4,7.2,PI,TAU); stroke(ink,3);
+    for(let k=0;k<3;k++) {
+      const a=PI*(1.19+k*.31); line(cos(a)*11,-4+sin(a)*11,cos(a)*14,-4+sin(a)*14,ink,2.4);
+    }
+  } else if(kind==='drop') {
+    c.beginPath(); c.moveTo(0,-16);
+    c.bezierCurveTo(-5,-9,-12,-2,-12,4);
+    c.bezierCurveTo(-12,19,12,19,12,4);
+    c.bezierCurveTo(12,-2,5,-9,0,-16); fill(ink);
+    c.beginPath(); c.arc(0,4,7,.55*PI,.98*PI); stroke('#ffffff',2.5);
+  } else if(kind==='cool') {
+    box(-10,-15,8,23,4); stroke(ink,2.8);
+    dot(-6,9,6.8,ink); line(-6,7,-6,-5,ink,3.5);
+    shaft(8,-9,8,9);
+  } else if(kind==='heat'||kind==='up') {
+    for(let i=-1;i<=1;i++) {
+      const x0=i*10;
+      const f=u=>[x0+sin(2*PI*u)*1.9,12-u*(20+(i===0?5:0))];
+      trace(f,18); stroke(ink,2.8);
+      if(kind==='up') {
+        const p=f(1);
+        line(p[0]-4,p[1]+4,p[0],p[1],ink,2.5);
+        line(p[0]+3,p[1]+5,p[0],p[1],ink,2.5);
+      }
+    }
+  } else if(kind==='enter'||kind==='leave') {
+    const s=kind==='enter';
+    for(const d of [-1,1]) shaft(d*(s?16:3),-2,d*(s?3:16),-2,2.9);
+    line(-13,10,13,10,ink,2.8);
+  } else if(kind==='low') {
+    ring(0,0,14,ink,2.6); shaft(0,-8,0,8,3.5);
+  } else if(kind==='spin'||kind==='spiral') {
+    c.beginPath(); c.arc(0,0,12,.13*PI,-1.55*PI,true); stroke(ink,3);
+    shaft(-2,12,4.7,11,2.9);
+    dot(0,0,3.7,ink);
+  } else if(kind==='sun') {
+    dot(0,0,8,ink);
+    for(let i=0;i<8;i++) {
+      const a=i*PI/4;
+      line(11*cos(a),11*sin(a),15.5*cos(a),15.5*sin(a),ink,2.6);
+    }
+  } else if(kind==='weak') {
+    shaft(-14,-9,-3,1,3.3); shaft(1,0,13,12,3.3);
+  } else {
+    dot(-8,-3,6.2,ink); dot(0,-7,8.1,ink); dot(9,-3,5.7,ink);
+    rect(-9,-4,18,7.1,ink);
+    for(let i=-1;i<=1;i++) line(i*9+2,6,i*9-1,13,ink,2.6);
+  }
+  c.restore();
+}
+function pinLine(x,y,xx,yy,color,half) {
+  const dx=xx-x,dy=yy-y;
+  c.beginPath(); c.moveTo(x,y);
+  if(abs(dx)>half+48 && abs(dx)>abs(dy)*.66) {
+    c.lineTo(x+Math.sign(dx)*min(abs(dx)*.78,half+33),y);
+  } else if(abs(dy)>64) {
+    c.lineTo(x,y+Math.sign(dy)*min(53,abs(dy)*.56));
+  }
+  c.lineTo(xx,yy); stroke('#073854a6',7); stroke('#fcffff',3.5);
+  dot(xx,yy,10.3,'#093c5f65'); dot(xx,yy,8.7,'#fff'); dot(xx,yy,5.1,color);
+}
+function tag(x,y,label,kind,anchor) {
+  const ink=accents[kind]||'#197a95';
+  c.save(); setType(35,800);
+  const w=round(c.measureText(label).width)+98, h=71;
+  x=max(L+w/2+28,min(R-w/2-28,x));
+  const left=x-w/2;
+  if(anchor) pinLine(x,y,anchor[0],anchor[1],ink,w/2);
+  box(left,y-h/2+5,w,h,21); fill('#06395532');
+  box(left,y-h/2,w,h,21); fill('#fbfeff'); stroke('#08466838',1.8);
+  dot(left+37,y,24,ink+'1c'); glyph(kind,left+37,y,ink);
+  write(label,left+72,y+1,'#093c59');
+  c.restore();
+}
+function annotations(m) {
+  const {t,x,base,z,sn,cs}=m;
+  layer(1-smooth(4.39,4.76,t),()=>{
+    tag(393,391,'水氣','up',point(m,-259,-173));
+    tag(1491,788,'溫暖的海水','water',[1203,m.front+17]);
+  });
+  layer(during(t,4.84,9.15,.34),()=>{
+    tag(408,513,'暖濕空氣','up',point(m,-202,-173));
+    tag(1472,310,'上升冷卻','cool',point(m,146,-388));
+  });
+  layer(during(t,9.24,14.76,.36),()=>{
+    condensation(m);
+    tag(1561,412,'放出熱量','heat',point(m,394,-359));
+  });
+  layer(during(t,14.86,20.47,.42),()=>{
+    tag(391,499,'近海面流入','enter',point(m,-573,-68));
+    tag(1522,379,'高空流出','leave',point(m,597,-597));
+    tag(x,base-54,'低壓中心','low',[x,base+3]);
+  });
+  layer(during(t,21.61,27.42,.43),()=>{
+    globe(t);
+    const p=spiral(0,.225,t), k=spiralZoom(m);
+    tag(1595,423,'近海面氣流','spiral',[x+p[0]*k,base-61*cs*z+p[1]*k*sn]);
+  });
+  layer(during(t,27.56,29.06,.25),()=>{
+    const cy=base-239*cs*z;
+    tag(456,436,'颱風眼','sun',[x,cy]);
+    tag(1476,343,'眼牆','wall',[x+94*z,cy-33*z*sn]);
+  });
+  layer(during(t,29.57,34.02,.37),()=>{
+    tag(352,409,'眼牆','wall',point(m,-277,-241));
+    tag(x,479,'颱風眼','sun',point(m,0,-103));
+    tag(1557,438,'強風豪雨','rain',point(m,411,-108));
+  });
+  layer(during(t,34.42,39.26,.38),()=>{
+    tag(309,395,'水氣和熱量','heat',[min(296,m.shore-221),base-105]);
+    const q=smooth(35.38,36.07,t);
+    layer(q,()=>tag(1509,264,'颱風減弱','weak',[x+48,base-z*(348-60*m.fade)]));
+  });
+}
+
+const times=[0,4.8,9.2,14.8,20.8,27.55,34.1,40];
+const words=[
+  ['溫暖的海水不斷*蒸發*，','變成看不見的*水氣*。'],
+  ['帶著水氣的*暖空氣上升*，','溫度也跟著*降低*。'],
+  ['水氣*凝結成雲*，','放出的熱讓空氣繼續上升。'],
+  ['*中心氣壓降低*，','更多空氣從海面附近流進來。'],
+  ['受*地球自轉*影響，','北半球的風*逆時針*捲向中心。'],
+  ['中心可形成晴朗、風小的*颱風眼*，','*眼牆*的風雨最強。'],
+  ['登陸後，少了暖海供應的水氣和熱量，','颱風就會*逐漸減弱*。']
+];
+function cycloneMark(t) {
+  c.save(); c.rotate(-t*TAU/10);
+  for(const j of [0,1]) {
+    const f=u=>{
+      const a=PI*j+.66-3.52*u, r=37-u*24;
+      return [r*cos(a),r*sin(a)];
+    };
+    ribbon(f,u=>.6+7.8*pow(max(0,sin(PI*u)),.83)+u*3,j?'#8bfff1':'#ffffff',56);
+  }
+  dot(0,0,7.1,'#ffd462'); c.restore();
+}
+function masthead(m) {
+  const scale=min(1.38,1+(VH-1080)*.00045);
+  rect(L-3,T-3,VW+6,198*scale+3,lin(0,T,0,T+198*scale,
+    '#002b51b8',[.44,'#00396169'],'#00325000'));
+  c.save(); c.translate(L+74*scale,T+73*scale); c.scale(scale,scale);
+  c.save(); c.translate(35,0); cycloneMark(m.t); c.restore();
+  setType(49,900);
+  c.shadowColor='#0039596b'; c.shadowBlur=4*S; c.shadowOffsetY=3*S;
+  write('颱風是怎麼形成的？',94,1,'#ffffff');
+  c.restore();
+  const plan=m.tilt>.5, caption=plan?'北半球俯視圖':'剖面圖';
+  layer(smooth(.02,.29,abs(m.tilt-.5)),()=>{
+    c.save(); c.translate(R-73*scale,T+74*scale); c.scale(scale,scale);
+    setType(30,800);
+    const w=round(c.measureText(caption).width)+90;
+    box(-w,-30,w,60,30); fill('#053959bf'); stroke('#caffff73',1.6);
+    c.translate(-w+35,0);
+    if(plan) {
+      ring(0,0,15,'#9effee',2.3); ring(0,0,8,'#9effee',2.1); dot(0,0,3,'#d9fffa');
+      line(-18,0,-12,0,'#9effee',2.3); line(12,0,18,0,'#9effee',2.3);
+    } else {
+      c.beginPath(); c.moveTo(-15,-13); c.lineTo(-15,12); c.lineTo(15,12); c.lineTo(15,-13);
+      stroke('#9effee',2.3);
+      c.beginPath(); c.moveTo(-15,-2); c.quadraticCurveTo(-7,-9,0,-2); c.quadraticCurveTo(7,5,15,-2);
+      stroke('#9effee',2.7); line(-8,5,7,5,'#9effee',2);
+    }
+    write(caption,29,1,'#f5ffff');
+    c.restore();
+  });
+}
+function subtitle(t) {
+  let stage=0;
+  while(stage<6 && t>=times[stage+1]) stage++;
+  const tall=VH>1440;
+  const units=tall?1.28:1, h=tall?367:270;
+  const baseline=B-(tall?192:136);
+  rect(L-2,B-h,VW+4,h+3,lin(0,B-h,0,B,
+    '#02213b00',[.22,'#0127447d'],[.48,'#022441e1'],[.84,'#031f3bf5'],'#041e38'));
+  const opacity=(stage===0?1:smooth(0,.19,t-times[stage]))*
+    (1-smooth(times[stage+1]-.17,times[stage+1],t));
+  layer(opacity,()=>{
+    c.save(); c.translate(960,baseline+(1-opacity)*10); c.scale(units,units);
+    const rows=tall?words[stage]:[words[stage].join('')];
+    const measures=row=>row.split('*').map(str=>c.measureText(str).width).reduce((a,b)=>a+b,0);
+    let size=tall?51:50;
+    setType(size,800);
+    const limit=1720/units-182;
+    const longest=max(...rows.map(measures));
+    if(longest>limit) { size=floor(size*limit/longest); setType(size,800); }
+    const rowWidths=rows.map(measures), groupWidth=max(...rowWidths)+167;
+    const start=-groupWidth/2;
+    box(start,-31,139,62,17); fill('#ffd468');
+    setType(31,900,'center'); write('第'+'一二三四五六七'[stage]+'步',start+69.5,1,'#103852');
+    setType(size,800);
+    c.shadowColor='#00192cb3'; c.shadowBlur=3*S; c.shadowOffsetY=2*S;
+    rows.forEach((row,j)=>{
+      let x=start+167;
+      const y=(j-(rows.length-1)/2)*(size+18)+1;
+      row.split('*').forEach((txt,k)=>{
+        write(txt,x,y,k%2?'#ffda70':'#ffffff');
+        x+=c.measureText(txt).width;
+      });
+    });
+    c.restore();
+  });
+  const span=min(VW-190,1580+.3*(VW-1920)), left=960-span/2, y=B-54*units;
+  const gap=13, available=span-6*gap;
+  for(let j=0;j<7;j++) {
+    const x=left+available*times[j]/40+j*gap,w=available*(times[j+1]-times[j])/40;
+    const p=sat((t-times[j])/(times[j+1]-times[j]));
+    box(x,y-3,w,6,3); fill('#afdbef50');
+    if(p>0) { box(x,y-3,max(.01,w*p),6,3); fill(j===stage?'#ffda70':'#80e4e2'); }
+    if(j===stage) {
+      dot(x+w*p,y,13,'#ffdc7a35'); dot(x+w*p,y,7,'#ffdc79'); dot(x+w*p,y,3,'#fffce4');
+    }
+  }
+}
+
+function world(m) {
+  sky(m);
+  ocean(m);
+  if(m.t<22.71) layer(1-smooth(.24,.91,m.sn),()=>formation(m));
+  if(m.t>=28) layer(1-smooth(.19,.91,m.sn),()=>eyeSection(m));
+  if(m.sn>.015) layer(smooth(.015,.74,m.sn),()=>cyclone(m));
+  if(m.t>33.48) coast(m);
+}
+function draw(t) {
+  c.setTransform(S,0,0,S,-L*S,-T*S);
+  c.globalAlpha=1; c.lineJoin='round'; c.lineCap='round';
+  const m=camera(t);
+  world(m);
+  annotations(m);
+  // 一排近景積雲帶過鏡頭，雲後已是下一圈的海面。
+  if(t>39.12) {
+    const a=smooth(39.12,40,t), edge=mix(L-590-VH*.12,R+590+VH*.12,a);
+    const at=y=>edge+(y-540)*.205;
+    c.save();
+    poly([L-3,T-3,at(T-3),T-3,at(B+3),B+3,L-3,B+3],'#64c6dc');
+    c.clip();
+    const first=camera(t-40);
+    world(first);
+    c.restore();
+    for(let y=T-200,j=0;y<B+280;y+=127,j++) {
+      cloud(j%3===0?1:0,j,at(y)+42*sin(j*2.4),y,585+87*cos(j),326+62*noise(j+6));
+    }
+    layer(smooth(39.76,40,t),()=>annotations(first));
+  }
+  masthead(m);
+  subtitle(t);
+}
+let zero;
+function frame(now) {
+  if(zero===undefined) zero=now;
+  draw(((now-zero)%40000)/1000);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

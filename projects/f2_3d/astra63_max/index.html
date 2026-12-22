@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<meta name="theme-color" content="#d68a4d">
+<title>一杯珍珠奶茶｜來自台灣</title>
+<style>
+  * { box-sizing:border-box }
+  html,body,main { width:100%; height:100%; margin:0; overflow:hidden }
+  body { background:#e5a767 }
+  main { position:relative; isolation:isolate }
+  #film { position:absolute; inset:0; width:100%; height:100%; display:block }
+  #signature { position:absolute; top:49.6%; left:29.6%; width:min(42.5vw,84vh);
+    transform:translate(-50%,-50%); color:#4b200f; opacity:0; pointer-events:none;
+    filter:drop-shadow(0 1px 1px rgba(255,236,188,.26)); }
+  #signature svg { display:block; width:100%; overflow:visible }
+  @media (max-aspect-ratio: 11/10) {
+    #signature { top:13.8%; left:50%; width:min(80vw,56vh) }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../../vendor/three/build/three.module.js",
+    "three/addons/": "../../../vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<main aria-label="一杯珍珠奶茶，三十秒循環播放的產品廣告">
+  <canvas id="film"></canvas>
+  <div id="signature" role="img" aria-label="一杯珍珠奶茶，來自台灣">
+    <!-- 自繪題字，連小字也不依賴電腦安裝的字型。 -->
+    <svg viewBox="0 0 694 185" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+      <title>一杯珍珠奶茶</title>
+      <g id="ink">
+        <g transform="translate(0 7) rotate(-3 50 50)">
+          <path d="M1 54 Q7 56 17 54 C36 51 60 51 75 47 Q86 43 97 49 Q105 55 94 56 C66 55 41 56 19 62 Q8 67 1 54Z"/>
+        </g>
+        <g transform="translate(108 5) rotate(-2 50 50)">
+          <path d="M2 34 Q15 34 32 27 Q38 25 42 30 Q43 33 36 34 L10 41 Q6 41 2 34Z
+            M17 5 Q33 8 29 15 C26 34 26 59 27 83 Q28 94 23 99 Q17 95 17 84 Q22 53 21 20 Q21 10 17 5Z
+            M20 36 L25 39 Q16 66 0 74 Q10 58 20 36Z
+            M25 41 Q41 44 41 55 Q39 62 34 55 L25 45Z
+            M36 17 Q58 16 80 10 Q89 7 96 13 Q100 17 91 18 Q70 18 47 24 Q41 25 36 17Z
+            M65 18 Q78 23 72 30 C62 47 50 59 34 65 Q53 47 63 27 Q65 23 65 18Z
+            M60 42 L65 37 Q72 40 69 48 L69 85 Q69 96 64 97 Q59 93 60 83 Q63 65 60 42Z
+            M73 41 C91 47 101 57 99 66 Q96 73 90 66 Q84 54 73 41Z"/>
+        </g>
+        <g transform="translate(218 4) rotate(-1 50 50)">
+          <path d="M3 20 Q17 20 29 15 Q34 13 40 18 Q41 21 34 22 L11 27 Q6 27 3 20Z
+            M7 45 Q20 45 31 39 Q37 38 38 43 Q36 46 11 51Z
+            M15 24 L24 21 Q28 24 26 32 L24 69 L17 72 L18 34Z
+            M1 73 Q12 73 40 60 Q35 68 12 81 Q6 85 1 73Z
+            M58 3 Q72 8 67 15 Q54 39 33 48 Q52 27 58 10Z
+            M64 13 Q83 34 104 39 L91 46 Q85 48 79 41 L61 17Z
+            M59 36 Q70 40 67 44 Q54 56 39 58 Q55 47 59 36Z
+            M67 52 Q80 56 75 61 Q56 75 37 77 Q60 65 67 52Z
+            M78 66 Q92 71 85 77 Q63 95 28 98 Q61 86 75 71Z"/>
+        </g>
+        <g transform="translate(330 5) rotate(-3 50 50)">
+          <path d="M1 19 Q12 20 28 15 Q35 13 38 19 Q35 22 9 26Z
+            M4 44 Q14 44 27 39 Q33 37 35 43 L10 50Z
+            M14 24 L22 21 Q25 25 24 31 L22 68 L15 72 L16 34Z
+            M0 73 Q12 72 37 60 Q34 66 10 81 Q5 83 0 73Z
+            M42 14 Q53 17 51 23 Q44 38 32 44 Q43 24 42 14Z
+            M44 27 Q58 27 76 21 Q83 18 88 24 Q89 27 80 28 L47 34Z
+            M31 50 Q55 48 84 41 Q94 39 98 46 Q98 49 87 49 Q63 50 39 56Z
+            M54 3 Q69 5 66 13 Q63 39 64 81 Q65 94 60 99 Q54 97 55 84 Q59 46 57 14Z
+            M55 50 L63 50 Q49 78 24 87 Q43 69 55 50Z
+            M65 49 C78 66 90 73 104 78 L91 84 Q84 86 80 80 L62 52Z"/>
+        </g>
+        <g transform="translate(444 6) rotate(-2 50 50)">
+          <path fill-rule="evenodd" d="M25 3 Q38 9 34 16 Q25 36 16 57 Q40 65 42 76 Q42 85 35 80 Q28 71 10 63 Q4 61 9 54 Q20 29 25 3Z
+            M1 40 Q15 40 48 29 Q44 35 10 47 Q4 49 1 40Z
+            M36 24 Q49 28 44 37 C38 64 27 84 1 94 Q30 72 36 30Z"/>
+          <path d="M45 18 Q62 17 79 11 Q85 7 91 16 L79 40 L89 37 Q94 35 100 43 C97 68 95 85 83 94 Q78 98 75 92 L61 80 Q78 86 82 80 Q88 72 90 45 L78 48 Q71 51 68 44 Q72 39 79 19 L54 25Z
+            M55 23 Q65 23 63 31 Q60 75 31 96 Q53 66 55 23Z"/>
+        </g>
+        <g transform="translate(554 1) rotate(2 50 50)">
+          <path d="M6 20 Q34 19 80 12 Q90 9 95 16 Q97 19 87 19 Q56 19 16 26 Q11 27 6 20Z
+            M23 4 Q36 5 36 11 L36 31 Q32 35 29 26 Q28 11 23 4Z
+            M64 0 Q76 4 72 10 Q65 27 56 33 Q61 19 64 0Z
+            M46 24 Q59 29 53 35 Q29 59 1 63 Q30 46 46 24Z
+            M51 31 Q75 49 104 51 L92 59 Q86 64 79 59 L48 34Z
+            M25 63 Q45 62 66 56 Q75 54 79 61 Q78 64 68 64 L33 69Z
+            M43 47 Q57 49 54 56 L55 88 Q56 96 50 102 Q47 103 43 97 L32 86 Q47 92 46 85 L46 59Z
+            M29 70 Q40 75 35 79 Q21 91 7 92 Q24 81 29 70Z
+            M63 71 Q89 75 91 88 Q89 95 82 89Z"/>
+        </g>
+      </g>
+      <g id="chop" transform="translate(668 62) rotate(5)">
+        <path fill="#ad3822" d="M1 2 Q11 0 24 2 L25 35 Q18 38 1 36Z"/>
+        <path fill="none" stroke="#fff0ca" stroke-width="1.6" stroke-linecap="round"
+          d="M12 30Q15 17 9 8 M12 21Q20 18 20 7Q11 10 12 21 M12 25Q4 24 5 15Q11 16 12 25 M6 30H19"/>
+      </g>
+      <g id="origin" stroke="currentColor" fill="none">
+        <title>來自台灣</title>
+        <path d="M139 156H219 M457 156H537" stroke-width="1.25" opacity=".68"/>
+        <path d="M219 156l5 -2.4 5 2.4 -5 2.4Z M447 156l5 -2.4 5 2.4 -5 2.4Z" fill="currentColor" stroke="none"/>
+        <g stroke-width="5.6" stroke-linecap="square" stroke-linejoin="miter" transform="translate(248 139) scale(.34)">
+          <path d="M9 23H91 M50 6V95 M28 33Q24 50 9 63 M25 43L37 55 M75 33Q72 47 61 56 M72 43L90 60 M49 45Q36 76 6 89 M51 45Q68 78 94 88"/>
+          <path transform="translate(143 0)" d="M46 7L36 22 M21 94V22H79V94 M22 44H78 M22 65H78 M22 88H78"/>
+          <path transform="translate(286 0)" d="M46 7Q31 30 13 41L82 36 M66 19L90 47 M22 94V57H78V94 M23 88H78"/>
+          <g transform="translate(429 0)" stroke-width="4.6">
+            <path d="M4 12L15 21 M2 39L14 47 M5 85L17 62 M33 5L24 17L33 20 M41 13L24 32L41 29 M39 24L43 34 M33 33V52 M25 38L22 49 M40 38L43 47 M56 5L60 9 M46 14H72 M49 21H68 M49 28H68 M50 49V36H67V49Z M84 5L76 17L85 20 M93 13L76 32L94 29 M92 24L97 34 M85 33V52 M77 38L74 49 M92 38L96 48 M28 58H88V67H33L30 78H89L86 92H71"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const canvas = document.getElementById('film');
+const renderer = new THREE.WebGLRenderer({
+  canvas, alpha:false, antialias:false, powerPreference:'high-performance'
+});
+renderer.setClearColor(0x000000, 0);
+renderer.autoClear = true;
+const camera = new THREE.PerspectiveCamera(22,1,.15,60);
+const core = new THREE.Scene(), liquid = new THREE.Scene(), skin = new THREE.Scene(), finish = new THREE.Scene();
+const TAU = Math.PI*2, PI = Math.PI, sin=Math.sin, cos=Math.cos;
+const clamp = (x,l=0,h=1)=>Math.max(l,Math.min(h,x));
+const mix = (a,b,x)=>a+(b-a)*x;
+function smooth(a,b,t) {
+  const f=clamp((t-a)/(b-a));
+  return f*f*(3-2*f);
+}
+let seed = 5137087;
+function random(){
+  seed = (Math.imul(1664525,seed) + 1013904223) >>> 0;
+  return seed / 4294967296;
+}
+const range = (a,b)=>mix(a,b,random());
+const vec3 = (x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
+const vec2 = (x=0,y=0)=>new THREE.Vector2(x,y);
+const pose = new THREE.Object3D();
+const center = vec3(), right = vec3(), up = vec3(), forward = vec3();
+const floorPoint = vec3();
+const FOVSCALE = 2*Math.tan(camera.fov*PI/360);
+const FLOOR = .204, WALL = .965, SLOPE = .056;
+const outer = y=>1.031+SLOPE*y;
+const inside = y=>WALL+SLOPE*y;
+const uniform = value=>({value});
+function target(withDepth, mips=false) {
+  const rt = new THREE.WebGLRenderTarget(2,2,{
+    minFilter:mips? THREE.LinearMipmapLinearFilter : THREE.LinearFilter,
+    magFilter:THREE.LinearFilter, generateMipmaps:mips,
+    depthBuffer:true, stencilBuffer:false
+  });
+  if (withDepth) rt.depthTexture = new THREE.DepthTexture(2,2,THREE.UnsignedIntType);
+  return rt;
+}
+const layers = target(true), infusion = target(true), product = target(false,true);
+
+function painting(w,h,draw) {
+  const c=document.createElement('canvas');
+  c.width=w; c.height=h;
+  const ctx=c.getContext('2d');
+  draw(ctx,w,h);
+  const tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = 4;
+  return tex;
+}
+
+// 攝影棚的遮光片。不同距離的枝葉有不同的半影。
+const shade = painting(1344,896,(c,w,h)=>{
+  function branch(x,y,angle,len,count,blur,width,opacity) {
+    c.save();
+    c.filter='blur('+blur+'px)';
+    c.fillStyle='rgba(0,0,0,'+opacity+')';
+    c.strokeStyle='rgba(0,0,0,'+(opacity*.9)+')';
+    c.lineWidth=width;
+    c.beginPath();
+    c.moveTo(x,y);
+    const bend = range(-.52,.52);
+    const sites=[];
+    for (let i=0;i<count;i++){
+      const a=angle+bend*i/count;
+      x+=cos(a)*len/count; y+=sin(a)*len/count;
+      c.lineTo(x,y);
+      const b = a+(i%2?1:-1)*range(.48,1.24);
+      sites.push([x,y,b]);
+    }
+    c.stroke();
+    for(const [px,py,b] of sites){
+      c.save(); c.translate(px,py); c.rotate(b);
+      const l=range(.26,.57)*len, r=range(.1,.18)*l;
+      c.beginPath(); c.moveTo(-5,0);
+      c.bezierCurveTo(.23*l,-1.7*r,.68*l,-r,l,0);
+      c.bezierCurveTo(.65*l,r*.4,.32*l,r*1.7,-5,0);
+      c.fill(); c.restore();
+    }
+    c.restore();
+  }
+  branch(w*1.01,-60,2.08,480,8,18,12,.65);
+  branch(w*1.04,220,2.75,385,6,29,14,.49);
+  branch(w*.83,-110,2.23,330,5,35,15,.62);
+  branch(-90,120,.46,320,5,26,11,.36);
+  branch(85,-40,.81,220,5,21,8,.37);
+  branch(w+50,417,2.35,340,6,39,12,.42);
+});
+
+// 杯上的絹印，日出、茶山與新芽。
+const crest = painting(768,768,c=>{
+  c.scale(7.68,7.68);
+  c.lineJoin='round'; c.lineCap='round';
+  const milk='#fff6d9';
+  function stroke(d,w,col=milk) {
+    c.strokeStyle=col; c.lineWidth=w; c.stroke(new Path2D(d));
+  }
+  function fill(d,col=milk) { c.fillStyle=col; c.fill(new Path2D(d)); }
+  stroke('M48 7A43 43 0 1 0 77 16.5',1.6);
+  stroke('M61 9.1Q65 10 68 12',1.55);
+  fill('M27 46C24 35 37 27 45 36Q50 41 46 45Q35 41 27 46Z','#fbc36a');
+  stroke('M12 59Q27 42 41 48Q51 52 68 65 M43 48Q69 28 88 51',2.8);
+  stroke('M16 66Q30 51 45 56Q53 58 63 65 M22 72Q36 58 52 65 M29 78Q37 70 48 70',1.85);
+  stroke('M83 61Q62 57 43 83 M77 70Q66 68 55 84 M83 54Q69 48 55 56',2.55);
+  fill('M54 39Q53 22 33 19Q35 36 54 39 M55 34Q53 15 75 12Q73 30 55 34');
+  stroke('M51 45Q57 34 60 29',1.8);
+  fill('M48 5L51 8L48 11L45 8Z');
+});
+
+const randomTexels = new Uint8Array(256*256*4);
+for (let i=0;i<randomTexels.length;i++) randomTexels[i]=Math.floor(random()*256);
+const grainTex = new THREE.DataTexture(randomTexels,256,256);
+grainTex.wrapS=grainTex.wrapT=THREE.RepeatWrapping;
+grainTex.minFilter=grainTex.magFilter=THREE.LinearFilter;
+grainTex.needsUpdate=true;
+const U={
+  uTime:uniform(0),uSize:uniform(vec2()),uAspect:uniform(1),uMid:uniform(vec2(.5,.5)),
+  uFoot:uniform(vec2()),uRight:uniform(right),uUp:uniform(up),uLook:uniform(forward),
+  uFov:uniform(FOVSCALE),uFocus:uniform(10),uMacro:uniform(0),uAperture:uniform(.3),
+  uShade:uniform(shade),uNoise:uniform(grainTex),uMark:uniform(crest),
+  uLevel:uniform(.2),uPour:uniform(0),uSpin:uniform(0),uWet:uniform(0),uHero:uniform(0),
+  uHit:uniform(vec2()),uStream:uniform(vec2()),uCap:uniform(0),uFill:uniform(0),
+  uBase:uniform(layers.texture),uBaseZ:uniform(layers.depthTexture),
+  uInside:uniform(layers.texture),uInsideZ:uniform(layers.depthTexture),
+  uFilm:uniform(product.texture)
+};
+let tall=false;
+function resize(){
+  const w=Math.max(1,innerWidth), h=Math.max(1,innerHeight);
+  const s=Math.min(devicePixelRatio || 1, 2, Math.sqrt(2600000/(w*h)));
+  const iw=Math.max(1,Math.round(w*s)), ih=Math.max(1,Math.round(h*s));
+  renderer.setSize(iw,ih,false);
+  for(const rt of [layers,infusion,product])rt.setSize(iw,ih);
+  U.uSize.value.set(iw,ih); U.uAspect.value=camera.aspect=w/h;
+  tall=w/h<=1.1;
+}
+resize();
+addEventListener('resize',resize,{passive:true});
+
+// 光學圖層共用同一個攝影機、曝光及顯示空間。
+const common=`
+uniform float uTime,uAspect,uFov,uFocus,uMacro,uAperture,uLevel,uPour,uSpin,uWet,uHero,uCap,uFill;
+uniform vec2 uSize,uMid,uFoot,uHit,uStream;
+uniform vec3 uRight,uUp,uLook;
+uniform sampler2D uShade,uNoise,uMark,uBase,uBaseZ,uInside,uInsideZ,uFilm;
+const float PI=3.14159265359;
+const float TAU=6.28318530718;
+float sat(float a){ return clamp(a,0.,1.); }
+float sq(float x){return x*x;}
+float bell(float a){return exp(-a*a);}
+float band(float x,float center,float w,float pen){
+  return 1.-smoothstep(max(0.,w-pen),w+pen,abs(x-center));
+}
+float nonlinZ(float z){return 9./(60.-59.85*z);}
+float focusCode(float z){ return clamp(.5+(z-uFocus)*.158,.05,.98); }
+vec2 turn(vec2 a,float f){return vec2(a.x*cos(f)-a.y*sin(f),a.x*sin(f)+a.y*cos(f));}
+float hash21(vec2 p){
+  vec3 p3=fract(vec3(p.xyx)*.1031);
+  p3+=dot(p3,p3.yzx+33.33);
+  return fract((p3.x+p3.y)*p3.z);
+}
+vec4 rnd(vec2 p){
+  vec2 i=floor(p), f=fract(p);
+  return texture2D(uNoise,(i+f*f*(3.-2.*f)+.5)/256.);
+}
+float noise2(vec2 p){return rnd(p).r;}
+float clouds(vec2 p){
+  mat2 R=mat2(1.65,1.23,-1.23,1.65);
+  float a=.54*noise2(p);
+  p=R*p+vec2(33.9,8.4); a+=.27*noise2(p);
+  p=R*p+vec2(10.1,45.3); a+=.13*noise2(p);
+  return a+.06*noise2(R*p);
+}
+vec3 rayAt(vec2 q){
+  vec2 v=(q-uMid)*vec2(uAspect,1.)*uFov;
+  return normalize(uLook+uRight*v.x+uUp*v.y);
+}
+float radiusI(float y){return .965+.056*y;}
+float radiusO(float y){return 1.031+.056*y;}
+`;
+const optical=`
+// 長條柔光箱、背光及黑旗在曲面上的鏡像
+vec3 cards(vec3 r,vec3 p,float rough){
+  vec3 d=normalize(r+p*vec3(.093,.056,.093)-vec3(.0,.14,.0));
+  float a=atan(d.x,d.z)+.14*sin(uTime*.39+.2)+.18*cos(uTime*.68);
+  float y=d.y;
+  float t=.012+rough;
+  float high=band(y,.19,.67,t+.09);
+  float left=band(a,-1.18,.145,t+.034)*band(y,.32,.66,.08+t);
+  float edge=band(a,-2.39,.21,t+.06)*high;
+  float key=band(a,.93,.057,t)*band(y,.28,.7,t+.02);
+  float fill=band(a,1.83,.24,t+.10)*band(y,.52,.42,t+.12);
+  float back=band(a,2.69,.084,t)*high;
+  float roof=smoothstep(.78-rough,.94,y);
+  float p1=band(a,-1.422,.026,.008+t)*band(y,.36,.52,.05+t);
+  float p2=band(a,1.071,.017,t)*band(y,.17,.36,t+.03);
+  float rim=band(y,-.54,.062,t+.035)*(.55+.45*cos(3.*a));
+  vec3 c=vec3(1.,.957,.876)*(1.24*left+1.55*key+.92*p1+.67*p2+roof);
+  c+=vec3(1.,.74,.46)*(1.62*edge+1.7*back+rim)+vec3(.94,.97,1.)*fill*.78;
+  return c;
+}
+float flag(vec3 v){
+  float a=atan(v.x,v.z)+.14*sin(uTime*.39+.2)+.18*cos(uTime*.68);
+  return .58*band(a,-1.81,.105,.045)+.98*band(a,2.32,.166,.085)+
+    .74*band(a,-2.83,.13,.04)+.45*band(a,.66,.07,.06);
+}
+vec3 flare(vec3 R,float sharp){
+  float k=pow(max(dot(R,normalize(vec3(-.64,.66,.48))),0.),sharp);
+  float f=pow(max(dot(R,normalize(vec3(.72,.46,-.6))),0.),sharp*.7);
+  return k*vec3(1.,.98,.93)+f*vec3(1.,.75,.47);
+}
+`;
+const setLight=`
+vec3 backdrop(vec2 st){
+  vec2 p=st;
+  p.x=(p.x-.5)*min(1.4,max(.79,uAspect/1.77778))+.5;
+  float t=uTime*.20;
+  float diag=p.x+.64*p.y+.021*sin(t+.3)-.035*uHero;
+  float light=1.-smoothstep(.60,.99,abs(diag-.69)*1.43);
+  float crossRay=band(diag,.58,.144,.051)+.54*band(diag,.861,.031,.024);
+  float bright=exp(-dot((p-vec2(.33,.43))*vec2(1.48,1.16),(p-vec2(.33,.43))*vec2(1.48,1.16)));
+  vec3 c=mix(vec3(.535,.198,.095),vec3(.934,.584,.304),.19+.56*light+.25*(1.-p.y));
+  c=mix(c,vec3(1.,.889,.673),sat(.89*bright+.29*crossRay-.20*p.y));
+  c+=vec3(.035,.056,.049)*crossRay*light;
+  vec2 leafUV=(p-.5)*.94+.5+vec2(.018*sin(t)+.014*sin(p.y*4.+t),.012*cos(t*.83));
+  float leaves=texture2D(uShade,clamp(leafUV,.001,.999)).a;
+  c*=1.-vec3(.28,.385,.4)*leaves*(1.-.56*uHero);
+  c-=vec3(.04,.076,.074)*band(diag,1.16,.095,.055)*(.63+.37*light);
+  float cyc=1.-smoothstep(uFoot.y+.005,uFoot.y+.54,p.y);
+  vec3 desk=mix(vec3(.757,.381,.203),vec3(1.,.783,.537),sat(.94-.64*p.x+.18*crossRay+.17*light));
+  c=mix(c,desk,.62*cyc);
+  c+=vec3(.04,.055,.065)*bell((p.y-.23)*3.4)*(.78-.32*p.x);
+  vec2 h=(p-vec2(.32,.51))*vec2(2.35,2.18);
+  float pool=(1.-smoothstep(.36,1.16,length(h)))*uHero;
+  c=mix(c,vec3(1.,.897,.714),.67*pool);
+  return c;
+}
+vec3 studio(vec2 st) {
+  vec3 c=backdrop(st);
+  vec3 ray=rayAt(st);
+  if(ray.y<-.006) {
+    vec2 q=cameraPosition.xz-ray.xz*(cameraPosition.y/ray.y);
+    float l=length(q);
+    if(l<13.) {
+      vec2 p=turn(q,-.36);
+      float dark=exp(-sq(p.y/(.75+.084*max(p.x,0.)))-sq((p.x-1.23)/2.55));
+      float penumbra=exp(-sq(p.y/1.18)-sq((p.x-.83)/3.18));
+      float base=exp(-max(l-.91,0.)*5.8);
+      float coreShade=1.-smoothstep(.83,1.13,l);
+      float occl=(.15+.28*uFill)*dark+.103*penumbra+.33*base+.18*coreShade;
+      c*=1.-min(.87,occl)*vec3(.79,1.,1.075);
+      c+=vec3(.061,.012,.001)*dark;
+      float a=atan(q.y,q.x);
+      float g=.8+.13*cos(8.*a+uSpin*4.)+.07*sin(19.*a+uSpin*12.);
+      float ll=length(vec2(.69*(p.x-.24),p.y));
+      float path=ll+.028*sin(7.*a+uSpin*2.)+.019*sin(15.*a+uTime*.39);
+      float arc=.57*bell((path-1.015)*31.)+.23*bell((path-1.091)*48.);
+      float ball=exp(-sq((p.x-1.5)/.8)-sq(p.y/.75));
+      float caustic=arc*(.46+.54*cos(3.*a+1.2))+ball*(.68+.2*cos(8.*p.y+uSpin));
+      caustic+=.24*bell((l-1.11)*12.)*(.5+.5*sin(5.*a+uSpin));
+      caustic+=.34*exp(-sq((p.x+.98)/.28)-sq((p.y-.12)/.57));
+      c+=vec3(1.,.84,.51)*caustic*g*(1.-.79*uFill);
+      c+=vec3(.052,.042,.025)*bell((l-1.06)*19.);
+      float tooth=(texture2D(uNoise,q*vec2(.54,.62)).g-.5)*.018;
+      c+=tooth*(1.-smoothstep(2.6,6.,l));
+    }
+  }
+  return c;
+}
+`;
+const quadV=`
+varying vec2 vUv;
+void main(){
+  vUv=uv;
+  gl_Position=vec4(position.xy,0.,1.);
+}
+`;
+const vary=`
+varying vec3 vP,vN,vL;
+varying float vEye;
+`;
+const itemV=vary+`
+void main(){
+  vL=position;
+  vec4 w=modelMatrix*vec4(position,1.);
+  vP=w.xyz; vN=normalize(mat3(modelMatrix)*normal);
+  vec4 mv=viewMatrix*w;
+  vEye=-mv.z;
+  gl_Position=projectionMatrix*mv;
+}
+`;
+function material(vs,fs,options={}){
+  return new THREE.ShaderMaterial({uniforms:U,vertexShader:common+vs,fragmentShader:common+fs,
+    toneMapped:false,...options});
+}
+function addMesh(parent,geo,mat,order=0,n=0) {
+  const m=n?new THREE.InstancedMesh(geo,mat,n):new THREE.Mesh(geo,mat);
+  m.renderOrder=order; m.frustumCulled=false;
+  if(n) m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  parent.add(m); return m;
+}
+const plane=new THREE.PlaneGeometry(2,2);
+function screenPass(scene,fs,depth=false){
+  return addMesh(scene,plane,material(quadV,'varying vec2 vUv;\n'+fs,
+     {depthTest:depth,depthWrite:depth,depthFunc:THREE.AlwaysDepth}),-100);
+}
+const lathe=(profile,steps=224)=>new THREE.LatheGeometry(profile.map(([r,h])=>vec2(r,h)),steps);
+screenPass(core,setLight+`
+void main(){ gl_FragColor=vec4(studio(vUv),0.); }
+`);
+screenPass(liquid,`
+void main(){
+  gl_FragColor=texture2D(uBase,vUv);
+  gl_FragDepth=texture2D(uBaseZ,vUv).r;
+}
+`,true);
+screenPass(skin,`
+void main(){
+  float z=texture2D(uInsideZ,vUv).r;
+  vec4 c=texture2D(uInside,vUv);
+  gl_FragColor=vec4(c.rgb,z<.99999?focusCode(nonlinZ(z)):0.);
+  gl_FragDepth=z;
+}
+`,true);
+
+// 先畫遠側內壁及厚杯底，再依深度放入杯內物件。
+const rearProfile=[[.0001,.2],[.58,.2],[.844,.201],[.90,.202],[.932,.207],
+  [.955,.22],[.973,.249],[inside(.33),.33],[inside(3.88),3.88],[inside(3.992),3.992]];
+const rear=addMesh(core,lathe(rearProfile),material(itemV,vary+optical+setLight+`
+void main(){
+  vec2 uv=gl_FragCoord.xy/uSize;
+  vec3 v=normalize(cameraPosition-vP);
+  vec3 n=normalize(vN);
+  float r=length(vP.xz);
+  float a=atan(vP.x,vP.z)-uSpin;
+  float heel=1.-smoothstep(.21,.85,vP.y);
+  n.xz+=vec2(n.z,-n.x)*(.003*sin(a*11.+vP.y)+.036*heel*sin(a*36.));
+  n=normalize(n);
+  float g=abs(dot(v,n));
+  vec3 R=reflect(-v,n);
+  float side=1.-abs(n.y);
+  vec2 off=vec2(dot(n,uRight),dot(n,uUp));
+  vec2 s=(off*(.05+.21*pow(1.-g,3.))+vec2(.0,.027))*vec2(1./uAspect,1.);
+  vec3 col=backdrop(uv+s);
+  float rim=pow(1.-g,3.);
+  col=mix(col,vec3(.47,.22,.114),.06+rim*.58+.24*flag(R));
+  col+=cards(R,vP,.052)*(.052+rim*.38);
+  col+=vec3(.15,.124,.095)*band(vP.y,3.967,.009,.008);
+  if(vP.y<.31){
+    vec3 floorC=backdrop(uv+vec2(.00,.20));
+    float rings=.43*bell((r-.919)*83.)+.25*bell((r-.837)*130.);
+    float footGlow=.24*bell((r-.875)*47.)+.13*bell((r-.795)*85.);
+    floorC=floorC*(.8-rings)+vec3(1.,.878,.675)*footGlow;
+    floorC+=vec3(.10,.08,.05)*cos(a*3.)*(.1+.9*r);
+    floorC+=cards(R,vP,.06)*(.06+.18*smoothstep(.86,.98,r));
+    col=mix(floorC,col,smoothstep(.211,.306,vP.y));
+  }
+  gl_FragColor=vec4(col,.12);
+}`,{side:THREE.BackSide}),-30);
+
+const shellProfile=[
+  [.002,.027],[.675,.027],[.812,.026],[.866,.015],[.913,.005],[.944,.004],
+  [.966,.008],[.986,.016],[1.006,.032],[1.020,.055],[1.030,.082],
+  [1.035,.118],[outer(.172),.172],[outer(.22),.22],[outer(.38),.38],
+  [outer(.64),.64],[outer(.91),.91],[outer(1.17),1.17],[outer(2.2),2.2],
+  [outer(3.84),3.84],[outer(3.956),3.956],[1.256,3.978],[1.254,3.997],
+  [1.247,4.011],[1.235,4.019],[1.222,4.022],[1.207,4.019],[1.196,4.009],
+  [1.19,3.996],[inside(3.977),3.977],[inside(3.947),3.947]
+];
+const glassV=vary+`
+void main(){
+  vL=position;
+  vec3 n=normal;
+  float a=atan(position.x,position.z);
+  float foot=(1.-smoothstep(.24,1.02,position.y))*smoothstep(.05,.18,position.y);
+  float f=.5+.5*cos(36.*a);
+  vec3 p=position;
+  p.xz-=normalize(p.xz)*.0048*f*f*foot;
+  n.xz+=vec2(n.z,-n.x)*(-.159*sin(36.*a)*f*foot);
+  vec4 w=modelMatrix*vec4(p,1.);
+  vP=w.xyz; vN=normalize(mat3(modelMatrix)*n);
+  vec4 mv=viewMatrix*w;
+  vEye=-mv.z; gl_Position=projectionMatrix*mv;
+}
+`;
+const shell=addMesh(skin,lathe(shellProfile,432),material(glassV,vary+optical+`
+void main(){
+  vec3 v=normalize(cameraPosition-vP);
+  float y=vP.y, a=atan(vL.x,vL.z);
+  vec3 n=normalize(vN);
+  float fis=(1.-smoothstep(.18,.79,y))*smoothstep(.015,.129,y);
+  float wave=.0018*sin(16.*a+y*1.7)+.00095*sin(53.*a-y*2.)+.001*sin(y*7.+a*3.);
+  n.xz+=vec2(n.z,-n.x)*wave;
+  n=normalize(n);
+  float ct=clamp(dot(n,v),.0,1.);
+  vec3 R=reflect(-v,n);
+  float fr=.042+.958*pow(1.-ct,5.);
+  float edge=pow(1.-ct,2.8);
+  float rim=smoothstep(3.948,3.985,y);
+  float base=1.-smoothstep(.147,.241,y);
+  vec3 ray=refract(-v,n,.6596);
+  vec2 uv=gl_FragCoord.xy/uSize;
+  vec2 scale=1./(max(vEye,.3)*uFov*vec2(uAspect,1.));
+  vec3 d=ray+v;
+  vec2 shift=vec2(dot(d,uRight),dot(d,uUp))*(.086+.077*edge+.18*base);
+  shift+=vec2(-dot(n,uRight),.16)*.057*smoothstep(.15,.94,1.-ct);
+  shift.y+=base*(.095+.065*cos(y*30.))+.0016*sin(a*6.+y*5.);
+  shift+=vec2(.025*sin(a*36.),.012*cos(36.*a))*fis;
+  vec2 duv=shift*scale;
+  vec2 sampleAt=clamp(uv+duv,.001,.999);
+  vec4 src=texture2D(uInside,sampleAt);
+  vec3 col=src.rgb;
+  vec2 split=duv*(.012+.037*edge+.012*rim);
+  col.r=texture2D(uInside,clamp(sampleAt+split,.001,.999)).r;
+  col.b=texture2D(uInside,clamp(sampleAt-split,.001,.999)).b;
+  vec3 refl=cards(R,vP,.008);
+  float blackout=flag(R);
+  float side=abs(dot(n,uRight));
+  float darkline=bell((ct-.195)*26.)+.7*bell((ct-.335)*60.);
+  vec3 nearWhite=vec3(.99,.962,.877);
+  vec3 reflected=mix(vec3(.19,.088,.056),vec3(.92,.652,.415),sat(R.y*.56+.42));
+  reflected*=1.-.83*blackout;
+  reflected+=refl*.83;
+  col*=mix(vec3(1.),vec3(.72,.82,.81),sat(.035+.58*edge+base*.29));
+  col=mix(col,reflected,min(.91,fr*.89+.055*edge+.05*rim));
+  col*=1.-(.042+.28*edge)*blackout-.34*darkline;
+  col+=refl*(.097+.228*edge+.105*rim)*(1.-.29*uWet);
+  float cardAngle=atan(R.x,R.z)+.14*sin(uTime*.39+.2)+.18*cos(uTime*.68);
+  float softbox=band(cardAngle,-1.17,.27,.16)*band(y,2.72,1.34,.62);
+  col+=vec3(.057,.061,.064)*softbox*(1.-.46*uFill);
+  col*=1.-.082*band(cardAngle,1.38,.094,.048)*band(y,2.35,1.47,.4);
+  col+=flare(R,480.)*(.53+.38*edge);
+  col+=nearWhite*(.17*bell((ct-.116)*58.)+.07*bell((ct-.377)*92.));
+  // 玻璃高光在邊緣分成兩道，倒角折回桌面與杯底的影子。
+  float inner=band(ct,.30,.011,.009)*smoothstep(.2,.7,side);
+  col+=vec3(.93,.81,.62)*inner*.2;
+  if(base>.0){
+    float y0=y+.008*sin(a*3.);
+    float cuts=.57*bell((y0-.041)*92.)+.4*bell((y0-.162)*106.)+.3*bell((y0-.113)*157.);
+    float glints=.74*bell((y0-.072)*93.)+.65*bell((y0-.184)*126.)+.24*bell((y0-.136)*135.);
+    vec3 b=col*(.91-cuts)+glints*vec3(1.,.906,.76)*(.46+.29*cos(6.*a)+.15*sin(a*39.));
+    b+=cards(R,vP,.015)*.27;
+    b*=.45+.55*smoothstep(.003,.047,y);
+    col=mix(col,b,base);
+  }
+  if(y>3.936){
+    float s1=.35*bell((y-3.967)*208.)+.47*bell((y-3.998)*200.);
+    float s2=.32*bell((y-3.976)*260.)+.61*bell((y-4.016)*240.);
+    col=col*(1.-s1)+nearWhite*s2;
+    col+=rim*(.24*refl+flare(R,36.)*.53);
+  }
+  float capShadow=uCap*smoothstep(3.70,4.01,y);
+  col*=1.-.27*capShadow;
+  vec2 label=vec2(a*1.10,y-2.30)/1.10+.5;
+  if(all(greaterThan(label,vec2(0.)))&&all(lessThan(label,vec2(1.)))){
+    vec4 ink=texture2D(uMark,label);
+    float shadow=texture2D(uMark,label+vec2(-.003,.003)).a;
+    col*=1.-.19*shadow;
+    col=mix(col,ink.rgb*(.965+.056*n.y+.023*n.z),ink.a*(.81+.15*uFill));
+  }
+  gl_FragColor=vec4(col,focusCode(vEye));
+}`),0);
+
+// 在固定步長下解算球與球、斜杯壁和杯底的接觸。每一格都從絕對時間取樣。
+const N=84, RATE=120, START=6, STEPS=960, STRIDE=N*3;
+const frames=new Float32Array((STEPS+1)*STRIDE);
+const roe=Array.from({length:N},(_,i)=>{
+  const az=i*2.39996+range(-.38,.38), r=Math.sqrt(random())*.557;
+  return {x:r*sin(az),y:5.92,z:r*cos(az),
+    vx:range(-1.07,1.07),vy:range(-3.72,-2.98),vz:range(-1.11,1.11),
+    r:range(.133,.157),birth:Math.round(5.28*RATE*Math.pow(i/(N-1),.758))};
+});
+function confine(b){
+  const base=FLOOR+b.r+.006;
+  if(b.y<base){
+    b.y=base;
+    if(b.vy<0) b.vy=b.vy<-.54?-b.vy*.325:0;
+    b.vx*=.905; b.vz*=.905;
+  }
+  const allowed=inside(Math.min(3.96,b.y))-b.r*1.003-.012;
+  const d2=b.x*b.x+b.z*b.z;
+  if(d2>allowed*allowed){
+    const d=Math.sqrt(d2), nx=b.x/d,nz=b.z/d;
+    b.x=nx*allowed;b.z=nz*allowed;
+    const vel=(b.vx*nx+b.vz*nz-SLOPE*b.vy)/(1+SLOPE*SLOPE);
+    if(vel>0){
+      b.vx-=1.32*vel*nx;b.vz-=1.32*vel*nz;b.vy+=1.32*vel*SLOPE;
+    }
+  }
+}
+function solve(){
+  let m=0;
+  for(let k=0;k<=STEPS;k++){
+    while(m<N&&roe[m].birth<=k)m++;
+    const wet=smooth(6.55,7.7,k/RATE);
+    for(let i=0;i<m;i++){
+      const b=roe[i];
+      if(k===roe[i].birth)continue;
+      b.vy-=(27-10*wet)/RATE;
+      if(k>787&&k<825&&b.y>.68){
+        const f=.029*Math.exp(-6*(b.x*b.x+b.z*b.z));
+        b.vx+=f*(b.x-.14);b.vz+=f*(b.z+.24);
+      }
+      b.x+=b.vx/RATE;b.y+=b.vy/RATE;b.z+=b.vz/RATE;
+      if(b.y<1.25){
+        b.vx*=.996-wet*.073;b.vz*=.996-wet*.073;b.vy*=.998-wet*.07;
+      }
+      confine(b);
+    }
+    for(let pass=0;pass<5;pass++){
+      for(let i=0;i<m;i++){
+        const b=roe[i];
+        for(let j=0;j<i;j++){
+          const h=roe[j];
+          let dy=b.y-h.y, r=b.r+h.r+.0009;
+          if(Math.abs(dy)>=r)continue;
+          let dx=b.x-h.x,dz=b.z-h.z;
+          const l2=dx*dx+dy*dy+dz*dz;
+          if(l2>=r*r||l2<1e-12)continue;
+          const l=Math.sqrt(l2),correction=(r-l)*.501;
+          dx/=l;dy/=l;dz/=l;
+          b.x+=dx*correction;b.y+=dy*correction;b.z+=dz*correction;
+          h.x-=dx*correction;h.y-=dy*correction;h.z-=dz*correction;
+          const impulse=(b.vx-h.vx)*dx+(b.vy-h.vy)*dy+(b.vz-h.vz)*dz;
+          if(impulse<0) {
+            const f=impulse*(impulse<-1? .651:.502);
+            b.vx-=dx*f;b.vy-=dy*f;b.vz-=dz*f;
+            h.vx+=dx*f;h.vy+=dy*f;h.vz+=dz*f;
+            const drag=pass===0? .032:.006;
+            const qx=(b.vx-h.vx)*drag,qz=(b.vz-h.vz)*drag;
+            b.vx-=qx;b.vz-=qz;h.vx+=qx;h.vz+=qz;
+          }
+        }
+      }
+      for(let i=0;i<m;i++)confine(roe[i]);
+    }
+    for(let i=0;i<m;i++){
+      const b=roe[i],off=k*STRIDE+3*i;
+      frames[off]=b.x;frames[off+1]=b.y;frames[off+2]=b.z;
+    }
+  }
+}
+solve();
+const ballGeo=new THREE.SphereGeometry(1,32,22);
+const adjacent=[];
+for(let j=0;j<4;j++){
+  const a=new THREE.InstancedBufferAttribute(new Float32Array(4*N),4).setUsage(THREE.DynamicDrawUsage);
+  adjacent.push(a);ballGeo.setAttribute('near'+j,a);
+}
+const balls=addMesh(core,ballGeo,material(vary+`
+attribute vec4 near0,near1,near2,near3;
+varying float vAO,vSeed;
+float neighbour(vec4 s,vec3 n){
+  return s.w*pow(max(dot(s.xyz,n),0.),5.);
+}
+void main(){
+  float id=float(gl_InstanceID);
+  vSeed=fract(id*.618033+.103);
+  vec3 k=position;
+  float a=.007*sin(k.x*5.+id)*cos(k.z*6.+k.y*3.+id);
+  vec3 l=k*(1.+a);
+  vL=k;
+  vec4 w=instanceMatrix*vec4(l,1.);
+  vP=w.xyz;
+  vN=normalize(mat3(instanceMatrix)*normal);
+  vAO=neighbour(near0,vN)+neighbour(near1,vN)+neighbour(near2,vN)+neighbour(near3,vN);
+  vec4 mv=viewMatrix*w; vEye=-mv.z; gl_Position=projectionMatrix*mv;
+}`,vary+optical+`
+varying float vAO,vSeed;
+void main(){
+  vec3 v=normalize(cameraPosition-vP);
+  vec3 n=normalize(vN);
+  vec3 rough=rnd(vL.xy*4.+vL.z*2.5+vSeed*49.).rgb-.5;
+  n=normalize(n+rough*.033);
+  vec3 r=reflect(-v,n);
+  float g=sat(dot(n,v));
+  float light=sat(dot(n,normalize(vec3(-.63,.72,.27)))*.5+.5);
+  float rim=pow(1.-g,2.);
+  float ao=exp(-vAO*1.5)*(.52+.48*smoothstep(.205,.298,vP.y));
+  float soak=1.-smoothstep(uLevel-.07,uLevel+.035,vP.y);
+  float back=sat(dot(n,normalize(vec3(-.9,.24,-.11))));
+  vec3 color=mix(vec3(.034,.012,.010),vec3(.157,.047,.013),light*light*(.52+.48*vSeed));
+  color+=vec3(.22,.067,.01)*pow(back,3.)*(.48+.52*vSeed);
+  color+=vec3(.146,.037,.004)*rim*(.34+.66*light);
+  color+=vec3(.026,.013,.006)*rough.r;
+  color+=vec3(.081,.053,.039)*smoothstep(.04,.87,r.y);
+  color+=vec3(.18,.051,.018)*bell((n.y+.59)*5.)*(.24+.76*vSeed)*(.75-.44*soak);
+  vec3 reflections=cards(r,vP,.049);
+  vec3 spec=reflections*(.13+.30*rim)+flare(r,70.)*.96;
+  spec+=vec3(.85,.71,.55)*pow(max(dot(r,normalize(vec3(.39,.81,.43))),0.),146.);
+  spec+=reflections*pow(light,5.)*.235;
+  color=color*(.54+.46*ao)+spec*ao*(1.-soak*.32);
+  gl_FragColor=vec4(color,.35);
+}`),2,N);
+const shadeBalls=addMesh(core,plane,material(`
+varying vec2 vLocal;
+varying float vPow;
+varying vec2 vWorld;
+void main(){
+  vec3 p=instanceMatrix[3].xyz;
+  float h=max(p.y-.339,0.);
+  vPow=exp(-h*5.)*.64;
+  float s=instanceMatrix[0].x*(1.44+h*1.2);
+  vec3 pos=vec3(p.x+position.x*s+.034,.208,p.z+position.y*s*.88+.01);
+  vWorld=pos.xz;
+  vLocal=position.xy;
+  gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);
+}`,`
+varying vec2 vLocal,vWorld;
+varying float vPow;
+void main(){
+  if(dot(vWorld,vWorld)>.914)discard;
+  gl_FragColor=vec4(.117,.037,.01,vPow*exp(-3.5*dot(vLocal,vLocal)));
+}`,{transparent:true,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true}),4,N);
+
+const xyz=new Float32Array(STRIDE), distances=new Float32Array(4), neighbours=new Int32Array(4);
+let lastK=-1;
+function setPearls(t) {
+  const tick=clamp((t-START)*RATE,0,STEPS);
+  if(lastK===tick && t>=START)return;
+  if(t<START){
+    balls.count=shadeBalls.count=0;
+    lastK=-1;return;
+  }
+  lastK=tick;
+  const k=Math.min(STEPS-1,Math.floor(tick)),fade=tick-k;
+  let m=0;
+  while(m<N&&roe[m].birth<=tick)m++;
+  balls.count=shadeBalls.count=m;
+  for(let j=0;j<3*m;j++)
+    xyz[j]=mix(frames[k*STRIDE+j],frames[(k+1)*STRIDE+j],fade);
+  for(let i=0;i<m;i++){
+    const b=roe[i],x=xyz[3*i],y=xyz[3*i+1],z=xyz[3*i+2];
+    pose.position.set(x,y,z);pose.rotation.set(0,0,0);pose.scale.setScalar(b.r);pose.updateMatrix();
+    balls.setMatrixAt(i,pose.matrix);shadeBalls.setMatrixAt(i,pose.matrix);
+    distances.fill(1); neighbours.fill(-1);
+    for(let j=0;j<m;j++){
+      if(j===i)continue;
+      const dx=xyz[j*3]-x,dy=xyz[j*3+1]-y,dz=xyz[j*3+2]-z;
+      const d=dx*dx+dy*dy+dz*dz;
+      if(d>=distances[3]) continue;
+      let a=3;
+      while(a>0&&distances[a-1]>d){
+        distances[a]=distances[a-1];neighbours[a]=neighbours[a-1];a--;
+      }
+      distances[a]=d; neighbours[a]=j;
+    }
+    for(let a=0;a<4;a++){
+      const j=neighbours[a];
+      if(j<0){adjacent[a].setXYZW(i,0,0,0,0);continue;}
+      const len=Math.sqrt(distances[a])||1;
+      adjacent[a].setXYZW(i,(xyz[3*j]-x)/len,(xyz[3*j+1]-y)/len,(xyz[3*j+2]-z)/len,
+        1-smooth(b.r+roe[j].r,b.r+roe[j].r+.102,len));
+    }
+  }
+  balls.instanceMatrix.needsUpdate=shadeBalls.instanceMatrix.needsUpdate=true;
+  for(const a of adjacent)a.needsUpdate=true;
+}
+
+// 冰的倒角、高光、內部冰裂與凝結的小氣泡
+const iceGeo=new RoundedBoxGeometry(1,1,1,5,.148);
+const cubes=addMesh(core,iceGeo,material(vary+`
+varying float vId;
+void main(){
+  float id=float(gl_InstanceID);
+  vId=id;
+  vec3 p=position;
+  p+=normal*.012*sin(p.x*8.+p.z*7.+id)*cos(p.y*10.+p.z*3.);
+  vL=p;
+  vec4 w=instanceMatrix*vec4(p,1.);
+  vP=w.xyz; vN=normalize(mat3(instanceMatrix)*normal);
+  vec4 mv=viewMatrix*w;
+  vEye=-mv.z; gl_Position=projectionMatrix*mv;
+}`,vary+optical+`
+varying float vId;
+void main(){
+  vec3 v=normalize(cameraPosition-vP);
+  vec3 absP=abs(vL);
+  vec2 uv=vec2(vL.x+vL.z*.61,vL.y-.72*vL.z)+vId*17.;
+  vec3 frost=rnd(uv*5.7).rgb-.5;
+  float mist=clouds(uv*4.+frost.x*.2);
+  vec3 n=normalize(vN+.094*frost+.027*(rnd(uv*23.).rgb-.5));
+  vec3 R=reflect(-v,n);
+  float g=sat(dot(v,n));
+  float thick=length(max(absP-vec3(.315),vec3(0.)));
+  float facet=1.-smoothstep(.01,.16,min(max(absP.x,absP.y),min(max(absP.y,absP.z),max(absP.z,absP.x)))-.26);
+  float edge=1.-facet;
+  float f=.054+.94*pow(1.-g,3.);
+  float under=1.-smoothstep(uLevel-.05,uLevel+.09,vP.y);
+  float cracks=abs(noise2(uv*8.+3.*mist)-.5);
+  float vein=(1.-smoothstep(.0,.045,cracks))*smoothstep(.36,.85,mist);
+  vec3 refracted=refract(-v,n,.758);
+  float window=smoothstep(-.9,.25,refracted.y+.38*frost.g);
+  vec3 c=mix(vec3(.64,.341,.152),vec3(1.,.889,.675),window);
+  c=mix(c,vec3(.98,.975,.916),sat(.235+.54*mist+.25*edge+.12*n.y-.14*under));
+  c-=vec3(.12,.115,.086)*bell((thick-.189)*110.)*(.53+.44*frost.b);
+  c+=vec3(.22,.205,.175)*vein;
+  c=mix(c,vec3(.80,.865,.854),.36*edge);
+  vec3 refl=cards(R,vP,.029);
+  c=c*(.93-.22*flag(R)-.08*under)+refl*(.105+.24*edge+.37*f);
+  c+=flare(R,87.)*.57+vec3(.27,.23,.19)*f;
+  vec2 cell=uv*21.;
+  vec4 bits=rnd(floor(cell)+49.);
+  float l=length(fract(cell)-.5-(bits.xy-.5)*.62);
+  c+=smoothstep(.77,.91,bits.w)*bell((l-bits.z*.118)*42.)*.21;
+  c*=1.-.11*uCap*smoothstep(3.78,4.02,vP.y);
+  gl_FragColor=vec4(c,.60);
+}`),3,5);
+const ice=Array.from({length:5},(_,i)=>({
+  at:12.08+i*.436,angle:i*TAU/5+.37,side:range(.495,.565),spin:range(-.59,.59),phase:range(0,TAU)
+}));
+function iceAt(t,h,pour){
+  let count=0;
+  for(const b of ice){
+    if(t<b.at)continue;
+    const dt=t-b.at, phase=b.phase;
+    const twist=.36*smooth(12.5,19.6,t);
+    const a=b.angle+twist+.044*sin(1.41*t+phase);
+    const lift=smooth(1.1,1.6,h);
+    const radius=.591+.138*lift+.019*cos(2.43*t+phase);
+    const rest=1.215+.034*sin(phase);
+    const buoyant=h-.146+.038*sin(2.83*t+phase)*(.25+.75*pour);
+    const bottom=mix(rest,buoyant,lift);
+    const fall=6.17-dt*2.8-12.75*dt*dt;
+    const since=dt-.521;
+    const bob=since>0? .124*Math.exp(-5.4*since)*Math.sin(13.4*since):0;
+    const y=Math.max(fall,bottom+bob);
+    const loose=clamp((y-bottom)/3.8);
+    pose.position.set(radius*sin(a),y,radius*cos(a));
+    pose.scale.set(b.side,b.side*.96,b.side*1.015);
+    pose.rotation.set(.17*sin(2.2*t+phase)+loose*(1.8+phase*.27),
+       a+b.spin+loose*2.31+.125*sin(t*1.1+phase),.138*cos(phase+t*1.66)+loose*.87);
+    pose.updateMatrix();cubes.setMatrixAt(count++,pose.matrix);
+  }
+  cubes.count=count;cubes.instanceMatrix.needsUpdate=true;
+}
+
+// 液面與杯壁共用一圈頂點方程，包含入水凹陷、環形波和沿杯壁爬升的彎月面。
+const wave=`
+float waterHeight(vec2 q){
+  vec2 to=q-uHit;
+  float d=length(to);
+  float r=length(q);
+  float a=atan(to.y,to.x);
+  float t=uTime;
+  float rim=.033*exp(-max(0.,radiusI(uLevel)-r)*55.);
+  float h=-.12*bell(d*7.2)+(.121+.052*sin(8.*a+t*7.1))*bell((d-.257)*10.6);
+  h+=.038*sin(23.*d-12.6*t+sin(a*3.+t)*.46)*exp(-d*.85);
+  h+=.024*sin(4.7*q.x-t*4.1)*cos(5.4*q.y+t*2.7);
+  h+=.019*sin(7.*a+t*5.6)*r;
+  float rest=.006*sin(q.x*5.+t*2.2)*cos(q.y*5.+t*1.7);
+  return uLevel+rim+uPour*h+rest;
+}
+`;
+const teaPigment=`
+vec2 vortex(vec2 p,vec2 origin,float size,float a){
+  vec2 v=p-origin;
+  return origin+turn(v,a*exp(-dot(v,v)/(size*size)));
+}
+// 奶與茶用兩組隨液面上升的座標輸送，渦流的中心跟著落點移動。
+vec3 tea(vec2 p,float y,float onTop){
+  float t=min(uTime,19.85)-12.+.105*max(0.,uTime-19.85);
+  float h=sat((y-.203)/max(uLevel-.2,.65));
+  float motion=.22*uPour+.18;
+  vec2 q=vec2(p.x,p.y-.42*uLevel);
+  q.x+=.165*sin(2.3*p.y-1.16*t+.64*p.x)+.12*sin(.87*t+p.y*4.4);
+  q.y+=.29*sin(p.x*2.48+t*.73)+.13*cos(4.75*p.x-.9*t);
+  q=vortex(q,vec2(.34+.26*sin(t*.6),.32+.1*t),.71,2.87+.69*sin(t*1.34));
+  q=vortex(q,vec2(-.76,.47-.29*cos(t*.68)),.63,-3.86+.87*cos(t));
+  q=vortex(q,vec2(.99,-.53),.52,-2.8);
+  vec2 f=rnd(q*1.27+vec2(t*.28,-.32*t)).rg-.5;
+  vec2 k=q+f*.74;
+  k+=(rnd(k*2.26+vec2(8.4,t*.32)).ga-.5)*.35;
+  k+=(rnd(k*5.6-vec2(t*.17,6.31)).rg-.5)*.115;
+  k+=(rnd(k*12.2+3.13).gb-.5)*.049;
+  float broad=noise2(k*1.81+vec2(-.28*t,.196*t));
+  float lobe=noise2(k*vec2(2.58,3.26)+vec2(6.82,-.21*t));
+  float fine=noise2(k*vec2(11.4,13.8)+t*.184);
+  float cloud=.59*broad+.29*lobe+.12*fine;
+  float flow=.5+.5*sin(k.y*10.2+k.x*1.87+4.2*cloud+.50*t);
+  float milk=.69*cloud+.22*flow+.09*lobe;
+  float cream=smoothstep(.412,.64,milk+.12*(h-.5));
+  float tendril=bell((milk-.503)*31.)*.58+bell((milk-.59)*55.)*.32;
+  float pale=.28+.45*h+.38*(cream-.45)+motion*(cloud-.5);
+  vec3 c=mix(vec3(.674,.303,.094),vec3(.994,.789,.523),sat(pale));
+  float marbling=1.-.38*smoothstep(17.,22.,uTime);
+  c=mix(c,vec3(1.,.907,.724),sat((.72*cream+.42*tendril)*marbling*(.51+.56*h)));
+  c=mix(c,vec3(.619,.248,.067),marbling*.37*(1.-cream)*smoothstep(.42,.65,1.-milk));
+  // 靠近杯底的濃黑糖與沿壁流下的糖漿。
+  float drag=.029*t;
+  vec2 mol=vec2(p.x*5.2+.46*sin(p.y*2.7+drag),p.y*1.34+drag);
+  float syrup=noise2(mol+1.1*f);
+  float line=.63+.52*syrup+.39*noise2(vec2(p.x*2.74,1.8+drag))+.16*sin(4.7*p.x+drag);
+  line+=.51*pow(syrup,4.)+.16*flow+.11*cloud;
+  float glaze=1.-smoothstep(line-.52,line+.15,y);
+  float vein=bell((y-line+.07)*9.);
+  vec3 honey=mix(vec3(.292,.071,.014),vec3(.823,.405,.105),sat(.29+.61*cloud+.16*flow));
+  c=mix(c,honey,(1.-onTop)*sat(.77*glaze+.27*vein));
+  c=mix(c,vec3(.302,.069,.018),.49*(1.-onTop)*(1.-smoothstep(.22,.91,y)));
+  c+=.021*(fine-.5);
+  return c;
+}
+float airCells(vec2 p,float probability){
+  vec4 bits=rnd(floor(p)+.39);
+  vec2 d=fract(p)-.5-(bits.xy-.5)*.51;
+  float rad=.045+.192*bits.z;
+  float l=length(d);
+  float aa=clamp(fwidth(l)*.84,.025,.16);
+  float rim=1.-smoothstep(.0,aa+.027,abs(l-rad));
+  float shine=1.-smoothstep(.0,aa+.044,length(d+vec2(.41,-.52)*rad));
+  return step(1.-probability,bits.a)*(rim*(.057-.36*d.y)+.17*shine-.066*(1.-smoothstep(rad,rad+aa,l)));
+}
+`;
+const liquidWall = Array.from({length:22},(_,i)=>[1,i/21]);
+const surfaceRings = Array.from({length:68},(_,i)=>[Math.max(.0001,1-i/67),1]);
+const liquidVertex=vary+wave+`
+varying float vGap;
+void main(){
+  vec2 q=position.xz*radiusI(uLevel);
+  float h=waterHeight(q);
+  float y=.2+(h-.2)*position.y;
+  vGap=h-y;
+  #ifdef ON_TOP
+    vec2 v=position.xz*radiusI(y);
+    vec2 e=vec2(.006,0.);
+    vec3 n=normalize(vec3(waterHeight(q-e)-waterHeight(q+e),.012,waterHeight(q-e.yx)-waterHeight(q+e.yx)));
+  #else
+    vec2 v=position.xz*radiusI(y);
+    vec3 n=normalize(vec3(position.x,-.056,position.z));
+  #endif
+  vP=vec3(v.x,y,v.y); vN=n; vL=position;
+  vec4 mv=viewMatrix*vec4(vP,1.);
+  vEye=-mv.z;gl_Position=projectionMatrix*mv;
+}
+`;
+const liquidFragment=vary+optical+teaPigment+`
+varying float vGap;
+void main(){
+  vec2 uv=gl_FragCoord.xy/uSize;
+  vec3 v=normalize(cameraPosition-vP),n=normalize(vN);
+  vec3 c;
+  float y=vP.y;
+  float r=length(vP.xz);
+  float a=atan(vP.x,vP.z);
+  #ifdef ON_TOP
+    float d=length(vP.xz-uHit);
+    vec2 p=turn(vP.xz-uHit,.83*exp(-d*1.78)*uPour+uTime*.147)+vec2(.16,1.04);
+    c=tea(p*1.57,y,1.);
+    vec2 grad=rnd(vP.xz*19.+uTime*.52).rg-.5;
+    n.xz+=grad*(.017+.078*uPour);
+    n=normalize(n);
+    vec3 refl=reflect(-v,n);
+    float g=1.-sat(dot(n,v));
+    c*=.958-.155*pow(g,2.);
+    c+=cards(refl,vP,.096)*(.11+.28*g)+.64*flare(refl,28.);
+    float foam=smoothstep(.74,1.,r/radiusI(y))+.72*bell((d-.29)*5.)*uPour;
+    c+=.65*airCells(vP.xz*23.,.39*foam+.09)+.91*airCells(vP.xz*52.,foam*.56+.07);
+    c+=vec3(.091,.083,.072)*foam;
+    c-=.144*bell((radiusI(y)-r)*51.);
+    c-=vec3(.176,.126,.071)*uPour*bell(d*4.);
+    c*=1.-.30*uCap;
+  #else
+    vec2 p=vec2(a*1.09-.2*uSpin,y);
+    c=tea(p,y,0.);
+    float diff=dot(n,normalize(vec3(-.66,.36,.77)));
+    float g=sat(dot(n,v));
+    c*=.858+.166*diff+.058*g;
+    c+=vec3(.153,.102,.041)*pow(1.-g,2.);
+    c*=1.-.22*(1.-smoothstep(.205,.348,y));
+    c*=1.-uCap*.264*smoothstep(3.31,3.92,y);
+    float rim=1.-smoothstep(.0,.021,max(.0,vGap));
+    float edgeFoam=exp(-max(vGap,0.)*14.);
+    c+=vec3(.122,.111,.098)*edgeFoam;
+    c-=vec3(.161,.13,.091)*bell((vGap-.031)*154.);
+    c+=vec3(.22,.194,.162)*rim;
+    c+=airCells(p*vec2(34.,36.)-vec2(0.,.56*uLevel),.026+.42*edgeFoam);
+    c+=.58*airCells(p*67.+.23,.057+.46*edgeFoam);
+  #endif
+  // 由第一層深度求出光線在奶茶中走過的距離。
+  float sceneZ=texture2D(uBaseZ,uv).x;
+  float path=max(.0,nonlinZ(sceneZ)-vEye);
+  vec4 ing=texture2D(uBase,uv);
+  float isPearl=1.-smoothstep(.03,.08,abs(ing.a-.35));
+  float isIce=1.-smoothstep(.03,.08,abs(ing.a-.60));
+  float visible=step(.25,ing.a);
+  float sigma=mix(8.8,3.18,isPearl);
+  sigma=mix(sigma,4.65,isIce);
+  float softness=mix(.011,.063,isPearl);
+  float pass=visible*exp(-sigma*max(.0,path-softness));
+  pass*=1.-smoothstep(.53,.89,path);
+  vec3 buried=ing.rgb*mix(vec3(1.,.79,.55),vec3(1.,.947,.856),isPearl);
+  buried+=vec3(.041,.013,.003)*isPearl;
+  buried+=vec3(.053,.019,.006)*isIce;
+  c=mix(c,buried,pass*.976);
+  gl_FragColor=vec4(c,.94);
+}
+`;
+const wine=addMesh(liquid,lathe(liquidWall,224),material(liquidVertex,liquidFragment),0);
+const topTea=addMesh(liquid,lathe(surfaceRings,224),material(liquidVertex,liquidFragment,
+    {defines:{ON_TOP:1},side:THREE.DoubleSide}),1);
+
+// 相接的雙色液柱，截面隨重力拉細，外緣的擾動向下傳遞。
+const flowGeo=lathe(Array.from({length:92},(_,i)=>[1,i/91]),46);
+const jet=addMesh(core,flowGeo,material(vary+`
+varying float vCream;
+void main(){
+  float milk=float(gl_InstanceID);
+  vCream=milk;
+  float t=uTime;
+  float y=mix(uStream.x,uStream.y,position.y);
+  float elevation=y-uLevel;
+  float scroll=y+6.9*t;
+  float a=atan(position.x,position.z);
+  float w=mix(.143,.078,milk);
+  float radial=1.+.063*sin(5.2*scroll+milk*4.)+.043*sin(11.2*scroll+2.*a)+.071*sin(3.*a+2.5*scroll);
+  w*=radial*(.88+.062*max(0.,elevation));
+  w*=1.+.39*exp(-7.*abs(elevation));
+  w*=1.-.85*smoothstep(19.26,19.82,t);
+  float twist=elevation*.58+sin(t*1.63)*.88;
+  vec2 offset=vec2(cos(twist),sin(twist))*(milk-.34)*.156;
+  vec2 gravity=vec2(-.093,.031)*elevation+vec2(.018*cos(scroll*2.4),.012*sin(scroll*2.2));
+  vec2 pos=uHit+gravity+offset+position.xz*w;
+  vP=vec3(pos.x,y,pos.y);
+  vL=position;
+  vN=normalize(vec3(position.x,.057*sin(scroll*6.+a)+.078*position.x,position.z));
+  vec4 mv=viewMatrix*vec4(vP,1.);vEye=-mv.z;gl_Position=projectionMatrix*mv;
+}`,vary+optical+`
+varying float vCream;
+void main(){
+  vec3 v=normalize(cameraPosition-vP),n=normalize(vN);
+  float a=atan(n.x,n.z);
+  float z=vP.y+6.9*uTime;
+  float layers=noise2(vec2(a*5.7+.64*sin(2.*z),z*1.38));
+  n=normalize(n+.047*(rnd(vec2(a*4.,z*2.7)).rgb-.5));
+  float f=pow(1.-sat(dot(v,n)),2.);
+  float key=.5+.5*dot(n,normalize(vec3(-.73,.16,.67)));
+  vec3 c=mix(vec3(.703,.307,.083),vec3(1.,.74,.397),sat(.76*key+.31*layers));
+  c=mix(c,vec3(1.,.932,.79),sat(.91*vCream+.14*layers+.10*sin(a*4.+.8*z)));
+  c*=.805+.208*key;
+  c+=cards(reflect(-v,n),vP,.078)*(.11+.12*f)+vec3(.154,.107,.059)*f;
+  gl_FragColor=vec4(c,1.);
+}`,{side:THREE.DoubleSide}),3,2);
+const flecks=addMesh(core,new THREE.SphereGeometry(1,12,8),material(vary+`
+void main(){
+  vP=(instanceMatrix*vec4(position,1.)).xyz;vL=position;vN=normal;
+  vec4 mv=viewMatrix*vec4(vP,1.);vEye=-mv.z;gl_Position=projectionMatrix*mv;
+}`,vary+optical+`
+void main(){
+  vec3 n=normalize(vN),v=normalize(cameraPosition-vP);
+  vec3 c=mix(vec3(.756,.357,.123),vec3(1.,.899,.695),.63+.34*n.y);
+  c+=.33*cards(reflect(-v,n),vP,.048);
+  gl_FragColor=vec4(c,1.);
+}`),4,36);
+const spray=Array.from({length:36},()=>({
+  angle:range(0,TAU),period:range(.28,.56),offset:random(),r:range(.009,.042),h:range(.061,.36),speed:range(.16,.68)
+}));
+function setPour(t){
+  const x=clamp((t-12.52)/7.18);
+  const fill=.65*x+.35*x*x*(3-2*x);
+  const h=FLOOR+3.558*fill;
+  const power=smooth(12.42,12.82,t)*(1-smooth(19.43,20.13,t));
+  const hit=U.uHit.value.set(-.068+.096*sin(t*2.04),.024+.071*cos(t*2.39));
+  U.uLevel.value=h; U.uPour.value=power;
+  U.uFill.value=smooth(.203,2.63,h);
+  const edge=Math.max(h-.095,7.55-3.62*Math.max(0,t-12)-19.4*Math.pow(Math.max(0,t-12),2));
+  const top=Math.max(edge+.002,8.7-11.36*Math.max(0,t-19.29));
+  U.uStream.value.set(edge,top);
+  jet.visible=t>=12&&t<19.74&&top>edge+.006;
+  let count=0;
+  if(power>.001){
+    for(const s of spray){
+      const b=(t-12.5)/s.period+s.offset;
+      const k=b-Math.floor(b),a=s.angle+Math.floor(b)*2.4;
+      const l=.17+s.speed*k, r=s.r*(.51+.49*sin(PI*k))*power;
+      pose.position.set(hit.x+sin(a)*l,h+power*(s.h*4*k*(1-k)-.044),hit.y+cos(a)*l);
+      pose.rotation.set(0,0,.23*sin(a));pose.scale.set(r,r*(1+1.5*Math.abs(k-.5)),r);
+      pose.updateMatrix();flecks.setMatrixAt(count++,pose.matrix);
+    }
+    flecks.instanceMatrix.needsUpdate=true;
+  }
+  flecks.count=count;
+  iceAt(t,h,power);
+  return fill>.0001;
+}
+
+// 杯蓋的孔從底面貫通至頂面，吸管沿同一根傾斜軸線滑入。
+const lid=new THREE.Group();
+core.add(lid);
+const PORT=.309, PORTZ=-.073, tilt=.238, lidY=4.013, tubeEnd=.89, tubeL=4.86;
+const lidProfile=[
+  [.191,.019],[.204,.016],[.256,.014],[.62,.014],[1.016,.014],[1.215,.009],
+  [1.245,.0],[1.260,-.019],[1.263,-.095],[1.269,-.11],[1.291,-.111],
+  [1.313,-.102],[1.322,-.084],[1.324,-.056],[1.324,-.017],[1.319,-.006],
+  [1.316,.005],[1.32,.013],[1.319,.069],[1.312,.09],[1.306,.103],
+  [1.277,.115],[1.248,.119],[1.229,.127],[1.213,.153],[1.203,.177],
+  [1.19,.197],[1.163,.209],[1.123,.213],[1.096,.211],[1.076,.202],
+  [1.059,.184],[1.053,.17],[1.04,.161],[1.014,.157],[.983,.157],
+  [.73,.157],[.455,.157],[.286,.157],[.261,.160],[.247,.173],[.236,.179],
+  [.209,.181],[.192,.171],[.185,.155],[.185,.044],[.191,.019]
+];
+const lidGeo=lathe(lidProfile,256);
+const lp=lidGeo.getAttribute('position');
+for(let i=0;i<lp.count;i++){
+  const s=smooth(1.032,.29,Math.hypot(lp.getX(i),lp.getZ(i)));
+  lp.setX(i,lp.getX(i)+s*PORT);lp.setZ(i,lp.getZ(i)+s*PORTZ);
+}
+lp.needsUpdate=true;
+const cap=addMesh(lid,lidGeo,material(itemV,vary+optical+`
+void main(){
+  vec3 n=normalize(vN), v=normalize(cameraPosition-vP);
+  float y=vL.y;
+  float radius=length(vL.xz);
+  float a=atan(vL.x,vL.z);
+  float vertical=band(y,.048,.027,.008)*smoothstep(1.31,1.32,radius);
+  float ridge=sin(168.*a+1.);
+  n.xz+=vec2(n.z,-n.x)*.046*ridge*vertical;
+  n=normalize(n);
+  vec3 R=reflect(-v,n);
+  vec3 spec=cards(R,vP,.084);
+  float lambert=sat(.52+.46*dot(n,normalize(vec3(-.57,.75,.46))));
+  float g=1.-sat(dot(n,v));
+  vec3 ivory=mix(vec3(.654,.408,.202),vec3(1.,.944,.812),pow(lambert,.68));
+  ivory+=vec3(.066,.047,.027)*(.68+.32*cos(a*4.))*pow(g,2.);
+  ivory+=.088*spec+.078*flare(R,40.);
+  ivory*=1.-.13*bell((y+.001)*161.)*smoothstep(1.281,1.314,radius);
+  ivory*=1.-.12*bell((radius-1.04)*61.);
+  ivory+=.013*vertical*ridge;
+  vec2 port=vL.xz-vec2(.309,-.073);
+  float dist=length(port);
+  ivory*=.77+.23*smoothstep(.187,.262,dist);
+  ivory*=1.-.16*smoothstep(21.9,22.63,uTime)*exp(-length((port-vec2(.126,.04))*vec2(2.26,6.5)));
+  vec3 metal=mix(vec3(.309,.128,.032),vec3(.97,.677,.32),.45+.38*sin(3.*a+1.)+.17*cos(a*8.));
+  metal+=.38*spec+.35*vec3(1.,.78,.392)*pow(g,3.)+.38*flare(R,29.);
+  float trim=(band(y,-.059,.014,.002)+band(y,-.029,.003,.002))*step(1.304,radius);
+  trim+=band(radius,1.132,.009,.002)*smoothstep(.18,.21,y);
+  trim+=band(dist,.222,.01,.003)*smoothstep(.165,.18,y);
+  vec3 c=mix(ivory,metal,sat(trim));
+  c=mix(c,vec3(.228,.106,.056)+spec*.091,1.-smoothstep(.186,.195,dist));
+  c+=.009*(hash21(gl_FragCoord.xy)-.5);
+  gl_FragColor=vec4(c,.85);
+}`),6);
+const strawGeo=lathe([[.124,.002],[.139,0],[.143,.006],[.143,tubeL-.012],
+   [.142,tubeL-.004],[.137,tubeL],[.127,tubeL],[.122,tubeL-.006],
+   [.121,tubeL-.016],[.121,.008],[.124,.002]],100);
+const straw=addMesh(core,strawGeo,material(itemV,vary+optical+`
+void main(){
+  vec3 n=normalize(vN),v=normalize(cameraPosition-vP);
+  vec3 R=reflect(-v,n),refl=cards(R,vP,.058);
+  float g=1.-sat(dot(n,v));
+  float a=atan(vL.x,vL.z);
+  float fromTip=4.86-vL.y;
+  float f=sat(.52+.48*dot(n,normalize(vec3(-.9,.38,.58))));
+  vec3 c=mix(vec3(.07,.022,.018),vec3(.309,.091,.049),f);
+  c+=.094*refl+.081*pow(g,2.)+vec3(.044,.029,.016)*bell((a+.83)*5.);
+  float gold=band(fromTip,.156,.015,.002)+band(fromTip,.202,.005,.0015);
+  vec3 brass=vec3(.87,.532,.219)*(.42+.51*f)+refl*.46;
+  c=mix(c,brass,sat(gold));
+  c*=.59+.41*smoothstep(.0,.127,abs(vP.y-4.18));
+  c=mix(c,vec3(.128,.046,.026)*exp(-fromTip*9.)+.026,1.-smoothstep(.123,.127,length(vL.xz)));
+  c+=vec3(.213,.108,.039)*bell(fromTip*198.);
+  gl_FragColor=vec4(c,.83);
+}`),5);
+straw.rotation.z=-Math.atan(tilt);
+function sealDrink(t){
+  const d=t-21.42;
+  const travel=1-smooth(20.02,21.48,t);
+  const rebound=d>0? .074*Math.sin(d*17.)*Math.exp(-d*7.5):0;
+  lid.visible=t>=20;
+  lid.position.set(-.092*travel,lidY+3.46*travel+rebound,.046*travel);
+  lid.rotation.set(.061*travel,0,-.087*travel);
+  U.uCap.value=smooth(20.97,21.52,t);
+  straw.visible=t>=21.45;
+  const from=1-smooth(21.46,23.61,t);
+  const y=tubeEnd+6.42*from;
+  straw.position.set(PORT+tilt*(y-(lidY+.101)),y,PORTZ);
+  U.uWet.value=smooth(21.6,25.5,t);
+}
+
+// 每一滴凝水都是貼在圓錐玻璃上的小凸透鏡，包含折射、焦散、落影及滑動。
+const beads=[];
+for(let i=0;i<1890;i++){
+  const a=range(-PI,PI),y=range(.28,3.899);
+  let r=.004+Math.pow(random(),4.45)*.032;
+  if(i<57)r=range(.032,.062);
+  if(Math.abs(a)<.455&&Math.abs(y-2.3)<.53){
+    if(random()<.9)continue;r*=.43;
+  }
+  const cond=sin(5.3*a+2*y)*cos(7.4*y-2*a);
+  if(cond>.27&&random()<.62)continue;
+  if(y<.75)r*=.69;
+  const start=range(21.62,24.96)+.25*sin(2.*a+y*.85);
+  const travel=r>.036&&random()<.303?range(.095,.58):0;
+  beads.push([a,y,r,range(.96,1.19)+r*3.6,start,travel,range(0,10),range(.49,1.5)]);
+  if(travel>.1){
+    for(let j=0;j<6;j++){
+      beads.push([a+range(-.009,.009),y-j*travel*.11,r*range(.11,.32),1.12,
+                  start+1.43+j*.184,0,range(0,10),.55]);
+    }
+  }
+}
+const wetGeo=new THREE.PlaneGeometry(2,2);
+const dropDims=new Float32Array(beads.length*4),dropTimes=new Float32Array(beads.length*4);
+beads.forEach((b,i)=>{dropDims.set(b.slice(0,4),i*4);dropTimes.set(b.slice(4),i*4);});
+wetGeo.setAttribute('dimensions',new THREE.InstancedBufferAttribute(dropDims,4));
+wetGeo.setAttribute('age',new THREE.InstancedBufferAttribute(dropTimes,4));
+const droplets=addMesh(skin,wetGeo,material(`
+attribute vec4 dimensions,age;
+varying vec3 vP,vN,vT;
+varying vec2 vDroplet;
+varying float vEye,vR,vGrow;
+void main(){
+  float dt=uTime-age.x;
+  float progress=smoothstep(.92,3.66,dt);
+  float slide=age.y*progress;
+  float y=dimensions.y-slide;
+  float a=dimensions.x+uSpin+.03*slide*sin(age.z+progress*6.2);
+  vec3 n=normalize(vec3(sin(a),-.056,cos(a)));
+  vec3 tangent=vec3(cos(a),0.,-sin(a));
+  vec3 b=cross(n,tangent);
+  float appear=smoothstep(0.,age.w,dt);
+  float r=dimensions.z*sqrt(appear);
+  float stretch=dimensions.w+.86*age.y*sin(progress*PI);
+  vec3 base=vec3(sin(a)*radiusO(y),y,cos(a)*radiusO(y));
+  vDroplet=position.xy*1.35;
+  vP=base+(tangent*vDroplet.x+b*vDroplet.y*stretch)*r+n*.0038;
+  vN=n;vT=tangent;vR=r;
+  vGrow=appear*smoothstep(.29,.53,y);
+  vec4 mv=viewMatrix*vec4(vP,1.);
+  vEye=-mv.z;
+  gl_Position=projectionMatrix*mv;
+  if(dt<=0.||dot(n,cameraPosition-base)<.075)gl_Position=vec4(2.,2.,2.,1.);
+}
+`,optical+`
+varying vec3 vP,vN,vT;
+varying vec2 vDroplet;
+varying float vEye,vR,vGrow;
+void main(){
+  vec2 p=vDroplet;
+  p.x*=1.+.122*p.y;
+  float l=length(p);
+  float aa=clamp(fwidth(l)*.86,.021,.265);
+  float cover=1.-smoothstep(.896-aa,.896+aa,l);
+  float shade=.46*(1.-smoothstep(.84,1.117,length(p-vec2(.088,-.155))));
+  if(cover+shade<.005)discard;
+  vec3 view=normalize(cameraPosition-vP);
+  vec3 b=cross(vN,vT);
+  vec3 n=normalize(vN*sqrt(max(.07,1.-dot(p,p)))+vT*p.x*.85+b*p.y*.78);
+  vec3 R=reflect(-view,n);
+  vec2 tex=gl_FragCoord.xy/uSize;
+  vec2 off=vec2(dot(n-vN,uRight),dot(n-vN,uUp))*vR*3.45/(uFov*vEye*vec2(uAspect,1.));
+  vec3 c=texture2D(uInside,clamp(tex-off,.001,.999)).rgb;
+  float fres=pow(1.-sat(dot(view,n)),2.6);
+  c*=.858-.246*p.y-.264*smoothstep(.68,.912,l);
+  float caustic=bell((length(p+vec2(.057,.03))-.67)*8.)*smoothstep(.04,.69,-p.y);
+  float glint=exp(-dot((p-vec2(-.34,.41))*vec2(7.,10.),(p-vec2(-.34,.41))*vec2(7.,10.)));
+  c+=vec3(1.,.934,.794)*(.45*caustic+glint*.78+fres*.21);
+  c+=cards(R,vP,.042)*(.12+.24*fres)+flare(R,68.)*.63;
+  c=mix(vec3(.236,.081,.032),c,cover);
+  gl_FragColor=vec4(c,max(shade,cover)*vGrow*.94);
+}
+`,{transparent:true,depthWrite:false}),3,beads.length);
+
+// 最後一次全畫面曝光。焦距來自相機空間深度，桌面的倒影隨距離失焦。
+U.uSpark=uniform(vec3());
+const gloss=screenPass(finish,`
+uniform vec3 uSpark;
+float lum(vec3 c){ return dot(c,vec3(.266,.632,.102)); }
+vec3 filmAt(vec2 uv,float level){return textureLod(uFilm,clamp(uv,.001,.999),level).rgb;}
+void main(){
+  vec2 uv=vUv, px=1./uSize;
+  vec4 color=textureLod(uFilm,uv,0.);
+  vec3 c=color.rgb;
+  vec3 a=filmAt(uv+px*vec2(-.56,.56),0.);
+  vec3 b=filmAt(uv+px*vec2(.56,-.56),0.);
+  vec3 d=filmAt(uv+px*vec2(.56,.56),0.);
+  vec3 e=filmAt(uv+px*vec2(-.56,-.56),0.);
+  float contrast=max(abs(lum(a)-lum(b)),abs(lum(d)-lum(e)));
+  c=mix(c,(a+b+d+e)*.25,.58*smoothstep(.061,.35,contrast));
+  float coc=abs(color.a-.5)*6.33;
+  float blur=max(.0,(coc-.27)*uAperture)*smoothstep(.0,.054,color.a);
+  if(blur>.01)c=mix(c,filmAt(uv,clamp(blur+.54,.54,3.5)),min(blur,.83));
+  float below=uFoot.y-uv.y;
+  if(below>.0&&color.a<.06){
+    vec2 q=vec2(uFoot.x+(uv.x-uFoot.x)*(1.+.38*below),uFoot.y+below*1.06);
+    float rough=clamp(1.52+below*25.,1.52,5.4);
+    vec4 refl=textureLod(uFilm,clamp(q,.002,.998),rough);
+    float amount=.285*exp(-below*12.)*smoothstep(.01,.26,refl.a);
+    c=mix(c,refl.rgb*vec3(1.,.867,.71),amount);
+  }
+  vec3 soft=filmAt(uv,2.46),bloom=filmAt(uv,4.5);
+  c+=vec3(.086,.063,.044)*sq(sat((lum(soft)-.708)*3.39));
+  c=mix(c,bloom,.034);
+  c+=vec3(.031,.023,.015)*smoothstep(.61,.95,lum(bloom));
+  vec2 pt=(uv-uSpark.xy)*vec2(uAspect,1.);
+  float gl=exp(-length(pt)*45.)*.22+.63*exp(-length(pt)*226.);
+  gl+=.31*exp(-abs(pt.x)*25.-abs(pt.y)*790.);
+  vec2 diag=turn(pt,.34);
+  gl+=.117*exp(-abs(diag.y)*46.-abs(diag.x)*852.);
+  c+=vec3(1.,.885,.61)*uSpark.z*gl;
+  vec2 frame=(uv-.5)*vec2(1.34,1.14);
+  c*=1.-.115*pow(dot(frame,frame),1.42);
+  c=(c-.46)*1.034+.462;
+  float grain=hash21(gl_FragCoord.xy+fract(uTime*.083)*207.9)-.5;
+  c+=grain*.0135;
+  gl_FragColor=vec4(c,1.);
+}
+`);
+
+// 各軌道採用保形三次插值。高度、視野、仰角和水平位置都在關鍵格之間連續。
+function track(rows,t,column){
+  let i=0;
+  while(i<rows.length-2&&t>rows[i+1][0])i++;
+  const a=rows[i],b=rows[i+1],dt=b[0]-a[0],k=clamp((t-a[0])/dt);
+  const slope=j=>(rows[j+1][column]-rows[j][column])/(rows[j+1][0]-rows[j][0]);
+  function tangent(j){
+    if(j===0||j===rows.length-1)return 0;
+    const l=slope(j-1),r=slope(j);
+    return l*r<=0?0:2*l*r/(l+r);
+  }
+  const m=k*k*(3-2*k);
+  return mix(a[column],b[column],m)+(k*(1-k)*(1-k)*tangent(i)-k*k*(1-k)*tangent(i+1))*dt;
+}
+// 秒數、注視高度、垂直取景範圍、向下俯角、水平方位、畫面中心
+const shots=[
+  [ 0.00,2.08,5.60,18.0, .365,.496],
+  [ 3.25,2.09,5.27,10.6, .065,.515],
+  [ 5.95,2.11,5.49,13.0,-.214,.500],
+  [ 7.43,1.99,5.33,15.6,-.286,.492],
+  [ 9.24,1.19,3.38,12.1,-.126,.497],
+  [10.92, .946,2.57,8.9,.124,.515],
+  [11.94,1.04,2.73,10.2,.247,.508],
+  [13.38,1.75,4.62,16.1,.385,.492],
+  [15.60,2.05,5.18,18.5,.293,.501],
+  [16.84,2.28,4.87,21.5,.118,.506],
+  [18.54,3.34,3.40,33.4,-.178,.506],
+  [19.54,3.59,3.12,35.1,-.311,.501],
+  [20.50,3.56,3.76,26.0,-.302,.499],
+  [21.90,3.52,3.88,21.2,-.187,.495],
+  [22.80,3.40,3.98,16.9,-.057,.487],
+  [23.57,2.94,3.20,12.4, .018,.483],
+  [24.64,2.39,2.20, 7.3, .14,.474],
+  [25.52,2.22,2.09, 6.1, .224,.489],
+  [26.00,2.235,2.26,6.4, .236,.514],
+  [26.86,2.49,5.07,10.7, .184,.628],
+  [27.86,2.744,6.99,13.9, .079,.700],
+  [30.00,2.746,6.855,13.1,.024,.704]
+];
+const turns=[[0,-1.695],[2.52,-.995],[5.98,-.277],[8.2,-.083],[12,.073],
+   [15.85,-.399],[18.87,-.566],[21.4,-.235],[24.55,.073],[25.94,.266],[28,.084],[30,.022]];
+const specPoint=vec3();
+function cameraAt(t){
+  const field=c=>track(shots,t,c);
+  const cy=field(1),rise=field(3)*PI/180,az=field(4);
+  let span=field(2),mx=field(5),my=.5;
+  const reveal=smooth(26,27.89,t);
+  if(tall){
+    span=Math.max(span,mix(2.25,3.16,smooth(2.2,4.7,span))/camera.aspect);
+    span=mix(span,Math.max(span*1.246,3.18/camera.aspect),reveal);
+    mx=.5;my-=.109*reveal;
+  }else if(camera.aspect<1.55){
+    mx+=.022*reveal;
+  }
+  const dist=span/FOVSCALE;
+  center.set(0,cy,0);
+  camera.position.set(sin(az)*cos(rise)*dist,cy+sin(rise)*dist,cos(az)*cos(rise)*dist);
+  camera.lookAt(center);
+  camera.updateMatrixWorld(true);
+  camera.updateProjectionMatrix();
+  camera.projectionMatrix.elements[8]=1.-2*mx;
+  camera.projectionMatrix.elements[9]=1.-2*my;
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+  right.setFromMatrixColumn(camera.matrixWorld,0);
+  up.setFromMatrixColumn(camera.matrixWorld,1);
+  forward.setFromMatrixColumn(camera.matrixWorld,2).negate();
+  U.uMid.value.set(mx,my);
+  floorPoint.set(0,0,0).project(camera);
+  U.uFoot.value.set(floorPoint.x*.5+.5,floorPoint.y*.5+.5);
+  const macro=1-smooth(2.34,4.89,span);
+  U.uMacro.value=macro;
+  U.uFocus.value=dist-mix(.683,.995,macro)+.48*smooth(16.54,18.6,t)*(1-smooth(21.44,23.23,t));
+  U.uAperture.value=.395+.82*macro;
+  U.uHero.value=reveal;
+  const s=track(turns,t,1);
+  U.uSpin.value=s; shell.rotation.y=s;
+  const spark=U.uSpark.value;
+  const f=(c,w)=>Math.exp(-Math.pow((t-c)/w,2));
+  const capShine=t>20;
+  let a=az-(capShine?1.042:.99)+.083*sin(t*1.2),r=capShine?1.311:1.238;
+  specPoint.set(sin(a)*r,capShine?lid.position.y+.086:4.008,cos(a)*r).project(camera);
+  spark.set(specPoint.x*.5+.5,specPoint.y*.5+.5,.91*f(2.82,.67)+.74*f(5.22,.41)+.68*f(18.94,.57)+.84*f(21.47,.39)+.83*f(28.32,.65));
+}
+
+const signature=document.getElementById('signature');
+const ink=Array.from(document.getElementById('ink').children);
+const origin=document.getElementById('origin'),chop=document.getElementById('chop');
+for (const el of ink)el.dataset.home=el.getAttribute('transform');
+function lettering(t){
+  const entering=smooth(26.60,27.27,t);
+  signature.style.opacity=String(entering);
+  if(!entering)return;
+  for(let i=0;i<ink.length;i++){
+    const part=smooth(26.60+.07*i,27.30+.07*i,t);
+    ink[i].setAttribute('opacity',String(part));
+    ink[i].setAttribute('transform','translate(0 '+((1-part)*12)+') '+ink[i].dataset.home);
+  }
+  const small=smooth(27.42,28.21,t);
+  origin.setAttribute('opacity',String(small));
+  origin.setAttribute('transform','translate(0 '+((1-small)*6)+')');
+  chop.setAttribute('opacity',String(smooth(27.38,27.86,t)));
+}
+function paint(scene,destination) {
+  renderer.setRenderTarget(destination);
+  renderer.render(scene,camera);
+}
+function draw(t) {
+  U.uTime.value=t;
+  setPearls(t);
+  const filled=setPour(t);
+  sealDrink(t);
+  cameraAt(t);
+  droplets.visible=t>21.6;
+  lettering(t);
+  paint(core,layers);
+  if(filled)paint(liquid,infusion);
+  const contents=filled?infusion:layers;
+  U.uInside.value=contents.texture;
+  U.uInsideZ.value=contents.depthTexture;
+  paint(skin,product);
+  paint(finish,null);
+}
+// 先建立各種材質的繪圖程式，再從第一格起算整支影片的時間。
+let epoch;
+function frame(now){
+  if(epoch===undefined)epoch=now;
+  draw(((now-epoch)%30000)/1000);
+  requestAnimationFrame(frame);
+}
+draw(16.1);
+draw(24.8);
+draw(0);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>颱風是怎麼形成的</title>
+<style>
+html,body{margin:0;height:100%;background:#04101f;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="颱風形成過程的科普動畫"></canvas>
+<script>
+"use strict";
+/* ========= 基本工具 ========= */
+const cv = document.getElementById("c"), g = cv.getContext("2d");
+const DUR = 40, TAU = Math.PI * 2;
+const FONT = '"Microsoft JhengHei","PingFang TC","Noto Sans TC","Noto Sans CJK TC",sans-serif';
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, k) => a + (b - a) * k;
+const sm = (a, b, t) => { const k = clamp((t - a) / (b - a)); return k * k * (3 - 2 * k); };
+const win = (a, b, t, f = 0.4) => Math.min(sm(a, a + f, t), 1 - sm(b - f, b, t));
+const frac = v => v - Math.floor(v);
+let seed = 20240917;
+const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+function ramp(t, keys) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    if (t < keys[i][0]) return lerp(keys[i - 1][1], keys[i][1], sm(keys[i - 1][0], keys[i][0], t));
+  }
+  return keys[keys.length - 1][1];
+}
+const mix = (a, b, k) => `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], k))).join(",")})`;
+
+/* ========= 視窗：以 1920×1080 為舞台，背景延伸填滿 ========= */
+let VL = 0, VT = 0, VR = 1920, VB = 1080, SC = 1, OX = 0, OY = 0;
+function resize() {
+  const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight);
+  const d = Math.min(window.devicePixelRatio || 1, Math.max(1, 2560 / w));
+  cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+  SC = Math.min(cv.width / 1920, cv.height / 1080);
+  OX = (cv.width - 1920 * SC) / 2; OY = (cv.height - 1080 * SC) / 2;
+  VL = -OX / SC; VT = -OY / SC; VR = 1920 - VL; VB = 1080 - VT;
+}
+addEventListener("resize", resize); resize();
+
+/* ========= 時間軸 ========= */
+const SCENES = [
+  { a: 4.2, b: 9.2, text: "陽光把海水曬暖，海水蒸發變成水氣" },
+  { a: 9.2, b: 14.4, text: "水氣上升變冷，凝結成雲，放出熱量" },
+  { a: 14.4, b: 19.6, text: "熱空氣上升，中心氣壓變低，吸進更多空氣" },
+  { a: 19.6, b: 25.4, text: "地球自轉使風偏轉，在北半球逆時針轉進中心" },
+  { a: 25.4, b: 30, text: "風越轉越快，空氣進不到正中央，形成颱風眼" },
+  { a: 30, b: 35, text: "海面空氣轉進來，高空空氣往外流出去" },
+  { a: 35, b: 40, text: "登陸後少了溫暖海水，又受地面摩擦，颱風減弱" }
+];
+const TOP = Math.PI / 2;
+/* 鏡頭：時間, x, y, 高度, 倍率, 俯角（0=側面，90度=正上方） */
+const CAM = [
+  [0, -390, -10, 0, 0.92, 1.36],
+  [3.2, -350, -10, 0, 1.08, 1.3],
+  [5.0, 0, 0, 60, 1.85, 0.12],
+  [9.0, 0, 0, 64, 2.0, 0.12],
+  [10.8, 0, 0, 210, 1.27, 0.12],
+  [14.2, 0, 0, 212, 1.33, 0.12],
+  [15.6, 0, 0, 215, 1.05, 0.12],
+  [19.5, 0, 0, 215, 1.08, 0.12],
+  [21.4, 0, -60, 0, 0.84, TOP],
+  [25.2, 0, -60, 0, 0.9, TOP],
+  [27.0, 0, -30, 0, 1.95, TOP],
+  [29.9, 0, -30, 0, 2.08, TOP],
+  [31.4, 0, 0, 215, 1.12, 0.12],
+  [35.0, 0, 0, 215, 1.17, 0.12],
+  [36.5, 0, -50, 0, 0.82, 1.2],
+  [40, 0, -50, 0, 0.76, 1.24]
+];
+const camKeys = [1, 2, 3, 4, 5].map(i => CAM.map(k => [k[0], k[i]]));
+const K_ = {
+  cloud: [[0, 1], [3, 1], [4.1, 0], [9.2, 0], [9.5, 1], [19.8, 1], [21.4, .5], [24.4, .55], [26.6, 1], [36.8, 1], [40, .4]],
+  org: [[4.2, 1], [4.3, 0], [19.8, 0], [24.6, 1]],
+  eye: [[4.2, 1], [4.3, 0], [24.8, 0], [27.4, 1], [36.8, 1], [39.2, .1]],
+  swirl: [[4.2, 2.4], [4.3, 0], [21, 0], [23.4, 2.4]],
+  air: [[0, .9], [3, .9], [4, 0], [14.4, 0], [15.6, 1], [36.8, 1], [40, .3]],
+  out: [[0, .15], [4, .15], [14, .7], [19.5, .7], [20.8, 0], [25.5, 0], [30, .1], [31.4, 1], [35, 1], [36.4, .2]],
+  vap: [[4, 0], [5, 1], [14, 1], [15.6, .4], [19.4, .3], [20, 0], [30.6, 0], [31.6, .55], [34.6, .55], [35.2, 0]],
+  vapH: [[9, 185], [11, 300]],
+  vapC: [[9, .1], [11, .62]],
+  heat: [[10.8, 0], [12, 1], [18, .75], [19.8, 0]],
+  sun: [[4, 0], [4.9, 1], [9, 1], [10, 0]],
+  wall: [[30.2, 0], [31.4, 1], [35, 1], [35.7, 0]],
+  storm: [[14, 0], [19, .35], [30, .5], [36, .5]],
+  weak: [[36.6, 0], [40, 1]],
+  coast: [[34.8, -1500], [35.2, -1450], [39.4, 330]]
+};
+const S = {}; // 每格的狀態
+const C = {}; // 鏡頭
+
+function project(x, y, z) {
+  return [960 + (x - C.x) * C.k, 540 - ((z - C.z) * C.cp + (y - C.y) * C.sp) * C.k];
+}
+
+/* ========= 雲朵貼圖（程式產生） ========= */
+const SHADES = [[128, 150, 176], [160, 180, 202], [194, 210, 226], [224, 234, 244], [250, 253, 255]];
+const sprites = SHADES.map(c => [0, 1, 2].map(() => {
+  const s = document.createElement("canvas"); s.width = s.height = 160;
+  const q = s.getContext("2d");
+  for (let i = 0; i < 17; i++) {
+    const a = rnd() * TAU, d = Math.sqrt(rnd()) * 42, r = 20 + rnd() * 20;
+    const x = 80 + Math.cos(a) * d, y = 80 + Math.sin(a) * d * .85;
+    const l = clamp((80 - y) / 42, -1, 1) * 14;
+    const col = c.map(v => Math.round(clamp(v + l, 0, 255))).join(",");
+    const gr = q.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, `rgba(${col},.5)`); gr.addColorStop(.55, `rgba(${col},.26)`); gr.addColorStop(1, `rgba(${col},0)`);
+    q.fillStyle = gr; q.fillRect(0, 0, 160, 160);
+  }
+  return s;
+}));
+
+/* ========= 場景資料 ========= */
+const puffs = [];
+for (let i = 0; i < 580; i++) {
+  const p = { r0: 270 * Math.sqrt(rnd()), a0: rnd() * TAU, z0: 235 + rnd() * 185, w: rnd(), v: i % 3, id: rnd(), ph: rnd() * TAU, core: i % 3 === 0 };
+  if (i < 170) { p.type = 0; p.z = 40 + rnd() * 380; p.a = rnd() * TAU; p.s = 75 + rnd() * 60; p.al = .8; }
+  else if (i < 460) {
+    p.type = 1; const q = Math.pow(rnd(), .85), arm = i % 3;
+    p.r = 195 + q * 690;
+    p.a = arm * TAU / 3 - 2.4 * Math.log(p.r / 195) + (rnd() + rnd() - 1) * .42;
+    p.z = 70 + rnd() * 270 * (1 - q * .5); p.s = 85 + rnd() * 100; p.al = .8 - q * .3;
+  } else { p.type = 2; p.r = 175 + rnd() * 300; p.a = rnd() * TAU; p.z = 385 + rnd() * 40; p.s = 110 + rnd() * 100; p.al = .4; }
+  puffs.push(p);
+}
+puffs.sort((a, b) => a.z - b.z);
+const wallPuffs = [];
+for (const side of [-1, 1]) {
+  for (let i = 0; i < 46; i++) { const z = 25 + i / 46 * 390; wallPuffs.push({ side, x: 22 + rnd() * 78 + z * .12, z, s: 75 + rnd() * 50, a: .8, ph: rnd() * TAU, v: i % 3 }); }
+  for (let i = 0; i < 26; i++) { const q = i / 26; wallPuffs.push({ side, x: 90 + q * 480, z: 395 + rnd() * 25, s: 105 - q * 45, a: .6 - q * .35, ph: rnd() * TAU, v: i % 3 }); }
+}
+const air = Array.from({ length: 900 }, () => ({ u: rnd(), a: rnd() * TAU, r: 720 + rnd() * 380, z: 12 + rnd() * 55, w: rnd(), zt: 405 + rnd() * 45, sp: .85 + rnd() * .3, th: .7 + rnd() * .9 }));
+const vapor = Array.from({ length: 260 }, () => ({ x: (rnd() * 2 - 1) * 540, y: rnd() * 420, u: rnd(), ph: rnd() * TAU, s: 1.6 + rnd() * 2.6, sp: .8 + rnd() * .5 }));
+const glints = Array.from({ length: 420 }, () => ({ x: rnd() * 3600, y: rnd() * 2200 - 1100, l: 10 + rnd() * 26, ph: rnd() * TAU }));
+const rain = Array.from({ length: 330 }, (_, i) => ({ side: i % 2 ? 1 : -1, wall: i < 240, x: rnd(), y: rnd() * 70, u: rnd(), sp: .9 + rnd() * .4 }));
+const sinkers = Array.from({ length: 26 }, () => ({ x: rnd() * 2 - 1, u: rnd() }));
+const peaks = Array.from({ length: 95 }, () => ({ x: 110 + rnd() * 1500, y: rnd() * 1700 - 850, s: 26 + rnd() * 34 })).sort((a, b) => b.y - a.y);
+const coastN = y => Math.sin(y * .006) * 75 + Math.sin(y * .017 + 1) * 32 + Math.sin(y * .043 + 2) * 12;
+
+/* ========= 空氣流線：海面流入 → 眼牆上升 → 高空流出 ========= */
+const U1 = .52, U2 = .72;
+let ax = 0, ay = 0, az = 0;
+function airPath(p, u) {
+  const K = S.swirl, rw = S.inner + 8 + p.w * 55;
+  let r, th, z;
+  if (u < U1) {
+    r = p.r - (p.r - rw) * Math.pow(Math.max(0, u) / U1, 1.25);
+    th = K * Math.log(p.r / r); z = p.z;
+  } else {
+    const base = K * Math.log(p.r / rw);
+    if (u < U2) {
+      const v = (u - U1) / (U2 - U1);
+      r = rw + v * v * 70; th = base + K * 2.6 * v; z = lerp(p.z, p.zt, v);
+    } else {
+      // 高空往外流，外圍漸漸轉為順時針
+      const v = (u - U2) / (1 - U2);
+      r = rw + 70 + (1050 - rw - 70) * Math.pow(v, 1.1);
+      th = base + K * (2.6 + .9 * v - 1.1 * v * v); z = p.zt + 14 * v;
+    }
+  }
+  r *= 1 + S.weak * .2;
+  th += p.a;
+  ax = Math.cos(th) * r; ay = Math.sin(th) * r; az = z;
+}
+
+/* ========= 更新狀態 ========= */
+function update(t) {
+  C.x = ramp(t, camKeys[0]); C.y = ramp(t, camKeys[1]); C.z = ramp(t, camKeys[2]);
+  C.k = ramp(t, camKeys[3]); C.p = ramp(t, camKeys[4]);
+  C.cp = Math.cos(C.p); C.sp = Math.sin(C.p);
+  for (const k in K_) S[k] = ramp(t, K_[k]);
+  S.t = t;
+  S.sec = 1 - sm(.2, .9, C.p);
+  S.front = 2000 * sm(.12, 1.05, C.p);           // 剖面切口位置
+  S.depth = 1000 + 3400 * sm(.12, .8, C.p);      // 海平線距離
+  S.inner = lerp(12, 95, S.eye);
+  const d = Math.max(0, t - 35.5);
+  S.tau = t - .6 * d * d / 9;                     // 登陸後轉速變慢
+  if (t < 4.25) S.rot = t;
+  else { const e = Math.max(0, S.tau - 20.8); S.rot = e < 2 ? e * e / 4 : e - 1; }
+  S.edgeY = project(0, -S.front, 0)[1];
+  S.horY = project(0, S.depth, 0)[1];
+}
+const cutFade = y => clamp((y + S.front + 45) / 50);
+const eyeFade = x => 1 - S.sec * S.eye * .92 * (1 - sm(S.inner * .8, S.inner * 1.15, Math.abs(x)));
+
+/* ========= 背景 ========= */
+function drawSky() {
+  if (S.horY <= VT) return;
+  const h = Math.min(S.horY + 2, VB), gr = g.createLinearGradient(0, Math.min(VT, h - 10), 0, h);
+  gr.addColorStop(0, mix([18, 86, 158], [18, 40, 78], S.storm));
+  gr.addColorStop(.6, mix([72, 160, 216], [52, 98, 146], S.storm));
+  gr.addColorStop(1, mix([190, 230, 240], [140, 176, 200], S.storm));
+  g.fillStyle = gr; g.fillRect(VL, VT, VR - VL, h - VT);
+  if (S.sun > .01) {
+    const x = 1560, y = 210;
+    g.save(); g.globalAlpha = S.sun;
+    const s = g.createRadialGradient(x, y, 20, x, y, 330);
+    s.addColorStop(0, "rgba(255,240,170,.95)"); s.addColorStop(.25, "rgba(255,220,120,.4)"); s.addColorStop(1, "rgba(255,210,110,0)");
+    g.fillStyle = s; g.fillRect(x - 330, y - 330, 660, 660);
+    g.translate(x, y); g.rotate(S.t * .15);
+    g.strokeStyle = "rgba(255,232,140,.9)"; g.lineWidth = 7; g.lineCap = "round";
+    for (let i = 0; i < 12; i++) {
+      const l = 96 + 10 * Math.sin(S.t * 3 + i * 2), a = i / 12 * TAU;
+      g.beginPath(); g.moveTo(Math.cos(a) * 78, Math.sin(a) * 78); g.lineTo(Math.cos(a) * l, Math.sin(a) * l); g.stroke();
+    }
+    g.fillStyle = "#fff1a8"; g.beginPath(); g.arc(0, 0, 60, 0, TAU); g.fill();
+    g.restore();
+  }
+}
+function drawSea() {
+  const y0 = Math.max(S.horY, VT), y1 = Math.min(S.edgeY + 12, VB);
+  if (y1 > y0) {
+    const gr = g.createLinearGradient(0, S.horY, 0, S.edgeY + 12);
+    gr.addColorStop(0, "#4aa6c6"); gr.addColorStop(.25, "#1c7fae"); gr.addColorStop(.5, "#11659a"); gr.addColorStop(1, "#1a86a8");
+    g.fillStyle = gr; g.fillRect(VL, y0, VR - VL, y1 - y0);
+    if (S.sec > .01) {
+      const w = g.createLinearGradient(0, S.horY, 0, S.edgeY + 12);
+      w.addColorStop(0, "rgba(255,170,100,0)"); w.addColorStop(1, `rgba(255,160,90,${.5 * S.sec})`);
+      g.fillStyle = w; g.fillRect(VL, y0, VR - VL, y1 - y0);
+    }
+  }
+  // 波光；登陸時隨陸地一起移動
+  const shift = S.coast + 1500;
+  g.lineCap = "round"; g.strokeStyle = "#d4f5ff"; g.lineWidth = 2;
+  for (const w of glints) {
+    if (w.y < -S.front || w.y > S.depth) continue;
+    const x = ((w.x + shift + S.t * 9) % 3600) - 1800;
+    const q = project(x, w.y, 0);
+    if (q[0] < VL - 60 || q[0] > VR + 60 || q[1] < VT || q[1] > VB) continue;
+    const a = .34 * Math.max(0, Math.sin(S.t * 1.7 + w.ph));
+    if (a < .02) continue;
+    g.globalAlpha = a; const l = w.l * C.k * .6;
+    g.beginPath(); g.moveTo(q[0] - l, q[1]); g.quadraticCurveTo(q[0], q[1] - 5 * C.k * C.sp - 1, q[0] + l, q[1]); g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+function drawLand() {
+  if (S.t < 34.9) return;
+  g.beginPath();
+  let q = project(-6000, -1600, 0); g.moveTo(q[0], q[1]);
+  for (let y = -1600; y <= 1600; y += 20) { q = project(S.coast + coastN(y), y, 0); g.lineTo(q[0], q[1]); }
+  q = project(-6000, 1600, 0); g.lineTo(q[0], q[1]); g.closePath();
+  g.lineJoin = "round";
+  g.strokeStyle = "rgba(120,225,220,.25)"; g.lineWidth = 60 * C.k; g.stroke();
+  g.strokeStyle = "rgba(160,240,225,.35)"; g.lineWidth = 28 * C.k; g.stroke();
+  g.fillStyle = "#5d9a58"; g.fill();
+  g.strokeStyle = "#ecd9a0"; g.lineWidth = 7 * C.k; g.stroke();
+  for (const m of peaks) {
+    const c = project(S.coast + coastN(m.y) - m.x, m.y, 0), s = m.s * C.k;
+    if (c[0] < VL - 80 || c[0] > VR + 80 || c[1] < VT - 80 || c[1] > VB + 80) continue;
+    g.fillStyle = "#7fb56c"; g.beginPath(); g.moveTo(c[0] - s, c[1]); g.lineTo(c[0], c[1] - s * 1.15); g.lineTo(c[0] + s * .15, c[1]); g.fill();
+    g.fillStyle = "#3d7347"; g.beginPath(); g.moveTo(c[0], c[1] - s * 1.15); g.lineTo(c[0] + s, c[1]); g.lineTo(c[0] + s * .15, c[1]); g.fill();
+  }
+}
+function drawSeaFace() {
+  if (S.edgeY > VB + 20) return;
+  const e = S.edgeY, amp = 5 * C.k * S.sec, o = C.x * C.k;
+  const top = x => e + (Math.sin((x + o) * .012 + S.t * 1.8) + .6 * Math.sin((x + o) * .027 - S.t * 2.3)) * amp;
+  g.beginPath(); g.moveTo(VL, VB + 5);
+  for (let x = VL; x <= VR + 14; x += 14) g.lineTo(x, top(x));
+  g.lineTo(VR + 14, VB + 5); g.closePath();
+  const gr = g.createLinearGradient(0, e - 8, 0, e + 420);
+  gr.addColorStop(0, "#ffab6b"); gr.addColorStop(.2, "#ec8262"); gr.addColorStop(.45, "#5f7d95"); gr.addColorStop(.7, "#17527f"); gr.addColorStop(1, "#0a2c52");
+  g.fillStyle = gr; g.fill();
+  g.beginPath();
+  for (let x = VL; x <= VR + 14; x += 14) x === VL ? g.moveTo(x, top(x)) : g.lineTo(x, top(x));
+  g.strokeStyle = "rgba(255,240,215,.9)"; g.lineWidth = 4; g.stroke();
+  // 水中暖流的緩慢波紋
+  g.strokeStyle = "rgba(255,225,190,.2)"; g.lineWidth = 3;
+  for (let j = 1; j < 4; j++) {
+    g.beginPath();
+    for (let x = VL; x <= VR + 24; x += 24) { const y = e + j * 34 + Math.sin(x * .009 + S.t * (1.2 - j * .2) + j * 2) * 8; x === VL ? g.moveTo(x, y) : g.lineTo(x, y); }
+    g.stroke();
+  }
+}
+function drawLowRings() {
+  const A = win(15.4, 19.5, S.t, .6); if (A < .01) return;
+  g.lineWidth = 5; g.strokeStyle = "#e3b8ff";
+  for (let i = 0; i < 4; i++) {
+    const v = frac(S.t * .4 + i / 4), r = lerp(420, 30, v);
+    g.globalAlpha = A * Math.sin(v * Math.PI) * .8; g.beginPath();
+    for (let j = 0; j <= 40; j++) { const a = j / 40 * Math.PI, q = project(Math.cos(a) * r, Math.sin(a) * r, 2); j ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+
+/* ========= 雲、熱量、雨、空氣 ========= */
+function puff(img, x, y, z, s, a) {
+  if (a < .01) return;
+  const q = project(x, y, z), d = s * C.k * 1.75;
+  if (q[0] + d < VL || q[0] - d > VR || q[1] + d < VT || q[1] - d > VB) return;
+  g.globalAlpha = Math.min(1, a); g.drawImage(img, q[0] - d / 2, q[1] - d / 2, d, d);
+}
+function drawClouds() {
+  const o = S.org, opening = S.t < 4.25;
+  if (S.cloud > .01) for (const p of puffs) {
+    let grow = 1;
+    if (!opening) grow = sm(0, 1.3, S.t - 9.4 - p.id * 3.6);
+    if (grow <= 0) continue;
+    const r1 = p.type === 0 ? S.inner + 10 + p.w * 70 + p.z * .15 : p.r;
+    const om = p.type === 0 ? 1.4 : p.type === 1 ? .45 : .5;
+    const spread = 1 + sm(14.5, 19, S.t) * .2;
+    const r = lerp(p.r0 * spread, r1, o) * (1 + S.weak * (.1 + p.id * .35));
+    const a = p.a0 + (p.a - p.a0) * o + S.rot * om;
+    const x = Math.cos(a) * r, y = Math.sin(a) * r;
+    const bob = Math.sin(S.t * 1.3 + p.ph) * 5;
+    const z = lerp(p.z0, p.z, o) + bob;
+    let al = S.cloud * lerp(p.core ? .8 : 0, p.al, o) * grow * cutFade(y) * eyeFade(x);
+    al *= 1 - S.weak * clamp(p.id * 1.5 - .2) * .8;
+    const sh = clamp(Math.floor(lerp((p.z0 - 235) / 185 * 3.2 + 1.6, p.z / 420 * 3.4 + 1.3, o)), 0, 4);
+    puff(sprites[sh][p.v], x, y, z, lerp(125, p.s, o) * (.4 + .6 * grow), al);
+  }
+  if (S.wall > .01) for (const p of wallPuffs) {
+    const b = Math.sin(S.t * 2 + p.ph) * 5;
+    puff(sprites[clamp(Math.floor(p.z / 420 * 4.2 + .6), 0, 4)][p.v], p.side * (S.inner + p.x + b), 0, p.z + b, p.s, p.a * S.wall);
+  }
+  g.globalAlpha = 1;
+}
+function drawEyeLight() {
+  const A = S.wall * S.eye; if (A < .01) return;
+  const a = project(-S.inner * .85, 0, 440), b = project(S.inner * .85, 0, 0);
+  const gr = g.createLinearGradient(a[0], 0, b[0], 0);
+  gr.addColorStop(0, "rgba(255,246,200,0)"); gr.addColorStop(.5, "rgba(255,246,200,.5)"); gr.addColorStop(1, "rgba(255,246,200,0)");
+  g.globalAlpha = A; g.fillStyle = gr; g.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+  // 眼內空氣緩緩下沉
+  g.fillStyle = "#ffffff";
+  for (const s of sinkers) {
+    const v = frac(s.u + S.t * .1), q = project(s.x * S.inner * .6, 0, lerp(390, 30, v));
+    g.globalAlpha = A * Math.sin(v * Math.PI) * .8; g.beginPath(); g.arc(q[0], q[1], 3, 0, TAU); g.fill();
+  }
+  g.globalAlpha = 1;
+}
+function drawHeat() {
+  if (S.heat < .01) return;
+  const c = project(0, 0, 315), R = (250 + 22 * Math.sin(S.t * 3.4)) * C.k;
+  const gr = g.createRadialGradient(c[0], c[1], 0, c[0], c[1], R);
+  gr.addColorStop(0, "rgba(255,128,40,.7)"); gr.addColorStop(.5, "rgba(255,150,60,.33)"); gr.addColorStop(1, "rgba(255,170,80,0)");
+  g.globalAlpha = S.heat; g.fillStyle = gr; g.fillRect(c[0] - R, c[1] - R, R * 2, R * 2);
+  g.fillStyle = "#ffe08a";
+  for (let i = 0; i < 46; i++) {
+    const v = frac(i * .618 + S.t * .42), a = i * 2.4, r = 30 + v * 210;
+    const q = project(Math.cos(a) * r * 1.15, 0, 305 + Math.sin(a) * r * .4 + v * 40);
+    g.globalAlpha = S.heat * Math.sin(v * Math.PI) * .9; g.beginPath(); g.arc(q[0], q[1], 4.5 * (1 - v * .5), 0, TAU); g.fill();
+  }
+  g.globalAlpha = 1;
+}
+function drawRain() {
+  if (S.wall < .01) return;
+  g.lineCap = "round"; g.strokeStyle = "#c5e6ff";
+  for (const d of rain) {
+    const v = frac(d.u + S.t * 1.7 * d.sp), x = d.side * (S.inner + (d.wall ? 14 + d.x * 105 : 190 + d.x * 380)), z = (1 - v) * (d.wall ? 250 : 150);
+    const a = project(x, d.y, z), b = project(x - d.side * 5, d.y, z + (d.wall ? 34 : 18));
+    g.globalAlpha = S.wall * (d.wall ? .85 : .4) * Math.min(1, v * 5); g.lineWidth = d.wall ? 2.8 : 1.8;
+    g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+const tx = new Float32Array(7), ty = new Float32Array(7);
+function drawAir() {
+  if (S.air < .01) return;
+  g.lineCap = "round"; g.lineJoin = "round";
+  for (const p of air) {
+    const u = frac(p.u + S.tau * p.sp / 6.5);
+    let a = S.air * Math.min(1, u / .07) * Math.min(1, (1 - u) / .1);
+    if (u > U2 - .03) a *= lerp(1, S.out, clamp((u - U2 + .03) / .05));
+    if (a < .02) continue;
+    airPath(p, u);
+    a *= cutFade(ay) * eyeFade(ax);
+    if (a < .02) continue;
+    let q = project(ax, ay, az);
+    if (q[0] < VL - 200 || q[0] > VR + 200 || q[1] < VT - 200 || q[1] > VB + 200) continue;
+    tx[0] = q[0]; ty[0] = q[1];
+    for (let i = 1; i < 7; i++) { airPath(p, Math.max(0, u - i * .0058)); q = project(ax, ay, az); tx[i] = q[0]; ty[i] = q[1]; }
+    g.strokeStyle = u < U1 ? "#4de6ff" : u < U2 ? "#ffc061" : "#e6d4ff";
+    const w = p.th * 2.6 * Math.sqrt(C.k);
+    g.lineWidth = w * .7; g.globalAlpha = a * .4;
+    g.beginPath(); g.moveTo(tx[6], ty[6]); for (let i = 5; i >= 0; i--) g.lineTo(tx[i], ty[i]); g.stroke();
+    g.lineWidth = w; g.globalAlpha = a * .95;
+    g.beginPath(); g.moveTo(tx[2], ty[2]); g.lineTo(tx[1], ty[1]); g.lineTo(tx[0], ty[0]); g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+function drawVapor() {
+  if (S.vap < .01) return;
+  g.lineCap = "round"; g.strokeStyle = "#e4fbff"; g.fillStyle = "#ffffff";
+  for (const p of vapor) {
+    const v = frac(p.u + S.t * p.sp / 3.8);
+    const pos = w => project(p.x * (1 - S.vapC * w) + Math.sin(w * 9 + p.ph + S.t) * 9, p.y * (1 - S.vapC * w), w * S.vapH);
+    const x = p.x * (1 - S.vapC * v);
+    const a = S.vap * Math.sin(Math.min(1, v * 1.02) * Math.PI) * eyeFade(x);
+    if (a < .02) continue;
+    const h = pos(v), k = Math.sqrt(C.k);
+    g.globalAlpha = a * .45; g.lineWidth = p.s * k; g.beginPath(); g.moveTo(h[0], h[1]);
+    for (let i = 1; i < 5; i++) { const q = pos(Math.max(0, v - i * .025)); g.lineTo(q[0], q[1]); }
+    g.stroke();
+    g.globalAlpha = a; g.beginPath(); g.arc(h[0], h[1], p.s * k, 0, TAU); g.fill();
+  }
+  g.globalAlpha = 1;
+}
+
+/* ========= 箭頭與標籤 ========= */
+function arrow(pts, col, w, prog, alpha) {
+  if (alpha < .01 || prog < .02) return;
+  let L = 0; const seg = [];
+  for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); L += d; }
+  const cut = len => {
+    const o = [pts[0]]; let s = 0;
+    for (let i = 0; i < seg.length; i++) {
+      if (s + seg[i] >= len) { const k = seg[i] ? (len - s) / seg[i] : 0; o.push([lerp(pts[i][0], pts[i + 1][0], k), lerp(pts[i][1], pts[i + 1][1], k)]); return o; }
+      s += seg[i]; o.push(pts[i + 1]);
+    }
+    return o;
+  };
+  const len = L * Math.min(1, prog), hl = Math.min(w * 2.6, len * .8);
+  const full = cut(len), body = cut(Math.max(.1, len - hl));
+  const tip = full[full.length - 1], bs = body[body.length - 1];
+  const an = Math.atan2(tip[1] - bs[1], tip[0] - bs[0]), hw = w * 1.45;
+  const line = () => { g.beginPath(); body.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); };
+  const head = () => {
+    g.beginPath(); g.moveTo(tip[0], tip[1]);
+    g.lineTo(bs[0] - Math.sin(an) * hw, bs[1] + Math.cos(an) * hw);
+    g.lineTo(bs[0] + Math.sin(an) * hw, bs[1] - Math.cos(an) * hw); g.closePath();
+  };
+  g.save(); g.globalAlpha = alpha; g.lineCap = "round"; g.lineJoin = "round";
+  g.strokeStyle = "rgba(4,24,50,.75)"; g.lineWidth = w + 8; line(); g.lineWidth = 8; head(); g.stroke();
+  g.strokeStyle = g.fillStyle = col; g.lineWidth = w; line(); head(); g.fill();
+  g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = w * .3; g.setLineDash([w * .9, w * 2.2]); g.lineDashOffset = -S.t * 90; line();
+  g.restore();
+}
+const arrow3 = (pts, col, w, prog, alpha) => arrow(pts.map(p => project(p[0], p[1], p[2])), col, w, prog, alpha);
+function rr(x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+function text(s, x, y, size, col, align = "center", weight = 700) {
+  g.font = `${weight} ${size}px ${FONT}`; g.textAlign = align; g.textBaseline = "middle"; g.fillStyle = col; g.fillText(s, x, y);
+}
+/* 標籤位置固定在舞台上，只有引線跟著鏡頭移動，所以不會互相重疊 */
+function chip(s, x, y, col, A, anchor) {
+  if (A < .01) return;
+  g.save(); g.globalAlpha = A;
+  g.font = `700 36px ${FONT}`;
+  const w = g.measureText(s).width + 48, h = 60;
+  x = clamp(x, 40 + w / 2, 1880 - w / 2);
+  if (anchor) {
+    const dx = anchor[0] - x, dy = anchor[1] - y;
+    const k = Math.min(w / 2 / Math.max(.01, Math.abs(dx)), h / 2 / Math.max(.01, Math.abs(dy)));
+    if (k < 1) {
+      for (const [c, lw] of [["rgba(4,24,50,.7)", 9], [col, 4]]) { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.moveTo(x + dx * k, y + dy * k); g.lineTo(anchor[0], anchor[1]); g.stroke(); }
+      g.fillStyle = col; g.beginPath(); g.arc(anchor[0], anchor[1], 9, 0, TAU); g.fill();
+      g.strokeStyle = "#06264a"; g.lineWidth = 3; g.stroke();
+    }
+  }
+  rr(x - w / 2, y - h / 2, w, h, 18); g.fillStyle = "rgba(6,30,60,.9)"; g.fill();
+  g.strokeStyle = col; g.lineWidth = 3; g.stroke();
+  text(s, x, y + 2, 36, "#ffffff");
+  g.restore();
+}
+
+/* ========= 小插圖 ========= */
+function insetDrop(A) {
+  if (A < .01) return;
+  const x = 1500, y = 595, R = 118, v = frac((S.t - 11.4) / 1.7);
+  g.save(); g.globalAlpha = A;
+  const c = project(150, 0, 270);
+  g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 3; g.setLineDash([10, 9]);
+  g.beginPath(); g.moveTo(c[0], c[1]); g.lineTo(x - R * .75, y - R * .66); g.stroke(); g.setLineDash([]);
+  g.beginPath(); g.arc(x, y, R, 0, TAU); g.fillStyle = "#123f6e"; g.fill();
+  const join = sm(0, .5, v), out = clamp((v - .45) / .5);
+  g.fillStyle = "#d9f7ff";
+  for (let i = 0; i < 9; i++) {
+    const a = i / 9 * TAU + v, d = lerp(84, 8, join); g.globalAlpha = A * (1 - sm(.42, .55, v));
+    g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 8, 0, TAU); g.fill();
+  }
+  const ds = sm(.35, .6, v) * (1 - sm(.9, 1, v));
+  g.globalAlpha = A * ds; g.fillStyle = "#58c4ff"; g.beginPath(); g.arc(x, y, 34 * ds, 0, TAU); g.fill();
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(x - 11, y - 12, 8 * ds, 0, TAU); g.fill();
+  if (out > .02 && out < 1) for (let i = 0; i < 6; i++) {
+    const a = i / 6 * TAU + .3, r0 = 42 + out * 10, r1 = 50 + out * 54;
+    arrow([[x + Math.cos(a) * r0, y + Math.sin(a) * r0], [x + Math.cos(a) * r1, y + Math.sin(a) * r1]], "#ff9d3c", 7, 1, A * Math.sin(out * Math.PI));
+  }
+  g.globalAlpha = A; g.strokeStyle = "#ffffff"; g.lineWidth = 6; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+  g.restore();
+  chip("水氣 → 小水滴＋熱", x, 762, "#ffb04d", A);
+}
+const blobs = [[0, 35, 34], [28, 50, 26], [55, 5, 22], [100, 45, 36], [130, 20, 24], [150, -25, 22], [205, 40, 30], [235, 50, 26], [250, 0, 24], [262, -22, 20], [320, 20, 26], [335, -10, 22]];
+function insetGlobe(A) {
+  if (A < .01) return;
+  const x = 260, y = 335, R = 112;
+  g.save(); g.globalAlpha = A;
+  g.fillStyle = "rgba(6,30,60,.82)"; g.beginPath(); g.arc(x, y, R + 58, 0, TAU); g.fill();
+  g.save(); g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip();
+  const gr = g.createRadialGradient(x - 35, y - 40, 10, x, y, R * 1.15);
+  gr.addColorStop(0, "#58bdf0"); gr.addColorStop(1, "#10508c"); g.fillStyle = gr; g.fillRect(x - R, y - R, R * 2, R * 2);
+  g.fillStyle = "#74bd6b"; const spin = S.t * .8; // 由西向東（畫面由左到右）
+  for (const b of blobs) {
+    const lo = b[0] * Math.PI / 180 + spin, la = b[1] * Math.PI / 180, c = Math.cos(lo); if (c < .03) continue;
+    g.beginPath(); g.ellipse(x + R * Math.cos(la) * Math.sin(lo), y - R * Math.sin(la), b[2] * c, b[2] * .8, 0, 0, TAU); g.fill();
+  }
+  g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = 2;
+  for (let i = 0; i < 12; i++) {
+    const lo = i / 12 * TAU + spin; if (Math.cos(lo) < 0) continue; const s = Math.sin(lo);
+    g.beginPath(); g.ellipse(x, y, Math.abs(s) * R, R, 0, s > 0 ? -Math.PI / 2 : Math.PI / 2, s > 0 ? Math.PI / 2 : Math.PI * 1.5); g.stroke();
+  }
+  g.restore();
+  const pts = []; for (let i = 0; i <= 24; i++) { const a = lerp(Math.PI * .97, Math.PI * .03, i / 24); pts.push([x + Math.cos(a) * (R + 28), y + Math.sin(a) * 42]); }
+  arrow(pts, "#ffe066", 11, sm(21.4, 22.4, S.t), A);
+  g.restore();
+  chip("地球自轉", x, 545, "#ffe066", A);
+}
+function gauge(A) {
+  if (A < .01) return;
+  const x = 1450, y = 170, v = lerp(1, .22, sm(36.6, 39.6, S.t));
+  g.save(); g.globalAlpha = A;
+  rr(x, y, 410, 136, 22); g.fillStyle = "rgba(6,30,60,.9)"; g.fill(); g.strokeStyle = "#ffd166"; g.lineWidth = 3; g.stroke();
+  text("風雨強度", x + 28, y + 40, 34, "#fff", "left");
+  text(v > .7 ? "強" : v > .4 ? "減弱中" : "弱", x + 382, y + 40, 34, "#ffd166", "right");
+  rr(x + 28, y + 80, 354, 28, 14); g.fillStyle = "rgba(255,255,255,.18)"; g.fill();
+  g.save(); g.clip(); const gr = g.createLinearGradient(x + 28, 0, x + 382, 0);
+  gr.addColorStop(0, "#5fe0b0"); gr.addColorStop(.5, "#ffd166"); gr.addColorStop(1, "#ff5d5d");
+  g.fillStyle = gr; g.fillRect(x + 28, y + 80, 354 * v, 28); g.restore();
+  g.restore();
+}
+
+/* ========= 各步驟的箭頭與標籤 ========= */
+const CY = "#5ce9ff", OR = "#ffb04d", VI = "#dcc2ff", YE = "#ffe066";
+function annotate(t) {
+  let A;
+  // 1 蒸發
+  if (t < 9.4) {
+    A = win(5.2, 9.1, t);
+    [-300, -45, 165].forEach((x, i) => arrow3([[x, 0, 18], [x + 6, 0, 80], [x, 0, 158]], CY, 17, sm(5.4 + i * .25, 6.5 + i * .25, t), A));
+    chip("水氣往上升", 390, 268, CY, win(6, 9.1, t));
+    chip("太陽照射", 1560, 366, YE, win(4.9, 9.1, t));
+    chip("溫暖海水：約 26.5°C 以上", 960, 800, OR, win(5.4, 9.1, t));
+  }
+  // 2 凝結
+  if (t > 9 && t < 14.6) {
+    A = win(10.6, 14.3, t);
+    [-130, 0, 130].forEach((x, i) => arrow3([[x, 0, 22], [x * .85, 0, 205]], CY, 17, sm(10.6 + i * .15, 11.6 + i * .15, t), A));
+    chip("水氣上升變冷", 450, 680, CY, win(10.9, 14.3, t), project(-136, 0, 95));
+    chip("凝結成雲", 420, 330, "#ffffff", win(11.4, 14.3, t), project(-190, 0, 335));
+    chip("放出熱量", 1500, 330, OR, win(12, 14.3, t), project(170, 0, 345));
+    insetDrop(win(11.4, 14.3, t));
+  }
+  // 3 低壓
+  if (t > 14.3 && t < 19.8) {
+    A = win(15.7, 19.5, t);
+    for (const s of [-1, 1]) arrow3([[s * 760, 0, 45], [s * 190, 0, 45]], CY, 20, sm(15.8, 17, t), A);
+    arrow3([[0, 0, 65], [0, 0, 385]], OR, 22, sm(16.4, 17.6, t), A);
+    chip("周圍空氣流進來", 400, 610, CY, win(16.2, 19.5, t));
+    chip("從高壓流向低壓", 1520, 610, CY, win(16.6, 19.5, t));
+    chip("熱空氣上升", 1400, 420, OR, win(16.9, 19.5, t), project(16, 0, 240));
+    chip("中心氣壓變低", 960, 862, VI, win(15.8, 19.5, t), project(0, 0, 12));
+  }
+  // 4 自轉
+  if (t > 19.6 && t < 25.8) {
+    A = win(20.9, 25.4, t);
+    for (let i = 0; i < 3; i++) {
+      const pts = [];
+      for (let j = 0; j <= 40; j++) { const r = lerp(570, 150, j / 40), a = i * TAU / 3 + .25 + S.swirl * Math.log(570 / r); pts.push([Math.cos(a) * r, Math.sin(a) * r, 0]); }
+      arrow3(pts, YE, 17, sm(20.9, 21.8, t), A);
+    }
+    const c = project(0, 0, 0);
+    g.save(); g.globalAlpha = A; g.fillStyle = "#7d3fc4"; g.strokeStyle = "#fff"; g.lineWidth = 5;
+    g.beginPath(); g.arc(c[0], c[1], 48 + 3 * Math.sin(t * 5), 0, TAU); g.fill(); g.stroke(); text("低", c[0], c[1] + 3, 54, "#fff"); g.restore();
+    insetGlobe(win(21.2, 25.4, t));
+    chip("北半球：逆時針轉", 1640, 300, YE, win(23, 25.4, t));
+    chip("低壓中心", 1660, 760, VI, win(21.6, 25.4, t), [c[0] + 50, c[1] + 22]);
+  }
+  // 5 颱風眼
+  if (t > 25.3 && t < 30.2) {
+    A = win(26.8, 29.9, t);
+    for (let i = 0; i < 2; i++) {
+      const pts = []; for (let j = 0; j <= 30; j++) { const a = i * Math.PI + .9 + t * .35 + j / 30 * 2; pts.push([Math.cos(a) * 142, Math.sin(a) * 142, 0]); }
+      arrow3(pts, YE, 17, sm(26.8, 27.8, t), A);
+    }
+    const c = project(0, 0, 0);
+    g.save(); g.globalAlpha = win(27.3, 29.9, t); g.shadowColor = "rgba(0,25,55,.95)"; g.shadowBlur = 14;
+    text("颱風眼", c[0], c[1] - 24, 56, "#fff", "center", 900); text("晴朗、風小", c[0], c[1] + 36, 34, "#fff3b0"); g.restore();
+    chip("眼牆：又高又厚的雲", 1620, 270, "#ffffff", win(27.6, 29.9, t), project(155, 75, 0));
+    chip("空氣繞著中心快速轉", 310, 780, CY, win(27.9, 29.9, t), project(-150, -95, 0));
+  }
+  // 6 成熟颱風剖面
+  if (t > 30 && t < 35.4) {
+    A = win(31.4, 34.9, t);
+    for (const s of [-1, 1]) {
+      arrow3([[s * 770, 0, 38], [s * 250, 0, 38]], CY, 19, sm(31.4, 32.4, t), A);
+      arrow3([[s * 160, 0, 90], [s * 172, 0, 230], [s * 200, 0, 375]], OR, 17, sm(31.8, 32.8, t), A);
+      arrow3([[s * 215, 0, 455], [s * 690, 0, 462]], VI, 19, sm(32.3, 33.3, t), A);
+    }
+    chip("高空往外流出", 400, 178, VI, win(32.6, 34.9, t));
+    chip("颱風眼：晴朗、風小", 960, 178, YE, win(31.7, 34.9, t), project(0, 0, 330));
+    chip("眼牆：風雨最強", 1590, 480, "#ff8f8f", win(32.1, 34.9, t), project(205, 0, 215));
+    chip("海面往中心流入", 330, 640, CY, win(31.6, 34.9, t));
+  }
+  // 7 登陸
+  if (t > 35) {
+    gauge(win(36.2, 41, t));
+    chip("陸地沒有溫暖海水補充能量", 340, 230, "#b9ec9a", win(37, 41, t), project(S.coast - 260, 170, 0));
+    chip("地面摩擦讓風變慢", 300, 800, OR, win(37.7, 41, t), project(S.coast - 330, -190, 0));
+    chip("溫暖海洋", 1680, 800, CY, win(36.6, 41, t));
+  }
+}
+
+/* ========= 介面：標題、字幕、視角、進度 ========= */
+function drawTitle(t) {
+  const A = 1 - sm(3.1, 3.8, t); if (A < .01) return;
+  g.save(); g.globalAlpha = A;
+  const gr = g.createLinearGradient(VL, 0, 1300, 0);
+  gr.addColorStop(0, "rgba(3,18,42,.93)"); gr.addColorStop(.6, "rgba(3,18,42,.68)"); gr.addColorStop(1, "rgba(3,18,42,0)");
+  g.fillStyle = gr; g.fillRect(VL, VT, 1300 - VL, VB - VT);
+  [..."颱風是怎麼形成的？"].forEach((ch, i) => {
+    const k = sm(.25 + i * .08, .75 + i * .08, t); g.globalAlpha = A * k;
+    text(ch, 172 + i * 106, 470 + (1 - k) * 50, 104, i < 2 ? "#ffe066" : "#ffffff", "center", 900);
+  });
+  g.globalAlpha = A; g.fillStyle = "#5ce9ff"; g.fillRect(122, 556, 560 * sm(.9, 1.7, t), 7);
+  g.globalAlpha = A * sm(1.1, 1.8, t); text("從溫暖的海面，到旋轉的巨大風暴", 122, 622, 44, "#dff6ff", "left");
+  g.restore();
+}
+function drawUI(t) {
+  SCENES.forEach((s, i) => {
+    const A = i === 6 ? sm(s.a, s.a + .35, t) : win(s.a, s.b, t, .35);
+    if (t < s.a || t >= s.b || A < .01) return;
+    g.save(); g.globalAlpha = A;
+    let size = 48; g.font = `700 ${size}px ${FONT}`;
+    let w = g.measureText(s.text).width;
+    if (w > 1500) { size *= 1500 / w; w = 1500; }
+    const W = w + 170, x = 960 - W / 2, y = 938 + (1 - sm(s.a, s.a + .5, t)) * 24;
+    rr(x, y, W, 96, 48); g.fillStyle = "rgba(4,22,48,.9)"; g.fill(); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 2; g.stroke();
+    g.fillStyle = "#ffe066"; g.beginPath(); g.arc(x + 50, y + 48, 33, 0, TAU); g.fill();
+    text(String(i + 1), x + 50, y + 51, 42, "#0a2a50", "center", 900);
+    text(s.text, x + 108, y + 51, size, "#ffffff", "left");
+    g.restore();
+  });
+  const A = sm(4.2, 4.8, t); if (A < .01) return;
+  // 視角標示
+  const V = A * clamp(Math.abs(C.p - .7) / .3), top = C.p > .7;
+  g.save(); g.globalAlpha = V;
+  const label = top ? "俯視圖：從上往下看" : "剖面圖：從側面切開看";
+  g.font = `700 30px ${FONT}`; const w = g.measureText(label).width + 104;
+  rr(40, 36, w, 60, 30); g.fillStyle = "rgba(4,22,48,.85)"; g.fill();
+  g.strokeStyle = "#ffe066"; g.lineWidth = 4; g.lineCap = "round";
+  g.beginPath();
+  if (top) { g.arc(78, 66, 15, 0, TAU); g.moveTo(82, 66); g.arc(78, 66, 4, 0, TAU); }
+  else { g.moveTo(62, 78); g.lineTo(94, 78); g.moveTo(68, 66); g.lineTo(88, 66); g.moveTo(62, 54); g.lineTo(94, 54); }
+  g.stroke(); text(label, 112, 68, 30, "#fff", "left"); g.restore();
+  // 步驟進度
+  g.save(); g.globalAlpha = A;
+  rr(1512, 36, 368, 60, 30); g.fillStyle = "rgba(4,22,48,.85)"; g.fill();
+  SCENES.forEach((s, i) => {
+    const x = 1546 + i * 50, on = t >= s.a && t < s.b, done = t >= s.b;
+    g.beginPath(); g.arc(x, 66, on ? 19 : 11, 0, TAU); g.fillStyle = on ? "#ffe066" : done ? "#5ce9ff" : "rgba(255,255,255,.3)"; g.fill();
+    if (on) text(String(i + 1), x, 68, 25, "#0a2a50", "center", 900);
+  });
+  g.restore();
+}
+
+/* ========= 主迴圈 ========= */
+function render(t) {
+  update(t);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+  g.fillStyle = "#0b4a78"; g.fillRect(0, 0, cv.width, cv.height);
+  g.setTransform(SC, 0, 0, SC, OX, OY);
+  drawSky(); drawSea(); drawLand(); drawLowRings();
+  drawClouds(); drawHeat(); drawEyeLight(); drawAir(); drawRain();
+  drawSeaFace(); drawVapor();
+  annotate(t); drawTitle(t); drawUI(t);
+  const f = Math.max(1 - sm(0, .5, t), sm(39.55, 39.98, t));
+  if (f > 0) { g.globalAlpha = f; g.fillStyle = "#04101f"; g.fillRect(VL - 2, VT - 2, VR - VL + 4, VB - VT + 4); g.globalAlpha = 1; }
+}
+let start = null;
+function loop(now) {
+  if (start === null) start = now;
+  render(Math.max(0, (now - start) / 1000) % DUR);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

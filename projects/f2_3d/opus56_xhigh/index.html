@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一杯珍珠奶茶</title>
+<style>
+  html,body{margin:0;height:100%;background:#0d0503;overflow:hidden}
+  canvas{position:fixed;inset:0;width:100%!important;height:100%!important;display:block}
+  #title{position:fixed;left:7.2vw;top:50%;transform:translateY(-54%);pointer-events:none;color:#fff3e0;
+    font-family:"Noto Serif TC","Source Han Serif TC","Songti TC","Microsoft JhengHei","PingFang TC",serif;visibility:hidden}
+  #title h1{margin:0;font-weight:700;font-size:min(5.5vw,12vh);line-height:1.2;letter-spacing:.07em;white-space:nowrap;
+    text-shadow:0 .04em .5em rgba(30,9,2,.55)}
+  #title h1 span{display:inline-block;will-change:transform,opacity}
+  #title .row{display:flex;align-items:center;margin-top:min(1.7vw,3.4vh)}
+  #title i{display:block;width:min(6.4vw,13vh);height:2px;background:linear-gradient(90deg,#e9b36c,#f7dcae);transform-origin:0 50%}
+  #title p{margin:0 0 0 min(1.5vw,3vh);font-weight:500;font-size:min(2.15vw,4.6vh);letter-spacing:.46em;color:#f6d9ac;white-space:nowrap;
+    text-shadow:0 .05em .6em rgba(30,9,2,.6)}
+  @media (max-aspect-ratio:5/4){
+    #title{left:0;right:0;top:7vh;transform:none;text-align:center}
+    #title h1{font-size:10.5vw}
+    #title .row{justify-content:center}
+    #title p{font-size:4.6vw}
+  }
+  #cover{position:fixed;inset:0;background:#0d0503;display:flex;align-items:center;justify-content:center;gap:18px;transition:opacity .5s;
+    color:#f0d3ab;font:500 20px "Microsoft JhengHei","PingFang TC",sans-serif}
+  #cover b{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b98a63,#3a1a0c 45%,#1c0a04);
+    animation:hop .9s infinite cubic-bezier(.3,0,.6,1) alternate}
+  #cover b:nth-child(2){animation-delay:.18s}#cover b:nth-child(3){animation-delay:.36s}
+  @keyframes hop{from{transform:translateY(8px)}to{transform:translateY(-12px)}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../../vendor/three/build/three.module.js",
+  "three/addons/": "../../../vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="title" aria-label="一杯珍珠奶茶，來自台灣">
+  <h1></h1>
+  <div class="row"><i></i><p>來自台灣</p></div>
+</div>
+<div id="cover"><b></b><b></b><b></b></div>
+
+<script type="module" onerror="document.getElementById('cover').textContent='three.js 載入失敗：請用本機伺服器（http://localhost）開啟這個頁面。'">
+import * as THREE from 'three';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+
+/* =====================================================================
+   一、尺寸、常數、小工具
+   所有畫面都是「時間 t（0～30 秒）」的純函式：物理先算好存起來再播放，
+   所以不管幾 fps，珍珠落點與節奏都一樣，循環時也能完全重來。
+   ===================================================================== */
+const DURATION = 30;
+const G = { H:2.70, YB:0.20, RA:0.66, RB:0.086, WALL:0.058, FIL:0.09, LE:2.26 }; // 杯子尺寸
+const NP = 64;            // 珍珠數
+const NI = 5;             // 冰塊數
+const ICE = 0.17, ICE_R = 0.05;   // 冰塊半邊長、圓角
+const LID_Y = 2.745;      // 吸管穿過杯蓋的高度
+const STRAW_TILT = 0.105;
+
+const clamp = (x,a,b) => Math.min(b, Math.max(a, x));
+const lerp = (a,b,k) => a + (b-a)*k;
+const ss = (a,b,x) => { const k = clamp((x-a)/(b-a),0,1); return k*k*(3-2*k); };
+const easeIO = k => k<.5 ? 4*k*k*k : 1-Math.pow(-2*k+2,3)/2;
+const easeOut = k => 1-Math.pow(1-k,3);
+const f = x => { const s = String(x); return /[.e]/.test(s) ? s : s+'.0'; };
+const v3 = v => `vec3(${v.x.toFixed(6)},${v.y.toFixed(6)},${v.z.toFixed(6)})`;
+const rng = (s => () => { s|=0; s=s+0x6D2B79F5|0; let t=Math.imul(s^s>>>15,1|s);
+  t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; })(20260);
+
+const LK = new THREE.Vector3(-.62,.68,.42).normalize();   // 主光
+const LR = new THREE.Vector3(.86,.25,-.44).normalize();   // 右後輪廓光
+const LB = new THREE.Vector3(-.82,.36,.46).normalize();   // 柔光箱中心
+
+/* =====================================================================
+   二、共用 GLSL
+   ===================================================================== */
+const COMMON = /* glsl */`
+#define TAU 6.28318530718
+const float CUP_H=${f(G.H)}; const float YB=${f(G.YB)}; const float RA=${f(G.RA)}; const float RB=${f(G.RB)};
+const float WALL=${f(G.WALL)}; const float FIL=${f(G.FIL)}; const float LEVEL_END=${f(G.LE)};
+const vec3 LKEY=${v3(LK)}; const vec3 LRIM=${v3(LR)}; const vec3 LBOX=${v3(LB)};
+const float NF=16.0; const float FA=0.015; const float FY=0.62; const float FH=0.26;
+uniform float uTime; uniform float uRot; uniform float uFill; uniform float uLevel;
+uniform vec3 uGlowDir; uniform vec4 uLightI;
+
+float sat(float x){ return clamp(x,0.,1.); }
+float Ro(float y){ return RA+RB*y; }
+float Ri(float y){
+  float R=RA+RB*y-WALL; float h=y-YB;
+  if(h<FIL){ float q=FIL-max(h,0.); R-=FIL-sqrt(max(FIL*FIL-q*q,0.)); }
+  return R;
+}
+float hash11(float p){ p=fract(p*.1031); p*=p+33.33; p*=p+p; return fract(p); }
+float hash21(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+vec2 hash22(vec2 p){ vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33); return fract((q.xx+q.yz)*q.zy); }
+float vnoise(vec2 p){ vec2 i=floor(p),g=p-i; g=g*g*(3.-2.*g);
+  return mix(mix(hash21(i),hash21(i+vec2(1.,0.)),g.x),mix(hash21(i+vec2(0.,1.)),hash21(i+vec2(1.,1.)),g.x),g.y); }
+
+// 電介質菲涅耳（n1 → n2），全反射時回傳 1
+float fresnelD(float ci,float n1,float n2){
+  float e=n1/n2; float s2=e*e*(1.-ci*ci);
+  if(s2>=1.) return 1.;
+  float ct=sqrt(1.-s2);
+  float rs=(n1*ci-n2*ct)/(n1*ci+n2*ct);
+  float rp=(n1*ct-n2*ci)/(n1*ct+n2*ci);
+  return clamp(.5*(rs*rs+rp*rp),0.,1.);
+}
+// 射線離開半徑 R 直立圓柱的距離
+float farCyl(vec3 ro,vec3 rd,float R){
+  float a=max(dot(rd.xz,rd.xz),1e-4); float b=dot(ro.xz,rd.xz); float c=dot(ro.xz,ro.xz)-R*R;
+  return max((-b+sqrt(max(b*b-a*c,0.)))/a,0.);
+}
+// 攝影棚背景：焦糖色背幕＋杯子正後方的聚光
+vec3 backdrop(vec3 d){
+  vec2 h=d.xz/max(length(d.xz),1e-4);
+  float az=acos(clamp(dot(h,uGlowDir.xz),-1.,1.));
+  float el=asin(clamp(d.y,-1.,1.))-.09;
+  float r2=az*az*.72+el*el*1.5;
+  float g1=exp(-r2*9.); float g2=exp(-r2*1.5);
+  return (vec3(.020,.0078,.0045)+vec3(.100,.038,.0155)*g2+vec3(.310,.138,.054)*g1)*uLightI.w;
+}
+// 桌面：光池、杯影、玻璃焦散
+vec3 floorShade(vec3 p,vec3 rd){
+  float r=length(p.xz);
+  vec3 bd=backdrop(normalize(vec3(rd.x+1e-5,0.,rd.z)));
+  vec3 base=(vec3(.045,.0175,.0085)+vec3(.335,.142,.056)*exp(-r*r*.06))*(.25+.75*uLightI.x)*(.2+.8*uLightI.w);
+  vec2 sd=normalize(-LKEY.xz);
+  float al=dot(p.xz,sd); float pe=dot(p.xz,vec2(-sd.y,sd.x));
+  float u=sat(al/2.7);
+  float w=mix(.68,.92,u); float pn=mix(.07,.5,u);
+  float side=1.-smoothstep(w-pn,w+pn,abs(pe));
+  float len=smoothstep(-.6,0.,al)*(1.-smoothstep(1.3,3.3,al));
+  float sh=side*len*uLightI.x;
+  base*=1.-mix(.26,.66,uFill)*sh*(1.-.35*u);
+  base*=1.-mix(.42,.60,uFill)*exp(-max(r-.58,0.)*4.5);
+  float ang=atan(pe,al+.35);
+  float fan=pow(sat(.5+.5*cos(ang*30.+uRot*NF)),4.);
+  float core=exp(-pe*pe*mix(60.,16.,u));
+  float cz=smoothstep(.62,.95,al)*(1.-smoothstep(1.1,2.5,al));
+  vec3 cc=mix(vec3(1.,.80,.56),vec3(1.,.46,.15),uFill)*mix(.42,.24,uFill);
+  base+=cc*(core*.7+fan*side*.38)*cz*uLightI.x;
+  return mix(base,bd,smoothstep(2.4,8.5,r));
+}
+// 不透明物體用的柔和漫射光
+vec3 diffuseLight(vec3 n){
+  float k=sat(dot(n,LKEY)*.72+.28); float b=sat(dot(n,LRIM)*.65+.35); float u=n.y*.5+.5;
+  return vec3(1.,.95,.87)*(k*k*1.05)+vec3(.95,.97,1.)*(b*b*.38)+mix(vec3(.15,.07,.035),vec3(.36,.31,.27),u);
+}
+// 杯子外側下緣的切割凹槽（回傳對角度與高度的斜率），跟著杯子轉
+vec2 fluteGrad(float th,float y){
+  float u=fract(th*NF/TAU)-.5; float x=2.*u;
+  float e=max(0.,(y-FY)/FH);
+  float v=1.-x*x-e*e;
+  float k=smoothstep(-.015,.05,v)*smoothstep(.015,.07,y);
+  float m=1.-smoothstep(.84,1.,abs(x));
+  return vec2(FA*k*(-2.*x*m)*(2.*NF/TAU), FA*k*(-2.*e/FH));
+}
+vec3 outerN(vec3 P){
+  float r=max(length(P.xz),1e-3);
+  vec3 er=vec3(P.x/r,0.,P.z/r); vec3 et=vec3(-er.z,0.,er.x);
+  vec2 g=fluteGrad(atan(P.z,P.x)-uRot,P.y);
+  return normalize(er+et*(g.x/r)+vec3(0.,-RB+g.y,0.));
+}
+`;
+
+// 環境反射取樣（攝影棚立方體貼圖）
+const ENVLIB = /* glsl */`
+uniform samplerCube tEnv;
+vec3 envR(vec3 d){ return textureLod(tEnv,d,0.).rgb; }
+vec3 envL(vec3 d,float l){ return textureLod(tEnv,d,l).rgb; }
+vec3 studio(vec3 ro,vec3 rd){
+  if(rd.y<-.004){ vec3 p=ro+rd*(max(ro.y,0.)/-rd.y); if(dot(p.xz,p.xz)<120.) return floorShade(p,rd); }
+  return envR(rd);
+}
+`;
+
+// 奶茶的體積場：m＝牛奶比例、s＝黑糖漿
+const LIQLIB = /* glsl */`
+uniform sampler3D tNoise;
+uniform float uSwirl,uSink,uMilk,uMix,uStreak,uPlumeAmp,uPlumeLen,uFoam;
+uniform vec3 uImp[2];
+uniform float uWob;
+vec4 ns(vec3 p){
+  vec3 u=p*64.+.5; vec3 i=floor(u); vec3 g=u-i; g=g*g*(3.-2.*g);
+  return textureLod(tNoise,(i+g-.5)/64.,0.);
+}
+float wave(vec2 p){
+  float w=0.;
+  for(int i=0;i<2;i++){
+    float l=length(p-uImp[i].xy);
+    w+=uImp[i].z*(.017*exp(-l*2.3)*sin(l*30.-uTime*16.)+.045*exp(-l*l*85.));
+  }
+  w+=uWob*.013*sin(p.x*7.+uTime*7.3)*sin(p.y*6.-uTime*6.1);
+  w+=.0022*sin(p.x*8.+uTime*2.1)*sin(p.y*9.-uTime*1.7);
+  return w*sat((uLevel-YB)*5.);
+}
+vec2 liquidField(vec3 p){
+  float h=(p.y-YB)/(LEVEL_END-YB);
+  float r=length(p.xz);
+  float a=uSwirl*(1.15-.75*r); float ca=cos(a); float sa=sin(a);
+  vec3 q=vec3(ca*p.x-sa*p.z, p.y+uSink*(.7+.45*sin(r*5.+1.)), sa*p.x+ca*p.z);
+  vec3 w=ns(q*vec3(.42,.30,.42)+vec3(.13,uTime*.012,.37)).xyz-.5;
+  vec3 q2=q+w*vec3(.78,.60,.78);
+  vec4 n=ns(q2*vec3(.62,.38,.62)+vec3(.5,uTime*.009,.1));
+  vec4 n2=ns(q2*vec3(1.5,.72,1.5)+n.xyz*.28);
+  float turb=(n.w-.5)*1.35+(n2.w-.5)*.60;
+  float hl=(uLevel-YB)/(LEVEL_END-YB);
+  float front=mix(hl+.25,.26,uMilk);
+  float soft=mix(.10,.42,uMix);
+  float amp=mix(.90,.40,uMix);
+  float on=smoothstep(0.,.07,uMilk);
+  float m=smoothstep(front-soft,front+soft,h+turb*amp)*on;
+  // 牛奶注入時往下沉的白色雲柱
+  float dep=max(uLevel-p.y,0.);
+  vec2 pd=p.xz-uImp[1].xy+w.xz*(.25+.5*dep);
+  float pl=exp(-dot(pd,pd)/(.010+.055*dep))*(1.-smoothstep(max(uPlumeLen-.4,0.),uPlumeLen+.02,dep+turb*.35));
+  m=max(m,pl*uPlumeAmp*sat(.55+1.1*n.w));
+  // 拉絲般的流動紋路
+  float st=.5+.5*sin(turb*17.+h*7.+n2.x*5.); st=st*st*(3.-2.*st);
+  m+=(st-.5)*uStreak*(.22+.78*4.*m*(1.-m))*on;
+  m=clamp(m,0.,.97);
+  // 黑糖虎紋：貼著杯壁往上爬
+  float wd=max(Ri(p.y)-r,0.);
+  float sn=ns(vec3(p.x/max(r,.1)*.85,p.y*.10,p.z/max(r,.1)*.85)+w*.05).w;
+  float s=smoothstep(.50,.63,sn+(.30-h)*.32)*exp(-wd*16.)*.85;
+  s=max(s,(1.-smoothstep(0.,.13,h+turb*.16))*.22);
+  return vec2(m,s);
+}
+vec3 teaCol(float m){
+  vec3 r=mix(vec3(.31,.088,.016),vec3(.50,.205,.063),smoothstep(0.,.32,m));
+  r=mix(r,vec3(.74,.43,.215),smoothstep(.25,.66,m));
+  return mix(r,vec3(.93,.80,.63),smoothstep(.60,1.,m));
+}
+`;
+
+const VS_WORLD = /* glsl */`
+varying vec3 vP; varying vec3 vN;
+void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=mat3(modelMatrix)*normal; gl_Position=projectionMatrix*viewMatrix*w; }`;
+const VS_QUAD = /* glsl */`
+varying vec2 vUv;
+void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
+
+/* =====================================================================
+   三、攝影棚與玻璃的著色器
+   ===================================================================== */
+// 立方體環境：背幕＋五盞柔光箱＋桌面
+const FS_ENV = COMMON + /* glsl */`
+varying vec3 vP; varying vec3 vN;
+float boxL(vec3 d,vec3 c,vec2 hs,float s){
+  float k=dot(d,c); if(k<.03) return 0.;
+  vec3 u=normalize(cross(vec3(0.,1.,0.),c)); vec3 v=cross(c,u);
+  vec2 q=abs(vec2(dot(d,u),dot(d,v))/k);
+  vec2 m=1.-smoothstep(hs-s,hs+s,q);
+  return m.x*m.y*(1.-.28*dot(q/hs,q/hs)*.5);
+}
+void main(){
+  vec3 d=normalize(vP);
+  vec3 c=backdrop(d);
+  c+=vec3(1.,.955,.89)*5.4*uLightI.x*boxL(d,LBOX,vec2(.34,.72),.025);
+  c+=vec3(1.,.93,.84)*7.5*uLightI.y*boxL(d,normalize(vec3(-.93,.16,-.42)),vec2(.07,1.1),.02);
+  c+=vec3(.90,.95,1.)*8.5*uLightI.y*boxL(d,normalize(vec3(.94,.18,-.34)),vec2(.10,1.2),.02);
+  c+=vec3(1.,.96,.90)*3.6*uLightI.z*boxL(d,normalize(vec3(.05,.95,-.25)),vec2(.95,.5),.06);
+  c+=vec3(1.,.90,.78)*1.1*uLightI.x*boxL(d,normalize(vec3(.72,.22,.72)),vec2(.20,.55),.08);
+  if(d.y<0.){
+    float t=1.3/max(-d.y,.02);
+    c=mix(c,floorShade(vec3(d.x*t,0.,d.z*t),d),smoothstep(0.,.03,-d.y));
+  }
+  gl_FragColor=vec4(c,1.);
+}`;
+
+const FS_BG = COMMON + /* glsl */`
+varying vec3 vP; varying vec3 vN;
+void main(){ gl_FragColor=vec4(backdrop(normalize(vP-cameraPosition)),0.); }`;
+
+// 桌面：alpha 存「鏡面反射強度」，後製時再把杯子的倒影疊上去
+const FS_FLOOR = COMMON + /* glsl */`
+varying vec3 vP; varying vec3 vN;
+void main(){
+  vec3 D=normalize(vP-cameraPosition);
+  float F=.055+.62*pow(1.-sat(-D.y),5.);
+  gl_FragColor=vec4(floorShade(vP,D),F*(1.-smoothstep(1.8,6.,length(vP.xz))));
+}`;
+
+// 從杯內看到內壁／杯底：反射＋折射到外面的攝影棚
+const GLASSLIB = ENVLIB + /* glsl */`
+vec3 backSurface(vec3 P,vec3 D,vec3 N){
+  float F=fresnelD(max(dot(-D,N),.02),1.,1.5);
+  vec3 refl=envR(reflect(D,N));
+  vec3 d1=refract(D,N,1./1.5);
+  float fl=smoothstep(.45,.85,N.y);
+  vec3 cw=vec3(0.); vec3 cf=vec3(0.);
+  if(fl<1.){
+    vec3 P3=P+d1*(WALL/max(dot(d1,-N),.25));
+    vec3 No=outerN(P3);
+    vec3 d2=refract(d1,-No,1.5);
+    cw=dot(d2,d2)<.01?envR(reflect(d1,-No)):studio(P3,normalize(d2))*.96;
+    cw+=envR(reflect(D,normalize(N-vec3(0.,.02,0.))))*.035;
+  }
+  if(fl>0.){
+    vec3 q=P+d1*(P.y/max(-d1.y,.12));
+    float ed=smoothstep(.40,.56,length(P.xz));
+    cf=floorShade(vec3(q.x,0.,q.z),D)*mix(1.15,.8,ed)+envL(reflect(d1,vec3(0.,1.,0.)),2.)*.05;
+  }
+  return mix(mix(cw,cf,fl),refl,F);
+}
+`;
+
+const FS_GLASS_BACK = COMMON + GLASSLIB + /* glsl */`
+varying vec3 vP; varying vec3 vN;
+void main(){ gl_FragColor=vec4(backSurface(vP,normalize(vP-cameraPosition),normalize(vN)),0.); }`;
+
+const FS_GLASS = COMMON + GLASSLIB + /* glsl */`
+varying vec3 vP; varying vec3 vN;
+uniform sampler2D tContent; uniform mat4 uVP; uniform float uMist;
+vec3 gDrop;   // 水珠：法線傾斜 xy、覆蓋率 z
+
+vec4 contentAt(vec3 p,float lod){
+  vec4 c=uVP*vec4(p,1.); vec2 uv=c.xy/c.w*.5+.5;
+  return textureLod(tContent,clamp(uv,.001,.999),lod);
+}
+// 光線穿過前壁之後，在空杯內部繼續走：打到杯底或後壁
+vec3 interior(vec3 ro,vec3 rd){
+  float R=Ri(max(ro.y,YB+FIL)); float t=farCyl(ro,rd,R);
+  R=Ri(clamp(ro.y+rd.y*t,YB+FIL,CUP_H)); t=farCyl(ro,rd,R);
+  float y=ro.y+rd.y*t;
+  if(rd.y<0.){
+    float tf=(YB-ro.y)/rd.y;
+    if(tf<t){
+      vec3 P=ro+rd*max(tf,0.); float rr=max(length(P.xz),1e-3);
+      float k=smoothstep(R-FIL*1.6,R,rr);
+      return backSurface(P,rd,normalize(mix(vec3(0.,1.,0.),vec3(-P.x/rr,.25,-P.z/rr),k)));
+    }
+  }
+  if(y>CUP_H) return studio(ro,rd);
+  vec3 P=ro+rd*t;
+  vec3 N=normalize(vec3(-P.x,RB*R,-P.z));
+  vec3 c=backSurface(P,rd,N);
+  float k=1.-smoothstep(0.,.03,abs(y-(CUP_H-.022)));      // 遠側杯口的亮線
+  if(k>0.){
+    vec3 nr=normalize(N+vec3(0.,1.3,0.));
+    c=mix(c,envR(reflect(rd,nr))*.5+envR(normalize(rd-nr*.55))*.5,k*.7);
+  }
+  return c;
+}
+// 薄壁：外壁折射 → 內壁（可能全反射）→ 杯內
+vec3 wallPath(vec3 P,vec3 D,vec3 d1,vec3 er,float lod){
+  float R=Ri(max(P.y,YB+.004));
+  float a=max(dot(d1.xz,d1.xz),1e-4); float b=dot(P.xz,d1.xz); float c=dot(P.xz,P.xz)-R*R;
+  float ds=b*b-a*c;
+  vec3 Pi=P; vec3 No=er; float Fi=1.; float nIn=1.; float fill=0.;
+  if(ds>0.){
+    Pi=P+d1*max((-b-sqrt(ds))/a,0.);
+    No=normalize(vec3(Pi.x,-RB*R,Pi.z));
+    fill=uLevel>YB+.004?1.-smoothstep(uLevel-.004,uLevel+.012,Pi.y):0.;
+    nIn=mix(1.,1.34,fill);
+    Fi=fresnelD(max(dot(-d1,No),.0),1.5,nIn);
+  }
+  vec3 tr=vec3(0.); vec3 ir=vec3(0.);
+  if(Fi<.995){
+    vec3 d2=normalize(refract(d1,No,1.5/nIn));
+    vec3 H=normalize(vec3(D.x,0.,D.z));
+    float s=max(0.,-dot(Pi,H))/max(dot(d2,H),.25)*mix(.9,.55,fill);
+    vec3 q=Pi+d2*s; q.xz*=mix(1.,.975,fill);
+    vec4 ct=contentAt(q,lod);
+    vec3 bg=ct.a<.99?interior(Pi,d2):vec3(0.);
+    tr=ct.rgb+bg*(1.-ct.a);
+  }
+  if(Fi>.02){
+    vec3 dr=reflect(d1,No); vec3 Pe=Pi+dr*farCyl(Pi,dr,Ro(P.y));
+    vec3 Ne=outerN(Pe); vec3 de=refract(dr,-Ne,1.5);
+    if(dot(de,de)<.01) de=reflect(dr,-Ne);
+    ir=min(envR(normalize(de)),vec3(4.5));
+  }
+  return mix(tr,ir,Fi);
+}
+// 厚杯底：實心玻璃柱，像透鏡一樣把攝影棚影像倒過來
+vec3 solidBase(vec3 P,vec3 d){
+  float t=farCyl(P,d,Ro(P.y));
+  float m=mod(P.y+d.y*t,2.*YB); float sg=1.;
+  if(m>YB){ m=2.*YB-m; sg=-1.; }
+  vec3 dd=vec3(d.x,d.y*sg,d.z);
+  vec3 Pe=vec3(P.x+d.x*t,max(m,.004),P.z+d.z*t);
+  vec3 Ne=outerN(Pe);
+  vec3 d2=refract(dd,-Ne,1.5);
+  vec3 col=dot(d2,d2)<.01?envR(reflect(dd,-Ne)):studio(Pe,normalize(d2));
+  col=min(col,vec3(4.5))*mix(vec3(.93,.97,.95),vec3(.66,.42,.27),uFill);
+  return col+uFill*vec3(.085,.032,.011);
+}
+
+void dropCell(vec2 uv,float cell,float seed,float rMax,float dens,float fw){
+  vec2 g=uv/cell; vec2 id=floor(g); vec2 q=g-id-.5;
+  if(hash21(id*1.37+seed*2.1)>dens) return;
+  vec2 h=hash22(id+seed);
+  float born=mix(22.6,26.2,hash21(id+seed*5.3));
+  float rad=rMax*(.5+.5*h.x)*smoothstep(0.,1.6,uTime-born);
+  if(rad<.03) return;
+  q-=(h-.5)*(1.-2.2*rMax); q.y*=.88; q+=1e-5;
+  float l=length(q); float an=atan(q.y,q.x);
+  float d=l/(rad*(1.+.08*sin(an*3.+h.x*40.)+.05*sin(an*2.+h.y*31.)));
+  if(d>=1.) return;
+  float s=.79*d; float tl=s/sqrt(1.-s*s);
+  float vis=sat(rad*cell/(fw*2.2)-.25);
+  gDrop=mix(gDrop,vec3(q/l*tl*vis,1.),(1.-smoothstep(.90,1.,d))*vis);
+}
+// 往下滑的水痕
+void drips(vec2 uv,float fw,inout float mist){
+  float cw=.30; float ci=floor(uv.x/cw); float h=hash11(ci+17.3);
+  if(h<.40) return;
+  float tau=uTime-(23.3+hash11(ci+3.1)*2.6); if(tau<=0.) return;
+  float y0=mix(1.45,2.32,hash11(ci+9.2));
+  float yh=y0-(.20+.26*hash11(ci+5.5))*(tau+.13*sin(tau*2.6+h*9.));
+  float dx=uv.x-((ci+.5)*cw+.030*sin(uv.y*6.+h*20.)+.012*sin(uv.y*17.+h*7.));
+  float vis=sat(.03/(fw*2.2)-.25);
+  float tr=smoothstep(yh-.01,yh+.03,uv.y)*(1.-smoothstep(y0-.05,y0,uv.y));
+  mist*=1.-tr*(1.-smoothstep(.018,.034,abs(dx)));
+  float tw=.012*(.75+.25*sin(uv.y*31.+h*11.));
+  float k=abs(dx)/tw;
+  if(k<1.&&tr>.01) gDrop=mix(gDrop,vec3(dx/tw*.75*vis,0.,1.),tr*(1.-smoothstep(.75,1.,k))*vis);
+  vec2 q=vec2(dx,uv.y-yh); q.y*=q.y>0.?.52:.95; q+=1e-6;
+  float l=length(q); float d=l/.032;
+  if(d<1.){ float s=.80*d; gDrop=mix(gDrop,vec3(q/l*s/sqrt(1.-s*s)*vis,1.),(1.-smoothstep(.90,1.,d))*vis); }
+}
+
+void main(){
+  vec3 D=normalize(vP-cameraPosition);
+  vec3 Ng=normalize(vN);
+  float fw=max(length(dFdx(vP)),length(dFdy(vP)));
+  float y=vP.y; float rr=max(length(vP.xz),1e-3);
+  vec3 er=vec3(vP.x/rr,0.,vP.z/rr); vec3 et=vec3(-er.z,0.,er.x);
+  float rim=max(smoothstep(CUP_H-.045,CUP_H-.030,y),step(dot(Ng,er),-.1));
+
+  vec2 fg=fluteGrad(atan(vP.z,vP.x)-uRot,y)*(1.-rim);
+  vec3 N=normalize(Ng+et*(fg.x/rr)+vec3(0.,fg.y,0.));
+
+  gDrop=vec3(0.); float mist=0.;
+  if(uMist>.001&&rim<.5){
+    vec2 uv=vec2(atan(vP.x,vP.z)*.78,y);
+    float zone=smoothstep(.12,.34,y)*(1.-smoothstep(2.28,2.58,y));
+    mist=uMist*zone*(.50+.50*vnoise(uv*5.))*(.72+.28*vnoise(uv*41.));
+    dropCell(uv+vec2(.013,.007),.040, 1.7,.34,.75*zone,fw);
+    dropCell(uv+vec2(.031,.019),.078, 4.3,.36,.62*zone,fw);
+    dropCell(uv+vec2(.057,.043),.150, 9.1,.33,.42*zone,fw);
+    dropCell(uv+vec2(.110,.090),.270,13.7,.25,.32*zone,fw);
+    drips(uv,fw,mist);
+    mist*=1.-gDrop.z;
+    if(gDrop.z>0.) N=normalize(mix(N,Ng,gDrop.z)-et*gDrop.x+vec3(0.,gDrop.y,0.));
+  }
+
+  float ci=clamp(dot(-D,N),.03,1.);
+  float F=fresnelD(ci,1.,1.5);
+  vec3 R=reflect(D,N);
+  vec3 refl=mix(envR(R),envL(R,4.5),mist*.7);
+  vec3 d1=refract(D,N,1./1.5);
+
+  vec3 trans;
+  if(rim>=1.){
+    vec4 ct=contentAt(vP+d1*.12,0.);
+    trans=ct.rgb+min(envR(normalize(d1+vec3(0.,.12,0.))),vec3(4.))*.9*(1.-ct.a);
+  }else{
+    float bk=1.-smoothstep(YB-.012,YB+.012,y);
+    vec3 wc=vec3(0.); vec3 bc=vec3(0.);
+    if(bk<1.) wc=wallPath(vP,D,d1,er,mist*2.4);
+    if(bk>0.) bc=solidBase(vP,d1);
+    trans=mix(wc,bc,bk);
+    trans*=1.-.32*pow(1.-ci,3.)*(1.-gDrop.z);
+    trans=mix(trans,trans*.80+vec3(.165,.130,.100),mist*.45);
+    if(gDrop.z>0.){
+      float lit=clamp(dot(gDrop.xy,vec2(.50,-.80)),-.5,.75);
+      trans*=1.+gDrop.z*lit*.55;
+      trans*=1.-.30*gDrop.z*smoothstep(.85,1.30,length(gDrop.xy));
+    }
+    if(rim>0.) trans=mix(trans,min(envR(normalize(d1+vec3(0.,.12,0.))),vec3(4.))*.9,rim*.6);
+  }
+
+  vec3 col=mix(trans,refl,F);
+  // 內壁的第二層反光（真玻璃一定有兩層）
+  float inA=1.-smoothstep(uLevel-.01,uLevel+.01,y);
+  col+=envR(reflect(D,normalize(er-vec3(0.,RB,0.))))*.040*(1.-F)*(1.-.85*inA*step(YB+.01,uLevel))*(1.-gDrop.z)*(1.-rim)*(1.-mist*.6);
+  col+=vec3(1.,.96,.9)*pow(max(dot(R,LBOX),0.),240.)*2.6*gDrop.z;
+
+  // 遠側杯口在杯內物體的後面：把內容物疊回上面
+  if(dot(vP.xz,cameraPosition.xz)<0.){ vec4 ct=contentAt(vP,0.); col=ct.rgb+col*(1.-ct.a); }
+  gl_FragColor=vec4(max(col,0.),0.);
+}`;
+
+/* =====================================================================
+   四、杯內物體的著色器：珍珠、冰塊、奶茶、水柱、杯蓋與吸管
+   ===================================================================== */
+const VS_PEARL = /* glsl */`
+varying vec3 vP; varying vec3 vN; varying vec3 vL; flat varying int vId;
+void main(){
+  vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);
+  vP=w.xyz; vN=mat3(instanceMatrix)*normal; vL=position; vId=gl_InstanceID;
+  gl_Position=projectionMatrix*viewMatrix*w;
+}`;
+const FS_PEARL = COMMON + ENVLIB + /* glsl */`
+varying vec3 vP; varying vec3 vN; varying vec3 vL; flat varying int vId;
+uniform sampler3D tNoise; uniform vec4 uPearl[${NP}];
+void main(){
+  vec3 D=normalize(vP-cameraPosition);
+  vec4 nz=textureLod(tNoise,vL*.62+float(vId)*.137,0.);
+  vec3 N=normalize(normalize(vN)+(nz.xyz-.5)*.20);
+  vec3 R=reflect(D,N);
+  float ao=1.; float sh=1.; float so=1.;
+  // 用解析球體算珍珠之間的遮蔽、陰影與互相反射
+  for(int i=0;i<${NP};i++){
+    if(i==vId) continue;
+    vec3 v=uPearl[i].xyz-vP; float r=uPearl[i].w; float d2=dot(v,v);
+    if(d2>.40) continue;
+    float d=sqrt(d2);
+    ao*=1.-.85*sat(dot(N,v)/d*.7+.3)*min(r*r/d2,1.);
+    float bl=dot(v,LKEY); if(bl>0.) sh*=smoothstep(r*.50,r*1.30,sqrt(max(d2-bl*bl,0.)));
+    float br=dot(v,R);    if(br>0.) so*=mix(.12,1.,smoothstep(r*.72,r*1.12,sqrt(max(d2-br*br,0.))));
+  }
+  float nv=sat(-dot(D,N));
+  vec3 alb=mix(vec3(.026,.0095,.0050),vec3(.062,.023,.010),nz.w);
+  vec3 col=alb*diffuseLight(N)*ao*(.35+.65*sh)*1.5;
+  float rimL=pow(1.-nv,2.2);
+  col+=vec3(.44,.135,.028)*rimL*(.20+.80*ao)*(.30+.55*sat(dot(N,LRIM)+.45)+.35*sat(dot(N,LKEY))*sh)*.55;   // Q 彈透光的邊緣
+  float sub=uLevel>YB+.01?1.-smoothstep(uLevel-.05,uLevel+.01,vP.y):0.;
+  float F=.058+.94*pow(1.-nv,5.);
+  vec3 rf=envL(R,.8)*F*so+envL(R,4.2)*.035*ao;
+  col+=rf*mix(.35,1.,ao)*mix(1.,.22,sub);
+  gl_FragColor=vec4(col,1.);
+}`;
+
+const VS_ICE = /* glsl */`
+varying vec3 vP; varying vec3 vL; flat varying mat3 vRot; flat varying int vId;
+void main(){
+  vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);
+  vP=w.xyz; vL=position; vRot=mat3(instanceMatrix); vId=gl_InstanceID;
+  gl_Position=projectionMatrix*viewMatrix*w;
+}`;
+const FS_ICE = COMMON + ENVLIB + LIQLIB + /* glsl */`
+varying vec3 vP; varying vec3 vL; flat varying mat3 vRot; flat varying int vId;
+uniform float uTop;
+const float HI=${f(ICE)}; const float RI=${f(ICE_R)};
+void main(){
+  vec3 D=normalize(vP-cameraPosition);
+  vec3 q=vL-clamp(vL,vec3(RI-HI),vec3(HI-RI));
+  vec4 nz=textureLod(tNoise,vL*1.25+float(vId)*.21,0.);
+  vec3 nl=normalize(normalize(q+vec3(1e-6))+(nz.xyz-.5)*.34);
+  vec3 N=vRot*nl;
+  float nv=max(-dot(D,N),.03);
+  float F=fresnelD(nv,1.,1.31);
+  vec3 d1=refract(D,N,1./1.31);
+  vec3 ld=transpose(vRot)*d1;
+  vec3 ad=max(abs(ld),vec3(1e-3)); vec3 tb=(vec3(HI)-sign(ld)*vL)/ad;
+  float tx=max(min(tb.x,min(tb.y,tb.z)),.01);
+  vec3 ne=tb.x<=tx?vec3(sign(ld.x),0.,0.):(tb.y<=tx?vec3(0.,sign(ld.y),0.):vec3(0.,0.,sign(ld.z)));
+  vec4 n2=textureLod(tNoise,(vL+ld*tx)*1.6+.3,0.);
+  vec3 nw=vRot*normalize(ne+(n2.xyz-.5)*.45);
+  vec3 d2=refract(d1,-nw,1.31); if(dot(d2,d2)<.01) d2=reflect(d1,-nw);
+  vec3 Pw=vP+d1*tx;
+  float wet=uLevel>YB+.01?1.-smoothstep(uLevel-.01,uLevel+.04,Pw.y):0.;
+  vec3 air=min(envL(normalize(d2),1.),vec3(3.))*vec3(.90,.96,1.);
+  vec3 beyond=mix(air,teaCol(uTop)*diffuseLight(vec3(0.,1.,0.))*.72,wet);
+  // 中心的白霧與氣泡裂紋
+  vec3 mid=vL+ld*tx*.5;
+  float cl=smoothstep(.40,.66,textureLod(tNoise,mid*2.7+.6,0.).w)*exp(-dot(mid,mid)*36.);
+  vec3 col=mix(beyond,vec3(.80,.83,.84)*diffuseLight(N)*.75,.07+.42*cl);
+  float ed=smoothstep(.20,.75,1.-max(max(abs(nl.x),abs(nl.y)),abs(nl.z)));
+  col+=vec3(.30,.32,.33)*ed*.45*diffuseLight(N);
+  float sub=uLevel>YB+.01?1.-smoothstep(uLevel-.03,uLevel+.01,vP.y):0.;
+  col+=min(envR(reflect(D,N)),vec3(6.))*F*mix(1.,.15,sub);
+  gl_FragColor=vec4(col,1.);
+}`;
+
+const VS_LIQ = COMMON + LIQLIB + /* glsl */`
+varying vec3 vP; varying float vTop;
+void main(){
+  vTop=uv.y; vec2 cs=position.xz; float Rl=Ri(uLevel)-.004; vec3 p;
+  if(uv.y>.5){
+    float r=uv.x*Rl; vec2 q=cs*r;
+    p=vec3(q.x,uLevel+wave(q)+.015*smoothstep(Rl-.07,Rl,r),q.y);          // 液面＋貼壁的彎月面
+  }else{
+    float y=mix(YB+.002,uLevel+wave(cs*Rl)+.015,position.y); float r=Ri(y)-.004;
+    p=vec3(cs.x*r,y,cs.y*r);
+  }
+  vP=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+}`;
+// 奶茶：在液體裡做光線步進，牛奶濃的地方不透光、茶湯清的地方透得進去
+const FS_LIQ = COMMON + ENVLIB + LIQLIB + /* glsl */`
+varying vec3 vP; varying float vTop;
+uniform sampler2D tDepth; uniform mat4 uVP; uniform vec3 uCamF; uniform vec2 uNF;
+vec3 volLight(vec3 p,float m){
+  float R=Ri(max(p.y,YB+FIL));
+  float c1=min(farCyl(p,LKEY,R),max(uLevel-p.y,0.)/LKEY.y+.02);
+  float c2=farCyl(p,LRIM,R);
+  vec3 k1=exp(-c1*vec3(1.05,1.65,2.5)*mix(1.,.72,m));
+  vec3 k2=exp(-c2*vec3(1.7,2.5,3.6));
+  float h=sat((p.y-YB)/(LEVEL_END-YB));
+  return vec3(1.,.95,.87)*.84*k1+vec3(.95,.97,1.)*.46*k2+vec3(.30,.255,.225)*(.60+.40*h);
+}
+float bubbles(vec2 p){
+  vec2 id=floor(p); vec2 g=p-id; float v=0.;
+  for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){
+    vec2 o=vec2(float(i),float(j)); vec2 h=hash22(id+o);
+    float r=.16+.32*hash21(id+o+7.); float d=length(o+h-g)/r;
+    v=max(v,smoothstep(.62,.94,d)*(1.-smoothstep(.94,1.08,d)));
+  }
+  return v;
+}
+void main(){
+  vec3 D=normalize(vP-cameraPosition);
+  vec3 rd=D; float F=0.; vec3 refl=vec3(0.); float tp=step(.5,vTop);
+  if(tp>.5){
+    float e=.010; float w0=wave(vP.xz);
+    vec3 N=normalize(vec3((w0-wave(vP.xz+vec2(e,0.)))/e,1.,(w0-wave(vP.xz+vec2(0.,e)))/e));
+    F=fresnelD(max(dot(-D,N),.03),1.,1.33);
+    refl=min(envR(reflect(D,N)),vec3(5.));
+    rd=refract(D,N,1./1.33);
+  }
+  vec4 cp=uVP*vec4(vP,1.);
+  float z=textureLod(tDepth,cp.xy/cp.w*.5+.5,0.).r;
+  float vz=(uNF.x*uNF.y)/((uNF.y-uNF.x)*z-uNF.y);
+  float tEnd=max(-vz/max(dot(D,uCamF),.05)-length(vP-cameraPosition),0.);
+  tEnd=min(tEnd,farCyl(vP,rd,Ri(max(vP.y,YB+FIL)))+.03);
+  if(rd.y<0.) tEnd=min(tEnd,max(YB-vP.y,-10.)/rd.y);
+  tEnd=max(tEnd,.0);
+  float jit=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+  float t=0.; float dt=.016; float T=1.; vec3 C=vec3(0.);
+  for(int i=0;i<20;i++){
+    if(t>=tEnd||T<.012) break;
+    float st=min(dt,tEnd-t);
+    vec3 p=vP+rd*(t+st*(.2+.6*jit));
+    vec2 fl=liquidField(p);
+    float sg=mix(3.2,15.,smoothstep(.10,.80,fl.x))+fl.y*13.;
+    vec3 al=mix(teaCol(fl.x),vec3(.060,.018,.006),fl.y);
+    float a=1.-exp(-sg*st);
+    C+=T*a*al*volLight(p,fl.x);
+    T*=1.-a; t+=st; dt*=1.17;
+  }
+  if(T<.012){ C/=1.-T; T=0.; }
+  if(tp>.5){
+    float R=Ri(uLevel); float r=length(vP.xz);
+    float ca=cos(uSwirl*.35); float sa=sin(uSwirl*.35);
+    vec2 bp=vec2(ca*vP.x-sa*vP.z,sa*vP.x+ca*vP.z);
+    vec2 i0=vP.xz-uImp[0].xy; vec2 i1=vP.xz-uImp[1].xy;
+    float fm=exp(-max(R-r,0.)*(13.+9.*vnoise(bp*6.)))*uFoam
+      +exp(-dot(i0,i0)*26.)*uImp[0].z*.75+exp(-dot(i1,i1)*26.)*uImp[1].z*.75;
+    fm=sat(fm*(.55+.8*vnoise(bp*11.+3.)));
+    float bb=max(bubbles(bp*17.),bubbles(bp*31.+4.)*.8);
+    vec3 fc=mix(teaCol(.80),vec3(.97,.90,.78),.35+.5*bb)*volLight(vP,.9);
+    float cov=fm*(.30+.70*bb);
+    C=mix(C,fc,cov); T*=1.-cov; refl*=1.-.6*cov;
+  }else{
+    float e=max(uLevel+wave(vP.xz)+.015-vP.y,0.);
+    C=mix(C,C*1.30+vec3(.030,.020,.012),exp(-e*70.)*.65);
+  }
+  gl_FragColor=vec4(C*(1.-F)+refl*F,1.-T*(1.-F));
+}`;
+
+const VS_STREAM = COMMON + /* glsl */`
+varying vec3 vP; varying vec3 vN;
+uniform vec4 uS; uniform vec3 uSp;   // uS: x,z,下端,上端　uSp: 半徑,是否為落下的前端,是否為牛奶
+void main(){
+  float y=mix(uS.z,uS.w,position.y);
+  float r=uSp.x*mix(.78,1.12,sat((y-.3)/4.5));
+  r*=1.+.09*sin(y*6.3+uTime*24.)+.05*sin(y*14.+uTime*37.+position.x*2.);
+  r*=mix(1.+.9*exp(-(y-uS.z)*22.),sqrt(sat((y-uS.z)/.16+.02)),uSp.y);
+  r*=sqrt(sat((uS.w-y)/.5+.001));
+  vP=vec3(uS.x+.012*sin(y*2.7+uTime*7.)+position.x*r,y,uS.y+.010*cos(y*3.3+uTime*6.)+position.z*r);
+  vN=vec3(position.x,.10*cos(y*6.3+uTime*24.)+.10*cos(y*14.+uTime*37.),position.z);
+  gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);
+}`;
+const FLUIDLIB = /* glsl */`
+vec3 fluidShade(vec3 P,vec3 N,vec3 D,float milk){
+  float nv=max(-dot(D,N),.03);
+  vec3 tea=min(envL(refract(D,N,1./1.33),2.),vec3(2.))*vec3(.95,.44,.12)+vec3(.21,.066,.014)*diffuseLight(N);
+  vec3 mk=vec3(.90,.80,.66)*diffuseLight(N)*.80;
+  return mix(tea,mk,milk)+min(envL(reflect(D,N),.8),vec3(6.))*fresnelD(nv,1.,1.35);
+}`;
+const FS_STREAM = COMMON + ENVLIB + FLUIDLIB + /* glsl */`
+varying vec3 vP; varying vec3 vN; uniform vec3 uSp;
+void main(){ gl_FragColor=vec4(fluidShade(vP,normalize(vN),normalize(vP-cameraPosition),uSp.z),1.); }`;
+const VS_BLOB = /* glsl */`
+varying vec3 vP; varying vec3 vN; varying float vM; attribute float aM;
+void main(){ vec4 w=instanceMatrix*vec4(position,1.); vP=w.xyz; vN=mat3(instanceMatrix)*normal; vM=aM; gl_Position=projectionMatrix*viewMatrix*w; }`;
+const FS_BLOB = COMMON + ENVLIB + FLUIDLIB + /* glsl */`
+varying vec3 vP; varying vec3 vN; varying float vM;
+void main(){ gl_FragColor=vec4(fluidShade(vP,normalize(vN),normalize(vP-cameraPosition),vM),1.); }`;
+
+const PLASTIC = /* glsl */`
+vec3 plastic(vec3 alb,vec3 N,vec3 D,float ao,float gloss){
+  float nv=sat(-dot(D,N)); vec3 R=reflect(D,N);
+  float F=.045+.80*pow(1.-nv,5.);
+  return alb*diffuseLight(N)*ao+(min(envL(R,gloss),vec3(6.))*F+envL(R,4.8)*.03)*ao;
+}`;
+const FS_LID = COMMON + ENVLIB + PLASTIC + /* glsl */`
+varying vec3 vP; varying vec3 vN; varying vec3 vL; uniform float uStrawIn; uniform vec3 uStrawAx;
+void main(){
+  vec3 D=normalize(vP-cameraPosition); vec3 N=normalize(vN);
+  float r=length(vL.xz);
+  vec3 alb=vec3(.80,.69,.545);
+  float band=smoothstep(-.118,-.114,vL.y)*(1.-smoothstep(-.090,-.086,vL.y))*step(.90,r);
+  alb=mix(alb,vec3(.42,.165,.055),band);
+  float g1=(r-.604)/.022; float g2=(r-.846)/.018;
+  float ao=1.-.34*exp(-g1*g1)-.30*exp(-g2*g2);
+  ao*=mix(.10,1.,smoothstep(.112,.150,r));
+  // 吸管落在杯蓋上的影子
+  vec3 w=vP-vec3(0.,${f(LID_Y)},0.); vec3 c=normalize(cross(LKEY,uStrawAx));
+  float s=(1.-smoothstep(.07,.15,abs(dot(w,c))))*smoothstep(-.05,.10,-dot(w.xz,LKEY.xz))*uStrawIn*step(.5,N.y);
+  gl_FragColor=vec4(plastic(alb*(1.-.45*s),N,D,ao,1.6),0.);
+}`;
+const VS_LOCAL = /* glsl */`
+varying vec3 vP; varying vec3 vN; varying vec3 vL;
+void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vL=position; vN=mat3(modelMatrix)*normal; gl_Position=projectionMatrix*viewMatrix*w; }`;
+const FS_STRAW = COMMON + ENVLIB + PLASTIC + /* glsl */`
+varying vec3 vP; varying vec3 vN; varying vec3 vL; uniform float uClip; uniform float uA;
+void main(){
+  if((vP.y-${f(LID_Y)})*uClip<0.) discard;
+  vec3 D=normalize(vP-cameraPosition); vec3 N=normalize(vN);
+  float sp=fract(atan(vL.z,vL.x)/TAU+vL.y*1.55); float w=fwidth(vL.y)*1.55+.004;
+  float k=smoothstep(.0,w,sp)*(1.-smoothstep(.40,.40+w,sp));
+  vec3 alb=mix(vec3(.86,.77,.635),vec3(.39,.135,.040),k);
+  float ins=step(dot(N.xz,vL.xz),0.)*step(abs(N.y),.6);            // 吸管內壁
+  float ao=mix(1.,.35,ins)*(.55+.45*smoothstep(0.,.10,abs(vP.y-${f(LID_Y)})));
+  gl_FragColor=vec4(plastic(alb,N,D,ao,1.3),uA);
+}`;
+
+/* =====================================================================
+   五、後製著色器
+   ===================================================================== */
+const FS_BLIT = /* glsl */`
+varying vec2 vUv; uniform sampler2D tContent;
+void main(){ gl_FragColor=textureLod(tContent,vUv,0.); }`;
+const VS_BLIT = /* glsl */`
+varying vec2 vUv; void main(){ vUv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }`;
+
+// 桌面倒影：把反射光線打到杯身圓錐上，再回頭取畫面顏色，離桌面越遠越模糊
+const FS_REFLECT = COMMON + /* glsl */`
+varying vec2 vUv; uniform sampler2D tMain; uniform mat4 uInvVP; uniform mat4 uVP; uniform vec3 uCam;
+void main(){
+  vec4 m=textureLod(tMain,vUv,0.); vec3 col=m.rgb;
+  if(m.a>.003){
+    vec4 hp=uInvVP*vec4(vUv*2.-1.,.5,1.);
+    vec3 rd=normalize(hp.xyz/hp.w-uCam);
+    if(rd.y<-.001){
+      vec3 p=uCam+rd*(uCam.y/-rd.y); vec3 r=vec3(rd.x,-rd.y,rd.z);
+      vec3 H=normalize(vec3(uCam.x,0.,uCam.z));
+      float tq=dot(p,H)/max(-dot(r,H),.05); if(tq<0.) tq=4.;
+      float a=max(dot(r.xz,r.xz),1e-4); float b=dot(p.xz,r.xz); float R=Ro(.2);
+      for(int i=0;i<3;i++){
+        float ds=b*b-a*(dot(p.xz,p.xz)-R*R);
+        if(ds>0.&&b<0.){ tq=max((-b-sqrt(ds))/a,0.); R=Ro(clamp(r.y*tq,0.,2.85)); }
+      }
+      vec3 Q=p+r*tq;
+      vec4 cp=uVP*vec4(Q,1.); vec2 uv=cp.xy/cp.w*.5+.5;
+      float lod=clamp(.7+Q.y*1.7,0.,4.6);
+      vec2 px=exp2(lod)*.55/vec2(textureSize(tMain,0));
+      vec3 s=textureLod(tMain,uv+px*vec2(1.,.4),lod).rgb+textureLod(tMain,uv+px*vec2(-1.,-.4),lod).rgb
+            +textureLod(tMain,uv+px*vec2(-.4,1.),lod).rgb+textureLod(tMain,uv+px*vec2(.4,-1.),lod).rgb;
+      vec2 e=smoothstep(vec2(0.),vec2(.05),uv)*(1.-smoothstep(vec2(.95),vec2(1.),uv));
+      col+=min(s*.25,vec3(3.))*m.a*exp(-Q.y*.28)*e.x*e.y;
+    }
+  }
+  gl_FragColor=vec4(max(col,0.),1.);
+}`;
+
+// 最後調色：柔和高光壓縮、暗角、極輕微色散與底片顆粒
+const FS_FINAL = /* glsl */`
+varying vec2 vUv; uniform sampler2D tCol; uniform float uFade; uniform float uGrain; uniform float uAspect;
+vec3 shoulder(vec3 c){
+  float pk=max(c.r,max(c.g,c.b)); const float st=.74;
+  if(pk<st) return c;
+  float d=1.-st; float np=1.-d*d/(pk+d-st);
+  c*=np/pk; float g=1.-1./(.16*(pk-np)+1.);
+  return mix(c,vec3(np),g);
+}
+void main(){
+  vec2 p=vUv-.5; float r2=dot(p,p);
+  vec2 ca=p*r2*.0045;
+  vec3 c=vec3(textureLod(tCol,vUv+ca,0.).r,textureLod(tCol,vUv,0.).g,textureLod(tCol,vUv-ca,0.).b);
+  vec2 q=p*vec2(mix(1.,uAspect,.35),1.); float v=1.-smoothstep(.10,1.05,dot(q,q)*1.9)*.54;
+  c*=v*1.06;
+  c=shoulder(max(c,0.));
+  float l=dot(c,vec3(.2126,.7152,.0722)); c=max(mix(vec3(l),c,1.05),0.);
+  c*=uFade;
+  c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(vec3(.0031308),c));
+  c=mix(c,c*c*(3.-2.*c),.14);
+  float n=fract(52.9829189*fract(dot(gl_FragCoord.xy+uGrain,vec2(.06711056,.00583715))));
+  gl_FragColor=vec4(c+(n-.5)*.011,1.);
+}`;
+
+/* =====================================================================
+   六、時間軸：液面、倒茶、加冰
+   ===================================================================== */
+const GR = 15;                                   // 慢動作感的重力
+const TEA  = { on:11.85, off:16.5, x:-.20, z:.05 };
+const MILK = { on:13.65, off:18.75, x:.21, z:-.06 };
+const FALL = .60;                                // 水柱從畫面外落到杯裡的時間
+const L0 = 12.47, L1 = 19.25;
+function level(t){
+  const s = clamp((t-L0)/(L1-L0),0,1);
+  return G.YB + (G.LE-G.YB)*(.5*Math.sin(s*Math.PI/2) + .5*s*s*(3-2*s));
+}
+const pourAmt = (S,t) => ss(S.on+FALL, S.on+FALL+.3, t) * (1-ss(S.off+.35, S.off+.85, t));
+const ICE_T = [12.75, 13.15, 13.6, 14.1, 14.6];
+const ICE_XZ = [[.02,.37],[-.05,-.37],[.40,.16],[-.41,.12],[.12,.33]];
+const PEARL_T = Array.from({length:NP}, (_,i) => 6.05 + 5.2*Math.pow(i/(NP-1), .72));
+
+/* =====================================================================
+   七、物理預算（固定 1/240 秒步長的位置式動力學）
+   每一步最後都把球心夾回杯壁以內，所以珍珠與冰塊不可能穿出杯子。
+   ===================================================================== */
+const SIM_T0 = 6, SIM_FPS = 60, SIM_N = (DURATION-SIM_T0)*SIM_FPS+1;
+function bakePhysics(){
+  const n = NP+NI, dt = 1/240;
+  const x=new Float64Array(n*3), v=new Float64Array(n*3), o=new Float64Array(n*3), pv=new Float64Array(n*3);
+  const rad=new Float64Array(n), wr=new Float64Array(n), im=new Float64Array(n), born=new Float64Array(n);
+  const sq=new Float64Array(n), sv=new Float64Array(n);
+  const fl=new Uint8Array(n), wl=new Uint8Array(n), hit=new Uint8Array(n);
+  const q=[], w=[];
+  for(let i=0;i<NP;i++){
+    const a=rng()*Math.PI*2, r=.32*Math.sqrt(rng());
+    x[i*3]=Math.cos(a)*r; x[i*3+1]=4.4; x[i*3+2]=Math.sin(a)*r;
+    v[i*3]=(rng()-.5)*.9; v[i*3+1]=-2.5; v[i*3+2]=(rng()-.5)*.9;
+    rad[i]=.097+rng()*.010; wr[i]=rad[i]; im[i]=1; born[i]=PEARL_T[i];
+  }
+  for(let k=0;k<NI;k++){
+    const i=NP+k;
+    x[i*3]=ICE_XZ[k][0]; x[i*3+1]=4.4; x[i*3+2]=ICE_XZ[k][1];
+    v[i*3]=(rng()-.5)*.3; v[i*3+1]=-2.5; v[i*3+2]=(rng()-.5)*.3;
+    rad[i]=.205; wr[i]=.266; im[i]=.22; born[i]=ICE_T[k];
+    q.push(new THREE.Quaternion(rng()-.5,rng()-.5,rng()-.5,rng()-.5).normalize());
+    w.push(new THREE.Vector3((rng()-.5)*7,(rng()-.5)*7,(rng()-.5)*7));
+  }
+  const P=new Float32Array(SIM_N*NP*4), I=new Float32Array(SIM_N*NI*7);
+  const act=[], cI=[], cJ=[], cN=[];
+  const dq=new THREE.Quaternion();
+
+  const bounds = i => {
+    const k=i*3, r=wr[i];
+    if(x[k+1] < G.YB+r){ x[k+1]=G.YB+r; fl[i]=1; }
+    const lim=G.RA+G.RB*x[k+1]-G.WALL-r*1.0037, d=Math.hypot(x[k],x[k+2]);
+    if(d>lim){ x[k]*=lim/d; x[k+2]*=lim/d; wl[i]=1; }
+  };
+
+  const step = t => {
+    const lvl=level(t), aT=pourAmt(TEA,t), aM=pourAmt(MILK,t), pour=Math.max(aT,aM);
+    act.length=0;
+    for(let i=0;i<n;i++) if(born[i]<=t) act.push(i);
+    const m=act.length; if(!m) return;
+    cI.length=cJ.length=cN.length=0;
+    for(let a=0;a<m;a++){
+      const i=act[a], k=i*3, ice=i>=NP, h=ice?ICE:rad[i];
+      let ax=0, ay=-GR, az=0, drag=.03;
+      const sub=lvl>G.YB+.01 ? clamp((lvl-(x[k+1]-h))/(2*h),0,1) : 0;
+      if(sub>0){
+        if(ice){ ay+=GR*sub/.72 + Math.sin(t*2.1+i*2.3)*.55*sub; drag+=5*sub; }
+        else   { ay+=GR*.58*sub; drag+=6*sub; }
+        if(pour>0){                                   // 水柱沖擊帶起的亂流
+          for(const S of [TEA,MILK]){
+            const A=(S===TEA?aT:aM)*(ice?5:15); if(A<=0) continue;
+            const dx=x[k]-S.x, dz=x[k+2]-S.z, d2=dx*dx+dz*dz, d=Math.sqrt(d2)+1e-4;
+            const e=A*Math.exp(-d2*8)*Math.exp(-(lvl-x[k+1])*1.5)*sub;
+            ax+=dx/d*e; az+=dz/d*e; if(!ice) ay+=e*.75;
+          }
+          const c=(ice?1.3:.7)*pour*sub; ax+=-x[k+2]*c; az+=x[k]*c;
+        }
+      }
+      const dd=Math.exp(-drag*dt);
+      v[k]=(v[k]+ax*dt)*dd; v[k+1]=(v[k+1]+ay*dt)*dd; v[k+2]=(v[k+2]+az*dt)*dd;
+      for(let c=0;c<3;c++){ pv[k+c]=v[k+c]; o[k+c]=x[k+c]; x[k+c]+=v[k+c]*dt; }
+      fl[i]=wl[i]=hit[i]=0;
+      if(ice && t>20.3){                              // 吸管要插進來了，冰塊讓位
+        const req=.32*ss(20.3,22.2,t), sx=STRAW_TILT*(x[k+1]-LID_Y);
+        const dx=x[k]-sx, dz=x[k+2], d=Math.hypot(dx,dz)+1e-5;
+        if(d<req){ const p=(req-d)*.08/d; x[k]+=dx*p; x[k+2]+=dz*p; }
+      }
+    }
+    for(let it=0;it<4;it++){
+      for(let a=0;a<m;a++){
+        const i=act[a], ki=i*3;
+        for(let b=a+1;b<m;b++){
+          const j=act[b], kj=j*3, rr=rad[i]+rad[j];
+          const dy=x[ki+1]-x[kj+1]; if(dy>rr||dy<-rr) continue;
+          const dx=x[ki]-x[kj];     if(dx>rr||dx<-rr) continue;
+          const dz=x[ki+2]-x[kj+2], d2=dx*dx+dy*dy+dz*dz;
+          if(d2>=rr*rr||d2<1e-10) continue;
+          const d=Math.sqrt(d2), s=(rr-d)/(d*(im[i]+im[j])), si=s*im[i], sj=s*im[j];
+          x[ki]+=dx*si; x[ki+1]+=dy*si; x[ki+2]+=dz*si;
+          x[kj]-=dx*sj; x[kj+1]-=dy*sj; x[kj+2]-=dz*sj;
+          if(it===0){ cI.push(i); cJ.push(j); cN.push(dx/d,dy/d,dz/d); }
+        }
+      }
+      for(let a=0;a<m;a++) bounds(act[a]);
+    }
+    for(let a=0;a<m;a++){ const k=act[a]*3; for(let c=0;c<3;c++) v[k+c]=(x[k+c]-o[k+c])/dt; }
+    // 反彈與摩擦
+    for(let c=0;c<cI.length;c++){
+      const i=cI[c], j=cJ[c], ki=i*3, kj=j*3, nx=cN[c*3], ny=cN[c*3+1], nz=cN[c*3+2];
+      const pre=(pv[ki]-pv[kj])*nx+(pv[ki+1]-pv[kj+1])*ny+(pv[ki+2]-pv[kj+2])*nz;
+      const rx=v[ki]-v[kj], ry=v[ki+1]-v[kj+1], rz=v[ki+2]-v[kj+2], vn=rx*nx+ry*ny+rz*nz;
+      const e=(i>=NP||j>=NP)?.12:.34, tgt=pre<-.5?-e*pre:0, W=im[i]+im[j], J=(tgt-vn)/W, mu=.05/W;
+      const jx=nx*J-(rx-nx*vn)*mu, jy=ny*J-(ry-ny*vn)*mu, jz=nz*J-(rz-nz*vn)*mu;
+      v[ki]+=jx*im[i]; v[ki+1]+=jy*im[i]; v[ki+2]+=jz*im[i];
+      v[kj]-=jx*im[j]; v[kj+1]-=jy*im[j]; v[kj+2]-=jz*im[j];
+      hit[i]=hit[j]=1;
+      if(pre<-1.2){ const s=-pre*.28*Math.abs(ny); if(i<NP) sv[i]+=s; if(j<NP) sv[j]+=s; }
+    }
+    for(let a=0;a<m;a++){
+      const i=act[a], k=i*3, ice=i>=NP;
+      if(fl[i]){
+        const pre=pv[k+1]; v[k+1]=pre<-.5?-(ice?.15:.46)*pre:0; v[k]*=.985; v[k+2]*=.985; hit[i]=1;
+        if(pre<-1.2&&!ice) sv[i]+=-pre*.42;
+      }
+      if(wl[i]){
+        const d=Math.hypot(x[k],x[k+2])||1, nx=-x[k]/d, nz=-x[k+2]/d;
+        const pre=pv[k]*nx+pv[k+2]*nz, vn=v[k]*nx+v[k+2]*nz, J=(pre<-.3?-.4*pre:0)-vn;
+        v[k]+=nx*J; v[k+2]+=nz*J; v[k+1]*=.995; hit[i]=1;
+      }
+      if(hit[i]){
+        v[k]*=.996; v[k+2]*=.996;
+        if(!ice && v[k]*v[k]+v[k+1]*v[k+1]+v[k+2]*v[k+2]<.0014){ for(let c=0;c<3;c++){ x[k+c]=o[k+c]; v[k+c]=0; } }
+      }
+      if(!ice){                                       // Q 彈的壓扁回彈
+        sv[i]+=(-900*sq[i]-15*sv[i])*dt; sq[i]=clamp(sq[i]+sv[i]*dt,-.10,.15);
+      }else{
+        const c=i-NP, W=w[c], sub=clamp((lvl-(x[k+1]-ICE))/(2*ICE),0,1);
+        W.multiplyScalar(Math.exp(-(.2+2.2*sub+(hit[i]?2.5:0))*dt));
+        if(sub>.3){ W.x+=Math.sin(t*1.3+c*2)*.5*dt; W.z+=Math.cos(t*1.1+c*3)*.5*dt; W.y+=.35*pour*dt; }
+        dq.set(W.x*dt*.5,W.y*dt*.5,W.z*dt*.5,0).multiply(q[c]);
+        q[c].set(q[c].x+dq.x,q[c].y+dq.y,q[c].z+dq.z,q[c].w+dq.w).normalize();
+      }
+    }
+  };
+
+  for(let fr=0;fr<SIM_N;fr++){
+    for(let i=0;i<NP;i++){ const p=(fr*NP+i)*4; P[p]=x[i*3]; P[p+1]=x[i*3+1]; P[p+2]=x[i*3+2]; P[p+3]=sq[i]; }
+    for(let c=0;c<NI;c++){ const p=(fr*NI+c)*7, k=(NP+c)*3; I[p]=x[k]; I[p+1]=x[k+1]; I[p+2]=x[k+2];
+      I[p+3]=q[c].x; I[p+4]=q[c].y; I[p+5]=q[c].z; I[p+6]=q[c].w; }
+    if(fr<SIM_N-1) for(let s=0;s<4;s++) step(SIM_T0+fr/SIM_FPS+s*dt);
+  }
+  return { P, I, rad };
+}
+
+/* =====================================================================
+   八、程式生成的貼圖與造型
+   ===================================================================== */
+// 可無縫重複的 64³ 三維雜訊：RGB 低頻（扭曲用）、A 三層碎形
+function makeNoise3D(){
+  const S=64, data=new Uint16Array(S*S*S*4), perm=new Uint8Array(256);
+  for(let i=0;i<256;i++) perm[i]=i;
+  for(let i=255;i>0;i--){ const j=Math.floor(rng()*(i+1)), t=perm[i]; perm[i]=perm[j]; perm[j]=t; }
+  const grad=(h,x,y,z)=>{ h&=15; const u=h<8?x:y, v=h<4?y:(h===12||h===14?x:z); return ((h&1)?-u:u)+((h&2)?-v:v); };
+  const noise=(x,y,z,p,sd)=>{
+    const X=Math.floor(x), Y=Math.floor(y), Z=Math.floor(z), a=x-X, b=y-Y, c=z-Z;
+    const u=a*a*a*(a*(a*6-15)+10), v=b*b*b*(b*(b*6-15)+10), w=c*c*c*(c*(c*6-15)+10);
+    const x0=X%p, x1=(X+1)%p, y0=Y%p, y1=(Y+1)%p, z0=Z%p, z1=(Z+1)%p;
+    const A=perm[(x0+sd)&255], B=perm[(x1+sd)&255];
+    const A0=perm[(A+y0)&255], A1=perm[(A+y1)&255], B0=perm[(B+y0)&255], B1=perm[(B+y1)&255];
+    const l=(s,e,k)=>s+(e-s)*k;
+    return l( l( l(grad(perm[(A0+z0)&255],a,b,c),   grad(perm[(B0+z0)&255],a-1,b,c),u),
+                 l(grad(perm[(A1+z0)&255],a,b-1,c), grad(perm[(B1+z0)&255],a-1,b-1,c),u), v),
+              l( l(grad(perm[(A0+z1)&255],a,b,c-1), grad(perm[(B0+z1)&255],a-1,b,c-1),u),
+                 l(grad(perm[(A1+z1)&255],a,b-1,c-1),grad(perm[(B1+z1)&255],a-1,b-1,c-1),u), v), w);
+  };
+  const H=THREE.DataUtils.toHalfFloat; let o=0;
+  for(let k=0;k<S;k++) for(let j=0;j<S;j++) for(let i=0;i<S;i++){
+    const x=i/S, y=j/S, z=k/S;
+    for(let c=0;c<3;c++){
+      const n=noise(x*4,y*4,z*4,4,17+c*61)+.45*noise(x*8,y*8,z*8,8,91+c*37);
+      data[o++]=H(clamp(.5+n*.55,0,1));
+    }
+    const n=noise(x*4,y*4,z*4,4,211)+.5*noise(x*8,y*8,z*8,8,143)+.27*noise(x*16,y*16,z*16,16,29);
+    data[o++]=H(clamp(.5+n*.52,0,1));
+  }
+  const tex=new THREE.Data3DTexture(data,S,S,S);
+  tex.format=THREE.RGBAFormat; tex.type=THREE.HalfFloatType;
+  tex.minFilter=tex.magFilter=THREE.LinearFilter;
+  tex.wrapS=tex.wrapT=tex.wrapR=THREE.RepeatWrapping;
+  tex.generateMipmaps=false; tex.unpackAlignment=1; tex.needsUpdate=true;
+  return tex;
+}
+
+// 把數片 (u,v) 網格合成一個 BufferGeometry；fn 回傳 [px,py,pz,nx,ny,nz,u,v]
+function gridGeometry(parts){
+  const pos=[], nor=[], uv=[], idx=[]; let base=0;
+  for(const { nu, nv, fn } of parts){
+    for(let j=0;j<=nv;j++) for(let i=0;i<=nu;i++){
+      const p=fn(i/nu,j/nv,i,j);
+      pos.push(p[0],p[1],p[2]); nor.push(p[3],p[4],p[5]); uv.push(p[6],p[7]);
+    }
+    for(let j=0;j<nv;j++) for(let i=0;i<nu;i++){
+      const a=base+j*(nu+1)+i, b=a+nu+1, c=a+1, d=b+1;
+      idx.push(a,b,c, c,b,d);
+    }
+    base+=(nu+1)*(nv+1);
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g.setIndex(idx);
+  return g;
+}
+// 旋轉成形。剖面走向「外側往上 → 頂面往內 → 內側往下」，法線自動朝外
+function revolve(strips,seg){
+  return gridGeometry(strips.map(s=>{
+    const n=s.map((p,i)=>{
+      const a=s[Math.max(i-1,0)], b=s[Math.min(i+1,s.length-1)];
+      const tx=b[0]-a[0], ty=b[1]-a[1], l=Math.hypot(tx,ty)||1; return [ty/l,-tx/l];
+    });
+    return { nu:seg, nv:s.length-1, fn:(u,v,i,j)=>{
+      const a=(i%seg)/seg*Math.PI*2, c=Math.cos(a), q=Math.sin(a);
+      return [s[j][0]*c,s[j][1],s[j][0]*q, n[j][0]*c,n[j][1],n[j][0]*q, u,v];
+    } };
+  }));
+}
+const Ro = y => G.RA+G.RB*y;
+function RiJS(y){
+  let R=Ro(y)-G.WALL; const h=y-G.YB;
+  if(h<G.FIL){ const q=G.FIL-Math.max(h,0); R-=G.FIL-Math.sqrt(Math.max(G.FIL*G.FIL-q*q,0)); }
+  return R;
+}
+function glassOuterGeometry(){
+  const s=[], fr=.055;
+  for(let i=0;i<=8;i++){ const a=-Math.PI/2+i/8*Math.PI/2; s.push([Ro(fr)-fr+Math.cos(a)*fr, fr+Math.sin(a)*fr]); }
+  const yt=G.H-G.WALL/2;
+  for(let i=1;i<=40;i++){ const y=lerp(fr,yt,i/40); s.push([Ro(y),y]); }
+  const rc=Ro(yt)-G.WALL/2;
+  for(let i=1;i<=18;i++){ const a=i/18*Math.PI; s.push([rc+Math.cos(a)*G.WALL/2, yt+Math.sin(a)*G.WALL/2]); }
+  s.push([RiJS(G.H-.06),G.H-.06]);
+  return revolve([s],160);
+}
+function glassInnerGeometry(){
+  const s=[];
+  for(let i=0;i<=30;i++){ const y=lerp(G.H-.045,G.YB+G.FIL,i/30); s.push([RiJS(y),y]); }
+  const rc=RiJS(G.YB+G.FIL)-G.FIL;
+  for(let i=1;i<=12;i++){ const a=-i/12*Math.PI/2; s.push([rc+Math.cos(a)*G.FIL, G.YB+G.FIL+Math.sin(a)*G.FIL]); }
+  for(let i=1;i<=6;i++) s.push([Math.max(rc*(1-i/6),.001),G.YB]);
+  return revolve([s],160);
+}
+function lidGeometry(){
+  const arc=(cx,cy,r,a0,a1,n)=>Array.from({length:n+1},(_,i)=>{ const a=lerp(a0,a1,i/n)*Math.PI/180; return [cx+Math.cos(a)*r,cy+Math.sin(a)*r]; });
+  const line=(a,b,n)=>Array.from({length:n+1},(_,i)=>[lerp(a[0],b[0],i/n),lerp(a[1],b[1],i/n)]);
+  return revolve([
+    arc(.932,-.160,.014,-90,0,5).concat(line([.946,-.140],[.950,.012],6), arc(.910,.012,.040,8,90,8), [[.888,.052]], arc(.888,.032,.020,98,170,5), [[.862,.020],[.852,.015],[.838,.013]]),
+    line([.838,.013],[.612,.013],5),
+    [[.612,.013],[.600,.016],[.592,.026],[.584,.040],[.574,.050],[.560,.056],[.535,.060],[.40,.063],[.25,.065],[.160,.066],[.142,.064],[.130,.056],[.125,.044]],
+    [[.125,.044],[.125,0],[.125,-.03]],
+    line([.125,-.03],[.820,-.03],5),
+    [[.820,-.03],[.862,-.035],[.888,-.050],[.898,-.075]],
+    [[.898,-.075],[.903,-.174],[.932,-.174]]
+  ],128);
+}
+function strawGeometry(){
+  const lo=-2.12, hi=1.12, R=.104, r=.090, side=[], inner=[];
+  for(let i=0;i<=24;i++){ side.push([R,lerp(lo,hi,i/24)]); inner.push([r,lerp(hi,lo,i/24)]); }
+  return revolve([side,[[R,hi],[r,hi]],inner,[[r,lo],[R,lo]]],48);
+}
+function liquidGeometry(){
+  const c=u=>Math.cos(u*Math.PI*2), s=u=>Math.sin(u*Math.PI*2);
+  return gridGeometry([
+    { nu:128, nv:40, fn:(u,v)=>[c(u),Math.pow(v,1.35),s(u), c(u),0,s(u), 1,0] },
+    { nu:128, nv:44, fn:(u,v)=>[c(u),0,s(u), 0,1,0, Math.max(1-v,.0005),1] }
+  ]);
+}
+const streamGeometry = () => gridGeometry([{ nu:28, nv:150, fn:(u,v)=>{
+  const c=Math.cos(u*Math.PI*2), s=Math.sin(u*Math.PI*2); return [c,v,s, c,0,s, u,v]; } }]);
+function iceGeometry(){
+  const g=new THREE.BoxGeometry(1,1,1,14,14,14), p=g.attributes.position, nr=g.attributes.normal, k=ICE-ICE_R;
+  const a=new THREE.Vector3(), b=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){
+    a.fromBufferAttribute(p,i).multiplyScalar(ICE*2);
+    b.set(clamp(a.x,-k,k),clamp(a.y,-k,k),clamp(a.z,-k,k)); a.sub(b).normalize();
+    nr.setXYZ(i,a.x,a.y,a.z); b.addScaledVector(a,ICE_R); p.setXYZ(i,b.x,b.y,b.z);
+  }
+  return g;
+}
+
+/* =====================================================================
+   九、運鏡：單一連續鏡頭，用保單調的三次內插，不會衝過頭也不會頓
+   每列：秒, 方位角(度), 鏡頭高度, 水平距離, 注視點高度, 構圖右移量
+   ===================================================================== */
+function pchip(keys){
+  const n=keys.length, m=keys[0].length-1, d=keys.map(()=>new Array(m).fill(0)), out=new Array(m);
+  for(let c=1;c<=m;c++) for(let i=0;i<n;i++){
+    const h0=i>0?keys[i][0]-keys[i-1][0]:0, h1=i<n-1?keys[i+1][0]-keys[i][0]:0;
+    const s0=i>0?(keys[i][c]-keys[i-1][c])/h0:0, s1=i<n-1?(keys[i+1][c]-keys[i][c])/h1:0;
+    if(i===0) d[i][c-1]=s1; else if(i===n-1) d[i][c-1]=s0*.6;
+    else if(s0*s1>0){ const w1=2*h1+h0, w2=h1+2*h0; d[i][c-1]=(w1+w2)/(w1/s0+w2/s1); }
+  }
+  return t=>{
+    let i=0; while(i<n-2&&t>keys[i+1][0]) i++;
+    const a=keys[i], b=keys[i+1], h=b[0]-a[0], s=clamp((t-a[0])/h,0,1), s2=s*s, s3=s2*s;
+    for(let c=0;c<m;c++)
+      out[c]=(2*s3-3*s2+1)*a[c+1]+(s3-2*s2+s)*h*d[i][c]+(-2*s3+3*s2)*b[c+1]+(s3-s2)*h*d[i+1][c];
+    return out;
+  };
+}
+const CAM = pchip([
+  [ 0.0,-36,1.05,5.0, .92,0],     // 低角度貼近杯底的切割面，燈光亮起
+  [ 2.8,-14,1.75,6.5,1.24,0],     // 升起，看見整只杯子
+  [ 5.2,  9,2.75,6.3,1.32,0],
+  [ 6.7, 17,2.70,5.8,1.25,0],     // 珍珠落下
+  [ 8.4, 12,1.80,4.7, .92,0],
+  [10.5, -2,1.18,3.9, .64,0],     // 杯底特寫：彈跳、堆疊
+  [12.3,-13,1.60,4.7, .88,0],
+  [14.6,-18,2.10,4.9,1.12,0],     // 倒茶、牛奶暈開
+  [17.0, -6,2.50,4.6,1.40,0],
+  [19.4,  9,3.40,4.8,1.86,0],     // 俯看液面與冰塊
+  [21.1, 13,3.10,6.0,2.08,0],     // 蓋上杯蓋
+  [22.8,  5,2.70,6.7,2.02,0],     // 吸管插入
+  [24.5,-11,1.95,3.4,1.56,0],     // 水珠特寫
+  [25.9,-20,1.62,2.95,1.38,0],
+  [27.8, -5,1.80,9.4,1.68,.185],  // 拉遠成定裝照
+  [30.0,  3,1.86,9.8,1.70,.19]
+]);
+
+/* =====================================================================
+   十、組裝場景
+   ===================================================================== */
+const cover = document.getElementById('cover');
+let renderer;
+try{
+  renderer = new THREE.WebGLRenderer({ antialias:false, alpha:false, powerPreference:'high-performance' });
+}catch(err){
+  cover.textContent='這個瀏覽器無法使用 WebGL 2，請改用新版的 Chrome、Edge 或 Firefox。';
+  throw err;
+}
+renderer.setClearColor(0x000000,0);
+document.body.prepend(renderer.domElement);
+
+const camera = new THREE.PerspectiveCamera(30,16/9,.4,90);
+const vec = () => new THREE.Vector3();
+const pearlU = new Float32Array(NP*4);
+const strawAxis = new THREE.Vector3(Math.sin(STRAW_TILT),Math.cos(STRAW_TILT),0);
+
+const U = {};
+for(const [k,v] of Object.entries({
+  uTime:0,uRot:0,uFill:0,uLevel:G.YB,uGlowDir:new THREE.Vector3(0,0,-1),uLightI:new THREE.Vector4(1,1,1,1),
+  tEnv:null,tNoise:null,tContent:null,tDepth:null,tMain:null,tCol:null,
+  uVP:new THREE.Matrix4(),uInvVP:new THREE.Matrix4(),uCam:vec(),uCamF:vec(),uNF:new THREE.Vector2(camera.near,camera.far),
+  uMist:0,uPearl:pearlU,uSwirl:0,uSink:0,uMilk:0,uMix:0,uStreak:0,uPlumeAmp:0,uPlumeLen:0,uFoam:0,
+  uImp:[new THREE.Vector3(TEA.x,TEA.z,0),new THREE.Vector3(MILK.x,MILK.z,0)],uWob:0,uTop:0,
+  uStrawIn:0,uStrawAx:strawAxis,uFade:0,uGrain:0,uAspect:16/9
+})) U[k]={ value:v };
+
+const mat = (name,vertexShader,fragmentShader,opt={},extra={}) =>
+  new THREE.ShaderMaterial({ name, vertexShader, fragmentShader, uniforms:{ ...U, ...extra }, ...opt });
+const PREMUL = { blending:THREE.CustomBlending, blendEquation:THREE.AddEquation,
+  blendSrc:THREE.OneFactor, blendDst:THREE.OneMinusSrcAlphaFactor };
+const add = (scene,geo,material,order=0) => {
+  const m=new THREE.Mesh(geo,material); m.renderOrder=order; m.frustumCulled=false; scene.add(m); return m; };
+const addInst = (scene,geo,material,count,order=0) => {
+  const m=new THREE.InstancedMesh(geo,material,count); m.renderOrder=order; m.frustumCulled=false;
+  m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); return m; };
+
+const HF = THREE.HalfFloatType, MIP = { type:HF, generateMipmaps:true, minFilter:THREE.LinearMipmapLinearFilter, magFilter:THREE.LinearFilter };
+const envRT = new THREE.WebGLCubeRenderTarget(512,{ ...MIP });
+const envScene = new THREE.Scene();
+add(envScene,new THREE.SphereGeometry(10,48,32),mat('env',VS_WORLD,FS_ENV,{ side:THREE.DoubleSide, depthTest:false, depthWrite:false }));
+const cubeCam = new THREE.CubeCamera(.1,50,envRT);
+U.tEnv.value = envRT.texture;
+
+const depthRT   = new THREE.WebGLRenderTarget(4,4,{ depthTexture:new THREE.DepthTexture(4,4) });
+const contentRT = new THREE.WebGLRenderTarget(4,4,{ ...MIP, samples:4 });
+const mainRT    = new THREE.WebGLRenderTarget(4,4,{ ...MIP, samples:4 });
+const compRT    = new THREE.WebGLRenderTarget(4,4,{ type:HF, depthBuffer:false });
+U.tDepth.value=depthRT.depthTexture; U.tContent.value=contentRT.texture;
+U.tMain.value=mainRT.texture; U.tCol.value=compRT.texture;
+
+// --- 主場景（由後往前疊：背幕、桌面、後壁、杯內物體、前壁、杯蓋、吸管）
+const mainScene = new THREE.Scene();
+add(mainScene,new THREE.SphereGeometry(40,48,32),mat('backdrop',VS_WORLD,FS_BG,{ side:THREE.BackSide, depthWrite:false }),0);
+const floorMesh = add(mainScene,new THREE.CircleGeometry(34,96),mat('floor',VS_WORLD,FS_FLOOR),1);
+floorMesh.rotation.x=-Math.PI/2;
+add(mainScene,glassInnerGeometry(),mat('glassBack',VS_WORLD,FS_GLASS_BACK,{ depthWrite:false }),2);
+add(mainScene,new THREE.PlaneGeometry(2,2),mat('contentBlit',VS_BLIT,FS_BLIT,{ ...PREMUL,
+  blendSrcAlpha:THREE.ZeroFactor, blendDstAlpha:THREE.OneMinusSrcAlphaFactor, depthTest:false, depthWrite:false }),3);
+add(mainScene,glassOuterGeometry(),mat('glass',VS_WORLD,FS_GLASS),4);
+const lid = add(mainScene,lidGeometry(),mat('lid',VS_LOCAL,FS_LID),5);
+const strawGeo = strawGeometry();
+const strawTop = add(mainScene,strawGeo,mat('strawTop',VS_LOCAL,FS_STRAW,{},{ uClip:{value:1}, uA:{value:0} }),6);
+
+// --- 杯內物體（先畫到自己的貼圖，讓玻璃去折射）
+const contentScene = new THREE.Scene(), depthScene = new THREE.Scene();
+const pearlGeo = new THREE.SphereGeometry(1,40,28), iceGeo = iceGeometry();
+const pearls = addInst(contentScene,pearlGeo,mat('pearl',VS_PEARL,FS_PEARL),NP);
+const ice    = addInst(contentScene,iceGeo,mat('ice',VS_ICE,FS_ICE),NI);
+const strawIn = add(contentScene,strawGeo,mat('strawIn',VS_LOCAL,FS_STRAW,{},{ uClip:{value:-1}, uA:{value:1} }));
+const streamGeo = streamGeometry();
+const mkStream = (S,r,milk) => { S.u=new THREE.Vector4(S.x,S.z,0,1); S.p=new THREE.Vector3(r,0,milk);
+  S.mesh=add(contentScene,streamGeo,mat(milk?'milk':'tea',VS_STREAM,FS_STREAM,{},{ uS:{value:S.u}, uSp:{value:S.p} }),1); };
+mkStream(TEA,.074,0); mkStream(MILK,.066,1);
+const NS=80, blobGeo=new THREE.SphereGeometry(1,14,10);
+blobGeo.setAttribute('aM',new THREE.InstancedBufferAttribute(Float32Array.from({length:NS},(_,i)=>i<NS/2?0:1),1));
+const blobs  = addInst(contentScene,blobGeo,mat('splash',VS_BLOB,FS_BLOB),NS,2);
+const liquid = add(contentScene,liquidGeometry(),mat('milkTea',VS_LIQ,FS_LIQ,{ ...PREMUL, depthWrite:false }),10);
+
+// --- 深度預繪：讓奶茶知道光線在哪裡被珍珠／冰塊擋下
+const FS_NUL='void main(){ gl_FragColor=vec4(0.); }';
+const dInst=mat('depthInst','void main(){ gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.); }',FS_NUL);
+const dMesh=mat('depthMesh','void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',FS_NUL);
+const pearlsD=addInst(depthScene,pearlGeo,dInst,NP); pearlsD.instanceMatrix=pearls.instanceMatrix;
+const iceD=addInst(depthScene,iceGeo,dInst,NI); iceD.instanceMatrix=ice.instanceMatrix;
+const strawD=add(depthScene,strawGeo,dMesh);
+
+const quad = new FullScreenQuad(null);
+const reflectMat = mat('reflect',VS_QUAD,FS_REFLECT,{ depthTest:false, depthWrite:false });
+const finalMat   = mat('final',VS_QUAD,FS_FINAL,{ depthTest:false, depthWrite:false });
+const bloom = new UnrealBloomPass(new THREE.Vector2(256,256),.085,.62,1.0);
+
+/* =====================================================================
+   十一、每一格畫面：由時間 t 推出所有狀態
+   ===================================================================== */
+let W=1, H=1, sim=null;
+// 每顆珍珠固定的朝向與微微不圓的形狀
+const pearlRot = Array.from({length:NP},()=>{
+  const m=new THREE.Matrix4().makeRotationFromQuaternion(
+    new THREE.Quaternion(rng()-.5,rng()-.5,rng()-.5,rng()-.5).normalize());
+  const e=m.elements, s=[.975+rng()*.05,.95+rng()*.06,.975+rng()*.05];
+  return [e[0]*s[0],e[1]*s[0],e[2]*s[0], e[4]*s[1],e[5]*s[1],e[6]*s[1], e[8]*s[2],e[9]*s[2],e[10]*s[2]];
+});
+const splashSeed = Array.from({length:NS},()=>[rng(),rng(),rng(),rng()]);
+const _m=new THREE.Matrix4(), _p=vec(), _q=new THREE.Quaternion(), _s=vec();
+const fract = x => x-Math.floor(x);
+
+const titleEl=document.getElementById('title'), h1=titleEl.querySelector('h1');
+h1.innerHTML=[...'一杯珍珠奶茶'].map(c=>`<span>${c}</span>`).join('');
+const chars=[...h1.children], lineEl=titleEl.querySelector('i'), subEl=titleEl.querySelector('p');
+
+function updateTitle(t,fade){
+  const on=t>26.6; titleEl.style.visibility=on?'visible':'hidden'; if(!on) return;
+  titleEl.style.opacity=fade;
+  chars.forEach((c,i)=>{ const k=easeOut(clamp((t-26.85-i*.11)/.85,0,1));
+    c.style.opacity=k; c.style.transform=`translateY(${(1-k)*.42}em)`; });
+  const a=easeOut(clamp((t-27.65)/.7,0,1)), b=easeOut(clamp((t-27.85)/.8,0,1));
+  lineEl.style.transform=`scaleX(${a})`; subEl.style.opacity=b; subEl.style.transform=`translateX(${(1-b)*-.6}em)`;
+}
+
+function updateStream(S,t){
+  const m=S.mesh, a=t-S.on; m.visible=false; if(a<0) return;
+  const drop=k=>5-3*k-7.5*k*k, floor=Math.max(level(t),G.YB+.02), head=drop(a);
+  const tip=head>floor, y0=tip?head:floor-.01, y1=t>S.off?drop(t-S.off):5.6;
+  if(y1<y0+.03) return;
+  m.visible=true; S.u.z=y0; S.u.w=y1; S.p.y=tip?1:0;
+}
+
+function update(t){
+  const lvl=level(t), fill=clamp((lvl-G.YB)/(G.LE-G.YB),0,1);
+  // 鏡頭（視窗太窄時自動退後，保持整杯入鏡）
+  const k=CAM(t), asp=W/H, fit=asp<1.5?Math.min(2.2,1.5/asp):1, az=k[0]*Math.PI/180, dist=k[2]*fit;
+  camera.position.set(Math.sin(az)*dist, k[3]+(k[1]-k[3])*fit, Math.cos(az)*dist);
+  camera.lookAt(0,k[3],0);
+  camera.setViewOffset(W,H,-(asp>1.25?k[4]:0)*W,0,W,H);
+  camera.updateMatrixWorld();
+  U.uVP.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+  U.uInvVP.value.copy(U.uVP.value).invert();
+  U.uCam.value.copy(camera.position); camera.getWorldDirection(U.uCamF.value);
+  U.uGlowDir.value.set(-Math.sin(az*.88),0,-Math.cos(az*.88));
+
+  // 燈光依序點亮：輪廓燈 → 主燈 → 頂燈
+  U.uLightI.value.set(ss(.45,1.7,t),ss(.10,1.2,t),ss(1.0,2.4,t),.10+.90*ss(.2,2.3,t));
+  const rt=clamp(t-5.2,0,2);
+  U.uRot.value=.6*Math.min(t,5.2)+.6*(rt-rt*rt/4);
+  U.uTime.value=t; U.uLevel.value=lvl; U.uFill.value=fill;
+
+  // 奶茶的流動
+  const tm=Math.max(t-12.4,0), tk=Math.max(t-14,0);
+  U.uSwirl.value=3.4*(1-Math.exp(-tm*.16))+tm*.10;
+  U.uSink.value=1.5*(1-Math.exp(-tk*.24))+tk*.012;
+  U.uMilk.value=ss(14.2,19.1,t);
+  U.uMix.value=ss(16.4,21.6,t);
+  U.uStreak.value=.95*ss(14.3,15.6,t)*(1-.55*ss(18.8,22.6,t));
+  U.uPlumeAmp.value=ss(14.2,14.6,t)*(1-ss(18.9,20.3,t));
+  U.uPlumeLen.value=clamp((t-14.2)*.95,0,2.2);
+  U.uTop.value=.85*ss(14.3,16.6,t);
+  const pT=pourAmt(TEA,t), pM=pourAmt(MILK,t);
+  U.uImp.value[0].z=pT; U.uImp.value[1].z=pM;
+  U.uFoam.value=ss(12.7,13.6,t)*(1-.55*ss(19.2,22,t));
+  let wob=0; for(const b of ICE_T) if(t>b+.62) wob+=.8*Math.exp(-(t-b-.62)*1.9);
+  if(t>22.4) wob+=.7*Math.exp(-(t-22.4)*2.0);
+  U.uWob.value=Math.min(wob,1.6);
+  U.uMist.value=ss(22.7,25.2,t);
+
+  // 珍珠與冰塊：讀取預算好的物理
+  const fr=clamp((t-SIM_T0)*SIM_FPS,0,SIM_N-1.001), f0=Math.floor(fr), fk=fr-f0;
+  pearls.visible=pearlsD.visible=t>PEARL_T[0];
+  const pm=pearls.instanceMatrix.array, P=sim.P;
+  for(let i=0;i<NP;i++){
+    const a=(f0*NP+i)*4, b=a+NP*4, o=i*16;
+    if(t<PEARL_T[i]){ pm.fill(0,o,o+16); pm[o+15]=1; pearlU[i*4]=0; pearlU[i*4+1]=60; pearlU[i*4+2]=0; pearlU[i*4+3]=.0001; continue; }
+    const x=lerp(P[a],P[b],fk), y=lerp(P[a+1],P[b+1],fk), z=lerp(P[a+2],P[b+2],fk), q=lerp(P[a+3],P[b+3],fk);
+    const r=sim.rad[i]*.985, sy=r*(1-q), sx=r*(1+q*.45), e=pearlRot[i];
+    pm[o]=e[0]*sx; pm[o+1]=e[1]*sy; pm[o+2]=e[2]*sx; pm[o+3]=0;
+    pm[o+4]=e[3]*sx; pm[o+5]=e[4]*sy; pm[o+6]=e[5]*sx; pm[o+7]=0;
+    pm[o+8]=e[6]*sx; pm[o+9]=e[7]*sy; pm[o+10]=e[8]*sx; pm[o+11]=0;
+    pm[o+12]=x; pm[o+13]=y; pm[o+14]=z; pm[o+15]=1;
+    pearlU[i*4]=x; pearlU[i*4+1]=y; pearlU[i*4+2]=z; pearlU[i*4+3]=sim.rad[i];
+  }
+  pearls.instanceMatrix.needsUpdate=true;
+  ice.visible=iceD.visible=t>ICE_T[0];
+  if(ice.visible){
+    const I=sim.I;
+    for(let i=0;i<NI;i++){
+      const a=(f0*NI+i)*7, b=a+NI*7;
+      _p.set(lerp(I[a],I[b],fk),lerp(I[a+1],I[b+1],fk),lerp(I[a+2],I[b+2],fk));
+      const sg=I[a+3]*I[b+3]+I[a+4]*I[b+4]+I[a+5]*I[b+5]+I[a+6]*I[b+6]<0?-1:1;
+      _q.set(lerp(I[a+3],sg*I[b+3],fk),lerp(I[a+4],sg*I[b+4],fk),lerp(I[a+5],sg*I[b+5],fk),lerp(I[a+6],sg*I[b+6],fk)).normalize();
+      _s.setScalar(t<ICE_T[i]?0:1);
+      ice.setMatrixAt(i,_m.compose(_p,_q,_s));
+    }
+    ice.instanceMatrix.needsUpdate=true;
+  }
+
+  // 水柱與濺起的小水滴
+  updateStream(TEA,t); updateStream(MILK,t);
+  liquid.visible=lvl>G.YB+.004;
+  blobs.visible=t>12.3&&t<20;
+  if(blobs.visible){
+    for(let i=0;i<NS;i++){
+      const S=i<NS/2?TEA:MILK, h=splashSeed[i], per=.40+.24*h[0], n=Math.floor(t/per+h[1]), born=(n-h[1])*per, a=t-born;
+      let sc=0;
+      if(born>S.on+FALL&&born<S.off+.4){
+        const r1=fract(Math.sin(n*12.9898+i*78.233)*43758.5453), r2=fract(Math.sin(n*39.346+i*11.135)*24634.6345);
+        const an=r1*Math.PI*2, sp=.35+.75*r2, y=level(born)+(1.5+1.9*h[2])*a-.5*GR*a*a;
+        let x=S.x+Math.cos(an)*(.06+sp*a), z=S.z+Math.sin(an)*(.06+sp*a);
+        const lim=G.RA+G.RB*y-G.WALL-.03, d=Math.hypot(x,z); if(d>lim){ x*=lim/d; z*=lim/d; }
+        if(y>lvl-.01) sc=.009+.017*h[3]*h[3];
+        _p.set(x,y,z);
+      }
+      _s.setScalar(sc); _q.identity(); blobs.setMatrixAt(i,_m.compose(_p,_q,_s));
+    }
+    blobs.instanceMatrix.needsUpdate=true;
+  }
+
+  // 杯蓋：平順落下，貼合時輕輕彈一下
+  lid.visible=t>19.98;
+  const lp=clamp((t-20.0)/1.15,0,1), le=easeIO(lp), lb=t>21.15?.014*Math.exp(-(t-21.15)*9)*Math.sin((t-21.15)*34):0;
+  lid.position.set(.10*(1-le),2.735+2.3*(1-le)+lb,0);
+  lid.rotation.set(.20*(1-le),0,-.14*(1-le));
+
+  // 吸管：從畫面上方落下，刺進杯蓋
+  const sv=t>21.8, sl=4.3*(1-easeIO(clamp((t-21.8)/1.0,0,1)))+(t>22.8?.02*Math.exp(-(t-22.8)*8)*Math.sin((t-22.8)*30):0);
+  for(const m of [strawTop,strawIn,strawD]){
+    m.visible=sv; m.rotation.z=-STRAW_TILT;
+    m.position.copy(strawAxis).multiplyScalar(sl); m.position.y+=LID_Y;
+  }
+  U.uStrawIn.value=ss(22.0,22.8,t);
+
+  const fade=ss(0,.7,t)*(1-ss(29.5,29.96,t));
+  U.uFade.value=fade; U.uGrain.value=Math.floor(t*24)%97*5.3; U.uAspect.value=asp;
+  updateTitle(t,fade);
+}
+
+function render(){
+  cubeCam.update(renderer,envScene);
+  renderer.setRenderTarget(depthRT);   renderer.render(depthScene,camera);
+  renderer.setRenderTarget(contentRT); renderer.render(contentScene,camera);
+  renderer.setRenderTarget(mainRT);    renderer.render(mainScene,camera);
+  renderer.setRenderTarget(compRT);    quad.material=reflectMat; quad.render(renderer);
+  bloom.render(renderer,null,compRT,0,false);
+  renderer.setRenderTarget(null);      quad.material=finalMat;   quad.render(renderer);
+}
+
+/* =====================================================================
+   十二、畫面尺寸與自動畫質（跟不上時才降解析度，時間軸不受影響）
+   ===================================================================== */
+const SCALES=[1,.84,.70,.58,.48]; let tier=0;
+function resize(){
+  W=Math.max(innerWidth,1); H=Math.max(innerHeight,1);
+  const dpr=Math.min(devicePixelRatio||1,2), base=Math.min(dpr,Math.sqrt(1920*1080*1.2/(W*H)));
+  renderer.setPixelRatio(base*SCALES[tier]); renderer.setSize(W,H,false);
+  const w=renderer.domElement.width, h=renderer.domElement.height;
+  for(const r of [depthRT,contentRT,mainRT,compRT]) r.setSize(w,h);
+  bloom.setSize(w,h);
+}
+addEventListener('resize',resize);
+
+let gLast=0, gSum=0, gN=0, gSkip=30, gPrev=0, gLock=false;
+function governor(now){
+  const dt=now-gLast; gLast=now;
+  if(gLock||document.hidden||dt<=0) return;
+  if(gSkip>0){ gSkip--; return; }
+  if(dt>1500) return;
+  gSum+=dt; gN++;
+  if(gN<45&&gSum<2500) return;
+  const avg=gSum/gN; gSum=gN=0;
+  if(gPrev&&avg>gPrev*.93){ tier--; gLock=true; resize(); return; }   // 降了也沒變快：瓶頸不在解析度，退回並鎖定
+  gPrev=0;
+  if(avg>25&&tier<SCALES.length-1){ gPrev=avg; tier++; gSkip=8; resize(); }
+}
+
+/* =====================================================================
+   十三、啟動：預算物理、暖機編譯著色器，然後從第 0 秒自動播放並循環
+   ===================================================================== */
+const nextPaint = () => new Promise(r=>setTimeout(r,30));
+(async()=>{
+  await nextPaint();
+  U.tNoise.value=makeNoise3D();
+  await nextPaint();
+  sim=bakePhysics();
+  resize();
+  for(const t of [1,9,13.4,16,21,23,25.5,28]){ await nextPaint(); update(t); render(); }
+  await nextPaint();
+  const start=performance.now(); gLast=start;
+  cover.style.opacity=0; setTimeout(()=>cover.remove(),700);
+  renderer.setAnimationLoop(()=>{
+    const now=performance.now();
+    update(((now-start)/1000)%DURATION);
+    render();
+    governor(now);
+  });
+})();
+</script>
+</body>
+</html>

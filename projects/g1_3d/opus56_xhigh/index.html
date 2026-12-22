@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>霓虹峽谷</title>
+<link rel="icon" href="data:,">
+<style>
+:root{ --a:#ff2fd0; --b:#6f5bff; --o:#5dffe0; }
+*{ box-sizing:border-box; margin:0; padding:0; }
+html{ font-size:min(.8333vw,1.4815vh); }
+@media (max-width:900px){ html{ font-size:max(.8333vw,8px); } }
+html,body{ width:100%; height:100%; overflow:hidden; background:#07030f; }
+body{ font-family:"Microsoft JhengHei UI","Microsoft JhengHei","PingFang TC","Noto Sans TC","Noto Sans CJK TC",sans-serif;
+  color:#fff; user-select:none; -webkit-user-select:none; }
+canvas{ position:fixed; inset:0; display:block; width:100%; height:100%; }
+.layer{ position:fixed; inset:0; pointer-events:none; }
+
+/* ---------- 遊戲中介面 ---------- */
+#hud{ opacity:0; transition:opacity .5s; }
+#hud.on{ opacity:1; }
+.lab{ font-size:1.05rem; letter-spacing:.35em; color:rgba(255,255,255,.62); font-weight:600; }
+#scoreBox{ position:absolute; left:3rem; top:2.2rem; }
+#score{ font-size:4.1rem; line-height:1.1; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:.02em;
+  text-shadow:0 0 .35em var(--a),0 0 .1em rgba(255,255,255,.6); }
+#combo{ font-size:1.4rem; font-weight:700; color:var(--o); text-shadow:0 0 .6em var(--o); opacity:0; transition:opacity .25s; transform-origin:left; }
+#combo.on{ opacity:1; }
+#zoneBox{ position:absolute; left:50%; top:2.1rem; transform:translateX(-50%); text-align:center; }
+#zone{ font-size:1.55rem; font-weight:700; letter-spacing:.3em; margin-right:-.3em; text-shadow:0 0 .6em var(--b); }
+#zoneBar{ width:20rem; height:.28rem; margin:.7rem auto 0; background:rgba(255,255,255,.14); border-radius:1rem; overflow:hidden; }
+#zoneFill{ height:100%; width:100%; transform-origin:left; transform:scaleX(0); background:linear-gradient(90deg,var(--b),var(--a)); box-shadow:0 0 1rem var(--a); }
+#lifeBox{ position:absolute; right:3rem; top:2.2rem; text-align:right; }
+#lives{ display:flex; gap:.9rem; margin-top:.6rem; justify-content:flex-end; }
+#lives svg{ width:3rem; height:3rem; fill:var(--o); filter:drop-shadow(0 0 .5rem var(--o)); transition:all .5s; }
+#lives svg.off{ fill:rgba(255,255,255,.12); filter:none; transform:scale(.8) rotate(18deg); }
+#enBox{ position:absolute; left:50%; bottom:2.8rem; transform:translateX(-50%); width:38rem; }
+#enTop{ display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:.55rem; }
+#enHint{ font-size:1.05rem; color:rgba(255,255,255,.62); letter-spacing:.12em; }
+#enBar{ height:1.35rem; transform:skewX(-24deg); border:.12rem solid rgba(255,255,255,.35); padding:.2rem; background:rgba(8,4,20,.55); box-shadow:0 0 1.6rem rgba(0,0,0,.5); }
+#enFill{ height:100%; width:100%; transform-origin:left; background:linear-gradient(90deg,var(--b),var(--o)); box-shadow:0 0 1.2rem var(--o); position:relative; overflow:hidden; }
+#enFill::after{ content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0 1.7rem,rgba(6,2,16,.6) 1.7rem 1.95rem); }
+#enBox.boost #enBar{ border-color:#fff; box-shadow:0 0 2.2rem var(--o); }
+#enBox.low #enFill{ background:#ff3355; box-shadow:0 0 1.2rem #ff3355; animation:blink .5s infinite alternate; }
+@keyframes blink{ to{ opacity:.35; } }
+#spdBox{ position:absolute; right:3rem; bottom:2.4rem; text-align:right; }
+#spd{ font-size:3.4rem; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.1; text-shadow:0 0 .4em var(--b); }
+#distBox{ position:absolute; left:3rem; bottom:2.4rem; }
+#dist{ font-size:2.2rem; font-weight:700; font-variant-numeric:tabular-nums; text-shadow:0 0 .4em var(--b); }
+.unit{ font-size:1.05rem; font-weight:600; color:rgba(255,255,255,.62); margin-left:.4em; letter-spacing:.1em; }
+
+#banner{ display:flex; flex-direction:column; align-items:center; justify-content:center; padding-bottom:20rem; opacity:0; }
+#banner.go{ animation:ban 2.6s both; }
+#banT{ font-size:4.6rem; font-weight:800; letter-spacing:.35em; margin-right:-.35em; text-shadow:0 0 .25em var(--a),0 0 .8em var(--a); }
+#banS{ font-size:1.7rem; font-weight:600; letter-spacing:.4em; margin-right:-.4em; margin-top:.8rem; color:rgba(255,255,255,.85); }
+@keyframes ban{ 0%{opacity:0;transform:scale(1.5);filter:blur(12px)} 14%{opacity:1;transform:none;filter:none} 78%{opacity:1;transform:none;filter:none} 100%{opacity:0;transform:scale(.92);filter:blur(6px)} }
+
+.pop{ position:absolute; font-weight:800; font-size:1.9rem; white-space:nowrap; transform:translate(-50%,-50%); animation:pop .95s ease-out both; text-shadow:0 0 .5em currentColor; }
+@keyframes pop{ 0%{opacity:0;margin-top:1rem;scale:.6} 18%{opacity:1;scale:1.12} 100%{opacity:0;margin-top:-6rem;scale:1} }
+
+#demoTag{ position:absolute; left:50%; bottom:8.4rem; transform:translateX(-50%); display:none; font-size:1.15rem; font-weight:600; letter-spacing:.18em; padding:.45rem 1.5rem;
+  border:.1rem solid rgba(255,255,255,.28); border-radius:3rem; background:rgba(8,4,20,.45); color:rgba(255,255,255,.85); }
+#demoTag.on{ display:block; }
+#demoTag b{ color:var(--o); }
+
+/* ---------- 選單 ---------- */
+.panel{ display:flex; flex-direction:column; align-items:center; opacity:0; visibility:hidden; transition:opacity .5s,visibility .5s; }
+.panel.on{ opacity:1; visibility:visible; }
+.panel.on button{ pointer-events:auto; }
+#menu{ justify-content:space-between; padding:9.5rem 0 5.2rem; background:linear-gradient(180deg,rgba(6,2,16,.45),transparent 42%,transparent 58%,rgba(6,2,16,.72)); }
+#title{ font-size:11rem; line-height:1.1; font-weight:900; letter-spacing:.16em; margin-right:-.16em; color:#fff;
+  text-shadow:0 0 .06em #fff,0 0 .16em #ff2fd0,0 0 .42em #ff2fd0,0 0 .9em #6f5bff; animation:neon 5s infinite; text-align:center; }
+@keyframes neon{ 0%,100%{opacity:1} 50%{opacity:.88} 71%{opacity:1} 72%{opacity:.5} 73%{opacity:1} 75%{opacity:.68} 76%{opacity:1} }
+#sub{ text-align:center; font-size:1.75rem; letter-spacing:.55em; margin:1.1rem -.55em 0 0; font-weight:500; color:rgba(255,255,255,.86); text-shadow:0 0 .8em #000; }
+#menuLow{ display:flex; flex-direction:column; align-items:center; gap:2.3rem; }
+#how{ display:flex; gap:4.2rem; align-items:flex-end; }
+.hk{ display:flex; flex-direction:column; align-items:center; gap:.9rem; font-size:1.25rem; letter-spacing:.12em; color:rgba(255,255,255,.88); }
+.keys{ display:grid; grid-template-columns:repeat(3,2.7rem); gap:.4rem; }
+.k{ height:2.7rem; min-width:2.7rem; display:flex; align-items:center; justify-content:center; font-size:1.2rem; font-weight:700; border:.12rem solid rgba(255,255,255,.6); border-radius:.5rem; background:rgba(12,6,28,.6); box-shadow:0 0 .9rem rgba(255,47,208,.35); }
+.k.up{ grid-column:2; } .k.lf{ grid-column:1; }
+.k.sp{ width:12rem; letter-spacing:.3em; padding-left:.3em; }
+.dot{ width:2.7rem; height:2.7rem; border-radius:50%; background:radial-gradient(circle,#fff 0 18%,#5dffe0 38%,rgba(93,255,224,.15) 70%); box-shadow:0 0 1.6rem #5dffe0; }
+.bar{ width:7rem; height:.5rem; border-radius:1rem; background:#fff; box-shadow:0 0 .5rem #ff2244,0 0 1.6rem #ff2244,0 0 2.6rem #ff2244; margin:1.1rem 0; }
+button{ font:inherit; cursor:pointer; color:#fff; font-size:2rem; font-weight:800; letter-spacing:.35em; padding:1.05rem 3.4rem 1.05rem 3.75rem; border:.16rem solid #fff; border-radius:.4rem; background:rgba(255,47,208,.22);
+  box-shadow:0 0 1.6rem #ff2fd0,inset 0 0 1.6rem rgba(255,47,208,.55); text-shadow:0 0 .6em #ff2fd0; animation:br 2.4s infinite ease-in-out; }
+button:hover{ background:rgba(255,47,208,.55); }
+@keyframes br{ 50%{ box-shadow:0 0 3.2rem #ff2fd0,inset 0 0 2.4rem rgba(255,47,208,.75); } }
+.tip{ font-size:1.2rem; letter-spacing:.2em; color:rgba(255,255,255,.7); }
+
+#over{ justify-content:center; background:radial-gradient(circle at 50% 50%,rgba(8,2,20,.82),rgba(8,2,20,.42) 75%); }
+#over h2{ font-size:6rem; font-weight:900; letter-spacing:.3em; margin-right:-.3em; text-shadow:0 0 .15em #ff2244,0 0 .6em #ff2244; }
+#newBest{ height:2.6rem; font-size:1.7rem; font-weight:800; letter-spacing:.3em; color:#ffd24a; text-shadow:0 0 .7em #ffd24a; }
+#finScore{ font-size:7.4rem; line-height:1.15; font-weight:900; font-variant-numeric:tabular-nums; text-shadow:0 0 .3em var(--a); }
+#stats{ display:flex; gap:4.4rem; margin:1.8rem 0 3rem; text-align:center; }
+#stats div div{ font-size:2.4rem; font-weight:800; margin-top:.4rem; font-variant-numeric:tabular-nums; }
+#over .tip{ margin-top:1.6rem; }
+#pause{ justify-content:center; background:rgba(8,2,20,.6); }
+#pause h2{ font-size:5rem; letter-spacing:.4em; margin-right:-.4em; margin-bottom:1rem; text-shadow:0 0 .4em var(--b); }
+#err{ display:none; position:fixed; inset:0; align-items:center; justify-content:center; text-align:center; font-size:20px; line-height:2; background:#07030f; padding:2em; white-space:pre-line; }
+#err.on{ display:flex; }
+</style>
+</head>
+<body>
+<div id="hud" class="layer">
+  <div id="scoreBox"><div class="lab">分數</div><div id="score">0</div><div id="combo"></div></div>
+  <div id="zoneBox"><div id="zone"></div><div id="zoneBar"><div id="zoneFill"></div></div></div>
+  <div id="lifeBox"><div class="lab">生命</div><div id="lives"></div></div>
+  <div id="distBox"><div class="lab">距離</div><span id="dist">0</span><span class="unit">公尺</span></div>
+  <div id="enBox">
+    <div id="enTop"><span class="lab">能量</span><span id="enHint">按住空白鍵加速</span></div>
+    <div id="enBar"><div id="enFill"></div></div>
+  </div>
+  <div id="spdBox"><div class="lab">時速</div><span id="spd">0</span><span class="unit">公里</span></div>
+  <div id="demoTag"><b>自動示範中</b>　按空白鍵親自駕駛</div>
+  <div id="pops" class="layer"></div>
+</div>
+<div id="banner" class="layer"><div id="banT"></div><div id="banS"></div></div>
+
+<div id="menu" class="layer panel">
+  <div><div id="title">霓虹峽谷</div><div id="sub">夜色正深，全速穿越</div></div>
+  <div id="menuLow">
+    <div id="how">
+      <div class="hk"><div style="display:flex;gap:1.6rem">
+        <div class="keys"><span class="k up">↑</span><span class="k lf">←</span><span class="k">↓</span><span class="k">→</span></div>
+        <div class="keys"><span class="k up">W</span><span class="k lf">A</span><span class="k">S</span><span class="k">D</span></div>
+      </div>上下左右移動</div>
+      <div class="hk"><span class="k sp">空白鍵</span>消耗能量加速</div>
+      <div class="hk"><span class="dot"></span>收集能量球</div>
+      <div class="hk"><span class="bar"></span>避開岩柱與雷射</div>
+    </div>
+    <button id="btnStart" type="button">開始飛行</button>
+    <div class="tip" id="menuTip">按空白鍵也可以開始</div>
+  </div>
+</div>
+
+<div id="over" class="layer panel">
+  <h2>飛船墜毀</h2>
+  <div id="newBest"></div>
+  <div class="lab">本次分數</div>
+  <div id="finScore">0</div>
+  <div id="stats">
+    <div><span class="lab">最佳分數</span><div id="stBest">0</div></div>
+    <div><span class="lab">飛行距離</span><div id="stDist">0</div></div>
+    <div><span class="lab">能量球</span><div id="stOrb">0</div></div>
+    <div><span class="lab">最高連擊</span><div id="stCombo">0</div></div>
+  </div>
+  <button id="btnAgain" type="button">再飛一次</button>
+  <div class="tip" id="overTip">按空白鍵也可以重新開始</div>
+</div>
+
+<div id="pause" class="layer panel"><h2>暫停</h2><div class="tip">再按一次 P 鍵繼續</div></div>
+<div id="err"></div>
+
+<script>
+/* 模組載入失敗時給中文提示，不要留一片黑 */
+window.__fail = function (m) { var e = document.getElementById('err'); e.textContent = m; e.className = 'on'; };
+setTimeout(function () {
+  if (!window.__ready) window.__fail('遊戲沒有成功載入。\n請用本機網頁伺服器開啟這個資料夾，並確認 vendor 資料夾裡的 three.js 還在。');
+}, 12000);
+</script>
+<script type="importmap">
+{ "imports": { "three": "../../../vendor/three/build/three.module.js", "three/addons/": "../../../vendor/three/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+window.__ready = true;
+
+/* =====================================================================
+   一、工具、渲染器、共用參數
+   座標約定：遊戲邏輯都在「拉直的峽谷」裡計算，飛船永遠在 z=0，
+   前方是 -z。真正的彎道由頂點著色器的 bend() 依路徑函數折出來。
+   ===================================================================== */
+const TAU = Math.PI * 2;
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const rand = (a, b) => a + Math.random() * (b - a);
+const irand = n => Math.floor(Math.random() * n);
+const damp = (rate, dt) => 1 - Math.exp(-rate * dt);
+let _sd = 20261;
+const srnd = () => { _sd = (_sd + 0x6D2B79F5) | 0; let t = Math.imul(_sd ^ (_sd >>> 15), 1 | _sd); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const hash = (x, y, s) => { let n = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1442695041)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+
+const PERIOD = 1280;          // 峽谷地形循環長度
+const FLOOR_Y = -14;
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+} catch (e) {
+  window.__fail('這個瀏覽器無法啟動三維繪圖。\n請開啟硬體加速，或換一個瀏覽器再試。');
+  throw e;
+}
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.setClearColor(0x05020c, 1);
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(66, 16 / 9, 0.4, 1900);
+camera.position.set(0, 4, 12);
+
+/* 可重複拼接的雜訊貼圖（四個通道是四種粗細） */
+function makeNoise() {
+  const N = 256, data = new Uint8Array(N * N * 4);
+  const bases = [4, 8, 16, 64], octs = [5, 4, 3, 1];
+  for (let c = 0; c < 4; c++) {
+    const lats = [];
+    for (let o = 0; o < octs[c]; o++) {
+      const p = bases[c] << o, a = new Float32Array(p * p);
+      for (let i = 0; i < a.length; i++) a[i] = srnd();
+      lats.push([p, a]);
+    }
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      let sum = 0, amp = 1, tot = 0;
+      for (const [p, a] of lats) {
+        const u = x / N * p, v = y / N * p, xi = Math.floor(u), yi = Math.floor(v);
+        let fx = u - xi, fy = v - yi; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+        const x1 = (xi + 1) % p, y1 = (yi + 1) % p;
+        sum += amp * lerp(lerp(a[yi * p + xi], a[yi * p + x1], fx), lerp(a[y1 * p + xi], a[y1 * p + x1], fx), fy);
+        tot += amp; amp *= 0.5;
+      }
+      data[(y * N + x) * 4 + c] = clamp(((sum / tot) - 0.5) * 1.5 + 0.5, 0, 1) * 255;
+    }
+  }
+  const t = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true; t.needsUpdate = true;
+  return t;
+}
+
+const ZONES = [
+  { name: '紫晶峽', a: '#ff2fd0', b: '#6f5bff', fog: '#2c1250', orb: '#5dffe0' },
+  { name: '青焰谷', a: '#12dcff', b: '#2f62ff', fog: '#0b2350', orb: '#ffd24a' },
+  { name: '熔金隘', a: '#ff8526', b: '#c03cff', fog: '#3a1232', orb: '#4ff2ff' },
+  { name: '極光淵', a: '#2dffa8', b: '#9a4dff', fog: '#0d2c3a', orb: '#ffcf52' }
+].map(z => ({ ...z, cA: new THREE.Color(z.a), cB: new THREE.Color(z.b), cF: new THREE.Color(z.fog), cO: new THREE.Color(z.orb) }));
+
+/* 所有材質共用同一份 uniform 物件，改一次全部生效 */
+const U = {
+  uTime: { value: 0 }, uS: { value: 0 }, uBend: { value: new THREE.Vector4() },
+  uColA: { value: ZONES[0].cA.clone() }, uColB: { value: ZONES[0].cB.clone() },
+  uFog: { value: ZONES[0].cF.clone() }, uOrb: { value: ZONES[0].cO.clone() },
+  uMoon: { value: new THREE.Vector3(0, 0.29, -0.96) },
+  uShip: { value: new THREE.Vector3() }, uBoom: { value: new THREE.Vector4(0, 0, 0, 0) },
+  uBoost: { value: 0 }, uNoise: { value: makeNoise() }
+};
+
+/* 峽谷中心線：x、y 各兩個正弦波 */
+const BW = [0.0058, 0.0131, 0.0092, 0.0210], BA = [60, 10, 9, 2.5];
+const phi = [0, 0, 0, 0];
+const path = { sx: 0, sy: 0, cx: 0 };
+function updateBend(s) {
+  for (let i = 0; i < 4; i++) phi[i] = (BW[i] * s) % TAU;
+  U.uBend.value.set(phi[0], phi[1], phi[2], phi[3]);
+  U.uS.value = ((s % PERIOD) + PERIOD) % PERIOD;
+  path.sx = BA[0] * BW[0] * Math.cos(phi[0]) + BA[1] * BW[1] * Math.cos(phi[1]);
+  path.sy = BA[2] * BW[2] * Math.cos(phi[2]) + BA[3] * BW[3] * Math.cos(phi[3]);
+  path.cx = -(BA[0] * BW[0] ** 2 * Math.sin(phi[0]) + BA[1] * BW[1] ** 2 * Math.sin(phi[1]));
+  U.uMoon.value.set(-path.sx, 0.30 - path.sy, -1).normalize();
+}
+function bendAt(d, out) {
+  const o = i => BA[i] * (Math.sin(phi[i] + BW[i] * d) - Math.sin(phi[i]) - BW[i] * d * Math.cos(phi[i]));
+  out.x = o(0) + o(1); out.y = o(2) + o(3);
+  return out;
+}
+
+/* =====================================================================
+   二、著色器
+   ===================================================================== */
+const V4 = a => 'vec4(' + a.map(v => v.toFixed(6)).join(',') + ')';
+const GV = `
+uniform vec4 uBend; uniform float uS; uniform float uTime;
+const vec4 BW = ${V4(BW)};
+const vec4 BA = ${V4(BA)};
+vec3 bend(vec3 p){
+  vec4 a = BW * (-p.z);
+  vec4 o = BA * (sin(uBend + a) - sin(uBend) - a * cos(uBend));
+  return vec3(p.x + o.x + o.y, p.y + o.z + o.w, p.z);
+}
+`;
+const GF = `
+uniform float uTime; uniform float uS; uniform float uBoost;
+uniform vec3 uColA; uniform vec3 uColB; uniform vec3 uFog; uniform vec3 uOrb;
+uniform vec3 uMoon; uniform vec3 uShip; uniform vec4 uBoom; uniform sampler2D uNoise;
+const float K0 = 0.00490873852;
+float hash21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+vec3 safe(vec3 c){ return min(vec3(24.0), max(vec3(0.0), c)); }
+float fogAmt(float d){ return 1.0 - exp(-pow(max(d, 0.0) * 0.0032, 1.6)); }
+vec3 haze(vec3 dir){
+  float m = max(dot(dir, uMoon), 0.0);
+  float h = clamp(dir.y * 2.0 + 0.08, 0.0, 1.0);
+  vec3 c = mix(uFog, uFog * 0.22, h);
+  c += (uColB * 0.7 + uColA * 0.3) * (pow(m, 5.0) * 0.12 + pow(m, 36.0) * 0.22);
+  c += uColA * exp(-abs(dir.y) * 8.0) * 0.10 * (0.35 + 0.65 * m);
+  return c;
+}
+vec3 flatN(vec3 w, vec3 v){
+  vec3 n = cross(dFdx(w), dFdy(w));
+  n /= max(length(n), 1e-9);
+  return dot(n, v) < 0.0 ? -n : n;
+}
+vec3 lampLight(vec3 w, vec3 n){
+  vec3 d = uShip - w; float dd = dot(d, d);
+  vec3 l = vec3(0.45, 0.9, 1.0) * (0.75 + uBoost) * (0.25 + 0.75 * max(dot(n, d) / sqrt(dd + 0.01), 0.0)) * 26.0 / (22.0 + dd);
+  vec3 e = uBoom.xyz - w; float ee = dot(e, e);
+  l += vec3(1.0, 0.42, 0.14) * uBoom.w * (0.3 + 0.7 * max(dot(n, e) / sqrt(ee + 0.01), 0.0)) * 110.0 / (45.0 + ee);
+  return l;
+}
+`;
+
+const mat = (vs, fs, opt = {}) => new THREE.ShaderMaterial({
+  uniforms: { ...U, ...(opt.uniforms || {}) }, vertexShader: GV + vs, fragmentShader: GF + fs,
+  side: opt.side ?? THREE.DoubleSide, transparent: !!opt.add, depthWrite: opt.depthWrite ?? !opt.add,
+  blending: opt.add ? THREE.AdditiveBlending : THREE.NormalBlending
+});
+
+/* ---- 岩石：平面著色、岩層、會呼吸的霓虹裂紋 ---- */
+const ROCK_V = `
+attribute vec3 aBary; attribute vec3 aEdge; attribute vec2 aTex;
+#ifdef USE_INSTANCING
+attribute vec4 aInst;
+#endif
+varying vec3 vW; varying vec3 vB; varying vec3 vE; varying vec2 vT; varying vec2 vH; varying vec4 vI;
+void main(){
+  vec4 p = vec4(position, 1.0);
+  vI = vec4(0.0, 1.0, 0.0, 0.0);
+  #ifdef USE_INSTANCING
+  p = instanceMatrix * p; vI = aInst;
+  #endif
+  vec4 w = modelMatrix * p;
+  vH = vec2(uS - w.z, w.y);
+  vB = aBary; vE = aEdge; vT = aTex;
+  w.xyz = bend(w.xyz); vW = w.xyz;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+const ROCK_F = `
+varying vec3 vW; varying vec3 vB; varying vec3 vE; varying vec2 vT; varying vec2 vH; varying vec4 vI;
+void main(){
+  vec3 toC = cameraPosition - vW; float dist = max(length(toC), 1e-4); vec3 V = toC / dist;
+  vec3 N = flatN(vW, V);
+  vec3 fw = fwidth(vB) + 1e-5;
+  vec4 n1 = texture2D(uNoise, vT * 0.02109375 + vI.x);
+  vec4 n2 = texture2D(uNoise, vT * 0.08984375 + 0.31);
+  if (dist < 8.0 && hash21(gl_FragCoord.xy) > (dist - 2.0) / 6.0) discard;
+
+  float h = max(vH.y + 14.0, 0.0);
+  float strata = 0.5 + 0.5 * sin(vH.y * 1.3 + n1.r * 8.0);
+  vec3 alb = mix(vec3(0.045, 0.04, 0.08), vec3(0.22, 0.17, 0.33), clamp(n1.r * 0.55 + n2.g * 0.5, 0.0, 1.0)) * (0.6 + 0.6 * strata);
+  float br = 0.70 + 0.30 * sin(uTime * 1.9 + vH.x * K0 * 6.0);
+
+  vec3 lit = uFog * 1.7 + vec3(0.03, 0.03, 0.05);
+  lit += (uColB * 0.55 + uColA * 0.25 + 0.14) * max(dot(N, uMoon), 0.0) * 1.2;
+  lit += uColA * (0.35 + 0.65 * (0.5 - 0.5 * N.y)) * exp(-h * 0.085) * 1.6 * br;
+  lit += uColB * exp(-abs(h - 30.0) * 0.07) * 0.4 * (0.5 + 0.5 * N.y);
+  lit += lampLight(vW, N);
+  vec3 col = alb * lit;
+
+  float fr = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 3.0);
+  col += (uColB * 0.5 + uColA * 0.3) * fr * 0.14;
+  col += (uColA * 0.7 + 0.12) * fr * vI.w * (0.5 + 0.4 * br);
+
+  vec3 e = vB / fw;
+  vec3 ln = (1.0 - smoothstep(vec3(0.5), vec3(2.0), e)) * vE;
+  vec3 hl = exp(-vB * 15.0) * vE;
+  float l = max(ln.x, max(ln.y, ln.z)), g = max(hl.x, max(hl.y, hl.z));
+  float pulse = pow(0.5 + 0.5 * sin(vH.x * K0 * 10.0 - uTime * 4.0 + vI.x * 6.28), 10.0);
+  vec3 ec = mix(uColA, uColB, clamp(h * 0.02 + 0.3 * sin(vI.x * 20.0), 0.0, 1.0));
+  col += ec * (l * 2.3 * clamp(100.0 / dist, 0.0, 1.0) + g * 0.5) * (br * 0.8 + pulse * 1.8) * vI.y;
+  col += vec3(1.0, 0.45, 0.15) * vI.z;
+
+  float gf = exp(-h * 0.2) * smoothstep(15.0, 170.0, dist) * (0.3 + 0.6 * n1.g);
+  float f = 1.0 - (1.0 - fogAmt(dist)) * (1.0 - gf * 0.6);
+  col = mix(col, haze(-V) + uColA * 0.03 * gf, f);
+  gl_FragColor = vec4(safe(col), 1.0);
+}`;
+const rockMat = mat(ROCK_V, ROCK_F);
+const rockInstMat = mat(ROCK_V, ROCK_F);
+
+/* ---- 谷底：濕亮的黑色地面、網格、往後流的光河 ---- */
+const floorMat = mat(`
+varying vec3 vW; varying vec2 vG;
+void main(){
+  vec4 w = modelMatrix * vec4(position, 1.0);
+  vG = vec2(w.x, uS - w.z);
+  w.xyz = bend(w.xyz); vW = w.xyz;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`, `
+varying vec3 vW; varying vec2 vG;
+float gridL(float c, float sp){
+  float w = fwidth(c);
+  float f = abs(fract(c / sp - 0.5) - 0.5) * sp;
+  return (1.0 - smoothstep(0.03, 0.03 + max(w * 1.3, 0.03), f)) * (1.0 - smoothstep(0.15, 0.55, w / sp));
+}
+void main(){
+  vec3 toC = cameraPosition - vW; float dist = max(length(toC), 1e-4); vec3 V = toC / dist;
+  vec4 n1 = texture2D(uNoise, vec2(vG.x / 64.0, vG.y / 64.0));
+  vec4 n2 = texture2D(uNoise, vec2(vG.x / 20.0 + uTime * 0.01, vG.y / 20.0 - uTime * 0.02));
+  float ripple = 1.0 / (1.0 + dist * 0.012);
+  vec3 N = normalize(vec3(((n1.g - 0.5) * 0.24 + (n2.b - 0.5) * 0.2) * ripple, 1.0, ((n1.b - 0.5) * 0.24 + (n2.r - 0.5) * 0.2) * ripple));
+  vec3 R = reflect(-V, N); R.y = abs(R.y);
+  float fr = 0.07 + 0.93 * pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 4.0);
+  float br = 0.70 + 0.30 * sin(uTime * 1.9 + vG.y * K0 * 6.0);
+
+  vec3 col = vec3(0.007, 0.006, 0.014) + haze(R) * fr * 1.3;
+  col += (uColB * 0.6 + uColA * 0.5 + 0.2) * pow(max(dot(R, uMoon), 0.0), 80.0) * 0.9;
+
+  float band = 1.0 - smoothstep(4.0, 13.0, abs(vG.x + (n1.r - 0.5) * 9.0));
+  float st = texture2D(uNoise, vec2(vG.x * 0.11, vG.y / 128.0 + uTime * 0.35)).b;
+  float st2 = texture2D(uNoise, vec2(vG.x * 0.21 + 0.4, vG.y / 80.0 + uTime * 0.75)).b;
+  col += mix(uColA, uColB, n1.b) * band * (smoothstep(0.52, 0.85, st) * 0.55 + smoothstep(0.6, 0.9, st2) * 0.8) * br;
+
+  float g = max(gridL(vG.x, 6.0), gridL(vG.y, 8.0));
+  float wave = pow(0.5 + 0.5 * sin(vG.y * K0 * 12.0 + uTime * 5.0), 6.0);
+  col += mix(uColA, uColB, 0.45) * g * (0.22 + 0.75 * wave) * br;
+  col += lampLight(vW, N) * 0.16;
+
+  float f = 1.0 - (1.0 - fogAmt(dist)) * (1.0 - smoothstep(20.0, 190.0, dist) * (0.12 + 0.4 * n1.g));
+  col = mix(col, haze(-V) + uColA * 0.02, f);
+  gl_FragColor = vec4(safe(col), 1.0);
+}`);
+
+/* ---- 夜空：星星、極光、條紋大月亮 ---- */
+const skyMat = mat(`
+varying vec3 vDir;
+void main(){ vDir = position; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0); }`, `
+varying vec3 vDir;
+void main(){
+  vec3 dir = normalize(vDir);
+  vec3 col = haze(dir);
+  float az = atan(dir.x, -dir.z) - atan(uMoon.x, -uMoon.z);
+  float el = asin(clamp(dir.y, -1.0, 1.0)) - asin(clamp(uMoon.y, -1.0, 1.0));
+  vec2 sp = vec2(az, el) * 42.0; vec2 cell = floor(sp); vec2 fp = fract(sp) - 0.5;
+  float hs = hash21(cell);
+  vec2 off = (vec2(hash21(cell + 3.7), hash21(cell + 9.1)) - 0.5) * 0.7;
+  float star = (1.0 - smoothstep(0.0, 0.10, length(fp - off))) * step(0.80, hs);
+  star *= 0.55 + 0.45 * sin(uTime * (1.0 + hs * 3.0) + hs * 90.0);
+  col += mix(vec3(0.7, 0.8, 1.0), vec3(1.0, 0.75, 0.95), hash21(cell + 1.3)) * star * 1.3 * smoothstep(0.05, 0.4, dir.y);
+
+  float n = texture2D(uNoise, vec2(az * 0.16 + uTime * 0.004, el * 0.30)).r;
+  float n2 = texture2D(uNoise, vec2(az * 0.55 - uTime * 0.012, el * 0.07 + 0.4)).g;
+  col += mix(uColA, uColB, n2) * smoothstep(0.45, 0.85, n) * (0.4 + 0.9 * n2) * smoothstep(0.08, 0.5, dir.y) * 0.24;
+
+  vec3 mx = normalize(cross(vec3(0.0, 1.0, 0.0), uMoon)); vec3 my = cross(uMoon, mx);
+  float c = dot(dir, uMoon);
+  if (c > 0.5) {
+    vec2 q = vec2(dot(dir, mx), dot(dir, my)) / c / 0.235;
+    float r = length(q);
+    float disc = 1.0 - smoothstep(0.985, 1.0, r);
+    float gap = clamp(0.62 * (0.12 - q.y), 0.0, 0.62);
+    float bar = smoothstep(gap, gap + 0.07, fract(q.y * 6.5 + uTime * 0.05));
+    bar = q.y > 0.12 ? 1.0 : bar;
+    vec3 mc = mix(uColA * 0.42 + vec3(0.10, 0.03, 0.03), vec3(0.46, 0.38, 0.52), smoothstep(-0.8, 0.8, q.y));
+    mc *= 0.74 + 0.4 * texture2D(uNoise, q * 0.27 + 0.2).r;
+    col = mix(col, mc, disc * bar * smoothstep(0.02, 0.17, dir.y));
+    col += (uColB * 0.5 + uColA * 0.5) * exp(-abs(r - 1.0) * 9.0) * 0.12;
+  }
+  gl_FragColor = vec4(safe(col), 1.0);
+}`, { side: THREE.BackSide, depthWrite: false });
+
+/* ---- 金屬：飛船與雷射門柱，用假的環境反射 ---- */
+const HULL_V = `
+attribute vec4 aCol; varying vec3 vW; varying vec4 vC;
+void main(){
+  vec4 p = vec4(position, 1.0);
+  #ifdef USE_INSTANCING
+  p = instanceMatrix * p;
+  #endif
+  vec4 w = modelMatrix * p; w.xyz = bend(w.xyz); vW = w.xyz; vC = aCol;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+const HULL_F = `
+uniform float uBlink; varying vec3 vW; varying vec4 vC;
+void main(){
+  vec3 toC = cameraPosition - vW; float dist = max(length(toC), 1e-4); vec3 V = toC / dist;
+  vec3 N = flatN(vW, V); vec3 R = reflect(-V, N);
+  vec3 env = haze(normalize(vec3(R.x, abs(R.y) + 0.001, R.z))) * 2.0;
+  env += uColB * smoothstep(0.1, 1.0, R.y) * 0.45 + uColA * smoothstep(0.0, 1.0, -R.y) * 0.6;
+  env += (uColA + 0.1) * pow(max(sin(R.z * 5.0 + R.x * 3.0 + uS * K0 * 40.0), 0.0), 14.0) * 0.9;
+  float fr = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 3.0);
+  float ndl = max(dot(N, normalize(vec3(0.25, 0.9, 0.4))), 0.0);
+  vec3 col = vC.rgb * (0.12 + 0.62 * ndl + uFog * 2.0) + env * (0.28 + 0.8 * fr);
+  vec3 e = uBoom.xyz - vW; col += vC.rgb * vec3(1.0, 0.42, 0.14) * uBoom.w * 60.0 / (45.0 + dot(e, e));
+  float br = 0.8 + 0.2 * sin(uTime * 5.0);
+  col = mix(col, vC.rgb * 2.6 * br * (1.0 + uBoost), vC.a);
+  col = mix(col, vec3(1.6, 1.9, 2.0), uBlink);
+  col = mix(col, haze(-V), fogAmt(dist));
+  gl_FragColor = vec4(safe(col), 1.0);
+}`;
+const shipMat = mat(HULL_V, HULL_F, { uniforms: { uBlink: { value: 0 } } });
+const boxMat = mat(HULL_V, HULL_F, { uniforms: { uBlink: { value: 0 } } });
+
+/* ---- 能量球 ---- */
+const orbMat = mat(`
+varying vec3 vW; varying vec3 vN; varying vec3 vL;
+void main(){
+  vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.0);
+  vN = mat3(instanceMatrix) * position; vL = position;
+  w.xyz = bend(w.xyz); vW = w.xyz;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`, `
+varying vec3 vW; varying vec3 vN; varying vec3 vL;
+void main(){
+  vec3 toC = cameraPosition - vW; float dist = max(length(toC), 1e-4); vec3 V = toC / dist;
+  vec3 N = vN / max(length(vN), 1e-5);
+  float nv = clamp(abs(dot(N, V)), 0.0, 1.0);
+  float n = texture2D(uNoise, vL.xy * 0.35 + vec2(uTime * 0.12, vL.z * 0.3)).g;
+  vec3 col = uOrb * (0.5 + 2.4 * pow(1.0 - nv, 2.0) + 1.5 * smoothstep(0.45, 0.8, n)) + vec3(1.0) * pow(nv, 5.0) * (1.1 + 0.5 * sin(uTime * 6.0));
+  col = mix(col, haze(-V), fogAmt(dist * 0.7));
+  gl_FragColor = vec4(safe(col), 1.0);
+}`);
+
+/* ---- 霓虹線段（雷射、光軌、速度線、火花共用一批） ---- */
+const lineMat = mat(`
+attribute vec3 iA; attribute vec3 iB; attribute vec4 iC; attribute vec4 iP;
+varying vec2 vQ; varying float vL; varying float vWd; varying vec3 vC; varying vec4 vP; varying float vF;
+void main(){
+  vec3 a = bend(iA), b = bend(iB);
+  vec3 dir = b - a; float L = length(dir);
+  dir = L > 0.001 ? dir / L : vec3(1.0, 0.0, 0.0);
+  float t = position.y; vec3 c = mix(a, b, t);
+  vec3 V = cameraPosition - c; float dist = length(V);
+  float w = max(iC.w, dist * 0.0022);
+  vec3 side = cross(dir, V); float sl = length(side);
+  side = sl > 1e-4 ? side / sl : vec3(0.0, 1.0, 0.0);
+  float ends = (t * 2.0 - 1.0) * w * iP.z;
+  vec3 p = c + dir * ends + side * position.x * w;
+  vQ = vec2(position.x * w, (t - 0.5) * L + ends); vL = L * 0.5; vWd = w;
+  vC = iC.rgb * mix(1.0, iP.w, t); vP = iP;
+  vF = exp(-pow(dist * 0.0027, 1.6));
+  gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+}`, `
+varying vec2 vQ; varying float vL; varying float vWd; varying vec3 vC; varying vec4 vP; varying float vF;
+void main(){
+  float ax = max(abs(vQ.y) - vL, 0.0) * vP.z;
+  float r = length(vec2(vQ.x, ax)) / max(vWd, 1e-4);
+  float g = max(1.0 - r, 0.0);
+  float core = 1.0 - smoothstep(0.10, 0.30, r);
+  float fl = 1.0 + vP.x * (sin(uTime * 47.0 + vP.y * 30.0 + vQ.y * 1.7) * 0.18 + sin(uTime * 31.0 - vQ.y * 3.1) * 0.16);
+  float mx = max(vC.r, max(vC.g, vC.b));
+  vec3 c = vC * (g * g * 0.75) + mix(vC, vec3(mx), 0.6) * core * 1.25;
+  gl_FragColor = vec4(safe(c * fl * vF), 1.0);
+}`, { add: true });
+
+/* ---- 光團（光暈、衝擊波、火球、霧、星芒） ---- */
+const puffMat = mat(`
+attribute vec3 iPos; attribute vec4 iPar; attribute vec4 iCol;
+varying vec2 vQ; varying vec4 vC; varying vec4 vP; varying float vF;
+void main(){
+  vec3 c = bend(iPos); float dist = length(cameraPosition - c);
+  vec3 R = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
+  vec3 Up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+  float cs = cos(iPar.y), sn = sin(iPar.y);
+  vec2 q = vec2(position.x * cs - position.y * sn, position.x * sn + position.y * cs) * iPar.x;
+  vQ = position.xy; vC = iCol; vP = iPar;
+  vF = exp(-pow(dist * 0.0027, 1.6));
+  if (iPar.w > 2.5 && iPar.w < 3.5) vF *= smoothstep(8.0, 60.0, dist);
+  gl_Position = projectionMatrix * viewMatrix * vec4(c + R * q.x + Up * q.y, 1.0);
+}`, `
+varying vec2 vQ; varying vec4 vC; varying vec4 vP; varying float vF;
+void main(){
+  float r = length(vQ); float s = max(1.0 - r, 0.0); float k = vP.w;
+  float n = texture2D(uNoise, vQ * 0.20 + vec2(vC.a * 0.37, vC.a * 0.91)).r * 0.6
+          + texture2D(uNoise, vQ * 0.45 + vec2(vC.a * 0.71, -uTime * 0.05)).g * 0.4;
+  vec3 col = vC.rgb; float a = s * s;
+  if (k > 0.5 && k < 1.5) { float q = (r - 0.82) * 11.0; a = exp(-q * q) + 0.10 * smoothstep(0.0, 0.82, r) * (1.0 - step(0.82, r)); }
+  else if (k > 1.5 && k < 2.5) {
+    a = smoothstep(0.0, 0.6, s * 1.25 + (n - 0.5) * 1.8 - 0.25) * smoothstep(0.0, 0.2, s);
+    col = mix(vC.rgb, vec3(1.0, 0.85, 0.55) * 1.5, smoothstep(0.55, 1.0, a) * smoothstep(0.25, 0.7, vP.z));
+  }
+  else if (k > 2.5 && k < 3.5) a = s * s * smoothstep(0.25, 0.8, n);
+  else if (k > 3.5) a = s * s * s + (exp(-abs(vQ.y) * 40.0) + 0.5 * exp(-abs(vQ.x) * 60.0)) * s * s;
+  gl_FragColor = vec4(safe(col * a * vP.z * vF), 1.0);
+}`, { add: true });
+
+/* ---- 全像招牌 ---- */
+const signMat = mat(`
+attribute vec3 iPos; attribute vec4 iSg; varying vec2 vU; varying vec2 vQ; varying float vF; varying float vS;
+void main(){
+  float cs = cos(iSg.x), sn = sin(iSg.x);
+  vec3 l = vec3(position.x * 6.4, position.y * 3.2, 0.0);
+  vec3 w = bend(iPos + vec3(l.x * cs, l.y, -l.x * sn));
+  vQ = position.xy; vS = iSg.w; vU = iSg.yz + (position.xy * 0.5 + 0.5) * vec2(0.5, 0.25);
+  vF = exp(-pow(length(cameraPosition - w) * 0.0032, 1.6));
+  gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
+}`, `
+uniform sampler2D uSign; varying vec2 vU; varying vec2 vQ; varying float vF; varying float vS;
+void main(){
+  float t = texture2D(uSign, vU).r;
+  float scan = 0.78 + 0.22 * sin(vQ.y * 90.0 + uTime * 9.0);
+  float gl0 = hash21(vec2(floor(uTime * 13.0), vS)) > 0.93 ? 0.35 : 1.0;
+  float br = 0.75 + 0.25 * sin(uTime * 2.2 + vS * 7.0);
+  vec3 c = mix(uColA, uColB, fract(vS * 0.618));
+  vec3 col = c * (0.05 + t * 1.5) + vec3(1.0) * pow(t, 4.0) * 0.55;
+  gl_FragColor = vec4(safe(col * scan * gl0 * br * vF), 1.0);
+}`, { add: true, uniforms: { uSign: { value: null } } });
+
+/* =====================================================================
+   三、造型：峽谷岩壁、岩柱、浮石、飛船、批次繪圖
+   ===================================================================== */
+const newB = () => ({ p: [], b: [], e: [], t: [] });
+/* 把 (i,j) 網格變成獨立三角形；每個角帶重心座標與「哪條邊要發光」 */
+function addGrid(B, nI, nJ, vert, hE, vE, tex) {
+  const put = (v, t, bx, by, bz, ex, ey, ez) => {
+    B.p.push(v[0], v[1], v[2]); B.t.push(t[0], t[1]); B.b.push(bx, by, bz); B.e.push(ex, ey, ez);
+  };
+  for (let i = 0; i < nI; i++) for (let j = 0; j < nJ; j++) {
+    const a = vert(i, j), b = vert(i + 1, j), c = vert(i + 1, j + 1), d = vert(i, j + 1);
+    const ta = tex(i, j), tb = tex(i + 1, j), tc = tex(i + 1, j + 1), td = tex(i, j + 1);
+    const ab = hE(i, j), dc = hE(i, j + 1), ad = vE(i, j), bc = vE(i + 1, j);
+    put(a, ta, 1, 0, 0, 0, ad, ab); put(b, tb, 0, 1, 0, 0, ad, ab); put(d, td, 0, 0, 1, 0, ad, ab);
+    put(b, tb, 1, 0, 0, dc, 0, bc); put(c, tc, 0, 1, 0, dc, 0, bc); put(d, td, 0, 0, 1, dc, 0, bc);
+  }
+}
+function endB(B) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3));
+  g.setAttribute('aBary', new THREE.Float32BufferAttribute(B.b, 3));
+  g.setAttribute('aEdge', new THREE.Float32BufferAttribute(B.e, 3));
+  g.setAttribute('aTex', new THREE.Float32BufferAttribute(B.t, 2));
+  return g;
+}
+/* 在網格邊上隨機走路，留下裂紋；I 方向會循環 */
+function makeCracks(I, J, walkers, steps, startLow) {
+  const H = new Float32Array(I * (J + 1)), Ve = new Float32Array(I * (J + 1));
+  const at = (i, j) => (((i % I) + I) % I) * (J + 1) + j;
+  for (let w = 0; w < walkers; w++) {
+    let i = Math.floor(srnd() * I), j = srnd() < startLow ? 0 : Math.floor(srnd() * J * 0.6), k = 0.6 + srnd() * 0.5;
+    for (let n = steps * (0.5 + srnd()); n > 0; n--) {
+      const r = srnd();
+      if (r < 0.52) { if (j >= J) break; Ve[at(i, j)] = Math.max(Ve[at(i, j)], k); j++; }
+      else if (r < 0.76) { H[at(i, j)] = Math.max(H[at(i, j)], k); i++; }
+      else { i--; H[at(i, j)] = Math.max(H[at(i, j)], k); }
+      k *= 0.95;
+    }
+  }
+  return { H, V: Ve, h: (i, j) => H[at(i, j)], v: (i, j) => Ve[at(i, j)], at };
+}
+
+/* ---- 岩壁：八段接成循環 ---- */
+const walls = [];
+const CHUNK = 160, CH_N = 8, COL = 32, GI = COL * CH_N, GJ = 14, STEP = CHUNK / COL;
+{
+  const vn = (x, y, px, s) => {
+    const xi = Math.floor(x), yi = Math.floor(y); let fx = x - xi, fy = y - yi;
+    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+    const m = i => ((i % px) + px) % px;
+    return lerp(lerp(hash(m(xi), yi, s), hash(m(xi + 1), yi, s), fx), lerp(hash(m(xi), yi + 1, s), hash(m(xi + 1), yi + 1, s), fx), fy);
+  };
+  const PROF = [[0, 22, -17], [.13, 25, -8], [.28, 28.5, 2], [.4, 31, 9], [.47, 36, 10.5], [.62, 40, 24], [.76, 45, 36], [.84, 54, 41], [1, 105, 48]];
+  for (const side of [-1, 1]) {
+    const S = side > 0 ? 11 : 47;
+    const cr = makeCracks(GI, GJ, 120, 10, 0.7);
+    for (let i = 0; i < GI; i++) {
+      cr.H[cr.at(i, 6)] = 0.55;                                     // 岩架上的連續光線
+      if (hash(i, 1, S) < 0.6) cr.H[cr.at(i, 11)] = 0.35;            // 稜線
+    }
+    const vertex = (gi, j, s) => {
+      const v = j / GJ; let k = 0; while (k < PROF.length - 2 && v > PROF[k + 1][0]) k++;
+      const A = PROF[k], C = PROF[k + 1], f = (v - A[0]) / (C[0] - A[0]);
+      const w = gi % GI, sp = w * STEP, inner = j > 0 && j < GJ;
+      const n1 = vn(sp / 40, v * 3 + 0.5, 32, S), n2 = 1 - Math.abs(2 * vn(sp / 20, v * 7 + 0.5, 64, S + 1) - 1);
+      const amp = v < .1 ? .55 : 1;
+      let x = lerp(A[1], C[1], f) + (n1 - .5) * 12 * amp + (n2 - .5) * 6 * amp;
+      let y = lerp(A[2], C[2], f) + (inner ? (hash(w, j, S + 2) - .5) * 2.4 : 0);
+      y += smooth((v - .42) / .45) * (vn(sp / 80, 9.3, 16, S + 3) - .42) * 36;
+      if (v < .5) x = Math.max(x, 19.6 + n2 * 2);
+      return [x * side, y, -(s + (hash(w, j, S + 4) - .5) * 2.8)];
+    };
+    for (let c = 0; c < CH_N; c++) {
+      const B = newB();
+      addGrid(B, COL, GJ, (i, j) => vertex(c * COL + i, j, i * STEP),
+        (i, j) => cr.h(c * COL + i, j), (i, j) => cr.v(c * COL + i, j),
+        (i, j) => [(c * COL + i) * STEP, j * 4.2]);
+      const m = new THREE.Mesh(endB(B), rockMat);
+      m.frustumCulled = false; m.userData.s = c * CHUNK; scene.add(m); walls.push(m);
+    }
+  }
+}
+function placeWalls(s) {
+  for (const m of walls) {
+    let d = m.userData.s - ((s % PERIOD) + PERIOD) % PERIOD;
+    while (d < -CHUNK - 40) d += PERIOD;
+    while (d >= PERIOD - CHUNK - 40) d -= PERIOD;
+    m.position.z = -d; m.visible = d < 860;
+  }
+}
+
+/* ---- 谷底與天空 ---- */
+{
+  const g = new THREE.PlaneGeometry(130, 800, 4, 200); g.rotateX(-Math.PI / 2); g.translate(0, FLOOR_Y, -370);
+  const m = new THREE.Mesh(g, floorMat); m.frustumCulled = false; scene.add(m);
+}
+const sky = new THREE.Mesh(new THREE.SphereGeometry(1000, 40, 24), skyMat);
+sky.frustumCulled = false; sky.renderOrder = -100; scene.add(sky);
+
+/* ---- 岩柱（單位長度、單位半徑）與浮石 ---- */
+function pillarGeo(seed) {
+  const I = 9, J = 16, B = newB(), cr = makeCracks(I, J, 7, 9, 0.3);
+  for (const j of [3 + seed, 8, 12 - seed]) for (let i = 0; i < I; i++) cr.H[cr.at(i, j)] = 0.75;
+  addGrid(B, I, J, (i, j) => {
+    const w = i % I, t = j / J, a = (w + hash(w, j, 60 + seed) * .4) / I * TAU;
+    let r = (1.1 - .24 * t) * (.86 + .3 * hash(w, j, 70 + seed)); if (j === J) r *= .15;
+    const y = t - .5 + (j > 0 && j < J ? (hash(w, j, 80 + seed) - .5) * .45 / J : 0);
+    return [Math.cos(a) * r, y, Math.sin(a) * r];
+  }, cr.h, cr.v, (i, j) => [i / I * 16, j / J * 56]);
+  return endB(B);
+}
+function boulderGeo(seed) {
+  const I = 8, J = 6, B = newB(), cr = makeCracks(I, J, 6, 6, 0.3);
+  addGrid(B, I, J, (i, j) => {
+    const w = j === 0 || j === J ? 0 : i % I, ph = j / J * Math.PI, a = w / I * TAU, r = .8 + .42 * hash(w, j, 90 + seed);
+    return [Math.cos(a) * Math.sin(ph) * r, Math.cos(ph) * r, Math.sin(a) * Math.sin(ph) * r];
+  }, cr.h, cr.v, (i, j) => [i / I * 12, j / J * 7]);
+  return endB(B);
+}
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
+const _p = new THREE.Vector3(), _s = new THREE.Vector3(), _v = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+class InstBatch {
+  constructor(geo, material, cap, inst) {
+    this.cap = cap; this.n = 0;
+    if (inst) {
+      this.a = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);
+      this.a.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aInst', this.a);
+    }
+    this.mesh = new THREE.InstancedMesh(geo, material, cap);
+    this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.mesh.frustumCulled = false; this.mesh.count = 0; scene.add(this.mesh);
+  }
+  begin() { this.n = 0; }
+  add(m, a, b, c, d) {
+    if (this.n >= this.cap) return;
+    this.mesh.setMatrixAt(this.n, m);
+    if (this.a) this.a.setXYZW(this.n, a, b, c, d);
+    this.n++;
+  }
+  end() { this.mesh.count = this.n; this.mesh.instanceMatrix.needsUpdate = true; if (this.a) this.a.needsUpdate = true; }
+}
+const pillars = [0, 1, 2].map(i => new InstBatch(pillarGeo(i), rockInstMat, 90, true));
+const boulders = [0, 1].map(i => new InstBatch(boulderGeo(i), rockInstMat, 200, true));
+
+const constCol = (g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 4); for (let i = 0; i < n; i++) a.set(c, i * 4); g.setAttribute('aCol', new THREE.BufferAttribute(a, 4)); return g; };
+const boxes = new InstBatch(constCol(new THREE.BoxGeometry(1, 1, 1), [.10, .11, .17, 0]), boxMat, 420, false);
+const addBox = (x, y, z, sx, sy, sz) => { _m.makeScale(sx, sy, sz).setPosition(x, y, z); boxes.add(_m); };
+const orbCore = new InstBatch(new THREE.IcosahedronGeometry(1, 2), orbMat, 120, false);
+const orbRing = new InstBatch(new THREE.TorusGeometry(1.75, .07, 6, 30), orbMat, 120, false);
+
+/* ---- 飛船：用截面放樣出來的低多邊形戰機 ---- */
+const ship = new THREE.Group();
+{
+  const pos = [], col = [];
+  const tri = (a, b, c, C) => { for (const p of [a, b, c]) { pos.push(p[0], p[1], p[2]); col.push(C[0], C[1], C[2], C[3]); } };
+  const quad = (a, b, c, d, C) => { tri(a, b, c, C); tri(a, c, d, C); };
+  const loft = (secs, cf) => {
+    const n = secs[0].length;
+    for (let i = 0; i < secs.length - 1; i++) for (let j = 0; j < n; j++)
+      quad(secs[i][j], secs[i][(j + 1) % n], secs[i + 1][(j + 1) % n], secs[i + 1][j], cf(i, j));
+    for (const [s, i] of [[secs[0], 0], [secs[secs.length - 1], secs.length - 2]])
+      for (let j = 1; j < n - 1; j++) tri(s[0], s[j], s[j + 1], cf(i, -1));
+  };
+  const HULL = [.50, .56, .72, 0], MID = [.24, .27, .38, 0], DARK = [.06, .07, .12, 0];
+  const GLASS = [.03, .30, .42, .35], CY = [.12, .85, 1, 1], HOT = [1, .32, .14, 1];
+  const hex = (z, w, t, b, y) => [[-w, y, z], [-w * .55, y + t, z], [w * .55, y + t, z], [w, y, z], [w * .5, y - b, z], [-w * .5, y - b, z]];
+  loft([hex(-3.5, .05, .04, .04, -.08), hex(-2.3, .30, .17, .13, -.02), hex(-.7, .60, .34, .24, .03), hex(.9, .72, .42, .28, .05), hex(2.1, .50, .30, .22, .06)],
+    (i, j) => j === 1 ? HULL : (j === 0 || j === 2) ? (i === 1 ? MID : HULL) : j < 0 ? DARK : j === 4 ? DARK : MID);
+  loft([hex(-1.7, .06, .03, .05, .24), hex(-.9, .25, .24, .1, .32), hex(-.1, .27, .30, .1, .38), hex(.8, .10, .08, .1, .46)], () => GLASS);
+  const oct = (cx, cy, z, r) => Array.from({ length: 8 }, (_, i) => [cx + Math.cos((i + .5) / 8 * TAU) * r, cy + Math.sin((i + .5) / 8 * TAU) * r, z]);
+  for (const m of [-1, 1]) {
+    const wing = (x, y, zf, zb, t) => [[m * x, y + t, zf], [m * x, y + t, zb], [m * x, y - t, zb], [m * x, y - t, zf]];
+    loft([wing(.5, 0, -.9, 1.9, .11), wing(1.5, -.13, .15, 2.0, .07), wing(2.15, -.23, .82, 2.2, .05), wing(2.65, -.31, 1.3, 2.4, .03)],
+      (i, j) => i === 1 ? (j === 0 ? MID : DARK) : j === 0 ? HULL : DARK);
+    const fin = (x, y, zf, zb, t) => [[m * (x - t), y, zf], [m * (x - t), y, zb], [m * (x + t), y, zb], [m * (x + t), y, zf]];
+    loft([fin(2.62, -.55, 1.7, 2.5, .03), fin(2.66, -.3, 1.25, 2.55, .05), fin(2.86, .6, 2.1, 2.8, .02)], i => i === 1 ? HOT : MID);
+    loft([fin(.36, .34, .8, 2.1, .05), fin(.80, 1.12, 1.75, 2.4, .02)], () => HULL);
+    loft([oct(m * .66, -.04, .2, .20), oct(m * .66, -.04, .8, .34), oct(m * .66, -.02, 2.0, .33), oct(m * .66, 0, 2.4, .26)], i => i === 1 ? MID : DARK);
+    const d = oct(m * .66, 0, 2.42, .22); for (let j = 1; j < 7; j++) tri(d[0], d[j], d[j + 1], CY);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('aCol', new THREE.Float32BufferAttribute(col, 4));
+  const m = new THREE.Mesh(g, shipMat); m.frustumCulled = false; ship.add(m);
+}
+ship.scale.setScalar(.82); scene.add(ship);
+
+/* ---- 批次：線段與光團 ---- */
+function quadGeo(p) {
+  const g = new THREE.InstancedBufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex([0, 1, 2, 0, 2, 3]); return g;
+}
+class Batch {
+  constructor(p, material, cap, specs, order) {
+    this.cap = cap; this.n = 0; this.g = quadGeo(p); this.at = {};
+    for (const [name, size] of specs) {
+      const a = new THREE.InstancedBufferAttribute(new Float32Array(cap * size), size);
+      a.setUsage(THREE.DynamicDrawUsage); this.g.setAttribute(name, a); this.at[name] = a;
+    }
+    this.g.instanceCount = 0;
+    this.mesh = new THREE.Mesh(this.g, material); this.mesh.frustumCulled = false; this.mesh.renderOrder = order; scene.add(this.mesh);
+  }
+  begin() { this.n = 0; }
+  end() { this.g.instanceCount = this.n; for (const k in this.at) this.at[k].needsUpdate = true; }
+}
+class Lines extends Batch {
+  constructor(cap) {
+    super([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], lineMat, cap, [['iA', 3], ['iB', 3], ['iC', 4], ['iP', 4]], 10);
+    this.A = this.at.iA.array; this.B = this.at.iB.array; this.C = this.at.iC.array; this.P = this.at.iP.array;
+  }
+  /* 端點 A、B、顏色、寬度、圓頭、尾端亮度、閃爍、種子 */
+  add(ax, ay, az, bx, by, bz, r, g, b, w, cap = 1, endK = 1, fl = 0, sd = 0) {
+    if (this.n >= this.cap) return;
+    const i = this.n * 3, k = this.n * 4; this.n++;
+    this.A[i] = ax; this.A[i + 1] = ay; this.A[i + 2] = az; this.B[i] = bx; this.B[i + 1] = by; this.B[i + 2] = bz;
+    this.C[k] = r; this.C[k + 1] = g; this.C[k + 2] = b; this.C[k + 3] = w;
+    this.P[k] = fl; this.P[k + 1] = sd; this.P[k + 2] = cap; this.P[k + 3] = endK;
+  }
+  ring(cx, cy, z, rx, ry, N, r, g, b, w, rot = 0) {
+    for (let i = 0; i < N; i++) {
+      const a = i / N * TAU + rot, c = (i + 1) / N * TAU + rot;
+      this.add(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, z, cx + Math.cos(c) * rx, cy + Math.sin(c) * ry, z, r, g, b, w, 0);
+    }
+  }
+}
+class Puffs extends Batch {
+  constructor(cap) {
+    super([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], puffMat, cap, [['iPos', 3], ['iPar', 4], ['iCol', 4]], 12);
+    this.A = this.at.iPos.array; this.B = this.at.iPar.array; this.C = this.at.iCol.array;
+  }
+  /* kind：0 光暈、1 光環、2 火球、3 霧、4 星芒 */
+  add(x, y, z, size, rot, alpha, kind, r, g, b, seed = 0) {
+    if (this.n >= this.cap) return;
+    const i = this.n * 3, k = this.n * 4; this.n++;
+    this.A[i] = x; this.A[i + 1] = y; this.A[i + 2] = z;
+    this.B[k] = size; this.B[k + 1] = rot; this.B[k + 2] = alpha; this.B[k + 3] = kind;
+    this.C[k] = r; this.C[k + 1] = g; this.C[k + 2] = b; this.C[k + 3] = seed;
+  }
+}
+const L = new Lines(3200), F = new Puffs(600);
+
+/* ---- 招牌：文字畫在畫布上當貼圖 ---- */
+const signs = new Batch([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], signMat, 16, [['iPos', 3], ['iSg', 4]], 9);
+{
+  const c = document.createElement('canvas'); c.width = c.height = 1024;
+  const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 1024, 1024);
+  const words = ['霓虹峽谷', '極速夜航', '前方急彎', '能量補給', '小心落石', '雷射管制', '光速通行', '永不熄滅'];
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  words.forEach((w, i) => {
+    const ox = (i % 2) * 512, oy = Math.floor(i / 2) * 256;
+    x.save(); x.beginPath(); x.rect(ox, oy, 512, 256); x.clip();
+    x.shadowColor = '#fff'; x.strokeStyle = '#ddd'; x.fillStyle = '#fff';
+    x.shadowBlur = 16; x.lineWidth = 7; x.strokeRect(ox + 24, oy + 24, 464, 208);
+    x.lineWidth = 2; x.shadowBlur = 0; x.strokeRect(ox + 40, oy + 40, 432, 176);
+    x.font = '900 98px "Microsoft JhengHei UI","Microsoft JhengHei","PingFang TC","Noto Sans TC","Noto Sans CJK TC",sans-serif';
+    x.shadowBlur = 26; x.fillText(w, ox + 256, oy + 132, 410);
+    x.shadowBlur = 0; x.fillText(w, ox + 256, oy + 132, 410);
+    x.restore();
+  });
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; signMat.uniforms.uSign.value = t;
+}
+
+/* =====================================================================
+   四、遊戲狀態與關卡產生
+   ===================================================================== */
+const VX = 26, VY = 21;                       // 飛船最大橫向、縱向速度
+const BX = 14.5, BY0 = -9.4, BY1 = 10;        // 可飛行範圍
+const ZONE_LEN = 1500;
+
+const G = { state: 'menu', demo: false, paused: false, s: 0, time: 0, runT: 0, speed: 46, boostK: 0, boosting: false, boostLock: false,
+  energy: 60, lives: 3, score: 0, dist: 0, orbN: 0, combo: 0, comboMax: 0, comboT: 0, invuln: 0, knock: 0, slow: 0, zone: 0,
+  dieT: 0, dieN: 0, overT: 0, trauma: 0, flash: 0, hurt: 0, boomK: 0, boomS: 0, shockR: 9, shockK: 0 };
+const P = { x: 0, y: 0, vx: 0, vy: 0, roll: 0, pitch: 0, yaw: 0, spin: 0, hide: 0 };
+const In = { x: 0, y: 0, boost: false };
+
+const route = [];     // 安全路線節點：{s,x,y}，產生器保證沿著它飛一定過得去
+let obs = [], orbs = [], rings = [];
+const gen = { s: 0, n: 0, lastKind: '' };
+
+const baseSpeed = t => 62 + 88 * (1 - Math.exp(-t / 130));   // 越飛越快
+
+function routeAt(s, out) {
+  let i = route.length - 2;
+  while (i > 0 && route[i].s > s) i--;
+  const a = route[i], b = route[i + 1], t = smooth((s - a.s) / (b.s - a.s));
+  out.x = lerp(a.x, b.x, t); out.y = lerp(a.y, b.y, t);
+  return out;
+}
+const CP = { x: 0, y: 0, d: 0 };
+function closest(px, py, c) {                 // 點到線段（同一個橫切面內）
+  const dx = c.bx - c.ax, dy = c.by - c.ay, l = dx * dx + dy * dy;
+  const t = l > 1e-6 ? clamp(((px - c.ax) * dx + (py - c.ay) * dy) / l, 0, 1) : 0;
+  CP.x = c.ax + dx * t; CP.y = c.ay + dy * t; CP.d = Math.hypot(px - CP.x, py - CP.y);
+  return CP.d;
+}
+
+const R1 = { x: 0, y: 0 }, R2 = { x: 0, y: 0 };
+const rock = (ax, ay, bx, by, r, o = 0) => ({ t: 'rock', ax, ay, bx, by, r, o, v: irand(3), sd: Math.random() });
+const stone = (x, y, r, o = 0) => ({ t: 'stone', ax: x, ay: y, bx: x, by: y, r, o, v: irand(2), sd: Math.random(), sp: rand(-1.2, 1.2) });
+const laser = (ax, ay, bx, by) => ({ t: 'laser', ax, ay, bx, by, ax0: ax, ay0: ay, bx0: bx, by0: by, r: .22, o: 0, sd: Math.random() });
+
+/* 會動的雷射門：動作綁在「距離」上，抵達那一刻的缺口位置是確定的 */
+function pose(ob, d) {
+  if (ob.mode === 'slide') {
+    const off = ob.amp * (Math.sin(ob.k * d + ob.ph) - Math.sin(ob.ph));
+    for (const c of ob.caps) if (ob.axis === 'x') { c.ax = c.ax0 + off; c.bx = c.bx0 + off; } else { c.ay = c.ay0 + off; c.by = c.by0 + off; }
+  } else if (ob.mode === 'spin') {
+    const a = ob.a0 + d * ob.k;
+    for (const c of ob.caps) if (c.t === 'laser') {
+      const u = Math.cos(a + c.da) * ob.R, v = Math.sin(a + c.da) * ob.R;
+      c.ax = ob.cx + u; c.ay = ob.cy + v; c.bx = ob.cx - u; c.by = ob.cy - v;
+    }
+  }
+}
+const beamOff = (ob, c) => ob.mode === 'slide' && (ob.axis === 'x' ? Math.abs(c.ax) > 18.3 : (c.ay < -13.4 || c.ay > 15.4));
+
+/* 依要躲的方向挑下一個安全點，距離不超過飛船來得及到的範圍 */
+function pickSafe(pv, axis, reach) {
+  let x = pv.x, y = pv.y;
+  if (axis === 'y') {
+    const m = rand(5.4, Math.min(8.6, reach)); let q = Math.random() < .5 ? 1 : -1;
+    if (y + q * m > 8.4 || y + q * m < -7.6) q = -q;
+    y = clamp(y + q * m, -7.6, 8.4); x = clamp(x + rand(-4, 4), -12, 12);
+  } else {
+    const m = rand(6.6, Math.min(12.5, reach)); let q = Math.random() < .5 ? 1 : -1;
+    if (Math.abs(x + q * m) > 12) q = -q;
+    x = clamp(x + q * m, -12, 12); y = clamp(y + rand(-3.4, 3.4), -7, 8);
+  }
+  return { x, y };
+}
+
+const FIRST = ['pillars', 'gateH', 'slant', 'corridor', 'gateV', 'rocks', 'beam', 'gateSpin', 'corridor', 'gateSlide'];
+const POOL = [['pillars', 3], ['slant', 1.7], ['beam', 1.6], ['rocks', 1.5], ['gateH', 1.5], ['gateV', 1.5], ['gateSlide', 1.7], ['gateSpin', 1.4]];
+function nextKind() {
+  if (gen.n <= FIRST.length) return FIRST[gen.n - 1];
+  if (gen.n % 7 === 0) return 'corridor';
+  for (;;) {
+    let r = Math.random() * POOL.reduce((a, k) => a + k[1], 0), kind = 'pillars';
+    for (const [k, w] of POOL) { r -= w; if (r <= 0) { kind = k; break; } }
+    if (kind !== gen.lastKind) return kind;
+  }
+}
+
+function genStep() {
+  const pv = route[route.length - 1];
+  if (G.state === 'menu') {
+    gen.s += 95; route.push({ s: gen.s, x: rand(-5, 5), y: rand(-2.5, 2.5) }); return;
+  }
+  const tEst = G.runT + Math.max(0, gen.s - G.s) / Math.max(40, G.speed), v = baseSpeed(tEst), df = clamp(tEst / 130, 0, 1);
+  const free = gen.n === 0;
+  const kind = free ? 'free' : nextKind();
+  gen.n++; gen.lastKind = kind;
+
+  /* 起跑段與能量長廊：沒有障礙，給玩家加速的機會 */
+  if (free || kind === 'corridor') {
+    const len = v * (free ? 2.7 : 2.4), s0 = gen.s;
+    gen.s += len;
+    route.push({ s: gen.s, x: free ? 0 : clamp(pv.x * .4 + rand(-3, 3), -8, 8), y: free ? 0 : clamp(pv.y * .4 + rand(-2, 2), -5, 6) });
+    const n = free ? 6 : 13;
+    for (let i = 0; i < n; i++) {
+      const s = s0 + len * (free ? lerp(.42, .92, i / (n - 1)) : lerp(.1, .9, i / (n - 1))); routeAt(s, R1);
+      const w = free ? 0 : 1.4; addOrb(s, R1.x + Math.cos(i * .8) * w, R1.y + Math.sin(i * .8) * w);
+    }
+    if (!free) for (let i = 0; i < 5; i++) { const s = s0 + len * lerp(.12, .88, i / 4); routeAt(s, R1); rings.push({ s, x: R1.x, y: R1.y, k: 0, done: false }); }
+    return;
+  }
+
+  const gapT = lerp(1.62, .98, Math.sqrt(df)) * rand(.93, 1.1), ds = v * gapT, s = gen.s + ds;
+  const reach = Math.min(12.5, 12 * gapT), gapR = lerp(3.4, 2.9, df);
+  const ob = { s, kind, caps: [], mode: '', off: false, near: 99, done: false, hit: false };
+  let T;
+
+  if (kind === 'pillars') {
+    T = pickSafe(pv, 'x', reach);
+    const q = Math.sign(pv.x - T.x) || 1, r = rand(1.9, 2.9);
+    const x0 = Math.abs(pv.x - T.x) >= r + gapR ? pv.x : T.x + q * (r + gapR + .3);
+    const col = (x, rr, o) => { const l = rand(-1.2, 1.2); ob.caps.push(rock(x - l * .3, -16, x + l, rand(26, 46), rr, o)); };
+    col(x0, r, 0);
+    const r2 = rand(1.7, 2.6), x2 = T.x - q * (r2 + gapR + rand(.6, 3)); if (Math.abs(x2) < 19) col(x2, r2, rand(-5, 5));
+    const r3 = rand(1.6, 2.5), x3 = x0 + q * (r + r3 + rand(4, 8)); if (Math.abs(x3) < 19) col(x3, r3, rand(-6, 6));
+  } else if (kind === 'slant') {
+    let best = null, bs = -1;
+    for (let i = 0; i < 14; i++) {
+      const a = rand(0, TAU), m = rand(6.4, Math.max(7, reach)), x = clamp(pv.x + Math.cos(a) * m, -12, 12), y = clamp(pv.y + Math.sin(a) * m, -7.4, 8.4);
+      const dd = Math.hypot(x - pv.x, y - pv.y), diag = Math.min(Math.abs(x - pv.x), Math.abs(y - pv.y)), sc = diag + (dd > 6 ? 5 : 0);
+      if (sc > bs) { bs = sc; best = { x, y }; }
+    }
+    T = best;
+    const a = Math.atan2(T.y - pv.y, T.x - pv.x) + Math.PI / 2 + rand(-.15, .15), r = rand(1.6, 2.2);
+    const m = Math.max(0, r + gapR + .4 - Math.hypot(T.x - pv.x, T.y - pv.y)), n = a - Math.PI / 2;
+    const cx = pv.x - Math.cos(n) * m, cy = pv.y - Math.sin(n) * m, ux = Math.cos(a) * 46, uy = Math.sin(a) * 46;
+    const lo = uy < 0 ? 1 : -1; ob.caps.push(rock(cx + ux * lo, cy + uy * lo, cx - ux * lo, cy - uy * lo, r));
+  } else if (kind === 'beam') {
+    T = pickSafe(pv, 'y', reach);
+    const r = rand(1.6, 2.2), q = Math.sign(pv.y - T.y) || 1, tilt = rand(-.14, .14);
+    const h = Math.abs(pv.y - T.y) >= r + gapR + .4 ? pv.y : T.y + q * (r + gapR + .4);     // 安全點正上（下）方的橋面高度
+    ob.caps.push(rock(-48, h + tilt * (-48 - T.x), 48, h + tilt * (48 - T.x), r));
+  } else if (kind === 'rocks') {
+    T = pickSafe(pv, Math.random() < .6 ? 'x' : 'y', reach);
+    ob.caps.push(stone(pv.x, pv.y, rand(1.8, 2.5)));
+    const n = 5 + Math.floor(df * 4);
+    for (let i = 0; i < n * 3 && ob.caps.length < n; i++) {
+      const r = rand(1.2, 2.8), x = rand(-16, 16), y = rand(-11, 13);
+      if (ob.caps.every(c => Math.hypot(c.ax - x, c.ay - y) > c.r + r + 1)) ob.caps.push(stone(x, y, r, rand(-9, 9)));
+    }
+  } else if (kind === 'gateH' || (kind === 'gateSlide' && Math.random() < .5)) {
+    T = pickSafe(pv, 'y', reach);
+    for (let y = -12.6; y <= 14.6; y += 2.7) if (Math.abs(y - T.y) > gapR + .2) ob.caps.push(laser(-18.3, y, 18.3, y));
+    if (kind === 'gateSlide') Object.assign(ob, { mode: 'slide', axis: 'y', amp: rand(2.4, 3.6), k: .026 * (Math.random() < .5 ? 1 : -1), ph: rand(0, TAU) });
+  } else if (kind === 'gateV' || kind === 'gateSlide') {
+    T = pickSafe(pv, 'x', reach); ob.vert = true;
+    for (let x = -16.8; x <= 17; x += 3.36) if (Math.abs(x - T.x) > gapR + .3) ob.caps.push(laser(x, -13.2, x, 15.2));
+    if (kind === 'gateSlide') Object.assign(ob, { mode: 'slide', axis: 'x', amp: rand(3, 4.6), k: .026 * (Math.random() < .5 ? 1 : -1), ph: rand(0, TAU) });
+  } else {                                                          // gateSpin 旋轉雷射
+    let best = null, bd = 1e9; ob.cx = 0; ob.cy = .6; ob.R = 14;
+    for (let i = 0; i < 16; i++) {
+      const a = rand(0, TAU), x = Math.cos(a) * 8.4, y = ob.cy + Math.sin(a) * 7.4, dd = Math.abs(Math.hypot(x - pv.x, y - pv.y) - 7);
+      if (dd < bd) { bd = dd; best = { x, y }; }
+    }
+    T = best;
+    const a = Math.atan2(T.y - ob.cy, T.x - ob.cx) + Math.PI / 4;
+    Object.assign(ob, { mode: 'spin', a0: a, k: .017 * (Math.random() < .5 ? 1 : -1) });
+    for (const da of [0, Math.PI / 2]) { const c = laser(0, 0, 0, 0); c.da = da; ob.caps.push(c); }
+    ob.caps.push(stone(ob.cx, ob.cy, 1.25));
+  }
+
+  /* 最後把關：任何擋到安全點的東西都拿掉 */
+  pose(ob, 0);
+  ob.caps = ob.caps.filter(c => closest(T.x, T.y, c) - c.r >= 2.5);
+  obs.push(ob); route.push({ s, x: T.x, y: T.y });
+
+  /* 沿著安全路線放能量球，順便替玩家指路 */
+  if (Math.random() < .78) {
+    const n = 5; for (let i = 0; i < n; i++) { const q = gen.s + ds * lerp(.24, .8, i / (n - 1)); routeAt(q, R1); addOrb(q, R1.x, R1.y); }
+  }
+  /* 難度提高後，兩道障礙之間再塞浮石與側柱 */
+  const extra = Math.random() < .35 + df ? 1 + (Math.random() < df * 1.2 ? 1 : 0) : 0;
+  for (let i = 0; i < extra; i++) {
+    const q = gen.s + ds * rand(.35, .65), r = rand(1.3, 2.4); let c = null;
+    for (let t = 0; t < 8 && !c; t++) {
+      const x = rand(-17, 17), k = Math.random() < .3 && Math.abs(x) > 8 ? rock(x, -16, x + rand(-2, 2), rand(24, 40), r) : stone(x, rand(-10, 12), r);
+      let ok = true; for (const o of [-8, 0, 8]) { routeAt(q + o, R1); if (closest(R1.x, R1.y, k) - r < 3.6) ok = false; }
+      if (ok) c = k;
+    }
+    if (c) obs.push({ s: q, kind: 'extra', caps: [c], mode: '', off: false, near: 99, done: false, hit: false });
+  }
+  gen.s = s;
+}
+function addOrb(s, x, y) { orbs.push({ s, x: clamp(x, -BX, BX), y: clamp(y, BY0, BY1), ph: Math.random() * TAU }); }
+function genAhead() {
+  let guard = 0; while (gen.s < G.s + 640 && guard++ < 40) genStep();
+  while (route.length > 3 && route[1].s < G.s - 60) route.shift();
+}
+
+/* =====================================================================
+   五、特效、碰撞、物理、自動駕駛
+   ===================================================================== */
+const sparks = [], blobs = [], chunks = [];
+const HOTS = [[1.6, .75, .2], [1.7, 1.2, .5], [1.6, .3, .35], [1.6, 1.5, 1.3]];
+function spark(x, y, s, vx, vy, vs, life, c, w, grav = 14) {
+  if (sparks.length < 700) sparks.push({ x, y, s, vx, vy, vs, life, max: life, c, w, grav });
+}
+function blob(o) { if (blobs.length < 220) blobs.push(Object.assign({ vx: 0, vy: 0, vs: G.speed, rot: rand(0, TAU), vr: 0, kind: 0, a: .5, sd: rand(0, 50), c: [1, 1, 1] }, o, { t: 0 })); }
+
+function explode(x, y, pw) {
+  const s = G.s, vs = G.speed * .86;
+  for (let i = 0; i < 120 * pw; i++) {
+    const a = rand(0, TAU), z = rand(-1, 1), q = Math.sqrt(1 - z * z), v = rand(6, 44) * pw;
+    spark(x, y, s, Math.cos(a) * q * v, Math.sin(a) * q * v + 4, vs + z * v, rand(.5, 1.5), HOTS[irand(4)], rand(.06, .17));
+  }
+  for (let i = 0; i < 13; i++) {
+    const a = rand(0, TAU), v = rand(1, 11) * pw;
+    blob({ x: x + Math.cos(a), y: y + Math.sin(a), s: s + rand(-1, 2), vx: Math.cos(a) * v, vy: Math.sin(a) * v + 2, vs: vs + rand(0, 14), vr: rand(-2, 2),
+      life: rand(.55, 1.15), z0: rand(1.2, 2) * pw, z1: rand(4, 7.5) * pw, kind: 2, a: .5, c: i % 3 ? [1.1, .36, .08] : [1.0, .15, .3] });
+  }
+  for (let i = 0; i < 5; i++) blob({ x, y, s: s + rand(0, 5), vx: rand(-7, 7), vy: rand(-2, 8), vs: vs + 6, vr: rand(-.8, .8), life: rand(1.2, 2), z0: 3, z1: rand(8, 12), kind: 2, a: .2, c: [.7, .2, .45] });
+  blob({ x, y, s, vs: vs + 8, life: .55, z0: 1, z1: 17 * pw, kind: 1, a: 1.1, c: [1.4, .7, .4] });
+  blob({ x, y, s, vs: vs + 8, life: .8, z0: .5, z1: 25 * pw, kind: 1, a: .5, c: [.5, .9, 1.4] });
+  blob({ x, y, s, vs: G.speed, life: .3, z0: 15 * pw, z1: 5, kind: 4, a: 1.8, c: [1.5, 1.2, 1] });
+  for (let i = 0; i < 16 * pw; i++) debris(x, y, s, vs, 26 * pw, .12, .42);
+  U.uBoom.value.set(x, y, 0, 0); G.boomK = 1.15 * pw; G.boomS = s;
+  G.trauma = Math.min(1.25, G.trauma + 1); G.flash = .6 * pw; G.shockR = 0; G.shockK = 1;
+}
+function debris(x, y, s, vs, v, r0, r1) {
+  if (chunks.length > 180) return;
+  chunks.push({ x, y, s, vx: rand(-v, v), vy: rand(-v * .6, v), vs: vs + rand(-v, v) * .6, r: rand(r0, r1), rx: rand(0, TAU), ry: rand(0, TAU), wx: rand(-9, 9), wy: rand(-9, 9), life: rand(1, 2.2), v: irand(2), sd: Math.random() });
+}
+/* 撞到的那一塊要碎掉：岩石噴碎塊，雷射門斷電 */
+function shatter(ob, c) {
+  const i = ob.caps.indexOf(c); ob.hit = true;
+  if (c.t === 'laser') {
+    ob.off = true;
+    for (const b of ob.caps) for (let k = 0; k < 7; k++) { const t = Math.random(); spark(lerp(b.ax, b.bx, t), lerp(b.ay, b.by, t), ob.s, rand(-8, 8), rand(-8, 8), G.speed * .8 + rand(-10, 10), rand(.3, .9), [1.8, .25, .4], .07); }
+  } else {
+    closest(P.x, P.y, c); const x = CP.x, y = CP.y; ob.caps.splice(i, 1);
+    for (let k = 0; k < 34; k++) debris(x + rand(-c.r, c.r), y + rand(-c.r, c.r) * (c.t === 'rock' ? 3 : 1), G.s + rand(1, 4), G.speed * .8, 17, .3, c.r * .42);
+    if (c.t === 'rock') {                                         // 斷成上下兩截
+      const dx = c.bx - c.ax, dy = c.by - c.ay, l = Math.hypot(dx, dy) || 1, gap = 3.6 / l;
+      const t = clamp(((x - c.ax) * dx + (y - c.ay) * dy) / (l * l), 0, 1);
+      if (t - gap > .04) ob.caps.push({ ...c, bx: c.ax + dx * (t - gap), by: c.ay + dy * (t - gap) });
+      if (t + gap < .96) ob.caps.push({ ...c, ax: c.ax + dx * (t + gap), ay: c.ay + dy * (t + gap) });
+    }
+  }
+}
+
+function crash(ob, c) {
+  AI.target = null;
+  /* 示範保底：前 60 秒內不讓自動駕駛用光三條命，改用護盾彈開 */
+  if (G.demo && G.lives === 1 && G.runT < 60) {
+    shatter(ob, c); G.invuln = 2; G.trauma = .6;
+    blob({ x: P.x, y: P.y, s: G.s, life: .5, z0: 2, z1: 9, kind: 1, a: .9, c: [.4, 1.2, 1.5] }); return;
+  }
+  G.lives--; G.combo = 0; G.boosting = false; G.hurt = 1; G.slow = 1; G.knock = 1;
+  explode(P.x, P.y, 1); shatter(ob, c); P.vx *= .2; P.vy *= .2;
+  if (G.lives <= 0) { G.state = 'dying'; G.dieT = 0; G.dieN = 0; P.hide = 99; }
+  else { G.invuln = 2.7; P.hide = .32; setTimeout(() => { if (G.state === 'play' && G.lives < 3) banner('船體受損', '剩下' + zh(G.lives) + '條命'); }, 800); }
+  hudLives();
+}
+
+/* ---- 自動駕駛：沿著看得見的缺口前進，評估彎幅決定要不要加速 ---- */
+const AI = { target: null, tx: 0, ty: 0 };
+function routeDemand(dist) {                                       // 前方路線最陡的橫移量（每前進一公尺）
+  let m = 0; routeAt(G.s, R2); let x = R2.x, y = R2.y; const n = 12, st = dist / n;
+  for (let i = 1; i <= n; i++) { routeAt(G.s + st * i, R2); m = Math.max(m, Math.abs(R2.x - x) / st / VX, Math.abs(R2.y - y) / st / VY); x = R2.x; y = R2.y; }
+  return m;
+}
+function autopilot() {
+  routeAt(G.s + G.speed * .14, R1);
+  let tx = R1.x + Math.sin(G.time * 1.3) * .18, ty = R1.y + Math.sin(G.time * 1.7) * .16; In.boost = false;
+  if (G.state === 'play') {
+    /* 示範模式刻意留幾次失誤，讓人看到爆炸 */
+    const t = G.runT, oops = (G.lives === 3 && t > 13) || (G.lives === 2 && t > 56) || (G.lives === 1 && t > 88);
+    if (AI.target && (AI.target.s < G.s - 2 || AI.target.hit)) AI.target = null;
+    if (oops && !AI.target && G.invuln <= 0 && G.boostK < .4) {
+      let bd = 1e9;
+      for (const ob of obs) {
+        const d = ob.s - G.s; if (ob.off || ob.hit || d < G.speed * .8 || d > G.speed * 2.5) continue;
+        pose(ob, 0);
+        for (const c of ob.caps) {
+          const q = closest(P.x, P.y, c), cost = d * .25 + q + (c.t === 'laser' ? 14 : 0);
+          if (Math.abs(CP.x) > 13.5 || CP.y < -8.8 || CP.y > 9.4 || q > VX * .6 * d / G.speed) continue;
+          if (cost < bd) { bd = cost; AI.target = ob; AI.tx = CP.x; AI.ty = CP.y; }
+        }
+      }
+    }
+    if (AI.target) { tx = AI.tx; ty = AI.ty; }
+    else if (!oops) {
+      const m = routeDemand(G.speed * 1.15);
+      In.boost = G.boosting ? (G.energy > 2 && m * G.speed < .86) : (G.energy > 34 && m * G.speed * 1.55 < .74 && G.runT > 1.5);
+    }
+  }
+  In.x = clamp((tx - P.x) / .17 / VX, -1, 1); In.y = clamp((ty - P.y) / .17 / VY, -1, 1);
+}
+
+/* ---- 鍵盤 ---- */
+const keys = new Set();
+function readInput() {
+  let x = 0, y = 0;
+  if (keys.has('ArrowLeft') || keys.has('KeyA')) x--; if (keys.has('ArrowRight') || keys.has('KeyD')) x++;
+  if (keys.has('ArrowUp') || keys.has('KeyW')) y++; if (keys.has('ArrowDown') || keys.has('KeyS')) y--;
+  const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
+  In.x = x; In.y = y; In.boost = keys.has('Space');
+}
+
+/* ---- 固定小步長的模擬 ---- */
+function step(h) {
+  const play = G.state === 'play', menu = G.state === 'menu';
+  if (play && !G.demo) readInput(); else if (play || menu) autopilot(); else { In.x = In.y = 0; In.boost = false; }
+
+  if (play) G.runT += h;
+  if (!In.boost) G.boostLock = false;
+  const want = play && In.boost && !G.boostLock;
+  if (want && !G.boosting && G.energy >= 8) {
+    G.boosting = true; G.trauma = Math.min(1, G.trauma + .28); if (Math.abs(In.x) > .55) P.spin = -Math.sign(In.x) * TAU;
+    blob({ x: P.x, y: P.y, s: G.s - 1, vs: G.speed * .7, life: .45, z0: 1, z1: 8, kind: 1, a: .9, c: [.5, 1.1, 1.5] });
+  }
+  if (G.boosting) { G.energy = Math.max(0, G.energy - 30 * h); if (!want || G.energy <= 0) { G.boosting = false; G.boostLock = G.energy <= 0; } }
+  else if (play) G.energy = Math.min(100, G.energy + 1.8 * h);
+  G.boostK += ((G.boosting ? 1 : 0) - G.boostK) * damp(G.boosting ? 6 : 4, h);
+  G.knock = Math.max(0, G.knock - h / 1.2);
+  let v = menu ? 46 : play ? baseSpeed(G.runT) : 24;
+  v *= (1 + .65 * G.boostK) * (1 - .5 * G.knock);
+  G.speed += (v - G.speed) * damp(5, h);
+  const ds = G.speed * h; G.s += ds;
+
+  P.vx += (In.x * VX - P.vx) * damp(9, h); P.vy += (In.y * VY - P.vy) * damp(9, h);
+  P.x += P.vx * h; P.y += P.vy * h;
+  if (Math.abs(P.x) > BX) { P.x = clamp(P.x, -BX, BX); P.vx = 0; }
+  if (P.y < BY0 || P.y > BY1) { P.y = clamp(P.y, BY0, BY1); P.vy = 0; }
+  P.roll += (clamp(-P.vx / VX * .92 - path.cx * 62, -1.15, 1.15) - P.roll) * damp(9, h);
+  P.pitch += (P.vy / VY * .42 - P.pitch) * damp(9, h);
+  P.yaw += (-P.vx / VX * .26 - P.yaw) * damp(9, h);
+  P.spin *= 1 - damp(7, h); if (Math.abs(P.spin) < .01) P.spin = 0;
+  P.hide = Math.max(0, P.hide - h); G.invuln = Math.max(0, G.invuln - h);
+  if (!play) return;
+
+  G.dist += ds; G.score += ds * (G.boosting ? 2 : 1);
+  if (G.comboT > 0 && (G.comboT -= h) <= 0) G.combo = 0;
+
+  /* 障礙：機身一顆球、兩翼各一顆球 */
+  const wx = Math.cos(P.roll) * 1.35, wy = Math.sin(P.roll) * 1.35;
+  for (const ob of obs) {
+    const d = ob.s - G.s; if (d > 16 || d < -18) continue;
+    if (!ob.off) {
+      pose(ob, d);
+      for (const c of ob.caps) {
+        const z = Math.max(0, Math.abs(d + c.o) - 1), r = c.r * (c.t === 'laser' ? 1 : .92);
+        if (z > r + 1 || beamOff(ob, c)) continue;
+        const d0 = Math.hypot(closest(P.x, P.y, c), z) - r - .72;
+        const d1 = Math.min(Math.hypot(closest(P.x + wx, P.y + wy, c), z), Math.hypot(closest(P.x - wx, P.y - wy, c), z)) - r - .32;
+        const m = Math.min(d0, d1); if (G.invuln <= 0) ob.near = Math.min(ob.near, m);
+        if (m < 0 && G.invuln <= 0) { crash(ob, c); return; }
+      }
+    }
+    if (d < -12 && !ob.done) {
+      ob.done = true;
+      if (!ob.hit && ob.near < .55) { G.score += 150; popup('驚險閃過 +150', '#ffffff'); }
+    }
+  }
+  /* 能量球：靠近會被吸過來 */
+  for (const o of orbs) {
+    const d = o.s - G.s; if (d > 26 || o.got) continue;
+    const dx = P.x - o.x, dy = P.y - o.y, q = Math.hypot(dx, dy);
+    if (q < 5 && d > -3) { const k = damp(6.5, h); o.x += dx * k; o.y += dy * k; }
+    if (Math.abs(d) < 2.6 && q < 2.3) collect(o);
+  }
+  for (const r of rings) if (!r.done && r.s < G.s) {
+    r.done = true;
+    if (Math.hypot(P.x - r.x, P.y - r.y) < 5.4) { r.k = 1; G.energy = Math.min(100, G.energy + 6); G.score += 50; }
+  }
+}
+function collect(o) {
+  o.got = true; G.orbN++; G.combo++; G.comboT = 3.2; G.comboMax = Math.max(G.comboMax, G.combo);
+  const mult = Math.min(5, 1 + Math.floor(G.combo / 5)), pts = 100 * mult, c = U.uOrb.value;
+  G.score += pts; G.energy = Math.min(100, G.energy + 8);
+  popup('+' + pts, 'var(--o)');
+  for (let i = 0; i < 16; i++) { const a = rand(0, TAU), v = rand(4, 15); spark(o.x, o.y, o.s, Math.cos(a) * v, Math.sin(a) * v, G.speed * rand(.75, 1.1), rand(.2, .55), [c.r * 1.7, c.g * 1.7, c.b * 1.7], .07, 0); }
+  blob({ x: P.x, y: P.y, s: G.s, life: .32, z0: .8, z1: 4.2, kind: 1, a: .8, c: [c.r * 1.3, c.g * 1.3, c.b * 1.3] });
+}
+
+/* ---- 粒子更新 ---- */
+function updateFx(dt) {
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const p = sparks[i]; p.life -= dt;
+    if (p.life <= 0 || p.s - G.s < -16) { sparks[i] = sparks[sparks.length - 1]; sparks.pop(); continue; }
+    p.vy -= p.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.s += p.vs * dt;
+    if (p.y < FLOOR_Y + .1 && p.vy < 0) { p.y = FLOOR_Y + .1; p.vy *= -.45; }
+  }
+  for (let i = blobs.length - 1; i >= 0; i--) {
+    const b = blobs[i]; b.t += dt;
+    if (b.t >= b.life) { blobs[i] = blobs[blobs.length - 1]; blobs.pop(); continue; }
+    b.x += b.vx * dt; b.y += b.vy * dt; b.s += b.vs * dt; b.rot += b.vr * dt; b.vx *= 1 - dt * 1.5; b.vy *= 1 - dt * 1.5;
+  }
+  for (let i = chunks.length - 1; i >= 0; i--) {
+    const c = chunks[i]; c.life -= dt;
+    if (c.life <= 0 || c.s - G.s < -16) { chunks[i] = chunks[chunks.length - 1]; chunks.pop(); continue; }
+    c.vy -= 20 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.s += c.vs * dt; c.rx += c.wx * dt; c.ry += c.wy * dt;
+    if (c.y < FLOOR_Y + c.r && c.vy < 0) { c.y = FLOOR_Y + c.r; c.vy *= -.4; }
+  }
+}
+
+/* =====================================================================
+   六、介面與流程
+   ===================================================================== */
+const ZH = '零一二三四五六七八九十';
+const zh = n => n <= 10 ? ZH[n] : n < 20 ? '十' + ZH[n - 10] : ZH[Math.floor(n / 10)] + '十' + (n % 10 ? ZH[n % 10] : '');
+const fmt = n => Math.floor(n).toLocaleString('en-US');
+const ui = {}; for (const id of ['hud', 'score', 'combo', 'zone', 'zoneFill', 'lives', 'dist', 'enBox', 'enFill', 'spd', 'demoTag', 'pops', 'banner', 'banT', 'banS', 'menu', 'over', 'pause']) ui[id] = $(id);
+ui.lives.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 1l2.6 9.5L23 17l-7.4-.8L14 21h-4l-1.6-4.8L1 17l8.4-6.5z"/></svg>'.repeat(3);
+const txt = {}; const setT = (id, v) => { if (txt[id] !== v) { txt[id] = v; ui[id].textContent = v; } };
+let best = 0; try { best = +localStorage.getItem('neonCanyonBest') || 0; } catch (e) { /* 無法存取就不記錄 */ }
+if (best) $('menuTip').textContent = '最佳分數 ' + fmt(best) + '　按空白鍵也可以開始';
+
+function banner(a, b) { ui.banT.textContent = a; ui.banS.textContent = b || ''; ui.banner.classList.remove('go'); void ui.banner.offsetWidth; ui.banner.classList.add('go'); }
+const scr = { x: .5, y: .6 };
+function popup(t, color) {
+  while (ui.pops.childElementCount > 7) ui.pops.firstChild.remove();
+  const e = document.createElement('div'); e.className = 'pop'; e.textContent = t; e.style.color = color;
+  e.style.left = clamp(scr.x * 100 + rand(-5, 5), 8, 92) + '%'; e.style.top = clamp(scr.y * 100 - 11, 14, 80) + '%';
+  ui.pops.appendChild(e); setTimeout(() => e.remove(), 1000);
+}
+function hudLives() { [...ui.lives.children].forEach((e, i) => e.setAttribute('class', i < G.lives ? '' : 'off')); }
+function show(id) { for (const k of ['menu', 'over', 'pause']) ui[k].classList.toggle('on', k === id); }
+
+function resetWorld() {
+  G.s = 0; route.length = 0; route.push({ s: -200, x: 0, y: 0 }, { s: 0, x: 0, y: 0 });
+  obs = []; orbs = []; rings = []; gen.s = 0; gen.n = 0; gen.lastKind = ''; AI.target = null;
+  sparks.length = blobs.length = chunks.length = 0; G.boomK = 0;
+  for (const t of trails) t.length = 0;
+  Object.assign(P, { x: 0, y: 0, vx: 0, vy: 0, roll: 0, pitch: 0, yaw: 0, spin: 0, hide: 0 });
+  seedAir();
+}
+function start(demo) {
+  Object.assign(G, { state: 'play', demo, paused: false, runT: 0, speed: 50, boostK: 0, boosting: false, boostLock: false, energy: 60, lives: 3, score: 0, dist: 0,
+    orbN: 0, combo: 0, comboMax: 0, comboT: 0, invuln: 0, knock: 0, slow: 0, zone: 0, trauma: 0, flash: .55, hurt: 0, shockK: 0, shockR: 9 });
+  resetWorld(); keys.clear(); show(''); hudLives(); setZone(0);
+  ui.hud.classList.add('on'); ui.demoTag.classList.toggle('on', demo);
+  if (document.activeElement) document.activeElement.blur();
+}
+function setZone(i) {
+  G.zone = i; const z = ZONES[i % ZONES.length], r = document.documentElement.style;
+  r.setProperty('--a', z.a); r.setProperty('--b', z.b); r.setProperty('--o', z.orb);
+  setT('zone', '第' + zh(i + 1) + '區　' + z.name);
+  banner(z.name, i === 0 ? '出發' : '第' + zh(i + 1) + '區　速度提升');
+}
+function gameOver() {
+  G.state = 'over'; G.overT = 0; const sc = Math.floor(G.score), rec = !G.demo && sc > best;
+  if (rec) { best = sc; try { localStorage.setItem('neonCanyonBest', String(best)); } catch (e) { /* 略 */ } }
+  $('newBest').textContent = rec ? '刷新最佳紀錄' : ''; $('finScore').textContent = fmt(sc); $('stBest').textContent = fmt(best);
+  $('stDist').textContent = fmt(G.dist) + ' 公尺'; $('stOrb').textContent = fmt(G.orbN); $('stCombo').textContent = fmt(G.comboMax);
+  $('overTip').textContent = G.demo ? '示範即將重新開始　按空白鍵親自駕駛' : '按空白鍵也可以重新開始';
+  ui.hud.classList.remove('on'); show('over');
+}
+const GAMEKEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Enter', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyP']);
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || !GAMEKEYS.has(e.code)) return;
+  e.preventDefault(); if (e.repeat) return;
+  const go = e.code === 'Space' || e.code === 'Enter';
+  if (G.state === 'menu') { if (go) start(false); return; }
+  if (G.state === 'over') { if (go && G.overT > .6) start(false); return; }
+  if (e.code === 'KeyP') { G.paused = !G.paused; show(G.paused ? 'pause' : ''); return; }
+  if (G.demo) { if (go && !G.paused) start(false); return; }
+  keys.add(e.code);
+});
+addEventListener('keyup', e => { keys.delete(e.code); });
+addEventListener('blur', () => keys.clear());
+$('btnStart').addEventListener('click', () => { if (G.state === 'menu') start(false); });
+$('btnAgain').addEventListener('click', () => { if (G.state === 'over') start(false); });
+
+function updateHud() {
+  setT('score', fmt(G.score)); setT('dist', fmt(G.dist)); setT('spd', fmt(G.speed * 9));
+  const m = Math.min(5, 1 + Math.floor(G.combo / 5));
+  if (G.combo > 1) setT('combo', '連擊 ' + G.combo + (m > 1 ? '　得分 ' + m + ' 倍' : ''));
+  ui.combo.classList.toggle('on', G.combo > 1);
+  ui.enFill.style.transform = 'scaleX(' + (G.energy / 100).toFixed(3) + ')';
+  ui.enBox.classList.toggle('boost', G.boosting); ui.enBox.classList.toggle('low', G.energy < 15);
+  ui.zoneFill.style.transform = 'scaleX(' + ((G.dist % ZONE_LEN) / ZONE_LEN).toFixed(3) + ')';
+}
+
+/* =====================================================================
+   七、每幀把所有東西畫進批次
+   ===================================================================== */
+const trails = [[], [], [], []];
+const TIPS = [[-2.86, .5, 2.75], [2.86, .5, 2.75], [-.66, 0, 2.5], [.66, 0, 2.5]];
+const air = [], fogs = [], cars = [];
+function placeAir(o, far) {
+  const a = rand(0, TAU), r = rand(6, 24);
+  o.x = clamp(Math.cos(a) * r * 1.1, -21, 21); o.y = Math.sin(a) * r * .85 + 2; if (o.y < -13) o.y = rand(-13, -10);
+  o.s = G.s + (far ? rand(280, 430) : rand(-10, 430));
+}
+function placeFog(o, far) { o.x = rand(-26, 26); o.y = Math.random() < .75 ? rand(-14, -5) : rand(4, 26); o.s = G.s + (far ? rand(440, 560) : rand(0, 560)); o.z = rand(12, 26); }
+function placeCar(o, first) {
+  o.dir = Math.random() < .6 ? -1 : 1; o.x = (o.dir < 0 ? -1 : 1) * rand(8, 16); o.len = rand(9, 20);
+  o.v = o.dir < 0 ? -rand(50, 90) : rand(40, 80); o.s = G.s + (first ? rand(0, 560) : o.dir < 0 ? rand(520, 620) : -18);
+}
+for (let i = 0; i < 260; i++) air.push({ dot: i % 3 === 0, k: rand(.5, 1.2) });
+for (let i = 0; i < 26; i++) fogs.push({ sd: rand(0, 60), rot: rand(0, TAU), vr: rand(-.12, .12), k: rand(.5, 1) });
+for (let i = 0; i < 18; i++) cars.push({});
+function seedAir() { air.forEach(o => placeAir(o, false)); fogs.forEach(o => placeFog(o, false)); cars.forEach(o => placeCar(o, true)); }
+
+function drawDeco(dt) {
+  const t = G.time, A = U.uColA.value, B = U.uColB.value, SEG = 20;
+  /* 谷底兩側的光軌與頭頂纜線，亮點往玩家方向奔流 */
+  const lum = k => .5 + 1.9 * Math.pow(.5 + .5 * Math.sin(k * .7 + t * 9), 6);
+  const cable = s => { const f = ((s / 160) % 1 + 1) % 1; return 14.5 + 9 * (2 * f - 1) ** 2; };
+  for (let k = Math.floor((G.s - 20) / SEG), e = k + 33; k < e; k++) {
+    const z0 = G.s - k * SEG, z1 = z0 - SEG, a = lum(k), b = lum(k + 1), y0 = cable(k * SEG), y1 = cable((k + 1) * SEG);
+    for (const q of [-1, 1]) {
+      L.add(q * 17.7, -13.4, z0, q * 17.7, -13.4, z1, A.r * a, A.g * a, A.b * a, .3, 0, b / a);
+      L.add(q * 18.6, y0, z0, q * 18.6, y1, z1, B.r * .8, B.g * .8, B.b * .8, .12, 0);
+      if (k % 2 === 0) L.add(q * 18.6, y0, z0, q * 18.6, y0, z0, B.r * 2 + .3, B.g * 2 + .3, B.b * 2 + .3, .5);
+    }
+  }
+  /* 橫跨峽谷的霓虹拱門 */
+  for (let k = Math.floor((G.s - 10) / 160), e = k + 5; k < e; k++) {
+    const d = k * 160 - G.s, C = k % 2 ? A : B, i = (1.1 + .5 * Math.sin(t * 2.4 + k)) * (1 + 1.4 * Math.exp(-((d / 50) ** 2)));
+    L.ring(0, 3, -d, 23.5, 21, 22, C.r * i, C.g * i, C.b * i, .42, .07);
+    L.ring(0, 3, -d - 1.6, 22.4, 20, 22, C.r * i * .45, C.g * i * .45, C.b * i * .45, .16, .07);
+  }
+  /* 招牌 */
+  signs.begin();
+  const P3 = signs.at.iPos.array, SG = signs.at.iSg.array;
+  for (let k = Math.floor((G.s - 10) / 120), e = k + 5; k < e; k++) {
+    const q = k % 2 ? 1 : -1, d = k * 120 + 62 - G.s, w = Math.floor(hash(k, 5, 3) * 8), n = signs.n++;
+    P3[n * 3] = q * 21; P3[n * 3 + 1] = 3 + hash(k, 6, 3) * 9; P3[n * 3 + 2] = -d;
+    SG[n * 4] = -q * .62; SG[n * 4 + 1] = (w % 2) * .5; SG[n * 4 + 2] = 1 - (Math.floor(w / 2) + 1) * .25; SG[n * 4 + 3] = ((k % 64) + 64) % 64;
+  }
+  signs.end();
+  /* 速度線與漂浮光塵 */
+  const len = .4 + G.speed * .035 * (1 + G.boostK * 1.6), gl = .3 + G.boostK * .6 + G.speed / 420;
+  for (const o of air) {
+    if (o.s < G.s - 15) placeAir(o, true); else if (o.s > G.s + 460) placeAir(o, false);
+    const z = G.s - o.s, i = gl * o.k, r = (B.r * .7 + .35) * i, g = (B.g * .7 + .35) * i, b = (B.b * .7 + .45) * i;
+    if (o.dot) L.add(o.x, o.y + Math.sin(t + o.k * 40) * .4, z, o.x, o.y + Math.sin(t + o.k * 40) * .4, z, (A.r + .2) * o.k, (A.g + .2) * o.k, (A.b + .2) * o.k, .1);
+    else L.add(o.x, o.y, z, o.x, o.y, z - len, r, g, b, .045, 0, .15);
+  }
+  /* 谷底車流：拖著尾巴的流光 */
+  for (const o of cars) {
+    o.s += (o.dir > 0 ? G.speed + o.v : o.v) * dt;
+    if (o.s < G.s - 30 || o.s > G.s + 640) placeCar(o, false);
+    const z = G.s - o.s, c = o.dir < 0 ? [2.0, 1.5, .9] : [A.r * 2 + .2, A.g * 2 + .2, A.b * 2 + .2];
+    L.add(o.x, -13.3, z, o.x, -13.3, z + o.len * o.dir, c[0], c[1], c[2], .28, 1, 0);
+  }
+  /* 霧團 */
+  for (const o of fogs) {
+    if (o.s < G.s - 8) placeFog(o, true); else if (o.s > G.s + 600) placeFog(o, false);
+    o.rot += o.vr * dt; const m = o.k, i = .13;
+    F.add(o.x, o.y, G.s - o.s, o.z, o.rot, i, 3, lerp(A.r, B.r, m), lerp(A.g, B.g, m), lerp(A.b, B.b, m), o.sd);
+  }
+}
+
+function drawObstacles() {
+  const LR = 2.3, LG = .14, LB = .42, t = G.time;
+  const rockAt = (c, z, glow) => {
+    if (c.t === 'stone') {
+      _e.set(t * c.sp * .5 + c.sd * 6, t * c.sp + c.sd * 9, 0); _q.setFromEuler(_e);
+      _m.compose(_p.set(c.ax, c.ay, z), _q, _s.set(c.r, c.r, c.r)); boulders[c.v].add(_m, c.sd, 1.15, glow, 1);
+    } else {
+      _v.set(c.bx - c.ax, c.by - c.ay, 0); const l = _v.length(); _q.setFromUnitVectors(UP, _v.divideScalar(l || 1));
+      _m.compose(_p.set((c.ax + c.bx) / 2, (c.ay + c.by) / 2, z), _q, _s.set(c.r, l, c.r)); pillars[c.v].add(_m, c.sd, 1.25, glow, 1);
+    }
+  };
+  for (const ob of obs) {
+    const d = ob.s - G.s; pose(ob, d);
+    const gate = ob.kind.startsWith('gate');
+    if (gate) {
+      const z = -d, i = ob.off ? .25 : 1, r = LR * .5 * i, g = LG * .5 * i, b = LB * .5 * i;
+      if (ob.mode === 'spin') {
+        L.ring(ob.cx, ob.cy, z, 14.4, 14.4, 28, r * 1.3, g * 1.3, b * 1.3, .3);
+        for (const q of [-1, 1]) addBox(q * 16.6, ob.cy, z, 4.4, 1, 1.4);
+      } else {
+        for (const q of [-1, 1]) { addBox(q * 19.2, .6, z, 1.4, 30, 1.6); L.add(q * 18.4, -13.6, z + .9, q * 18.4, 15.4, z + .9, r, g, b, .22); }
+        addBox(0, 16, z, 39.6, 1.2, 1.6); L.add(-18.4, 15.3, z + .9, 18.4, 15.3, z + .9, r, g, b, .22);
+        if (ob.vert) addBox(0, -13.8, z, 39.6, .7, 1.6);
+      }
+    }
+    for (const c of ob.caps) {
+      const z = -(d + c.o);
+      if (c.t !== 'laser') { rockAt(c, z, 0); continue; }
+      if (ob.off || beamOff(ob, c)) continue;
+      L.add(c.ax, c.ay, z, c.bx, c.by, z, LR, LG, LB, .52, 1, 1, 1, c.sd * 9);
+      for (const [x, y] of [[c.ax, c.ay], [c.bx, c.by]]) { L.add(x, y, z, x, y, z, LR, LG + .3, LB + .3, 1.15); if (ob.mode !== 'spin') addBox(x, y, z, ob.vert ? .9 : 1.3, ob.vert ? 1.1 : .8, 1.1); }
+    }
+  }
+  for (const c of chunks) { _e.set(c.rx, c.ry, 0); _q.setFromEuler(_e); _m.compose(_p.set(c.x, c.y, G.s - c.s), _q, _s.setScalar(c.r)); boulders[c.v].add(_m, c.sd, 1.4, clamp(c.life - .6, 0, 1) * .7, 1); }
+
+  const O = U.uOrb.value;
+  for (const o of orbs) if (!o.got) {
+    const z = G.s - o.s, y = o.y + Math.sin(t * 2.5 + o.ph) * .15, k = 1 + .1 * Math.sin(t * 5 + o.ph);
+    _q.identity(); _m.compose(_p.set(o.x, y, z), _q, _s.setScalar(.62 * k)); orbCore.add(_m);
+    _e.set(t * 2.1 + o.ph, t * 1.6 + o.ph, 0); _q.setFromEuler(_e); _m.compose(_p, _q, _s.setScalar(.62)); orbRing.add(_m);
+    F.add(o.x, y, z, 2.7 * k, 0, .55, 0, O.r, O.g, O.b);
+  }
+  for (const r of rings) {
+    if (r.done) r.k = Math.max(0, r.k - .04); const e = 1.1 + .4 * Math.sin(t * 6 - r.s * .05) + r.k * 3;
+    L.ring(r.x, r.y, G.s - r.s, 5.4, 5.4, 18, O.r * e, O.g * e, O.b * e, .3, t * .6);
+    L.ring(r.x, r.y, G.s - r.s, 6.1, 6.1, 18, O.r * e * .35, O.g * e * .35, O.b * e * .35, .12, -t * .6);
+  }
+}
+
+function drawShip(dt) {
+  const vis = P.hide <= 0 && (G.invuln <= 0 || Math.sin(G.time * 46) > -.35), t = G.time, bk = G.boostK;
+  ship.visible = vis;
+  const bob = Math.sin(t * 2.1) * .12;
+  ship.position.set(P.x, P.y + bob, 0); ship.rotation.set(P.pitch, P.yaw, P.roll + P.spin, 'YXZ'); ship.updateMatrixWorld(true);
+  shipMat.uniforms.uBlink.value = G.invuln > 0 && P.hide <= 0 ? .28 + .22 * Math.sin(t * 30) : 0;
+  U.uShip.value.set(P.x, P.y + .3, 1.6);
+  const wp = (x, y, z) => _v.set(x, y, z).applyMatrix4(ship.matrixWorld);
+  if (P.hide > 0) { for (const q of trails) q.length = 0; return; }
+
+  /* 噴焰 */
+  for (const m of [-1, 1]) {
+    const fl = .8 + .2 * Math.sin(t * 70 + m) + .12 * Math.sin(t * 113), len = (1.7 + bk * 4.2 + G.speed * .006) * fl;
+    wp(m * .66, 0, 2.5); const ax = _v.x, ay = _v.y, az = _v.z; wp(m * .66, 0, 2.5 + len);
+    L.add(ax, ay, az, _v.x, _v.y, _v.z, .5 + bk * .8, 1.5, 2.1, .36 + bk * .16, 1, 0);
+    F.add(ax, ay, az + .1, 1.05 + bk * .9, 0, .75 + bk * .5, 4, .35, .95, 1.4);
+    wp(m * .62, .02, -.75); const bx = _v.x, by = _v.y, bz = _v.z; wp(m * 2.62, -.3, 1.32);
+    if (vis) L.add(bx, by, bz, _v.x, _v.y, _v.z, .1, .75, .95, .055, 0);
+  }
+  if (Math.random() < dt * (30 + bk * 90)) spark(P.x + rand(-.6, .6), P.y + bob, G.s - 2.6, rand(-2, 2), rand(-2, 2), G.speed * .55, .4, [.4, 1.1, 1.6], .06, 0);
+
+  /* 翼尖與引擎拖出的光軌：刻意比實際慢，才看得見轉彎的弧線 */
+  const A = U.uColA.value, B = U.uColB.value, back = (24 + bk * 16) * dt;
+  TIPS.forEach((tp, k) => {
+    const q = trails[k]; for (const p of q) p.z += back;
+    wp(tp[0], tp[1], tp[2]);
+    if (q.length < 2 || q[1].z - _v.z > .45) q.unshift({ x: _v.x, y: _v.y, z: _v.z }); else { q[0].x = _v.x; q[0].y = _v.y; q[0].z = _v.z; }
+    while (q.length > 2 && q[q.length - 1].z > 13) q.pop();
+    const wing = k < 2, C = wing ? A : B, e = wing ? 1.5 + bk : .9 + bk * 1.4, w = wing ? .1 + bk * .05 : .2;
+    for (let i = 0; i < q.length - 1; i++) {
+      const f = 1 - smooth(q[i].z / 13), g = 1 - smooth(q[i + 1].z / 13); if (f <= .01) break;
+      L.add(q[i].x, q[i].y, q[i].z, q[i + 1].x, q[i + 1].y, q[i + 1].z, (C.r + .1) * e * f, (C.g + .1) * e * f, (C.b + .1) * e * f, w, 0, g / f);
+    }
+  });
+  if (G.invuln > 0) F.add(P.x, P.y, 0, 3.3 + .15 * Math.sin(t * 20), 0, Math.min(1, G.invuln) * .5, 1, .35, 1.1, 1.4);
+
+  /* 準星：標出飛船會通過的位置 */
+  if (G.state === 'play') for (const [z, r, i] of [[-28, 1.3, .5], [-64, 2.2, .3]]) for (const a of [-1, 1]) for (const b of [-1, 1]) {
+    const x = P.x + a * r, y = P.y + b * r;
+    L.add(x, y, z, x - a * r * .5, y, z, .6 * i, 1.6 * i, 1.7 * i, .05, 0); L.add(x, y, z, x, y - b * r * .5, z, .6 * i, 1.6 * i, 1.7 * i, .05, 0);
+  }
+}
+
+function drawFx() {
+  for (const p of sparks) {
+    const k = Math.min(1, p.life / p.max * 1.6), z = G.s - p.s, q = .034;
+    L.add(p.x, p.y, z, p.x - p.vx * q, p.y - p.vy * q, z + (p.vs - G.speed) * q, p.c[0] * k, p.c[1] * k, p.c[2] * k, p.w, 1, 0);
+  }
+  for (const b of blobs) {
+    const f = b.t / b.life, e = 1 - (1 - f) ** 3, z = lerp(b.z0, b.z1, e), a = b.a * (b.kind === 2 ? Math.pow(1 - f, 1.3) : (1 - f) * (1 - f * .4));
+    F.add(b.x, b.y, G.s - b.s, z, b.rot * (b.kind === 4 ? 0 : 1), a, b.kind, b.c[0], b.c[1], b.c[2], b.sd);
+  }
+}
+
+/* =====================================================================
+   八、後製、鏡頭、主迴圈
+   ===================================================================== */
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4 }));
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(16, 16), .34, .55, .45);
+composer.addPass(bloom);
+/* 放射模糊、色散、衝擊波扭曲、暗角、受創紅邊、閃光 */
+const lens = new ShaderPass({
+  name: 'Lens',
+  uniforms: { tDiffuse: { value: null }, uT: { value: 0 }, uBlur: { value: 0 }, uAb: { value: 0 }, uFlash: { value: 0 }, uHurt: { value: 0 },
+    uCen: { value: new THREE.Vector2(.5, .5) }, uShock: { value: new THREE.Vector4(.5, .5, 9, 0) }, uAsp: { value: 1.78 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `
+uniform sampler2D tDiffuse; uniform float uT; uniform float uBlur; uniform float uAb; uniform float uFlash; uniform float uHurt;
+uniform vec2 uCen; uniform vec4 uShock; uniform float uAsp; varying vec2 vUv;
+float h21(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main(){
+  vec2 uv = vUv; vec2 asp = vec2(uAsp, 1.0);
+  vec2 dv = (uv - uShock.xy) * asp; float dl = max(length(dv), 1e-4);
+  float q = (dl - uShock.z) * 9.0;
+  uv -= dv / dl / asp * exp(-q * q) * uShock.w * 0.055;
+  vec2 dir = uv - uCen; float r = length(dir * asp);
+  float amt = uBlur * smoothstep(0.12, 1.05, r);
+  float j = h21(gl_FragCoord.xy + fract(uT) * 61.0);
+  vec2 ab = dir * uAb * r;
+  vec3 col = vec3(0.0); float tw = 0.0;
+  for (int i = 0; i < 7; i++) {
+    float t = (float(i) + j) / 7.0; float w = 1.0 - 0.55 * t; vec2 u = uv - dir * amt * t;
+    col += w * vec3(texture2D(tDiffuse, u - ab).r, texture2D(tDiffuse, u).g, texture2D(tDiffuse, u + ab).b); tw += w;
+  }
+  col /= tw;
+  float v = length((vUv - 0.5) * vec2(1.25, 1.0));
+  col *= 1.0 - 0.62 * smoothstep(0.38, 0.95, v);
+  col = mix(col, vec3(1.1, 0.03, 0.09) * (0.35 + dot(col, vec3(0.33))), clamp(uHurt * smoothstep(0.2, 0.85, v), 0.0, 1.0));
+  col += vec3(1.0, 0.86, 0.72) * uFlash;
+  col += (h21(gl_FragCoord.xy * 0.7 + fract(uT * 1.3) * 91.0) - 0.5) * 0.008;
+  gl_FragColor = vec4(min(vec3(30.0), max(vec3(0.0), col)), 1.0);
+}` });
+composer.addPass(lens);
+composer.addPass(new OutputPass());
+
+/* ---- 畫質：跟不上就逐級降，降了沒變快就退回並鎖定 ---- */
+const Q = { list: [[Math.min(window.devicePixelRatio || 1, 1.5), 4], [1, 0], [.8, 0], [.62, 0], [.45, 0]], i: 0, t: 0, n: 0, wait: 3, prev: 0, lock: false };
+{
+  const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+  const name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
+  if (/swiftshader|llvmpipe|basic render|software/i.test(name)) { Q.i = 3; Q.wait = 6; }
+}
+function resize() {
+  const w = Math.max(2, innerWidth), h = Math.max(2, innerHeight), [pr, sm] = Q.list[Q.i];
+  renderer.setPixelRatio(pr); renderer.setSize(w, h);
+  for (const rt of [composer.renderTarget1, composer.renderTarget2]) if (rt.samples !== sm) { rt.samples = sm; rt.dispose(); }
+  composer.setPixelRatio(pr); composer.setSize(w, h);
+  camera.aspect = w / h; camera.updateProjectionMatrix(); lens.uniforms.uAsp.value = w / h;
+}
+addEventListener('resize', resize);
+function watchPerf(raw) {
+  if (Q.lock || document.hidden || raw > .8) return;
+  if (Q.wait > 0) { Q.wait -= raw; return; }
+  Q.t += raw; Q.n++; if (Q.t < 2 || Q.n < 8) return;
+  const avg = Q.t / Q.n; Q.t = Q.n = 0;
+  if (Q.prev && avg > Q.prev * .9) { Q.i--; Q.lock = true; resize(); return; }
+  Q.prev = 0;
+  if (avg > .025 && Q.i < Q.list.length - 1) { Q.prev = avg; Q.i++; Q.wait = .8; resize(); }
+}
+
+/* ---- 鏡頭：跟隨、進彎看向彎內、側傾、震動 ---- */
+const cam = { x: 0, y: 4, z: 12, lx: 0, ly: 1, roll: 0, fov: 66 };
+const bo = { x: 0, y: 0 };
+function updateCamera(dt) {
+  const t = G.time, menu = G.state === 'menu', bk = G.boostK; bendAt(62, bo);
+  const tx = menu ? Math.sin(t * .23) * 7 : P.x * .72, ty = menu ? 3 + Math.sin(t * .31) * 1.4 : P.y * .66 + 3.2, tz = menu ? 11 + Math.sin(t * .17) * 1.6 : 11.4 + bk * 2.3;
+  const k = damp(menu ? 2 : 8, dt); cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k; cam.z += (tz - cam.z) * damp(4, dt);
+  const lx = (menu ? 0 : P.x * .86) + bo.x * .55, ly = (menu ? 6 : P.y * .78 + 1.4) + bo.y * .5;
+  cam.lx += (lx - cam.lx) * damp(6, dt); cam.ly += (ly - cam.ly) * damp(6, dt);
+  cam.roll += (clamp(-P.vx / VX * .13 - path.cx * 34, -.34, .34) - cam.roll) * damp(5, dt);
+  const fov = 65 + clamp((G.speed - 50) / 100, 0, 1) * 8 + bk * 15; cam.fov += (fov - cam.fov) * damp(5, dt);
+
+  const s = G.trauma * G.trauma, n = (a, b) => Math.sin(t * a + b) * .6 + Math.sin(t * a * 1.73 + b * 2.1) * .4, buzz = .012 + bk * .05;
+  camera.position.set(cam.x + n(41, 1) * (s * 1.5 + buzz), Math.max(FLOOR_Y + 1.2, cam.y + n(47, 4) * (s * 1.3 + buzz)), cam.z + n(37, 2) * s * .8);
+  camera.lookAt(cam.lx + n(33, 7) * s * 2.6, cam.ly + n(39, 3) * s * 2.6, -52);
+  camera.rotateZ(cam.roll + n(29, 5) * s * .09);
+  if (Math.abs(camera.fov - cam.fov) > .01) { camera.fov = cam.fov; camera.updateProjectionMatrix(); }
+  camera.updateMatrixWorld(true);
+  sky.position.copy(camera.position);
+
+  _v.set(P.x, P.y, 0).project(camera); scr.x = _v.x * .5 + .5; scr.y = .5 - _v.y * .5;
+  if (G.shockR < .02) lens.uniforms.uShock.value.set(scr.x, 1 - scr.y, 0, 1);
+  bendAt(170, bo); _v.set(bo.x, bo.y + 1, -170).project(camera);
+  lens.uniforms.uCen.value.set(clamp(_v.x * .5 + .5, .25, .75), clamp(_v.y * .5 + .5, .3, .7));
+}
+
+function update(raw) {
+  G.slow = Math.max(0, G.slow - raw / 1.0);
+  const dt = raw * (1 - .74 * smooth(G.slow * 1.15));                 // 撞擊瞬間慢動作
+  G.time += dt;
+  let left = dt; while (left > 1e-6) { const h = Math.min(left, 1 / 120); step(h); left -= h; }
+  genAhead();
+  if (obs.length && obs.some(o => o.s < G.s - 26)) obs = obs.filter(o => o.s >= G.s - 26);
+  orbs = orbs.filter(o => !o.got && o.s > G.s - 14); rings = rings.filter(o => o.s > G.s - 16);
+
+  /* 分區與配色 */
+  if (G.state === 'play') { const z = Math.floor(G.dist / ZONE_LEN); if (z !== G.zone) setZone(z); }
+  const Z = ZONES[(G.state === 'menu' ? Math.floor(G.time / 16) : G.zone) % ZONES.length], kc = damp(1.3, raw);
+  U.uColA.value.lerp(Z.cA, kc); U.uColB.value.lerp(Z.cB, kc); U.uFog.value.lerp(Z.cF, kc); U.uOrb.value.lerp(Z.cO, kc);
+
+  /* 最後一架：連環爆炸後進結算 */
+  if (G.state === 'dying') {
+    G.dieT += dt; P.hide = 99;
+    if (G.dieN < 3 && G.dieT > .22 + G.dieN * .3) { G.dieN++; explode(P.x + rand(-2.5, 2.5), P.y + rand(-1.5, 2), .8); }
+    if (G.dieT > 2.3) gameOver();
+  } else if (G.state === 'over') {
+    P.hide = 99; G.overT += raw; if (G.demo && G.overT > 6) start(true);
+  }
+
+  updateFx(dt);
+  G.trauma = Math.max(0, G.trauma - raw * 1.05); G.flash *= 1 - damp(6, raw); G.hurt = Math.max(0, G.hurt - raw * .8);
+  G.boomK *= 1 - damp(3.2, dt); U.uBoom.value.z = G.s - G.boomS; U.uBoom.value.w = G.boomK < .01 ? 0 : G.boomK * 3.2;
+  U.uTime.value = G.time; U.uBoost.value = G.boostK;
+  updateBend(G.s); placeWalls(G.s); updateCamera(raw);
+  G.shockR += raw * 1.5; G.shockK = Math.max(0, G.shockK - raw * 1.3);
+
+  for (const b of [L, F, boxes, orbCore, orbRing, ...pillars, ...boulders]) b.begin();
+  drawDeco(dt); drawObstacles(); drawShip(dt); drawFx();
+  for (const b of [L, F, boxes, orbCore, orbRing, ...pillars, ...boulders]) b.end();
+
+  const u = lens.uniforms; u.uT.value = G.time % 100;
+  u.uBlur.value = clamp((G.speed - 70) / 100, 0, 1) * .07 + G.boostK * .15 + G.trauma * .05;
+  u.uAb.value = .004 + G.boostK * .012 + Math.min(1, G.trauma) * .022;
+  u.uFlash.value = G.flash; u.uHurt.value = Math.min(1, G.hurt) * .8;
+  u.uShock.value.z = G.shockR; u.uShock.value.w = G.shockK;
+  bloom.strength = .32 + .04 * Math.sin(G.time * 1.9) + G.boostK * .08;
+  if (G.state === 'play' || G.state === 'dying') updateHud();
+}
+
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const real = Math.max(0, (now - last) / 1000); last = now;
+  if (!G.paused) update(Math.min(real, .25));
+  composer.render(real);
+  watchPerf(real);
+}
+
+resetWorld(); resize(); updateBend(0);
+if (new URLSearchParams(location.search).get('demo') === '1') start(true); else show('menu');
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

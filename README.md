@@ -1,0 +1,114 @@
+# AI 模型同題實測：我花 token，你少踩坑
+
+同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷，把做出來的遊戲、3D 影片和動畫全部放在這裡。目前收錄 31 個成品，持續增加。
+
+▶ **線上直接玩：https://emilyduet.github.io/ai-model-bench/**
+
+📺 影片比較：[YouTube @EmilyDuet](https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ)
+
+## 題目和成績
+
+### 霓虹峽谷（3D 飛行遊戲）
+
+提示詞：[prompts/g1_3d.txt](prompts/g1_3d.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| Opus 5.6 | low | 7 分 47 秒 | 58,966 | 875 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/opus56_low/?demo=1) |
+| Opus 5.6 | medium | 8 分 27 秒 | 63,751 | 956 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/opus56_medium/?demo=1) |
+| Opus 5.6 | high | 15 分 18 秒 | 120,793 | 1,473 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/opus56_high/?demo=1) |
+| Opus 5.6 | xhigh | 24 分 42 秒 | 191,723 | 1,668 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/opus56_xhigh/?demo=1) |
+| GPT-6.3 Astra | high | 10 分 53 秒 | 27,793 | 1,042 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/astra63_high/?demo=1) |
+| GPT-6.3 Astra | max | 21 分 24 秒 | 52,306 | 1,772 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/astra63_max/?demo=1) |
+| Fable 5.2 | high | 28 分 33 秒 | 165,597 | 930 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/fable52_high/?demo=1) |
+
+### 一杯珍珠奶茶（3D 產品廣告 30 秒）
+
+提示詞：[prompts/f2_3d.txt](prompts/f2_3d.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| Opus 5.6 | low | 7 分 14 秒 | 52,849 | 777 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f2_3d/opus56_low/) |
+| Opus 5.6 | medium | 10 分 51 秒 | 78,421 | 941 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f2_3d/opus56_medium/) |
+| Opus 5.6 | high | 12 分 44 秒 | 93,470 | 1,055 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f2_3d/opus56_high/) |
+| Opus 5.6 | xhigh | 24 分 47 秒 | 180,636 | 1,415 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f2_3d/opus56_xhigh/) |
+| GPT-6.3 Astra | high | 10 分 46 秒 | 26,106 | 998 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f2_3d/astra63_high/) |
+| GPT-6.3 Astra | max | 18 分 51 秒 | 44,602 | 1,464 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f2_3d/astra63_max/) |
+| Fable 5.2 | high | 28 分 32 秒 | 162,081 | 854 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f2_3d/fable52_high/) |
+
+### 夜市疊疊樂（2D 物理遊戲）
+
+提示詞：[prompts/g2_2d.txt](prompts/g2_2d.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| Opus 5.6 | low | 7 分 51 秒 | 57,145 | 836 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g2_2d/opus56_low/?demo=1) |
+| GPT-6.3 Astra | high | 12 分 13 秒 | 28,784 | 1,036 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g2_2d/astra63_high/?demo=1) |
+| GPT-6.3 Astra | max | 23 分 51 秒 | 59,632 | 1,614 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g2_2d/astra63_max/?demo=1) |
+
+### 雲海上的鯨魚（3D 動畫短片 40 秒）
+
+提示詞：[prompts/f1_3d.txt](prompts/f1_3d.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| Opus 5.6 | low | 9 分 11 秒 | 66,926 | 960 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/opus56_low/) |
+| GPT-6.3 Astra | high | 10 分 54 秒 | 26,437 | 923 | 打開是空白，程式有錯 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/astra63_high/) |
+| GPT-6.3 Astra | high（貼回錯誤訊息後修正） | 0 分 42 秒 | 796 | 926 | 修好後前 20 秒仍全黑 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/astra63_high_fix/) |
+| GPT-6.3 Astra | max | 23 分 18 秒 | 55,041 | 1,673 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/astra63_max/) |
+
+### 紙飛機（2D 動畫短片 30 秒）
+
+提示詞：[prompts/a1_2d.txt](prompts/a1_2d.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| Opus 5.6 | low | 8 分 02 秒 | 57,941 | 782 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/opus56_low/) |
+| Opus 5.6 | medium | 9 分 09 秒 | 65,419 | 896 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/opus56_medium/) |
+| Opus 5.6 | high | 21 分 15 秒 | 149,091 | 798 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/opus56_high/) |
+| GPT-6.3 Astra | high | 11 分 07 秒 | 25,562 | 753 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/astra63_high/) |
+| GPT-6.3 Astra | max | 22 分 11 秒 | 50,609 | 1,355 | 打開是空白，程式有錯 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/astra63_max/) |
+| GPT-6.3 Astra | max（貼回錯誤訊息後修正） | 0 分 43 秒 | 661 | 1,356 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/astra63_max_fix/) |
+
+### 颱風是怎麼形成的（2D 科普動畫 40 秒）
+
+提示詞：[prompts/a2_2d.txt](prompts/a2_2d.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| Opus 5.6 | low | 4 分 38 秒 | 33,806 | 583 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a2_2d/opus56_low/) |
+| Opus 5.6 | medium | 5 分 24 秒 | 39,528 | 690 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a2_2d/opus56_medium/) |
+| GPT-6.3 Astra | high | 9 分 15 秒 | 23,399 | 877 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a2_2d/astra63_high/) |
+| GPT-6.3 Astra | max | 20 分 27 秒 | 48,853 | 1,397 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a2_2d/astra63_max/) |
+
+## 踩坑筆記
+
+1. **先用低強度試方向。** Opus 5.6 的 low 七分多鐘就做得出能玩的 3D 遊戲；滿意了再開高強度重做。
+2. **做壞了先貼錯誤訊息，不要整個重來。** 有一支動畫只少一個大括號就整片空白，按 F12 複製紅字貼回去，43 秒修好。
+3. **three.js 作品不能直接點兩下打開。** 要用本機伺服器，做法在下面。
+4. **影片類的提示詞要寫清楚每一段秒數和畫面。**
+
+## 在自己電腦打開
+
+```bash
+git clone https://github.com/emilyduet/ai-model-bench.git
+cd ai-model-bench
+python -m http.server 8000
+```
+
+然後用瀏覽器開 http://localhost:8000 。遊戲用方向鍵、空白鍵或滑鼠操作；網址加 `?demo=1` 會自動展示。
+
+## 怎麼測的
+
+- 同一份提示詞、空資料夾、一次交卷，不能提問、不能先試跑。
+- Claude 用 Claude Code 2.1.329（只開讀寫檔工具），GPT 用 Codex CLI 0.172.0（它有自己的指令工具），都不載入個人設定。
+- 每種設定只跑一次，這是實測紀錄，不是排行榜。時間會受網路和服務負載影響；各家 token 切法不同，跨公司只能粗略參考。
+- 測試和整理由 Claude Code（Opus 5.6）執行，它也是參賽模型之一，所以這裡只列數據和看得到的現象，不打總分。
+- 收錄時只把 three.js 的路徑改成共用資料夾，其他程式碼都是模型的原樣，做壞的也照放。
+- 測試日期從 2026 年 12 月 22 日起。沒有收任何廠商的錢。
+
+## 授權
+
+本專案以 MIT 授權釋出。`vendor/three` 是 [three.js](https://github.com/mrdoob/three.js) r187，MIT 授權，版權屬原作者。
+
+想看哪一題、哪個模型？到 YouTube 留言或開 Issue 告訴我們。
