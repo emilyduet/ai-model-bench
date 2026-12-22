@@ -2,7 +2,7 @@
 
 **Same prompt, one shot: Claude Opus 5.6 vs GPT-6.3-Astra vs Claude Fable 5.2.** Playable 3D games, three.js scenes, animations, web tools and a bug-fixing exam, with prompts, timings and token counts. Everything runs in your browser.
 
-同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 118 個成品，做壞的也照放。
+同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 119 個成品，做壞的也照放。
 
 [![各模型做出來的遊戲和動畫畫面](docs/cover.jpg)](https://emilyduet.github.io/ai-model-bench/)
 
@@ -11,6 +11,8 @@
 📺 影片比較：[YouTube @EmilyDuet](https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ)
 
 🎆 **跨年倒數煙火網頁，12/31 晚上打開放電視**：[https://emilyduet.github.io/ai-model-bench/2027/](https://emilyduet.github.io/ai-model-bench/2027/)（免費，最後 10 秒大樓一節一節亮，點一下放一發煙火；想先看效果打開 [https://emilyduet.github.io/ai-model-bench/2027/?demo=1](https://emilyduet.github.io/ai-model-bench/2027/?demo=1)）
+
+🐉 **一句話，把鯨魚換成金龍**：[https://emilyduet.github.io/ai-model-bench/dragon/](https://emilyduet.github.io/ai-model-bench/dragon/)；**可以存成影片檔的 3D 動畫**：[https://emilyduet.github.io/ai-model-bench/whale/](https://emilyduet.github.io/ai-model-bench/whale/)（按右下角「下載影片」，電腦 Chrome 測過，40 秒 1080p MP4）
 
 🎄 **打上朋友的名字，送一張會動的 3D 聖誕卡**：[{P}card/]({P}card/)（免費、不用註冊，名字只放在連結裡）
 
@@ -106,6 +108,7 @@
 | Opus 5.6 | max | 48 分 50 秒 | 350,749 | 1,625 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/opus56_max/) |
 | GPT-6.3 Astra | high | 10 分 54 秒 | 26,437 | 923 | 打開是空白，程式有錯 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/astra63_high/) |
 | GPT-6.3 Astra | high（貼回錯誤訊息後修正） | 42 秒 | 796 | 926 | 修好後前 25 秒仍全黑 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/astra63_high_fix/) |
+| GPT-6.3 Astra | high（告訴它第幾秒是黑的，再修一次） | 3 分 11 秒 | 4,063 | 926 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/astra63_high_fix2/) |
 | GPT-6.3 Astra | max | 23 分 18 秒 | 55,041 | 1,673 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/astra63_max/) |
 | Fable 5.2 | high | 39 分 14 秒 | 203,750 | 1,306 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/fable52_high/) |
 | Fable 5.2 | max | 69 分 25 秒 | 377,666 | 2,248 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/fable52_max/) |
@@ -392,6 +395,7 @@ python -m http.server 8000
 | 原本 | — | 11.7% |
 | 只用文字講 | 5 分 09 秒 | 12.6%（它說改好了，其實沒變暗） |
 | 文字＋一張截圖 | 6 分 38 秒 | 5.6% |
+| 只用文字講，底稿和強度都用 max | 47 分 44 秒 | 又超過 64,000 上限，檔案沒有改到 |
 
 量法：錄 45 秒，每秒抽一格，算中央區塊 RGB 都 ≥245 的像素比例（單次結果）。
 
