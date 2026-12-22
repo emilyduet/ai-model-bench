@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027 請假計算機</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fb;color:#192f51;font:17px/1.6 system-ui,"Microsoft JhengHei",sans-serif}
+main,header{width:min(1160px,94%);margin:auto}
+header,.row,.summary,.option,.legend,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:24px 0;font-weight:750;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;font-size:20px}
+header a{color:#466080;text-decoration:none;font-size:16px;padding:10px 0}
+.hero{position:relative;isolation:isolate;background:#204fbc;border-radius:26px;padding:32px 40px 36px;color:white;overflow:hidden}
+.art{position:absolute;right:0;top:0;width:46%;height:212px;z-index:-1}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,4vw,46px);letter-spacing:.02em;margin-bottom:15px}
+button,select{font:inherit;cursor:pointer;color:inherit;border:0;border-radius:11px;font-weight:700;min-height:46px;padding:8px 19px}
+select{background:white;color:#143e9f;font-size:21px;padding:6px 16px}
+.row{font-size:20px;font-weight:600}
+#result{background:white;color:#192f51;margin-top:28px;border-radius:17px;padding:18px 26px}
+.summary{font-weight:700;font-size:21px;gap:8px}
+.summary b{font-size:38px;line-height:1.3;color:#2255cc}
+.option{border-top:1px dashed #c7d3e6;margin-top:14px;padding-top:16px;justify-content:space-between}
+.option div{flex:1;min-width:0}
+.option strong{font-size:21px}
+.option p,.rank p{color:#536683;margin-top:4px}
+.apply{background:#2357cd;color:white;white-space:nowrap}
+.apply:hover{background:#123d9e}
+h2{font-size:27px}
+.tools{justify-content:space-between;margin:34px 0 17px}
+.legend{font-size:16px;gap:18px}
+.legend span{display:flex;align-items:center;gap:7px}
+i{width:15px;height:15px;border-radius:5px;background:#e6ebf3}
+i.off,.off{background:#ffebe5;color:#b34029}
+i.chosen,.chosen{background:#2357cd;color:white}
+.stats{display:flex;align-items:center;justify-content:space-between;background:#e5efff;padding:12px 20px;border-radius:15px;margin-bottom:18px;gap:8px;position:sticky;top:4px;z-index:2}
+#my{display:flex;gap:24px;flex-wrap:wrap;font-weight:600}
+#my b{font-size:23px;color:#154fc1;margin:0 4px}
+#clear{background:white;color:#254fa4;font-size:16px}
+#calendar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+article,.rank{background:white;border:1px solid #dce4f0;border-radius:19px;padding:18px;box-shadow:0 3px 8px #17366905}
+h3{font-size:22px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.grid span{color:#687993;font-size:15px;padding:3px 0 7px}
+.grid button{min-width:0;padding:4px 0;font-size:17px;border-radius:9px;line-height:1.2;min-height:44px}
+.work{background:#f1f4f9}
+.grid button:disabled{cursor:default;opacity:1;-webkit-text-fill-color:currentColor}
+.work:hover,.chosen:hover{box-shadow:inset 0 0 0 2px #729bec}
+small{display:block;font-size:12px;margin-top:3px;font-weight:600}
+.note{font-size:15px;color:#a44130;margin-top:12px}
+.rank{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:12px;margin-bottom:10px}
+.rank b{color:#2452ad}
+.rank strong{font-size:19px}
+footer{padding:28px 0 42px;color:#536683;font-size:16px;text-align:center}
+@media(max-width:1060px){#calendar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+#calendar{grid-template-columns:minmax(0,1fr)}
+header{padding:12px 0}.logo{font-size:18px}
+.hero{padding:22px 15px 15px;border-radius:20px}
+.art{width:145px;height:96px;top:58px;right:-15px}
+.row{font-size:17px;gap:8px}select{font-size:18px;padding:6px 10px}
+#result{padding:15px;margin-top:21px}
+.summary{font-size:18px}.summary b{font-size:32px}
+.option{display:grid;grid-template-columns:1fr;gap:10px}
+.option strong{font-size:18px}.option p,.rank p{font-size:16px}
+.tools{margin:24px 0 12px;gap:8px}
+.stats{padding:10px 12px}#my{gap:0 14px;font-size:16px}#my b{font-size:19px}
+#clear{padding:6px 10px;flex:none}
+article{padding:13px 9px}h3{margin-left:5px}
+.grid{gap:3px}.grid button{min-height:46px}
+.rank{padding:14px;grid-template-columns:25px 1fr;gap:8px}.rank button{grid-column:2}
+}
+@media(max-width:380px){.art{width:100px}.summary{gap:4px;font-size:16px}.grid{gap:2px}}
+</style>
+<header>
+<!-- EmilyDuet:start -->
+<!--
+  請假計算機
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/c1_web/astra63_low/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/c1_web/astra63_low/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "請假計算機", "url": "https://emilyduet.github.io/ai-model-bench/projects/c1_web/astra63_low/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+<div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round"><rect x="1" y="4" width="32" height="29" rx="8" fill="#2357cd" stroke="none"/><path d="M9 2v6m16-6v6" stroke="#2357cd"/><path d="M7 13h20M11 21l4 4 8-8"/></svg>假期規劃室</div><a href="#ranking">最划算排行 ↓</a></header>
+<main>
+<section class="hero">
+<svg class="art" viewBox="0 0 500 210" fill="none" aria-hidden="true">
+<circle cx="388" cy="96" r="69" fill="#ffcf66"/>
+<path d="M50 159C225 180 215 40 147 72S208 203 344 89" stroke="#bbdbff" stroke-width="3" stroke-dasharray="7 8"/>
+<path d="M307 76L445 24 363 139 353 95Z" fill="white"/><path d="M353 95L445 24 371 105 363 139Z" fill="#98bff9"/><path d="M363 139L388 116 371 105Z" fill="#5389dc"/>
+<path d="M383 179a29 29 0 0 1 32-28 43 43 0 0 1 84-5 34 34 0 0 1 37 33Z" fill="#d0e6ff"/>
+<path d="M212 45a18 18 0 0 1 21-16 26 26 0 0 1 51 5 14 14 0 0 1 16 11Z" fill="#91bcff"/>
+</svg>
+<h1>2027 請假計算機</h1>
+<div class="row"><label for="days">我有</label><select id="days"><option value="1">1 天</option><option value="2" selected>2 天</option><option value="3">3 天</option><option value="4">4 天</option><option value="5">5 天</option><option value="6">6 天</option><option value="7">7 天</option><option value="8">8 天</option><option value="9">9 天</option><option value="10">10 天</option><option value="11">11 天</option><option value="12">12 天</option><option value="13">13 天</option><option value="14">14 天</option><option value="15">15 天</option></select>特休</div>
+<div id="result" aria-live="polite"></div>
+</section>
+<div class="tools"><h2>我的年曆</h2><div class="legend"><span><i></i>上班日</span><span><i class="off"></i>放假日</span><span><i class="chosen"></i>我的特休</span></div></div>
+<div class="stats"><div id="my" aria-live="polite"></div><button id="clear">清空</button></div>
+<div id="calendar"></div>
+<div class="tools" id="ranking"><h2>最划算排行</h2><p>請 1 至 5 天，每個連假選出一種最佳請法</p></div>
+<div id="list"></div>
+<footer>這是政府機關的行事曆，民間公司的放假，由勞資雙方協商。</footer>
+</main>
+<script>
+const flags='22200000220000022000002200000220002222222002200000220000022200002200000220000022000002200000222200022000002200000220000222000002200000220000022000002200000220020022000002200000220000022000002200000220000022000002200000220000022000002200000220000022000002200200220000022020002200000222000022000002220000220000022000002200000220000022000002200000220000022000022200002', notes={"0":"開國紀念日","34":"小年夜","35":"農曆除夕","36":"春節","37":"春節","38":"春節","39":"補假","40":"補假","58":"和平紀念日","59":"補假","93":"兒童節","94":"清明節","95":"補假","119":"補假","120":"勞動節","159":"端午節","257":"中秋節","270":"孔子誕辰紀念日/教師節","282":"國慶日","283":"補假","297":"臺灣光復暨金門古寧頭大捷紀念日","357":"補假","358":"行憲紀念日","364":"補假"};
+const $=id=>document.getElementById(id);
+const dates=Array.from(flags,(_,i)=>new Date(Date.UTC(2027,0,i+1)).toISOString().slice(0,10));
+const work=dates.map((_,i)=>i).filter(i=>flags[i]==='0');
+const fmt=i=>Number(dates[i].slice(5,7))+'月'+Number(dates[i].slice(8))+'日';
+const range=p=>fmt(p.a)+' 至 '+fmt(p.b);
+const leave=p=>'請假日　'+p.ids.map(fmt).join('、');
+function plans(n){
+ return work.slice(0,work.length-n+1).map((_,j)=>{
+ const a=(work[j-1]??-1)+1,b=(work[j+n]??flags.length)-1;
+ return {a,b,len:b-a+1,ids:work.slice(j,j+n)}
+ }).sort((x,y)=>y.len-x.len||x.a-y.a)
+}
+let chosen=new Set();
+const buttons=[];
+function update(){
+ let run=0,max=0;
+ buttons.forEach((button,i)=>{
+ const selected=chosen.has(i);
+ if(flags[i]==='0'){
+ button.className=selected?'chosen':'work';
+ button.setAttribute('aria-pressed',selected);
+ }
+ run=selected||flags[i]==='2'?run+1:0;
+ max=Math.max(max,run)
+ });
+ $('my').innerHTML='<span>已請 <b>'+chosen.size+'</b> 天</span><span>最長連休 <b>'+max+'</b> 天</span>'
+}
+function applyButton(p){
+ const btn=document.createElement('button');
+ btn.className='apply';btn.textContent='套用';
+ btn.onclick=()=>{chosen=new Set(p.ids);update();buttons[p.ids[0]].scrollIntoView({block:'center'})};
+ return btn
+}
+function calculate(){
+ const all=plans(Number($('days').value)),best=all[0].len;
+ $('result').innerHTML='<div class="summary">一次用完，最多連休 <b>'+best+'</b> 天</div>';
+ for(const p of all){
+ if(p.len!==best)break;
+ const el=document.createElement('div');el.className='option';
+ el.innerHTML='<div><strong>'+range(p)+'</strong><p>'+leave(p)+'</p></div>';
+ el.append(applyButton(p));$('result').append(el)
+ }
+}
+let index=0;
+for(let m=1;m<=12;m++){
+ const card=document.createElement('article');
+ card.innerHTML='<h3>'+m+' 月</h3>';
+ const grid=document.createElement('div');grid.className='grid';
+ grid.innerHTML=Array.from('日一二三四五六',s=>'<span>'+s+'</span>').join('');
+ const extra=[];
+ while(index<dates.length&&Number(dates[index].slice(5,7))===m){
+ const i=index++,day=Number(dates[i].slice(8)),btn=document.createElement('button');
+ if(day===1)btn.style.gridColumnStart=new Date(dates[i]).getUTCDay()+1;
+ btn.dataset.date=dates[i];btn.textContent=day;
+ btn.disabled=flags[i]==='2';btn.className=btn.disabled?'off':'work';
+ btn.setAttribute('aria-label',fmt(i)+' '+(notes[i]||(btn.disabled?'放假日':'上班日')));
+ if(notes[i]){
+ const label=document.createElement('small');
+ label.textContent=notes[i].length<=3?notes[i]:({0:'元旦',58:'和平',270:'教師節',297:'光復節',358:'行憲'})[i]||notes[i].slice(0,2);
+ if(notes[i].length>3)extra.push(fmt(i)+'　'+notes[i]);
+ btn.append(label)
+ }
+ btn.onclick=()=>{if(chosen.has(i))chosen.delete(i);else chosen.add(i);update()};
+ buttons.push(btn);grid.append(btn)
+ }
+ card.append(grid);
+ if(extra.length)card.insertAdjacentHTML('beforeend','<p class="note">'+extra.join('<br>')+'</p>');
+ $('calendar').append(card)
+}
+$('clear').onclick=()=>{chosen.clear();update()};
+$('days').onchange=calculate;
+calculate();update();
+const events=[[0,'開國紀念日'],[36,'春節'],[58,'和平紀念日'],[94,'兒童節、清明節'],[120,'勞動節'],[159,'端午節'],[257,'中秋節'],[270,'教師節'],[282,'國慶日'],[297,'臺灣光復紀念日'],[358,'行憲紀念日'],[364,'年底補假']];
+const pool=[1,2,3,4,5].flatMap(plans).sort((x,y)=>y.len-x.len||x.ids.length-y.ids.length||x.a-y.a);
+const seen=new Set();
+for(const p of pool){
+ const event=events.find(([i])=>i>=p.a&&i<=p.b);
+ if(!event||seen.has(event[0]))continue;
+ seen.add(event[0]);
+ const el=document.createElement('div');el.className='rank';
+ el.innerHTML='<b>'+String(seen.size).padStart(2,'0')+'</b><div><strong>'+event[1]+'　請 '+p.ids.length+' 天，休 '+p.len+' 天</strong><p>'+range(p)+'</p><p>'+leave(p)+'</p></div>';
+ el.append(applyButton(p));$('list').append(el);
+ if(seen.size===10)break
+}
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/c1_web/astra63_low/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/c1_web/astra63_low/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

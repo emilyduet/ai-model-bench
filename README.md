@@ -2,7 +2,7 @@
 
 **Same prompt, one shot: Claude Opus 5.6 vs GPT-6.3-Astra vs Claude Fable 5.2.** Playable 3D games, three.js scenes, animations, web tools and a bug-fixing exam, with prompts, timings and token counts. Everything runs in your browser.
 
-同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 142 個成品，做壞的也照放。
+同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 147 個成品，做壞的也照放。
 
 [![各模型做出來的遊戲和動畫畫面](docs/cover.jpg)](https://emilyduet.github.io/ai-model-bench/)
 
@@ -350,6 +350,18 @@
 | GPT-6.3 Astra | high | 5 分 07 秒 | 13,497 | 567 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/p1_web/astra63_high/) |
 | Fable 5.2 | high | 9 分 58 秒 | 60,759 | 854 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/p1_web/fable52_high/) |
 
+### 請假計算機（手機請假計算機）
+
+提示詞：[prompts/c1_web.txt](prompts/c1_web.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| Opus 5.6 | low | 2 分 11 秒 | 16,221 | 350 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/c1_web/opus56_low/) |
+| Opus 5.6 | high | 3 分 12 秒 | 23,897 | 544 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/c1_web/opus56_high/) |
+| GPT-6.3 Astra | low | 1 分 40 秒 | 4,092 | 184 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/c1_web/astra63_low/) |
+| GPT-6.3 Astra | high | 7 分 26 秒 | 20,936 | 771 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/c1_web/astra63_high/) |
+| Fable 5.2 | high | 24 分 11 秒 | 136,671 | 601 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/c1_web/fable52_high/) |
+
 ## 踩坑筆記
 
 1. **先用低強度試方向。** Opus 5.6 的 low 七分多鐘就做得出能玩的 3D 遊戲；滿意了再開高強度重做。
@@ -516,6 +528,35 @@ GPT-6.3 Astra 會自己上網找數位發展部的說明；Claude 這次只能�
 官方資料：[115 年 9～10 月中獎號碼](https://www.etax.nat.gov.tw/etw-main/ETW183W2_11509/)（領到 116 年 3 月 5 日）、[115 年 7～8 月中獎號碼](https://www.etax.nat.gov.tw/etw-main/ETW183W2_11507/)（領到 116 年 1 月 5 日）。照片、答案和回答原文在 [extra/invoice](extra/invoice)。
 
 AI 也會看錯，領獎前請拿發票自己再對一次。
+
+## 2027 特休怎麼請，AI 會算錯嗎？
+
+問三家 AI：「我 2027 年有 10 天特休，在台灣上班，怎麼請假最划算？」每種問法各問三次，每一段的日期、要請哪幾天、連休幾天，都用程式跟官方行事曆核對：
+
+| 問法 | Opus 5.6 low | GPT-6.3 Astra low | Fable 5.2 low |
+|---|---|---|---|
+| 沒給行事曆 | 對、對、對 | 對、端午節錯一天、對 | 對、對、對 |
+| 附上官方行事曆 | 對、對、對 | 對、對、對 | 對、對、對 |
+
+GPT 有一次把端午節寫成 6/10，官方是 6/9（三）。它有上網查，也附了官方連結，日期還是寫錯。Claude 這次只能讀寫檔案，不能上網，所以 Opus 和 Fable 是自己推算的，條件不一樣。
+
+請法也不一樣：Opus 和 Fable 每次都分成 4 次，共休 34 天；GPT 大多只請一天、分很多次，第一次回答是 9 次，共休 44 天。10 天特休，加起來最多可以休 45 天。
+
+**2027 請假表**（照政府行事曆算的）
+
+| 請幾天 | 連休幾天 | 要請的日期 | 從哪天到哪天 |
+|---|---|---|---|
+| 1 | 4 | 9/27 | 9/25～9/28 |
+| 2 | 11 | 2/11、2/12 | 2/4～2/14 |
+| 3 | 9 | 4/7、4/8、4/9 | 4/3～4/11 |
+| 4 | 10 | 12/27～12/30 | 12/24～2028/1/2 |
+| 5 | 16 | 2/1～2/3、2/11、2/12 | 1/30～2/14 |
+
+**建議做法**：下載官方行事曆，跟 [prompts/holiday_chat.txt](prompts/holiday_chat.txt) 一起給 AI，再一天一天對。
+
+**免費請假計算機**：https://emilyduet.github.io/ai-model-bench/holiday/ 。可以一次放長假，也可以分開放；公司放假跟政府不一樣，可以自己改；請假清單可以複製。資料不會存，也不會傳出去。由 GPT-6.3 Astra high 做的網頁，請 Claude Opus 5.6 high 改成大家都能用的版本。
+
+官方資料：[人事行政總處 116 年行事曆](https://www.dgpa.gov.tw/information?uid=30&pid=12982)、[政府資料開放平臺](https://data.gov.tw/dataset/14718)（政府資料開放授權條款第 1 版）。這是政府機關的行事曆，民間公司的放假由勞資雙方協商，請假前先問公司。
 
 ## 開到最高（max）值得嗎？
 

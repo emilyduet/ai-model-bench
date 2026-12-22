@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  請假計算機
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/c1_web/opus56_high/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/c1_web/opus56_high/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "請假計算機", "url": "https://emilyduet.github.io/ai-model-bench/projects/c1_web/opus56_high/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 請假計算機</title>
+<style>
+:root {
+  --ink: #1c2b33;
+  --soft: #50616a;
+  --page: #eaf1ef;
+  --card: #ffffff;
+  --line: #c9d6d2;
+  --off-bg: #ffdcd4;
+  --off-ink: #a3201a;
+  --leave: #0a6e54;
+  --leave-dark: #07503d;
+  --leave-pale: #dcf0e8;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+}
+h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid #1c5fd1; outline-offset: 2px; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 12px; }
+
+/* 最上面：選天數 */
+header { background: var(--leave-dark); color: #fff; padding: 24px 0 72px; }
+h1 { font-size: 32px; line-height: 1.25; font-weight: 800; }
+.sub { margin-top: 4px; color: #cfe6dd; }
+.ask {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  margin-top: 20px; font-size: 22px; font-weight: 700;
+}
+#days {
+  min-height: 56px; min-width: 116px; padding: 4px 14px;
+  font-size: 24px; font-weight: 800;
+  color: var(--ink); background: #fff;
+  border: 3px solid #ffb9ab; border-radius: 12px;
+}
+
+/* 計算結果 */
+#result {
+  margin-top: -48px; padding: 20px 16px;
+  background: var(--card); border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(7, 80, 61, .16);
+}
+.answer { font-size: 22px; font-weight: 700; line-height: 1.4; }
+.answer b { font-size: 52px; line-height: 1.1; color: var(--leave); padding: 0 4px; font-weight: 800; }
+.ties { margin-top: 4px; color: var(--soft); }
+.options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 16px; }
+.option { min-width: 0; display: flex; flex-direction: column; border: 2px solid var(--line); border-radius: 14px; padding: 14px; }
+.range { font-size: 20px; font-weight: 700; line-height: 1.45; }
+.range span { white-space: nowrap; }
+.strip { display: flex; gap: 2px; margin: 10px 0; }
+.strip i { flex: 1 1 0; min-width: 0; height: 14px; border-radius: 3px; background: #ff9f8e; }
+.strip i.l { background: var(--leave); }
+.need { font-weight: 700; }
+.dates { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 14px; list-style: none; }
+.dates li {
+  padding: 2px 10px; border-radius: 8px; white-space: nowrap;
+  background: var(--leave-pale); color: var(--leave-dark); font-weight: 700;
+}
+.apply {
+  width: 100%; min-height: 52px; margin-top: auto; padding: 8px 16px;
+  font-size: 20px; font-weight: 700;
+  color: #fff; background: var(--leave); border: 0; border-radius: 12px;
+}
+.apply:active { background: var(--leave-dark); }
+
+.jump { display: flex; gap: 10px; margin-top: 16px; }
+.jump a {
+  flex: 1 1 0; min-width: 0; min-height: 52px; display: flex; align-items: center; justify-content: center;
+  color: var(--leave-dark); font-weight: 700; text-decoration: none;
+  background: var(--card); border: 2px solid var(--leave); border-radius: 12px;
+}
+
+/* 年曆 */
+section { margin-top: 40px; scroll-margin-top: 12px; }
+h2 { font-size: 26px; line-height: 1.3; font-weight: 800; }
+.hint { margin-top: 4px; color: var(--soft); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0; list-style: none; }
+.legend li { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.legend i { width: 26px; height: 26px; border-radius: 7px; border: 2px solid var(--line); background: #fff; }
+.legend .o { background: var(--off-bg); border-color: #f3a698; }
+.legend .l { background: var(--leave); border-color: var(--leave); }
+
+.bar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; gap: 12px;
+  margin: 0 -12px 16px; padding: 10px 12px;
+  background: var(--ink); color: #fff;
+}
+.bar-text { flex: 1 1 0; min-width: 0; }
+#my { font-size: 19px; font-weight: 700; line-height: 1.4; }
+#my b { font-size: 26px; color: #8fe3c4; padding: 0 2px; }
+#my span { white-space: nowrap; }
+#note { font-size: 16px; line-height: 1.4; color: #d5dfe3; }
+#clear {
+  flex: none; min-height: 52px; padding: 6px 14px; font-weight: 700;
+  color: #fff; background: transparent; border: 2px solid #8b9da6; border-radius: 12px;
+}
+
+#calendar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.month { min-width: 0; padding: 14px 8px; background: var(--card); border-radius: 16px; scroll-margin-top: 150px; }
+.month h3 { padding: 0 4px 6px; font-size: 24px; line-height: 1.3; font-weight: 800; }
+.week, .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.week span { text-align: center; font-weight: 700; color: var(--soft); }
+.week .w { color: var(--off-ink); }
+.grid button {
+  min-width: 0; min-height: 58px; margin: 0; padding: 4px 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  background: #fff; border: 2px solid var(--line); border-radius: 9px;
+  -webkit-appearance: none; appearance: none;
+}
+.grid button b { font-size: 20px; line-height: 1.3; font-weight: 700; }
+.grid button small {
+  font-size: 11px; font-size: clamp(11px, 3.4vw, 14px);
+  line-height: 1.3; font-weight: 700; white-space: nowrap;
+}
+.grid button.off { background: var(--off-bg); border-color: var(--off-bg); color: var(--off-ink); cursor: default; }
+.grid button.leave { background: var(--leave); border-color: var(--leave); color: #fff; }
+.names { margin-top: 10px; padding: 0 4px; list-style: none; font-size: 17px; line-height: 1.5; }
+.names b { color: var(--off-ink); }
+
+/* 排行 */
+#rank { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 16px; list-style: none; }
+#rank > li { min-width: 0; display: flex; flex-direction: column; background: var(--card); border-radius: 16px; padding: 16px; }
+.rank-head { display: flex; align-items: center; gap: 12px; }
+.no {
+  flex: none; width: 46px; height: 46px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--off-bg); color: var(--off-ink); font-size: 22px; font-weight: 800;
+}
+.rank-head h3 { min-width: 0; font-size: 22px; line-height: 1.3; }
+.score { margin: 8px 0 2px; font-size: 20px; font-weight: 700; }
+.score b { font-size: 32px; line-height: 1.2; color: var(--leave); padding: 0 3px; }
+.less { margin-top: 14px; padding-top: 12px; border-top: 2px dashed var(--line); }
+.less .apply { margin-top: 10px; color: var(--leave-dark); background: var(--leave-pale); }
+#rest { margin-top: 14px; color: var(--soft); }
+
+footer { margin-top: 40px; padding: 24px 0 40px; background: #fff3d6; color: #4d3800; }
+footer strong { display: block; font-size: 22px; line-height: 1.4; }
+footer p + p { margin-top: 8px; }
+
+@media (hover: hover) {
+  .grid button.work:not(.leave):hover { border-color: var(--leave); background: var(--leave-pale); }
+  .apply:hover { filter: brightness(.94); }
+}
+@media (min-width: 740px) {
+  .wrap { padding: 0 16px; }
+  h1 { font-size: 42px; }
+  #result { padding: 28px; }
+  .options, #calendar, #rank { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .options.one { grid-template-columns: minmax(0, 1fr); }
+  .bar { margin: 0 0 16px; padding: 12px 18px; border-radius: 0 0 14px 14px; }
+  .month { padding: 14px 10px; scroll-margin-top: 120px; }
+  .grid button small { font-size: 13px; }
+}
+@media (min-width: 1080px) {
+  #calendar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>2027 請假計算機</h1>
+    <p class="sub">民國 116 年，特休怎麼請最划算</p>
+    <div class="ask">
+      <label for="days">我有幾天特休？</label>
+      <select id="days" autocomplete="off">
+        <option value="1">1 天</option>
+        <option value="2">2 天</option>
+        <option value="3" selected>3 天</option>
+        <option value="4">4 天</option>
+        <option value="5">5 天</option>
+        <option value="6">6 天</option>
+        <option value="7">7 天</option>
+        <option value="8">8 天</option>
+        <option value="9">9 天</option>
+        <option value="10">10 天</option>
+        <option value="11">11 天</option>
+        <option value="12">12 天</option>
+        <option value="13">13 天</option>
+        <option value="14">14 天</option>
+        <option value="15">15 天</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="result" aria-live="polite"></div>
+  <nav class="jump" aria-label="快速前往">
+    <a href="#cal-section">看年曆</a>
+    <a href="#rank-section">看划算排行</a>
+  </nav>
+
+  <section id="cal-section" aria-labelledby="cal-title">
+    <h2 id="cal-title">2027 年曆</h2>
+    <p class="hint">按上班日就是請假，再按一次取消。</p>
+    <ul class="legend">
+      <li><i class="o"></i>放假日</li>
+      <li><i></i>上班日</li>
+      <li><i class="l"></i>我請的假</li>
+    </ul>
+    <div class="bar">
+      <div class="bar-text">
+        <div id="my" aria-live="polite"></div>
+        <div id="note" aria-live="polite"></div>
+      </div>
+      <button type="button" id="clear">全部取消</button>
+    </div>
+    <div id="calendar"></div>
+  </section>
+
+  <section id="rank-section" aria-labelledby="rank-title">
+    <h2 id="rank-title">最划算排行</h2>
+    <p class="hint">請 1 到 5 天，看哪個連假能休最多天。每個連假只取休最久的一種；天數一樣時，請得少的、日期早的排前面。</p>
+    <ol id="rank"></ol>
+    <p id="rest"></p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>提醒：這是政府機關的行事曆</strong></p>
+    <p>民間公司的放假，由勞資雙方協商。請假前，請先跟公司確認。</p>
+    <p>連休天數只算 2027 年 1 月 1 日到 12 月 31 日，跨到前一年或後一年的日子沒有算進去。</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 行事曆資料（行政院人事行政總處，民國 116 年） ----------
+     這一年的星期六、星期日全部放假，沒有補班日。
+     下表是有備註的放假日：[官方名稱, 年曆格子裡的短名稱] */
+  var HOLIDAYS = {
+    '2027-01-01': ['開國紀念日', '元旦'],
+    '2027-02-04': ['小年夜', '小年夜'],
+    '2027-02-05': ['農曆除夕', '除夕'],
+    '2027-02-06': ['春節', '春節'],
+    '2027-02-07': ['春節', '春節'],
+    '2027-02-08': ['春節', '春節'],
+    '2027-02-09': ['補假', '補假'],
+    '2027-02-10': ['補假', '補假'],
+    '2027-02-28': ['和平紀念日', '二二八'],
+    '2027-03-01': ['補假', '補假'],
+    '2027-04-04': ['兒童節', '兒童節'],
+    '2027-04-05': ['清明節', '清明節'],
+    '2027-04-06': ['補假', '補假'],
+    '2027-04-30': ['補假', '補假'],
+    '2027-05-01': ['勞動節', '勞動節'],
+    '2027-06-09': ['端午節', '端午節'],
+    '2027-09-15': ['中秋節', '中秋節'],
+    '2027-09-28': ['孔子誕辰紀念日/教師節', '教師節'],
+    '2027-10-10': ['國慶日', '國慶日'],
+    '2027-10-11': ['補假', '補假'],
+    '2027-10-25': ['臺灣光復暨金門古寧頭大捷紀念日', '光復節'],
+    '2027-12-24': ['補假', '補假'],
+    '2027-12-25': ['行憲紀念日', '行憲日'],
+    '2027-12-31': ['補假', '補假']
+  };
+
+  /* 排行用的連假：[名稱, 代表日期] */
+  var BREAKS = [
+    ['元旦（開國紀念日）', '2027-01-01'],
+    ['春節', '2027-02-06'],
+    ['和平紀念日', '2027-02-28'],
+    ['兒童節、清明節', '2027-04-05'],
+    ['勞動節', '2027-05-01'],
+    ['端午節', '2027-06-09'],
+    ['中秋節', '2027-09-15'],
+    ['教師節', '2027-09-28'],
+    ['國慶日', '2027-10-10'],
+    ['臺灣光復紀念日', '2027-10-25'],
+    ['行憲紀念日', '2027-12-25']
+  ];
+
+  var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+  var DAY_MS = 86400000;
+  var FIRST = Date.UTC(2027, 0, 1);
+  var TOTAL = 365;
+
+  var days = [];      // 全年每一天
+  var indexOf = {};   // 日期 -> 第幾天
+  var workdays = [];  // 上班日是第幾天
+  var leave = {};     // 我請的假：第幾天 -> true
+  var buttons = [];
+
+  for (var i = 0; i < TOTAL; i++) {
+    var d = new Date(FIRST + i * DAY_MS);
+    var iso = d.toISOString().slice(0, 10);
+    var w = d.getUTCDay();
+    var holiday = HOLIDAYS[iso] || null;
+    days.push({
+      iso: iso,
+      month: d.getUTCMonth() + 1,
+      date: d.getUTCDate(),
+      week: w,
+      off: w === 0 || w === 6 || holiday !== null,
+      holiday: holiday
+    });
+    indexOf[iso] = i;
+    if (!days[i].off) { workdays.push(i); }
+  }
+
+  function $(id) { return document.getElementById(id); }
+
+  function label(i) {
+    var x = days[i];
+    return x.month + '月' + x.date + '日（' + WEEK[x.week] + '）';
+  }
+
+  function rangeHTML(start, end) {
+    return '<span>' + label(start) + '</span>到<span>' + label(end) + '</span>';
+  }
+
+  /* ---------- 計算 ----------
+     從第 k 個上班日開始，連續請 n 個上班日，
+     連休就是「前一個上班日的隔天」到「下一個上班日的前一天」。 */
+  function makePlan(k, n) {
+    var start = k > 0 ? workdays[k - 1] + 1 : 0;
+    var end = k + n < workdays.length ? workdays[k + n] - 1 : TOTAL - 1;
+    return { k: k, n: n, start: start, end: end, len: end - start + 1, leave: workdays.slice(k, k + n) };
+  }
+
+  function allPlans(n) {
+    var list = [];
+    for (var k = 0; k + n <= workdays.length; k++) { list.push(makePlan(k, n)); }
+    return list;
+  }
+
+  function bestPlans(n) {
+    var list = allPlans(n);
+    var max = 0;
+    list.forEach(function (p) { if (p.len > max) { max = p.len; } });
+    return list.filter(function (p) { return p.len === max; });
+  }
+
+  function isRest(i) { return days[i].off || leave[i] === true; }
+
+  function longestRun() {
+    var best = { start: 0, end: -1, len: 0 };
+    var start = -1;
+    for (var i = 0; i <= TOTAL; i++) {
+      if (i < TOTAL && isRest(i)) {
+        if (start < 0) { start = i; }
+      } else if (start >= 0) {
+        if (i - start > best.len) { best = { start: start, end: i - 1, len: i - start }; }
+        start = -1;
+      }
+    }
+    return best;
+  }
+
+  function runAround(i) {
+    var a = i, b = i;
+    while (a > 0 && isRest(a - 1)) { a--; }
+    while (b < TOTAL - 1 && isRest(b + 1)) { b++; }
+    return b - a + 1;
+  }
+
+  /* ---------- 畫面：請法 ---------- */
+  function stripHTML(p) {
+    var s = '<div class="strip" aria-hidden="true">';
+    for (var i = p.start; i <= p.end; i++) { s += days[i].off ? '<i></i>' : '<i class="l"></i>'; }
+    return s + '</div>';
+  }
+
+  function datesHTML(p) {
+    return '<p class="need">要請這 ' + p.n + ' 天：</p><ul class="dates">' +
+      p.leave.map(function (i) { return '<li>' + label(i) + '</li>'; }).join('') + '</ul>';
+  }
+
+  function applyHTML(p) {
+    return '<button type="button" class="apply" data-apply="' + p.k + ',' + p.n + '" aria-label="套用：請 ' +
+      p.n + ' 天，' + label(p.start) + '到' + label(p.end) + '">套用</button>';
+  }
+
+  function renderResult() {
+    var n = Number($('days').value);
+    var plans = bestPlans(n);
+    var html = '<p class="answer">' + n + ' 天一次用完，最多連休<b>' + plans[0].len + '</b>天</p>';
+    html += '<p class="ties">' + (plans.length > 1
+      ? '有 ' + plans.length + ' 種請法一樣長，選一種套用到年曆。'
+      : '只有這一種請法能休這麼久。') + '</p>';
+    html += '<div class="options' + (plans.length === 1 ? ' one' : '') + '">';
+    plans.forEach(function (p) {
+      html += '<div class="option"><p class="range">' + rangeHTML(p.start, p.end) + '</p>' +
+        stripHTML(p) + datesHTML(p) + applyHTML(p) + '</div>';
+    });
+    $('result').innerHTML = html + '</div>';
+  }
+
+  /* ---------- 畫面：年曆 ---------- */
+  function buildCalendar() {
+    var html = '';
+    for (var m = 1; m <= 12; m++) {
+      var list = days.filter(function (x) { return x.month === m; });
+      html += '<div class="month" id="month-' + m + '"><h3>' + m + ' 月</h3><div class="week" aria-hidden="true">';
+      WEEK.forEach(function (name, w) {
+        html += '<span' + (w === 0 || w === 6 ? ' class="w"' : '') + '>' + name + '</span>';
+      });
+      html += '</div><div class="grid">';
+      var names = '';
+      list.forEach(function (x) {
+        html += '<button type="button" data-date="' + x.iso + '" class="' + (x.off ? 'off' : 'work') + '"' +
+          (x.date === 1 ? ' style="grid-column-start:' + (x.week + 1) + '"' : '') +
+          '><b>' + x.date + '</b><small>' + (x.holiday ? x.holiday[1] : '') + '</small></button>';
+        if (x.holiday) { names += '<li><b>' + x.date + ' 日</b>　' + x.holiday[0] + '</li>'; }
+      });
+      html += '</div>' + (names ? '<ul class="names">' + names + '</ul>' : '') + '</div>';
+    }
+    $('calendar').innerHTML = html;
+    buttons = Array.prototype.slice.call(document.querySelectorAll('#calendar button[data-date]'));
+  }
+
+  function renderMine() {
+    var count = 0;
+    buttons.forEach(function (b, i) {
+      var x = days[i];
+      var on = leave[i] === true;
+      var state = '上班日';
+      if (x.off) {
+        state = x.holiday ? '放假日，' + x.holiday[0] : '放假日';
+      } else {
+        if (on) { count++; state = '我請的假'; }
+        b.classList.toggle('leave', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.lastChild.textContent = on ? '請假' : '';
+      }
+      b.setAttribute('aria-label', label(i) + '，' + state);
+    });
+    var run = longestRun();
+    $('my').innerHTML = '我請了<b>' + count + '</b>天，最長連休<b>' + run.len + '</b>天<br>' + rangeHTML(run.start, run.end);
+  }
+
+  function tapDay(i) {
+    var text;
+    if (days[i].off) {
+      text = label(i) + '本來就放假，不用請。';
+    } else if (leave[i]) {
+      delete leave[i];
+      text = '已取消 ' + label(i) + '的假。';
+    } else {
+      leave[i] = true;
+      text = '已請 ' + label(i) + '，這一段連休 ' + runAround(i) + ' 天。';
+    }
+    renderMine();
+    $('note').textContent = text;
+  }
+
+  function applyPlan(p) {
+    leave = {};
+    p.leave.forEach(function (i) { leave[i] = true; });
+    renderMine();
+    $('note').textContent = '已套用請 ' + p.n + ' 天的請法，年曆上只留這些假。';
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $('month-' + days[p.leave[0]].month).scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  /* ---------- 畫面：排行 ---------- */
+  function byBest(a, b) { return b.len - a.len || a.n - b.n || a.start - b.start; }
+
+  function renderRank() {
+    var plans = [];
+    for (var n = 1; n <= 5; n++) { plans = plans.concat(allPlans(n)); }
+
+    var rows = BREAKS.map(function (item) {
+      var day = indexOf[item[1]];
+      var mine = plans.filter(function (p) { return p.start <= day && day <= p.end; }).sort(byBest);
+      var best = mine[0];
+      // 少請幾天的版本：頭尾都接到放假日，平均每請 1 天休最多
+      var less = mine.filter(function (p) {
+        return p.n < best.n && days[p.start].off && days[p.end].off;
+      }).sort(function (a, b) { return b.len / b.n - a.len / a.n || byBest(a, b); })[0];
+      return { name: item[0], best: best, less: less };
+    }).sort(function (a, b) { return byBest(a.best, b.best); });
+
+    $('rank').innerHTML = rows.slice(0, 10).map(function (r, i) {
+      var p = r.best;
+      var html = '<li><div class="rank-head"><span class="no">' + (i + 1) + '</span><h3>' + r.name + '</h3></div>' +
+        '<p class="score">請 ' + p.n + ' 天，連休<b>' + p.len + '</b>天</p>' +
+        '<p class="range">' + rangeHTML(p.start, p.end) + '</p>' +
+        stripHTML(p) + datesHTML(p) + applyHTML(p);
+      if (r.less) {
+        var q = r.less;
+        html += '<div class="less"><p><b>想少請一點：請 ' + q.n + ' 天，連休 ' + q.len + ' 天</b></p>' +
+          '<p>' + rangeHTML(q.start, q.end) + '</p>' +
+          '<p>要請：' + q.leave.map(label).join('、') + '</p>' + applyHTML(q) + '</div>';
+      }
+      return html + '</li>';
+    }).join('');
+
+    var last = rows[9].best;
+    var tied = rows.slice(10).filter(function (r) { return r.best.len === last.len && r.best.n === last.n; });
+    $('rest').textContent = tied.length
+      ? '天數和第 10 名一樣，但日期比較晚、沒排進來的：' + tied.map(function (r) {
+          return r.name + '（請 ' + r.best.n + ' 天，連休 ' + r.best.len + ' 天，' +
+            label(r.best.start) + '到' + label(r.best.end) + '）';
+        }).join('、') + '。'
+      : '';
+  }
+
+  /* ---------- 啟動 ---------- */
+  buildCalendar();
+  renderMine();
+  renderResult();
+  renderRank();
+
+  $('days').addEventListener('change', renderResult);
+  $('calendar').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-date]');
+    if (b) { tapDay(indexOf[b.getAttribute('data-date')]); }
+  });
+  $('clear').addEventListener('click', function () {
+    leave = {};
+    renderMine();
+    $('note').textContent = '已取消全部的假。';
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-apply]');
+    if (!b) { return; }
+    var v = b.getAttribute('data-apply').split(',');
+    applyPlan(makePlan(Number(v[0]), Number(v[1])));
+  });
+})();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/c1_web/opus56_high/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/c1_web/opus56_high/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  請假計算機
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/c1_web/astra63_high/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/c1_web/astra63_high/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "請假計算機", "url": "https://emilyduet.github.io/ai-model-bench/projects/c1_web/astra63_high/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f8fc">
+<title>2027 請假計算機</title>
+<style>
+:root {
+  color-scheme:light;
+  --ink:#142c4d; --sub:#536780; --blue:#185fe5; --paper:#f5f8fc;
+  --line:#e0e7f0; --red:#cc424a; --pink:#ffebeb; --work:#f3f6fa;
+  font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+  color:var(--ink); background:var(--paper); font-size:16px;
+}
+* { box-sizing:border-box }
+body,h1,h2,h3,p { margin:0 }
+body { line-height:1.5; -webkit-text-size-adjust:100% }
+a { color:inherit; text-decoration:none }
+button,select { font:inherit; color:inherit; cursor:pointer; touch-action:manipulation }
+button { border:none; padding:0; background:none; -webkit-tap-highlight-color:transparent }
+button:disabled { cursor:default }
+button:focus-visible,a:focus-visible,select:focus-visible { outline:3px solid #0252c7; outline-offset:3px }
+svg { display:block }
+.icon { display:inline-block; width:1.25em; height:1.25em; flex:none; vertical-align:middle;
+  fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+.shell { width:min(1160px,92%); margin-inline:auto }
+.topbar { background:white; border-bottom:1px solid #e5ebf3 }
+.topline,.brand,nav,.section-head,.legend,.statbar,.stats,.clear,.choose,.total,.apply,
+.period,.legend span,.duration,.rank-title,h2,.hint,.rank-heading,.rank-apply,.ticket-action {
+  display:flex; align-items:center
+}
+.topline { min-height:76px; justify-content:space-between; gap:12px }
+.brand { gap:12px; font-size:25px; font-weight:850; letter-spacing:.015em; line-height:1.25 }
+.logo { width:41px; height:44px; flex:none }
+nav { align-self:stretch; gap:36px; font-weight:650; color:var(--sub) }
+nav a { display:grid; align-items:center; position:relative; min-height:44px }
+nav a.current,nav a:hover { color:var(--blue) }
+nav a.current:after { content:""; position:absolute; bottom:0; height:3px; inset-inline:0;
+  background:var(--blue); border-radius:4px 4px 0 0 }
+#menu { display:none }
+main { padding:26px 0 36px }
+section { scroll-margin-top:16px }
+.hero { position:relative; border-radius:26px; overflow:hidden; background:#e3f3ff;
+  box-shadow:0 4px 14px #224e8207 }
+.sky { position:relative; padding:92px 36px 32px; isolation:isolate;
+  background:linear-gradient(112deg,#e0f2ff 3%,#d3eeff 42%,#95d7ff 100%) }
+.art { width:58%; height:100%; position:absolute; bottom:0; right:0; z-index:-1; pointer-events:none }
+.choose { position:absolute; z-index:1; top:31px; left:36px; gap:14px; font-weight:700; font-size:22px }
+.select-box { position:relative; display:inline-flex; align-items:center }
+.select-box .icon { position:absolute; right:14px; pointer-events:none; color:var(--blue); width:20px; height:20px; stroke-width:2.5 }
+select { appearance:none; -webkit-appearance:none; border:1px solid #c0d9f5; border-radius:12px;
+  font-size:16px; font-weight:700; padding:0 40px 0 16px; height:46px; background:white;
+  box-shadow:0 2px 4px #16498709 }
+#days { font-size:23px; color:var(--blue); height:49px; min-width:114px; padding-left:20px }
+select:hover { border-color:#73aaf0 }
+.total { gap:12px; font-weight:850; font-size:clamp(34px,3.2vw,44px); letter-spacing:.015em;
+  line-height:1.2; margin:0 0 21px; min-height:78px }
+.total strong { font-family:Arial,sans-serif; font-size:1.62em; line-height:1; color:var(--blue); letter-spacing:-.045em }
+.rays { width:.9em; height:.9em; margin:-.75em 0 0 -.22em }
+.total small { font-weight:650; font-size:15px; align-self:center; background:#ffffffb8;
+  border-radius:20px; padding:6px 12px; color:#255795; letter-spacing:0 }
+#first { width:51%; max-width:544px }
+.ticket { display:grid; grid-template-columns:minmax(0,1fr) auto; min-height:107px;
+  border-radius:16px; background:white; box-shadow:0 4px 14px #34639a0e; height:100% }
+.info { padding:18px 12px 18px 21px; min-width:0; align-self:center }
+.period { font-size:20px; font-weight:800; gap:9px; line-height:1.45; flex-wrap:wrap }
+.period .icon { color:var(--blue); width:22px; height:22px }
+.date-range { white-space:nowrap }
+.date-range b { padding:0 .2em; color:#7791ac; font-weight:500 }
+.festival { font-size:14px; white-space:nowrap; color:#1164bd; background:#e8f4ff; padding:3px 10px;
+  border-radius:8px; font-weight:700 }
+.leave-list { font-size:16px; line-height:1.7; color:var(--sub); font-weight:550; margin-top:7px; overflow-wrap:anywhere }
+.leave-list span { display:inline-block }
+.leave-list .prefix { font-weight:700; margin-right:10px }
+.ticket-action { position:relative; border-left:2px dashed #dce6ef; padding:16px 20px }
+.ticket-action:before,.ticket-action:after { content:""; position:absolute; left:-8px;
+  width:14px; height:7px; background:#d4ecfc; top:0; border-radius:0 0 10px 10px }
+.ticket-action:after { top:auto; bottom:0; transform:rotate(180deg) }
+.apply,.rank-apply { justify-content:center; height:48px; gap:7px; border-radius:12px; font-size:17px;
+  font-weight:750; background:var(--blue); color:#fff; min-width:105px; padding-inline:15px;
+  box-shadow:0 4px 9px #1b5fd62b; transition:background .15s,transform .15s }
+.apply:hover,.rank-apply:hover { background:#104dc1; color:white }
+.apply:active,.rank-apply:active,.day:not(:disabled):active { transform:scale(.96) }
+.apply .icon { stroke-width:2.5; width:20px }
+#others:not(:empty) { padding:20px 30px 28px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
+#others .ticket-action:before,#others .ticket-action:after { background:#e3f3ff }
+#others .ticket-action { padding-inline:14px }
+#others .period { font-size:18px }
+.section-head,.rank-heading { justify-content:space-between; flex-wrap:wrap; gap:13px; margin-bottom:16px }
+#calendar,#ranking { margin-top:34px }
+h2 { font-size:26px; font-weight:800; gap:10px; line-height:1.4; letter-spacing:.015em }
+h2 .icon { width:28px; height:28px; color:var(--blue) }
+.legend { gap:22px; font-size:15px; font-weight:600; color:#485d75 }
+.legend span { gap:8px }
+.legend i { width:17px; height:17px; border:1px solid #d3dce8; border-radius:5px; background:var(--work) }
+.legend .free { background:var(--pink); border-color:#ffc2c5 }
+.legend .mine { background:var(--blue); border-color:var(--blue) }
+.statbar { position:sticky; top:0; z-index:3; background:#e7f0ff; padding:9px 18px 9px 22px;
+  border-radius:15px; justify-content:space-between; gap:12px; margin-bottom:18px }
+.stats { font-weight:650; gap:22px; font-size:17px; color:#263f62; white-space:nowrap }
+.stats span+span { position:relative; padding-left:22px }
+.stats span+span:before { content:""; position:absolute; left:0; top:20%; bottom:20%; width:1px; background:#bfd2ed }
+.stats strong { color:var(--blue); font:700 24px/1.35 Arial,sans-serif; padding:0 3px; vertical-align:-1px }
+.hint { margin-left:auto; gap:7px; color:#536b8b; font-size:15px }
+.hint .icon { height:20px; width:20px }
+.clear { font-weight:700; color:#175ccc; gap:6px; background:#fff; border:1px solid #cfdef3;
+  padding:0 14px; min-height:44px; border-radius:11px; justify-content:center; margin-left:6px }
+.clear:hover { border-color:#8db4ed }
+.clear .icon { width:18px }
+.months { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px }
+.month,.ranking-list { border:1px solid var(--line); background:white; border-radius:20px;
+  box-shadow:0 3px 8px #244b8005,0 1px 2px #244b8004; min-width:0 }
+.month { scroll-margin-top:80px; padding:19px 17px 20px }
+.month h3 { text-align:center; font-size:22px; line-height:1.45; margin:0 0 12px; font-weight:800 }
+.grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; text-align:center }
+.weekday { color:#65748b; font-size:15px; line-height:26px; font-weight:650; padding-bottom:5px }
+.weekday:first-child,.weekday:nth-child(7) { color:var(--red) }
+.day { background:var(--work); color:#263954; display:flex; flex-direction:column; justify-content:center;
+  align-items:center; min-width:0; min-height:48px; border-radius:10px; font:600 17px/1.2 Arial,sans-serif;
+  transition:background .12s,transform .12s; position:relative }
+.day.off { background:var(--pink); color:var(--red); opacity:1; -webkit-text-fill-color:currentColor }
+.day small { font:600 12px/1.2 "PingFang TC","Microsoft JhengHei",sans-serif; margin-top:2px }
+@media (hover:hover) {
+  .day:not(:disabled):hover { box-shadow:inset 0 0 0 2px #719ff9; background:#e6efff }
+  .day[aria-pressed=true]:hover { background:#114cc2 }
+}
+.day[aria-pressed=true] { color:white; background:var(--blue); box-shadow:0 2px 5px #1a5bdd24 }
+.day[aria-pressed=true]:after { content:""; position:absolute; bottom:5px; background:#fff;
+  width:5px; height:5px; border-radius:50% }
+.month-notes { color:#586d86; font-size:14px; line-height:1.7; margin:12px 2px 0 }
+.month-notes span { display:block }
+.month-notes b { margin-right:8px; font-weight:700; color:#ad4146 }
+#ranking { margin-top:42px }
+.trophy { width:31px; height:31px }
+.rank-heading { margin-bottom:8px }
+.explanation { color:var(--sub); font-size:15px; margin-bottom:18px }
+.ranking-list { list-style:none; padding:0 24px; margin:0 }
+.ranking-list li { display:grid; grid-template-columns:42px minmax(0,1fr) auto auto; align-items:center;
+  column-gap:22px; padding:21px 0 }
+.ranking-list li+li { border-top:1px solid var(--line) }
+.place { font:bold 19px/38px Arial,sans-serif; width:38px; height:38px; border-radius:50%;
+  background:#eff4fb; color:#59708f; text-align:center }
+li:nth-child(1) .place { background:#ffe4a0; color:#95550a }
+li:nth-child(2) .place { background:#e1e9f4; color:#475d80 }
+li:nth-child(3) .place { background:#ffdeca; color:#994a26 }
+.rank-title { gap:12px; font-size:19px; flex-wrap:wrap; font-weight:800 }
+.rank-title .date-range { font-size:16px; color:#435a77; font-weight:600 }
+.ranking-list .leave-list { margin-top:3px; font-size:15px }
+.duration { gap:10px; font-weight:650; white-space:nowrap }
+.duration .icon { width:18px; color:#7891b2 }
+.duration strong { color:var(--blue); font-size:18px }
+.rank-apply { border:1px solid #bcd3f7; color:var(--blue); background:#f1f6ff; border-radius:11px;
+  box-shadow:none; min-width:82px; height:44px; font-size:16px }
+footer { color:#536780; font-size:15px; text-align:center; padding:0 0 38px; line-height:1.8 }
+footer .icon { margin-right:6px; vertical-align:-.25em; width:18px }
+#up { position:fixed; z-index:4; right:16px; bottom:20px; border-radius:50%; width:46px; height:46px;
+  color:var(--blue); background:#fff; border:1px solid #d6e3f5; box-shadow:0 4px 16px #142c4d20 }
+#up .icon { transform:rotate(180deg); width:24px; height:24px }
+@media(max-width:1150px) {
+  .months { gap:14px }
+  .month { padding:16px 11px }
+  .grid { gap:4px }
+  .day small { font-size:11px }
+  .day { min-height:46px }
+  .sky { padding-left:28px; padding-right:28px }
+  .choose { left:28px }
+  #first { width:54% }
+  .info { padding:16px }
+  .ticket-action,#others .ticket-action { padding-inline:12px }
+  .apply { min-width:90px; padding-inline:12px }
+  .period { font-size:18px; gap:6px }
+  .ranking-list li { column-gap:15px }
+  #others:not(:empty) { padding:16px 22px 24px }
+}
+@media(max-width:980px) {
+  .months { grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px }
+  .month { padding:18px 16px }
+  .day small { font-size:12px }
+  .day { min-height:50px }
+  .brand { font-size:22px }
+  nav { gap:22px; font-size:15px }
+  .sky { padding:79px 22px 24px }
+  .choose { left:22px; top:24px; font-size:20px }
+  #days { font-size:21px; height:46px; min-width:105px }
+  .total { min-height:65px; font-size:34px; margin-bottom:14px }
+  #first { width:58% }
+  .ticket { min-height:96px }
+  .info { padding:14px 12px }
+  .period { font-size:17px }
+  .leave-list { font-size:15px; margin-top:6px }
+  .festival { font-size:13px; padding:2px 6px }
+  #others:not(:empty) { grid-template-columns:1fr }
+  .hint { display:none }
+  .ranking-list { padding-inline:16px }
+  .ranking-list li { grid-template-columns:36px minmax(0,1fr) auto; row-gap:7px; padding:16px 0 }
+  .place { grid-row:1/3; align-self:start; width:34px; height:34px; line-height:34px }
+  .duration { grid-column:2 }
+  .rank-apply { grid-column:3; grid-row:1/3 }
+}
+@media(max-width:760px) {
+  .topline { min-height:64px; position:relative }
+  .brand { font-size:21px; gap:9px }
+  .logo { width:35px; height:38px }
+  #menu { display:grid; place-items:center; width:44px; height:44px; border-radius:12px }
+  #menu .icon { width:26px; height:26px }
+  nav { display:none; position:absolute; z-index:8; right:0; top:calc(100% - 4px); padding:8px;
+    background:white; border-radius:14px; border:1px solid var(--line); box-shadow:0 10px 28px #14335521 }
+  nav.open { display:block }
+  nav a { padding:4px 24px; border-radius:9px; font-size:16px }
+  nav a.current { background:#edf5ff }
+  nav a.current:after { display:none }
+  main { padding-top:16px }
+  .hero { border-radius:20px }
+  .sky { padding:78px 18px 18px }
+  .choose { top:21px; left:20px; gap:10px; font-size:19px }
+  #days { font-size:19px; height:45px; min-width:96px; padding-left:14px; border-radius:11px }
+  .total { font-size:30px; gap:8px; margin-bottom:16px; min-height:64px }
+  .total small { display:none }
+  .art { width:64%; height:auto; top:0; bottom:auto; right:-3% }
+  .sky:before { content:""; position:absolute; inset:0; z-index:-1;
+    background:linear-gradient(0deg,#d6eeff 0,#d6eeff 20%,transparent 48%) }
+  .sky .art { z-index:-2 }
+  .trail { display:none }
+  #first { width:100%; max-width:none }
+  #others:not(:empty) { padding:14px 18px 18px; gap:12px }
+  #calendar,#ranking { margin-top:26px }
+  .section-head { margin-bottom:12px }
+  h2 { font-size:22px; gap:7px }
+  h2 .icon,.trophy { width:25px; height:25px }
+  .legend { gap:12px; font-size:14px }
+  .legend span { gap:5px }
+  .legend i { width:15px; height:15px }
+  .stats { font-size:16px; gap:16px }
+  .stats span+span { padding-left:16px }
+  .stats strong { font-size:22px }
+  .statbar { padding:7px 10px 7px 14px; gap:5px; margin-bottom:13px }
+  .clear { font-size:15px; margin:0; padding:0 10px; gap:4px }
+  .months { gap:12px }
+  .month { padding:15px 10px }
+  .grid { gap:3px }
+  .day { min-height:45px; border-radius:8px }
+  .day small { font-size:11px }
+}
+@media(max-width:675px) {
+  .shell { width:calc(100% - 32px) }
+  .months { grid-template-columns:1fr; gap:16px }
+  .month { padding:16px 14px 18px; border-radius:17px }
+  .month h3 { font-size:21px; margin-bottom:9px }
+  .grid { gap:5px }
+  .day { min-height:clamp(47px,12vw,60px); border-radius:10px; font-size:18px }
+  .day small { font-size:12px }
+  .art { width:max(71%,344px); right:-2%; top:0 }
+  .plane { transform:translate(65px,-5px) }
+  .total { min-height:70px }
+  .rank-title { font-size:17px; gap:2px 10px }
+  .rank-title .date-range { font-size:15px }
+  .ranking-list .leave-list { font-size:14px }
+  .ranking-list { padding:0 14px; border-radius:16px }
+  .ranking-list li { grid-template-columns:32px minmax(0,1fr) auto; column-gap:9px; row-gap:13px }
+  .place { grid-row:1; height:30px; width:30px; font-size:16px; line-height:30px }
+  .rank-info { grid-column:2/4 }
+  .rank-apply { grid-row:2; min-width:72px }
+  .duration { grid-column:1/3; font-size:15px; gap:7px }
+  .duration strong { font-size:16px }
+  .explanation { font-size:14px; margin-bottom:13px }
+  footer { text-align:left }
+}
+@media(max-width:530px) {
+  .sky { padding:72px 12px 12px }
+  .choose { left:16px; gap:8px; font-size:17px; top:18px }
+  #days { font-size:18px; min-width:84px; padding:0 30px 0 11px }
+  .select-box .icon { right:10px; width:17px }
+  .total { min-height:63px; font-size:clamp(22px,6.35vw,30px); gap:6px; padding-left:4px; margin-bottom:21px }
+  .art { width:350px; right:-8px; mask-image:linear-gradient(90deg,transparent 15%,black 54%) }
+  .plane { transform:translate(112px,-26px) scale(.93) }
+  .sun { transform:translate(38px,-9px) }
+  .sailboat { display:none }
+  #others:not(:empty) { padding:12px }
+  .info { padding:13px 8px 13px 12px }
+  .period,#others .period { font-size:16px; gap:5px }
+  .period .icon { display:none }
+  .period .date-range b { padding:0 }
+  .leave-list { font-size:14px; margin-top:5px }
+  .leave-list .prefix { margin-right:6px }
+  .ticket { border-radius:13px; min-height:90px }
+  .ticket-action,#others .ticket-action { padding-inline:10px }
+  .apply { min-width:69px; padding:0 12px; height:46px; border-radius:10px; font-size:16px }
+  .apply .icon { display:none }
+  .section-head { display:block }
+  .legend { margin-top:10px; gap:18px }
+  .stats { font-size:15px; gap:10px }
+  .stats strong { font-size:21px; padding:0 }
+  .stats span+span { padding-left:10px }
+  .statbar { padding:6px 8px 6px 11px; border-radius:12px }
+  .clear { padding:0 9px; font-size:14px }
+  .month { padding:14px 10px 16px }
+  .grid { gap:4px }
+  #rankDays { padding:0 32px 0 11px; font-size:15px }
+  #up { right:8px; bottom:10px; width:44px; height:44px }
+}
+@media(max-width:390px) {
+  .shell { width:calc(100% - 24px) }
+  .brand { font-size:19px }
+  .art { right:-22px; width:326px; top:7px }
+  .plane { transform:translate(163px,-17px) scale(.81) }
+  .total { gap:5px }
+  .rays { display:none }
+  .festival { display:none }
+  .period,#others .period { font-size:15px }
+  .day small { font-size:11px }
+  .day { font-size:17px }
+  .clear .icon { display:none }
+  .stats { font-size:14px; gap:7px }
+  .stats span+span { padding-left:7px }
+  .stats strong { font-size:19px }
+  .month { padding-inline:8px }
+  .grid { gap:3px }
+  h2 { font-size:20px }
+}
+@media(max-width:350px) {
+  .choose { left:12px; gap:6px; font-size:16px }
+  .art { right:-30px; width:288px; top:17px }
+  .sky { padding-inline:8px }
+  .ticket-action,#others .ticket-action { padding-inline:7px }
+  .apply { min-width:58px; padding-inline:10px }
+  .info { padding-inline:8px 4px }
+  .period,#others .period { font-size:14px }
+  .rank-heading { gap:4px }
+  .rank-heading h2 { font-size:18px }
+  .rank-heading .trophy { width:21px }
+  .clear { padding:0 6px }
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18M8 14h1m3 0h1m3 0h.2M8 17.5h1m3 0h1"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3.6 10a8.5 8.5 0 1 1 .7 6"/></symbol>
+    <symbol id="hand" viewBox="0 0 24 24"><path d="M9 13V5a1.7 1.7 0 0 1 3.4 0v6-2a1.7 1.7 0 0 1 3.4 0v2.5-1a1.7 1.7 0 0 1 3.4 0v2a1.6 1.6 0 0 1 3.1.5v2c0 5-3.6 7-7 7h-1c-3 0-5-1-7-4L4 13.5a1.7 1.7 0 0 1 2.5-2.3L9 14M4 6H2m4-3L5 1m10 2 1-2"/></symbol>
+  </defs>
+</svg>
+<header class="topbar" id="top">
+  <div class="shell topline">
+    <h1 class="brand">
+      <svg viewBox="0 0 44 46" class="logo" aria-hidden="true">
+        <rect x="2" y="6" width="40" height="37" rx="10" fill="#1d65ed"/>
+        <path d="M3 17h38" stroke="#fff" stroke-width="2" opacity=".85"/>
+        <path d="M13 4v7m18-7v7" stroke="#1d65ed" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M13 8v3m18-3v3" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        <path d="m14 29 5.3 5.1L30.5 23" stroke="#fff" fill="none" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      2027 請假計算機
+    </h1>
+    <button id="menu" aria-label="導覽選單" aria-expanded="false" aria-controls="nav">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+    </button>
+    <nav id="nav" aria-label="頁面導覽">
+      <a href="#planner" class="current">請假試算</a>
+      <a href="#calendar">全年行事曆</a>
+      <a href="#ranking">最划算排行</a>
+    </nav>
+  </div>
+</header>
+<main class="shell">
+  <section class="hero" id="planner" aria-label="一次用完特休的最佳請法">
+    <label for="days" class="choose">我有
+      <span class="select-box">
+        <select id="days" aria-label="特休天數">
+          <option value="1">1 天</option><option value="2" selected>2 天</option><option value="3">3 天</option>
+          <option value="4">4 天</option><option value="5">5 天</option><option value="6">6 天</option>
+          <option value="7">7 天</option><option value="8">8 天</option><option value="9">9 天</option>
+          <option value="10">10 天</option><option value="11">11 天</option><option value="12">12 天</option>
+          <option value="13">13 天</option><option value="14">14 天</option><option value="15">15 天</option>
+        </select>
+        <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+      </span>特休
+    </label>
+    <div id="result" aria-live="polite">
+      <div class="sky">
+        <svg class="art" viewBox="0 0 680 352" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+          <defs>
+            <linearGradient id="water" x2="0" y2="1">
+              <stop stop-color="#47bae9"/><stop offset=".54" stop-color="#4fd6e3"/><stop offset="1" stop-color="#8be8e4"/>
+            </linearGradient>
+            <linearGradient id="sand" x2=".3" y2="1">
+              <stop stop-color="#fff2c7"/><stop offset="1" stop-color="#ffcf80"/>
+            </linearGradient>
+            <linearGradient id="fade">
+              <stop offset=".02" stop-color="#fff" stop-opacity="0"/><stop offset=".32" stop-color="#fff"/>
+            </linearGradient>
+            <mask id="shore-fade"><rect width="680" height="352" fill="url(#fade)"/></mask>
+            <linearGradient id="fuselage" x2="0" y2="1">
+              <stop offset=".52" stop-color="#fff"/><stop offset="1" stop-color="#c2dff9"/>
+            </linearGradient>
+            <g id="frond">
+              <path fill="currentColor" d="M0 0Q14-48 69-43Q93-41 116-17L97-21l-10-10 4 10-16-1-11-12 4 13-13 1-11-11 4 12-13 5-8-8 3 10Z"/>
+              <path fill="#014d67" opacity=".19" d="M0 0Q41-48 116-17L97-21l-10-10 4 10-16-1-11-12 4 13-13 1-11-11 4 12-13 5-8-8 3 10Z"/>
+            </g>
+            <g id="palm">
+              <path d="M64 196C58 130 40 65 0 0C32 65 46 139 42 198Z" fill="#995f40"/>
+              <path d="M53 193C51 128 33 60 0 0C30 65 46 139 42 198Z" fill="#d89357"/>
+              <path d="m17 36 7-3m1 19 7-3m0 23 8-4m-3 23 10-4m-6 24 11-4m-9 26 14-4m-13 26 16-4m-16 28 18-5" fill="none" stroke="#74462c" stroke-width="2.5" opacity=".54"/>
+              <use href="#frond" color="#20ac85" transform="rotate(-15) scale(-.96 1.08)"/>
+              <use href="#frond" color="#11967a" transform="rotate(-32) scale(.94 1)"/>
+              <use href="#frond" color="#36b887" transform="rotate(43) scale(-.82 1.03)"/>
+              <use href="#frond" color="#048474" transform="rotate(12) scale(1.1 1)"/>
+              <use href="#frond" color="#048675" transform="rotate(-46) scale(-.87 .9)"/>
+              <use href="#frond" color="#076568" transform="rotate(56) scale(.84 .91)"/>
+              <use href="#frond" color="#067168" transform="rotate(-76) scale(-.56 .69)"/>
+              <circle r="8.5" cx="2" cy="5" fill="#70503b"/><circle r="6" cx="-7" cy="3" fill="#94603b"/>
+            </g>
+          </defs>
+          <g class="sun">
+            <circle cx="475" cy="90" r="69" fill="#fff9c2" opacity=".25"/>
+            <circle cx="475" cy="90" r="55" fill="#ffda61"/>
+            <circle cx="475" cy="90" r="47" fill="#ffda61"/>
+          </g>
+          <g fill="#fff">
+            <path d="M362 135c3-10 15-16 28-14 10-24 42-27 56-6 10-7 26-2 29 8 15-4 31 2 34 12Z" opacity=".87"/>
+            <path d="M97 204c8-14 20-19 37-16 7-18 25-28 44-25 13-24 50-24 65 0 20-5 43 7 45 24 23-3 39 6 44 17Z" opacity=".82"/>
+            <path d="M427 208c5-12 20-21 39-18q12-32 39-28c22-46 84-45 102 3q40-13 56 21l17 4v29H427Z" opacity=".76"/>
+            <path d="M62 53q5-10 18-8c8-20 37-18 43-1q17-3 24 9Z" opacity=".66"/>
+          </g>
+          <g fill="none" stroke-linecap="round">
+            <path class="trail" d="M-12 176C43 176 128 138 115 105C100 70 50 108 94 137C127 159 174 146 238 126" stroke="#3889e5" stroke-width="3.2" stroke-dasharray="8 10"/>
+            <path d="M346 173q10-5 17 4 1-12 14-13m16 20q8-4 13 3 2-8 11-9" stroke="#3976a0" stroke-width="3"/>
+          </g>
+          <g class="plane">
+            <g transform="translate(307 98) rotate(-19)">
+              <path d="m-5-9-32-60h-17l9 61" fill="#317ae0"/>
+              <path d="m-2-9-39-55-10-1 9 59" fill="#e9f6ff"/>
+              <path d="m-76 2-15-49 15-1q4 0 7 4l28 36Z" fill="#1862d9"/>
+              <path d="m-85-29 22-3 7 9-26 4Z" fill="#5dbbff"/>
+              <path d="M-88-4Q-80-8-59-9L57-16C74-18 82-14 94-5Q113-1 111 6C110 14 97 18 70 18L-21 17Q-51 16-88 4Z" fill="url(#fuselage)"/>
+              <path d="M-86 4Q-53 10-6 11L81 11Q104 11 111 5C110 14 97 18 70 18L-21 17Q-51 16-86 4" fill="#85b9ee"/>
+              <path d="M-85-1-105-15h14l29 11Z" fill="#4a91e6"/>
+              <path d="m73-10 10-1 10 7H76Z" fill="#15467c"/>
+              <path d="m66-10 4 .1 2 6h-7Z" fill="#15467c"/>
+              <path d="M-46-1H55" stroke="#2e6498" stroke-width="4.7" stroke-linecap="round" stroke-dasharray="1 10"/>
+              <path d="m-10 4-43 62 17-1q5-1 9-5L40 6Z" fill="#407bcc"/>
+              <path d="m-10 3-42 60 17-2L38 4Z" fill="#f6fbff"/>
+              <path d="m-43 50-9 13 17-2 13-10Z" fill="#1562ce"/>
+              <path d="m14 28 23-1q6 8 0 17L12 41q-8-6 2-13" fill="#2268d2"/>
+              <ellipse cx="37" cy="35.5" rx="4.5" ry="8.5" fill="#9bcafa"/>
+              <ellipse cx="38" cy="35.5" rx="2.9" ry="6" fill="#234572"/>
+            </g>
+          </g>
+          <g mask="url(#shore-fade)">
+            <path d="M42 229q68-61 135-24 43-4 69 16 35-11 76 8Zm268 2q55-29 82-22 50-41 86-15 29-16 72 21 83-66 130-64v93Z" fill="#80c4eb"/>
+            <path d="M345 232q42-20 64-15 30-21 63-12 82-57 130-1 28-20 78-13v47Z" fill="#56acd8"/>
+            <path d="M0 228H680V352H0Z" fill="url(#water)"/>
+            <path d="M0 229H679M121 240h57m119-2h80m-34 9h81m-272 15h78m43 12h37m-118 25h82m33-11h55M78 330h145m17-15h41m167-55h63" stroke="#d1f8ff" stroke-width="3" stroke-linecap="round" opacity=".82"/>
+            <path d="M126 250h49m99 6h68m-39 44h-30m-117-18h52m40 45h30m50-62h65" stroke="#19a9cd" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+            <g class="sailboat" transform="translate(244 241)">
+              <path d="m-26 1 49-1-7 8h-31Z" fill="#2877af"/>
+              <path d="M0-48V0" stroke="#417fa6" stroke-width="2"/>
+              <path d="M-3-45v40h-24Z" fill="#fff"/><path d="M3-35v30h18Z" fill="#ffac61"/>
+              <path d="M-19 12h33" stroke="#e2ffff" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+            <path d="M680 260Q530 258 477 272C425 290 334 285 307 309Q281 326 205 336L149 352H680Z" fill="#d5ffff"/>
+            <path d="M680 262Q556 260 479 275C411 300 335 289 311 313Q288 328 217 341L176 352H680Z" fill="url(#sand)"/>
+            <path d="M680 290Q513 278 460 301L385 318Q477 311 515 326L438 352H680Z" fill="#ffda98"/>
+            <path d="M680 234q-18-17-34-3-22-25-44-1-28-4-34 21-23-4-29 18l141 4Z" fill="#24ac8a"/>
+            <path d="M680 254q-33-24-46 4-25-14-41 14l87 9Z" fill="#118677"/>
+            <ellipse cx="488" cy="320" rx="97" ry="9" fill="#eeb976" opacity=".68"/>
+            <path d="M544 322q81-30 136-20v37q-72-18-136-17Z" fill="#e9ae65" opacity=".6"/>
+            <use href="#palm" transform="translate(692 196) scale(-.64 .65)"/>
+            <use href="#palm" transform="translate(593 122) scale(1.04 .98)"/>
+            <g transform="translate(455 229) rotate(13)">
+              <path d="M0-14V92" stroke="#9d6342" stroke-width="5" stroke-linecap="round"/>
+              <path d="M-77 22Q-61-15 0-10Q57-14 77 22Q62 33 47 22Q27 33 11 22Q-8 34-28 22Q-46 33-59 22Q-68 30-77 22" fill="#fffdf6"/>
+              <path d="M-77 22Q-54-15 0-10Q-42-7-59 22Q-68 30-77 22M-28 22Q-22-4 0-10Q10-3 11 22Q-8 34-28 22M47 22Q34-5 0-10Q58-14 77 22Q62 33 47 22" fill="#ff6653"/>
+              <path d="M-77 22Q-43 9 0 15Q48 10 77 22Q62 33 47 22Q27 33 11 22Q-8 34-28 22Q-46 33-59 22Q-68 30-77 22" fill="#e85242" opacity=".19"/>
+            </g>
+            <g transform="translate(501 296) rotate(-4)">
+              <path d="m-23 26 61-51m-15 50-39-21m11 22 51-50m-4 50-45-20" fill="none" stroke="#955b39" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="m-25 4 28 1 19-33h27L30 10H-24Z" fill="#fff"/>
+              <path d="m-18 4 28 1 18-33h7L17 9h-35Zm16 1h25l17-33h6L28 10H-2Z" fill="#2776d6"/>
+              <path d="m-22 10 52 1 20-39m-50 42 33 9" fill="none" stroke="#ce8e53" stroke-width="4" stroke-linecap="round"/>
+            </g>
+            <path d="M680 300q-31-14-45 12-31-12-47 16-27-1-39 24h131Z" fill="#13a984"/>
+            <path d="M680 352H564q29-22 49-11-7-15-4-31 20 11 24 29-2-34 26-56 9 27-8 53 9-15 29-18Z" fill="#05786c"/>
+            <path d="M354 318h13m-41 20h24m142 1h7m45-35h9m-173 26h8" stroke="#eab169" stroke-linecap="round" stroke-width="4"/>
+          </g>
+        </svg>
+        <div class="total" id="total"></div>
+        <div id="first"></div>
+      </div>
+      <div id="others"></div>
+    </div>
+  </section>
+  <section id="calendar" aria-labelledby="calendar-title">
+    <div class="section-head">
+      <h2 id="calendar-title"><svg class="icon" aria-hidden="true"><use href="#cal"/></svg>全年行事曆</h2>
+      <div class="legend">
+        <span><i></i>上班日</span><span><i class="free"></i>放假日</span><span><i class="mine"></i>已請假</span>
+      </div>
+    </div>
+    <div class="statbar">
+      <div id="my" class="stats" aria-live="polite" aria-atomic="true"></div>
+      <p class="hint"><svg class="icon" aria-hidden="true"><use href="#hand"/></svg>點選上班日請假，再點一次取消</p>
+      <button type="button" class="clear" id="clear" aria-label="清空已選的請假日期">
+        <svg class="icon" aria-hidden="true"><use href="#reset"/></svg>清空
+      </button>
+    </div>
+    <div id="months" class="months"></div>
+  </section>
+  <section id="ranking" aria-labelledby="rank-title">
+    <div class="rank-heading">
+      <h2 id="rank-title">
+        <svg class="trophy" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M9 7H3q0 11 10 11m10-11h6q0 11-10 11" fill="none" stroke="#ef9e1d" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M14 18h4v6l5 2v2H9v-2l5-2Z" fill="#eba023"/>
+          <path d="M7 4h18q0 17-9 17T7 4" fill="#ffc342"/>
+          <path d="m16 6 1.6 3.2 3.5.5-2.5 2.4.6 3.5-3.2-1.7-3.2 1.7.6-3.5-2.5-2.4 3.5-.5Z" fill="#fff9d9"/>
+          <rect x="7" y="27" width="18" height="3" rx="1.5" fill="#b87527"/>
+        </svg>最划算排行
+      </h2>
+      <div class="select-box">
+        <select id="rankDays" aria-label="排行請假天數">
+          <option value="0">請 1～5 天</option>
+          <option value="1">請 1 天</option><option value="2">請 2 天</option>
+          <option value="3">請 3 天</option><option value="4">請 4 天</option><option value="5">請 5 天</option>
+        </select>
+        <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+      </div>
+    </div>
+    <p class="explanation">每個節日只列最長的請法，取連休天數前 10 名。同長時，先比誰請得少，再按日期排序。</p>
+    <ol id="leaders" class="ranking-list"></ol>
+  </section>
+</main>
+<footer class="shell">
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6m0-10v.3"/></svg>這是政府機關的行事曆，民間公司的放假由勞資雙方協商。
+</footer>
+<button id="up" aria-label="回到頁首" hidden><svg class="icon" aria-hidden="true"><use href="#down"/></svg></button>
+<script>
+(() => {
+  'use strict';
+  const el = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2,'0');
+  const icon = name => '<svg class="icon" aria-hidden="true"><use href="#'+name+'"/></svg>';
+  const weekdays = '日一二三四五六';
+  const lengths = [31,28,31,30,31,30,31,31,30,31,30,31];
+  // 依附件逐月列出「是否放假」為 2 的日期，其餘日期為 0。
+  const offDays = [
+    [1,2,3,9,10,16,17,23,24,30,31],
+    [4,5,6,7,8,9,10,13,14,20,21,27,28],
+    [1,6,7,13,14,20,21,27,28],
+    [3,4,5,6,10,11,17,18,24,25,30],
+    [1,2,8,9,15,16,22,23,29,30],
+    [5,6,9,12,13,19,20,26,27],
+    [3,4,10,11,17,18,24,25,31],
+    [1,7,8,14,15,21,22,28,29],
+    [4,5,11,12,15,18,19,25,26,28],
+    [2,3,9,10,11,16,17,23,24,25,30,31],
+    [6,7,13,14,20,21,27,28],
+    [4,5,11,12,18,19,24,25,26,31]
+  ];
+  const names = {
+    101:'開國紀念日',204:'小年夜',205:'農曆除夕',206:'春節',207:'春節',208:'春節',
+    209:'補假',210:'補假',228:'和平紀念日',301:'補假',404:'兒童節',405:'清明節',
+    406:'補假',430:'補假',501:'勞動節',609:'端午節',915:'中秋節',
+    928:'孔子誕辰紀念日／教師節',1010:'國慶日',1011:'補假',
+    1025:'臺灣光復暨金門古寧頭大捷紀念日',1224:'補假',1225:'行憲紀念日',1231:'補假'
+  };
+  const shortNames = {101:'元旦',205:'除夕',228:'二二八',928:'教師節',1025:'光復節',1225:'行憲日'};
+  const year = [], work = [], buttons = [], chosen = new Set();
+  lengths.forEach((length,m) => {
+    for (let d=1; d<=length; d++) {
+      const index = year.length, month = m+1, key = month*100+d;
+      const off = offDays[m].includes(d);
+      const day = {
+        index, month, d, key, off, week:(index+5)%7,
+        iso:'2027-'+pad(month)+'-'+pad(d), name:names[key] || ''
+      };
+      year.push(day);
+      if (!off) work.push(index);
+    }
+  });
+  const festivals = [
+    [101,'開國紀念日'],[206,'春節'],[228,'和平紀念日'],[404,'兒童節與清明節'],
+    [501,'勞動節'],[609,'端午節'],[915,'中秋節'],[928,'教師節'],[1010,'國慶日'],
+    [1025,'臺灣光復紀念日'],[1225,'行憲紀念日'],[1231,'年底補假']
+  ].map(([key,name]) => ({at:year.findIndex(day=>day.key===key),name}));
+
+  // 每組連續的上班日，向前、向後延伸至相鄰的上班日為止。
+  const plans = [[]];
+  for (let n=1; n<=15; n++) {
+    const options = [];
+    for (let i=0; i+n<=work.length; i++) {
+      const start = i===0 ? 0 : work[i-1]+1;
+      const end = i+n===work.length ? year.length-1 : work[i+n]-1;
+      options.push({start,end,length:end-start+1,leave:work.slice(i,i+n)});
+    }
+    plans.push(options);
+  }
+  const compare = (a,b) => b.length-a.length || a.leave.length-b.leave.length || a.start-b.start;
+  function dateText(index,withWeek=true) {
+    const day = year[index];
+    return day.month+'/'+day.d+(withWeek?'（'+weekdays[day.week]+'）':'');
+  }
+  function period(plan) {
+    return '<span class="date-range"><time datetime="'+year[plan.start].iso+'">'+dateText(plan.start)+
+      '</time><b>–</b><time datetime="'+year[plan.end].iso+'">'+dateText(plan.end)+'</time></span>';
+  }
+  function leaveList(plan) {
+    return '<p class="leave-list"><span class="prefix">請假日</span>'+
+      plan.leave.map((i,j)=>'<span><time datetime="'+year[i].iso+'">'+dateText(i,false)+'</time>'+
+      (j+1<plan.leave.length?'、':'')+'</span>').join('')+'</p>';
+  }
+  function applyButton(plan,ranked=false) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = ranked?'rank-apply':'apply';
+    b.innerHTML = (ranked?'':icon('check'))+'套用';
+    b.title = '以這個方案取代年曆中已選的請假日';
+    b.setAttribute('aria-label','套用 '+dateText(plan.start,false)+' 到 '+dateText(plan.end,false)+' 的請法');
+    b.addEventListener('click',()=>{
+      chosen.clear();
+      plan.leave.forEach(i=>chosen.add(i));
+      refresh();
+      const target = buttons[plan.leave[0]];
+      target.closest('.month').scrollIntoView({block:'start'});
+      target.focus({preventScroll:true});
+    });
+    return b;
+  }
+  function makeTicket(plan) {
+    const ticket = document.createElement('article');
+    ticket.className = 'ticket';
+    const holiday = festivals.find(f=>f.at>=plan.start && f.at<=plan.end);
+    ticket.innerHTML = '<div class="info"><div class="period">'+icon('cal')+period(plan)+
+      (holiday?'<span class="festival">'+holiday.name+'</span>':'')+'</div>'+leaveList(plan)+
+      '</div><div class="ticket-action"></div>';
+    ticket.lastElementChild.append(applyButton(plan));
+    return ticket;
+  }
+  function calculate() {
+    const options = plans[Number(el('days').value)];
+    const longest = Math.max(...options.map(p=>p.length));
+    const best = options.filter(p=>p.length===longest);
+    el('total').innerHTML = '最多連休 <strong>'+longest+'</strong> 天'+
+      '<svg class="rays" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 18 10 5m6 18L29 10m-7 22 14-3" fill="none" stroke="#ffb122" stroke-width="5" stroke-linecap="round"/></svg>'+
+      (best.length>1?'<small>共 '+best.length+' 種請法</small>':'');
+    el('first').replaceChildren(makeTicket(best[0]));
+    el('others').replaceChildren(...best.slice(1).map(makeTicket));
+  }
+  function drawCalendar() {
+    for (let m=1; m<=12; m++) {
+      const month = document.createElement('article');
+      month.className = 'month';
+      month.innerHTML = '<h3>'+m+' 月</h3>';
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+      grid.innerHTML = [...weekdays].map(w=>'<span class="weekday">'+w+'</span>').join('');
+      const notes = [];
+      for (const day of year) {
+        if (day.month!==m) continue;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.date = day.iso;
+        b.className = day.off?'day off':'day';
+        if (day.d===1) b.style.gridColumnStart = String(day.week+1);
+        const label = m+' 月 '+day.d+' 日，星期'+weekdays[day.week]+
+          (day.name?'，'+day.name:'')+(day.off?'，放假日':'，請假');
+        b.setAttribute('aria-label',label);
+        b.textContent = day.d;
+        if (day.name) {
+          const note = document.createElement('small');
+          note.textContent = shortNames[day.key] || day.name;
+          b.append(note);
+          b.title = day.name;
+          if (shortNames[day.key]) notes.push('<span><b>'+dateText(day.index,false)+'</b>'+day.name+'</span>');
+        }
+        if (day.off) b.disabled = true;
+        else {
+          b.setAttribute('aria-pressed','false');
+          b.addEventListener('click',()=>{
+            if (chosen.has(day.index)) chosen.delete(day.index);
+            else chosen.add(day.index);
+            refresh();
+          });
+        }
+        buttons.push(b);
+        grid.append(b);
+      }
+      month.append(grid);
+      if (notes.length) {
+        const list = document.createElement('p');
+        list.className = 'month-notes';
+        list.innerHTML = notes.join('');
+        month.append(list);
+      }
+      el('months').append(month);
+    }
+  }
+  function refresh() {
+    let run=0, longest=0;
+    for (const day of year) {
+      const selected = chosen.has(day.index);
+      if (!day.off) {
+        const b = buttons[day.index];
+        if (b.getAttribute('aria-pressed')!==String(selected)) b.setAttribute('aria-pressed',String(selected));
+      }
+      run = day.off || selected ? run+1 : 0;
+      longest = Math.max(longest,run);
+    }
+    el('my').innerHTML = '<span>已請假 <strong>'+chosen.size+'</strong> 天</span>'+
+      '<span>最長連休 <strong>'+longest+'</strong> 天</span>';
+  }
+  function rank() {
+    const n = Number(el('rankDays').value);
+    const options = n ? plans[n] : plans.slice(1,6).flat();
+    const list = [];
+    for (const festival of festivals) {
+      const matching = options.filter(p=>p.start<=festival.at && p.end>=festival.at).sort(compare);
+      if (matching.length) list.push({...matching[0],name:festival.name});
+    }
+    list.sort(compare);
+    const seen = new Set();
+    const rows = [];
+    for (const plan of list) {
+      const key = plan.start+'-'+plan.end;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const row = document.createElement('li');
+      row.innerHTML = '<span class="place">'+(rows.length+1)+'</span><div class="rank-info">'+
+        '<h3 class="rank-title">'+plan.name+period(plan)+'</h3>'+leaveList(plan)+'</div>'+
+        '<div class="duration">請 '+plan.leave.length+' 天'+icon('arrow')+
+        '<strong>連休 '+plan.length+' 天</strong></div>';
+      row.append(applyButton(plan,true));
+      rows.push(row);
+      if (rows.length===10) break;
+    }
+    el('leaders').replaceChildren(...rows);
+  }
+  el('days').addEventListener('change',calculate);
+  el('days').addEventListener('input',calculate);
+  el('rankDays').addEventListener('change',rank);
+  el('clear').addEventListener('click',()=>{ chosen.clear(); refresh(); });
+  function menu(open) {
+    el('menu').setAttribute('aria-expanded',String(open));
+    el('nav').classList.toggle('open',open);
+  }
+  el('menu').addEventListener('click',()=>menu(!el('nav').classList.contains('open')));
+  document.addEventListener('click',event=>{ if (!el('menu').contains(event.target)) menu(false); });
+  document.addEventListener('keydown',event=>{
+    if (event.key==='Escape' && el('nav').classList.contains('open')) { menu(false); el('menu').focus(); }
+  });
+  el('up').addEventListener('click',()=>window.scrollTo(0,0));
+  function scrollState() {
+    el('up').hidden = window.scrollY<650;
+    const active = el('ranking').getBoundingClientRect().top<=100 ? '#ranking' :
+      el('calendar').getBoundingClientRect().top<=100 ? '#calendar' : '#planner';
+    for (const link of el('nav').children) link.classList.toggle('current',link.hash===active);
+  }
+  drawCalendar();
+  calculate();
+  refresh();
+  rank();
+  scrollState();
+  window.addEventListener('scroll',scrollState,{passive:true});
+})();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/c1_web/astra63_high/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/c1_web/astra63_high/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>
