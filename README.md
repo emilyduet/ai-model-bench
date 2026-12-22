@@ -2,7 +2,7 @@
 
 **Same prompt, one shot: Claude Opus 5.6 vs GPT-6.3-Astra vs Claude Fable 5.2.** Playable 3D games, three.js scenes, animations, web tools and a bug-fixing exam, with prompts, timings and token counts. Everything runs in your browser.
 
-同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 122 個成品，做壞的也照放。
+同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 127 個成品，做壞的也照放。
 
 [![各模型做出來的遊戲和動畫畫面](docs/cover.jpg)](https://emilyduet.github.io/ai-model-bench/)
 
@@ -302,6 +302,18 @@
 | GPT-6.3 Astra | high（告訴它沒有煙火後修正） | 25 秒 | 413 | 1,058 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/n1_3d/astra63_high_fix/?demo=1) |
 | Fable 5.2 | high | 27 分 10 秒 | 160,123 | 1,574 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/n1_3d/fable52_high/?demo=1) |
 
+### 收據分帳（手機分帳頁）
+
+提示詞：[prompts/r1_web.txt](prompts/r1_web.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| Opus 5.6 | low | 1 分 06 秒 | 8,829 | 195 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/r1_web/opus56_low/) |
+| Opus 5.6 | high | 1 分 59 秒 | 15,855 | 483 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/r1_web/opus56_high/) |
+| GPT-6.3 Astra | low | 1 分 33 秒 | 3,434 | 96 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/r1_web/astra63_low/) |
+| GPT-6.3 Astra | high | 4 分 40 秒 | 11,339 | 373 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/r1_web/astra63_high/) |
+| Fable 5.2 | high | 6 分 00 秒 | 38,375 | 741 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/r1_web/fable52_high/) |
+
 ## 踩坑筆記
 
 1. **先用低強度試方向。** Opus 5.6 的 low 七分多鐘就做得出能玩的 3D 遊戲；滿意了再開高強度重做。
@@ -321,7 +333,7 @@ python -m http.server 8000
 
 ## 怎麼測的
 
-- 同一份提示詞、空資料夾、一次交卷，不能提問、不能先試跑。改稿和抓錯的題目，資料夾裡只放要改的那個檔案。
+- 同一份提示詞、空資料夾、一次交卷，不能提問、不能先試跑。改稿和抓錯的題目，資料夾裡只放要改的那個檔案；收據分帳那一題，資料夾裡只放 12 張照片。
 - Claude 用 Claude Code 2.1.329（只開讀寫檔工具），GPT 用 Codex CLI 0.172.0（它有自己的指令工具），都不載入個人設定。
 - 每種設定只跑一次，這是實測紀錄，不是排行榜。時間會受網路和服務負載影響；各家 token 切法不同，跨公司只能粗略參考。
 - 測試和整理由 Claude Code（Opus 5.6）執行，它也是參賽模型之一，所以這裡只列數據和看得到的現象，不打總分。
@@ -380,6 +392,26 @@ python -m http.server 8000
 | Fable 5.2 high | 10 個 | 164 公分 | 1 個 |
 
 「—」是畫面上沒有顯示數量。提示詞只說要有高度，沒說一個小吃多大，所以單位和比例各做各的；7 款都沒有聲音，因為提示詞沒寫。
+
+## 收據拍照，AI 會分帳嗎？
+
+四個人兩天一夜，12 張收據照片，裡面有重複拍的、倒著拍的、總金額被湯汁蓋住的、日期撕掉的、退貨的、還沒付錢的估價單。五個版本 12 張全部算對：總共 9,508 元，每人 2,377 元，轉 3 次就結清；網頁手機寬度沒有溢出，12 張照片都點得開。
+
+**11 張收據拍成一張照片**（[all_11.jpg](extra/receipts/all_11.jpg)，4032×3024）：Opus 5.6 low 16 秒、GPT-6.3 Astra low 34 秒、Fable 5.2 low 34 秒，11 張都對。
+
+**照片縮小會怎樣？** 總金額被蓋住的那一張（正確是 650 元），照片縮小後填的金額：
+
+| 模型 | 寬 1600 | 寬 1200 | 寬 800 | 寬 600 |
+|---|---|---|---|---|
+| Opus 5.6 low | 650 | 650 | 690 | 看不清楚 |
+| GPT-6.3 Astra low | 650 | 650 | 670、680、700 | 360、630、570 |
+| Fable 5.2 low | 650 | 650 | 看不清楚 | 看不清楚 |
+
+寬 800、600 是 Opus 和 GPT 各跑 3 次，其他各跑 1 次。所以照片請傳原圖。
+
+**少一句話就少算：**提示詞只寫「看不清楚不要猜」，Opus 和 Fable 會先把總金額被蓋住的那張拿掉，變成 8,858 元（有另外列出加進去的算法）；補上「總金額被擋住的，就把每一項加起來」，三家都是 9,508 元。可以直接貼給 AI 的版本：[prompts/receipt_chat.txt](prompts/receipt_chat.txt)。
+
+店家都是假的，照片是用 3D 模擬手機拍的，沒有真人的資料。以上都在電腦的指令工具上測，手機 App 的結果可能不一樣。金額請自己再核對一次。
 
 ## 開到最高（max）值得嗎？
 

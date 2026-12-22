@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  收據分帳
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/r1_web/opus56_low/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/r1_web/opus56_low/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "收據分帳", "url": "https://emilyduet.github.io/ai-model-bench/projects/r1_web/opus56_low/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台南兩日遊分帳</title>
+<style>
+:root{--bg:#edf2f1;--card:#fff;--ink:#17302d;--sub:#51655f;--line:#d5dfdc;--deep:#0f4a45;--sun:#ffd25e;--red:#b3361f;--redbg:#fbe9e4}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-wrap:anywhere}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
+ul{list-style:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #e08a00;outline-offset:3px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:960px;margin:0 auto;padding:0 18px}
+
+header{background:var(--deep);color:#fff;padding:28px 0 84px}
+h1{font-size:22px;line-height:1.4}
+header .when{color:#c3dad6}
+.sums{display:flex;flex-wrap:wrap;gap:16px 56px;margin-top:20px}
+.sums dt{color:#c3dad6}
+.sums dd{font-size:clamp(42px,12vw,64px);font-weight:700;line-height:1.15}
+.sums small{font-size:22px;font-weight:400;margin-left:6px}
+.sums .each dd{color:var(--sun)}
+
+.pay{background:var(--card);border-radius:18px;margin-top:-56px;padding:22px 20px;box-shadow:0 8px 26px #0f4a4526}
+h2{font-size:24px;line-height:1.4}
+.pay li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.pay li:last-child{border:0;padding-bottom:0}
+.who{font-size:22px}
+.who b{font-size:25px}
+.who span{color:var(--sub);margin:0 6px}
+.pay .num{font-size:32px;font-weight:700;color:var(--deep);margin-left:auto}
+.num small{font-size:18px;font-weight:400;margin-left:4px}
+
+section{margin-top:40px}
+.hint{color:var(--sub)}
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.people li{background:var(--card);border-radius:14px;padding:16px 18px}
+.people h3{font-size:22px}
+.people div{display:flex;justify-content:space-between;gap:8px}
+.people .last{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-weight:700}
+.give{color:var(--red)}
+.get{color:#0b6b52}
+
+.list{display:grid;gap:12px;margin-top:14px}
+.item{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;width:100%;height:100%;align-items:start;text-align:left;background:var(--card);border:2px solid transparent;border-radius:14px;padding:14px}
+.item:hover{border-color:var(--deep)}
+.item img{width:76px;height:101px;object-fit:cover;border-radius:8px;background:var(--line);display:block}
+.item span{display:block}
+.item .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;font-size:21px;font-weight:700;line-height:1.45}
+.item .meta,.item .note{color:var(--sub)}
+.item .note{color:var(--ink)}
+.item .see{color:var(--deep);font-weight:700;text-decoration:underline;text-underline-offset:4px;margin-top:4px}
+.no .item{background:var(--redbg)}
+.no .top .num{text-decoration:line-through;color:var(--sub)}
+.no .note{color:var(--red)}
+footer{padding:36px 0 48px;color:var(--sub)}
+
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#0b1f1d;color:#fff}
+dialog[open]{display:flex;flex-direction:column}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:12px 16px}
+.bar p{font-size:20px;font-weight:700}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage img{max-width:100%;max-height:100%}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btns button,.btns a{min-height:48px;padding:8px 18px;border-radius:10px;border:1px solid #7fa39d;background:transparent;color:#fff;text-decoration:none}
+.btns #shut{background:var(--sun);border-color:var(--sun);color:var(--ink);font-weight:700}
+@media(min-width:760px){.list{grid-template-columns:1fr 1fr}.pay{padding:28px 32px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>台南兩日遊分帳</h1>
+  <p class="when">2026 年 12 月 12 日、13 日　小美、阿哲、婷婷、大華</p>
+  <dl class="sums">
+    <div><dt>總共花了</dt><dd class="num">9,508<small>元</small></dd></div>
+    <div class="each"><dt>每人該出</dt><dd class="num">2,377<small>元</small></dd></div>
+  </dl>
+</div></header>
+
+<main class="wrap">
+  <div class="pay">
+    <h2>誰要給誰多少錢</h2>
+    <ul>
+      <li><span class="who"><b>小美</b><span>給</span><b>婷婷</b></span><span class="num">1,517<small>元</small></span></li>
+      <li><span class="who"><b>大華</b><span>給</span><b>阿哲</b></span><span class="num">341<small>元</small></span></li>
+      <li><span class="who"><b>大華</b><span>給</span><b>婷婷</b></span><span class="num">6<small>元</small></span></li>
+    </ul>
+  </div>
+
+  <section>
+    <h2>每個人先付了多少</h2>
+    <p class="hint">和該出的 2,377 元比，付少的補錢，付多的收錢。</p>
+    <ul class="people" id="people"></ul>
+  </section>
+
+  <section>
+    <h2>有算進去的 9 張</h2>
+    <p class="hint">點一下，可以看原本的照片。</p>
+    <ul class="list" id="yes"></ul>
+  </section>
+
+  <section>
+    <h2>沒算進去的 3 張</h2>
+    <p class="hint">這些金額沒有加進總共花的錢。</p>
+    <ul class="list no" id="no"></ul>
+  </section>
+  <footer>金額都是新台幣。</footer>
+</main>
+
+<dialog id="box" aria-labelledby="cap">
+  <div class="bar">
+    <p id="cap"></p>
+    <div class="btns">
+      <button type="button" id="turn">轉方向</button>
+      <a id="full" target="_blank">看大圖</a>
+      <button type="button" id="shut">關閉</button>
+    </div>
+  </div>
+  <div class="stage" id="stage"><img id="pic" alt=""></div>
+</dialog>
+
+<script>
+// 檔名、日期、店名、誰付的、金額、算不算、說明、照片要轉正的角度
+var rows = [
+ ['01','12 月 12 日','好順加油站','阿哲',1002,1,'加油',0],
+ ['02','12 月 12 日','阿嬌早餐','婷婷',300,1,'早餐',0],
+ ['03','12 月 12 日','老街燈籠館','大華',700,1,'門票：全票 3 張、優待票 1 張',0],
+ ['04','12 月 12 日','灶腳小館','阿哲',1716,1,'午餐，已含服務費 156 元',0],
+ ['05','日期看不清楚','青蛙茶舖','小美',210,1,'飲料 4 杯，環保杯已折 20 元。收據缺了一角，看不到日期',0],
+ ['06','12 月 12 日','中央停車場','大華',120,1,'停車 3 小時',90],
+ ['07','12 月 12 日','灶腳小館','阿哲',1716,0,'重複了：和 04.jpg 是同一張收據，單號都是 A1207，只能算一次',0],
+ ['08','12 月 12 日','小巷民宿','婷婷',3600,1,'四人房 1 晚。付 4,000 元、找 400 元',0],
+ ['09','12 月 13 日','阿水牛肉湯','小美',650,1,'自己加的：300＋260＋50＋40。收據上的總計被污漬蓋住了',0],
+ ['10','12 月 13 日','福氣餅舖','大華',1210,1,'伴手禮。原本 1,460 元，退貨 250 元',0],
+ ['11','12 月 13 日','大發包車','',8000,0,'沒有付錢：這是估價單，不是收據，上面寫「確認後再付款」',0],
+ ['12','12 月 13 日','轉角便利店','婷婷',185,0,'自己買的：上面寫「婷婷自己的」，不用大家分',180]
+];
+var EACH = 2377;
+function $(id){ return document.getElementById(id); }
+function fmt(n){ return String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
+
+$('people').innerHTML = ['小美','阿哲','婷婷','大華'].map(function(name){
+  var paid = rows.reduce(function(s,r){ return s + (r[5] && r[3] === name ? r[4] : 0); }, 0);
+  var d = paid - EACH;
+  return '<li><h3>' + name + '</h3><div><span>先付了</span><span class="num">' + fmt(paid) + ' 元</span></div>' +
+    '<div class="last ' + (d < 0 ? 'give' : 'get') + '"><span>' + (d < 0 ? '要補' : '要收回') +
+    '</span><span class="num">' + fmt(Math.abs(d)) + ' 元</span></div></li>';
+}).join('');
+
+rows.forEach(function(r){
+  var li = document.createElement('li');
+  li.innerHTML = '<button type="button" class="item"><img src="photos/' + r[0] + '.jpg" alt="" loading="lazy">' +
+    '<span><span class="top"><span>' + r[2] + '</span><span class="num">' + fmt(r[4]) + ' 元</span></span>' +
+    '<span class="meta">' + r[1] + '・' + (r[3] ? r[3] + '付的' : '沒有人付') + '・' + r[0] + '.jpg</span>' +
+    '<span class="note">' + r[6] + '</span><span class="see">看照片</span></span></button>';
+  li.firstChild.onclick = function(){ show(r); };
+  $(r[5] ? 'yes' : 'no').appendChild(li);
+});
+
+var box = $('box'), pic = $('pic'), stage = $('stage'), angle = 0;
+function fit(){
+  var k = 1;
+  if (angle % 180 && pic.offsetWidth && pic.offsetHeight)
+    k = Math.min(stage.clientWidth / pic.offsetHeight, stage.clientHeight / pic.offsetWidth);
+  pic.style.transform = 'rotate(' + angle + 'deg) scale(' + k + ')';
+}
+function show(r){
+  var src = 'photos/' + r[0] + '.jpg';
+  angle = r[7];
+  $('cap').textContent = r[2] + '　' + fmt(r[4]) + ' 元';
+  $('full').href = src;
+  pic.alt = r[2] + '的照片';
+  pic.src = src;
+  box.showModal();
+  document.body.style.overflow = 'hidden';
+  history.pushState({photo: 1}, '');   // 讓手機的返回鍵可以關掉照片
+  fit();
+}
+pic.onload = fit;
+window.addEventListener('resize', fit);
+$('turn').onclick = function(){ angle = (angle + 90) % 360; fit(); };
+$('shut').onclick = function(){ box.close(); };
+stage.onclick = function(e){ if (e.target === stage) box.close(); };
+box.addEventListener('close', function(){
+  document.body.style.overflow = '';
+  if (history.state && history.state.photo) history.back();
+});
+window.addEventListener('popstate', function(){ if (box.open) box.close(); });
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/r1_web/opus56_low/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/r1_web/opus56_low/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

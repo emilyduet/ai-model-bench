@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  收據分帳
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/r1_web/fable52_high/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/r1_web/fable52_high/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "收據分帳", "url": "https://emilyduet.github.io/ai-model-bench/projects/r1_web/fable52_high/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台南兩天一夜分帳</title>
+<style>
+  :root {
+    --bg: #f2ebdf;
+    --paper: #fffdf8;
+    --ink: #2a2420;
+    --sub: #63584f;
+    --line: #dccfbb;
+    --red: #b3361f;
+    --red-dark: #8a2613;
+    --red-bg: #f7ddd6;
+    --green: #1f6b4a;
+    --green-bg: #dff0e6;
+    --amber: #7a4f00;
+    --amber-bg: #fbeecb;
+    --cream: #fff7e8;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  html.lock, html.lock body { overflow: hidden; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", system-ui, sans-serif;
+    font-size: 18px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  img { max-width: 100%; }
+
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+  }
+
+  /* ---------- 頁首 ---------- */
+  .top { padding: 8px 2px 18px; }
+  .eyebrow {
+    margin: 0;
+    color: var(--red);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: .06em;
+  }
+  h1 {
+    margin: 4px 0 6px;
+    font-size: clamp(28px, 7vw, 40px);
+    line-height: 1.25;
+    letter-spacing: .02em;
+  }
+  .who { margin: 0; color: var(--sub); font-size: 17px; }
+
+  h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.3; }
+
+  /* ---------- 上方總結 ---------- */
+  .summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .paper {
+    min-width: 0;
+    padding: 18px 18px 20px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+
+  .hero {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--cream);
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .stat { min-width: 0; }
+  .stat + .stat {
+    padding-left: 14px;
+    border-left: 1px dashed rgba(255, 247, 232, .35);
+  }
+  .stat .label { display: block; font-size: 17px; color: #e2d3bd; }
+  .stat .num {
+    display: block;
+    font-size: clamp(28px, 8.6vw, 52px);
+    font-weight: 800;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .stat .num small { margin-left: 4px; font-size: .42em; font-weight: 600; }
+  .stat.each .num { color: #ffd37a; }
+  .calc {
+    margin: 14px 0 0;
+    padding-top: 12px;
+    border-top: 1px dashed rgba(255, 247, 232, .35);
+    color: #e2d3bd;
+    font-size: 16px;
+  }
+
+  .pay, .people, .list { list-style: none; margin: 0; padding: 0; }
+
+  .pay li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+    padding: 14px 0;
+    border-top: 1px dashed var(--line);
+  }
+  .pay li:first-child { padding-top: 4px; border-top: 0; }
+  .pay .names { font-size: 22px; font-weight: 700; }
+  .pay .arrow { margin: 0 8px; color: var(--red); }
+  .pay .amt {
+    margin-left: auto;
+    color: var(--red);
+    font-size: 26px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .hint { margin: 12px 0 0; color: var(--sub); font-size: 16px; }
+
+  .people li { padding: 12px 0; border-top: 1px dashed var(--line); }
+  .people li:first-child { padding-top: 4px; border-top: 0; }
+  .people li:last-child { padding-bottom: 0; }
+  .p-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 10px;
+  }
+  .p-name { font-size: 21px; font-weight: 700; }
+  .p-res {
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 17px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .p-res.owe { background: var(--red-bg); color: var(--red-dark); }
+  .p-res.get { background: var(--green-bg); color: var(--green); }
+  .p-sub { margin: 2px 0 0; color: var(--sub); font-size: 16px; }
+
+  /* ---------- 明細 ---------- */
+  .detail { margin-top: 32px; }
+  .detail h2 { margin-bottom: 4px; font-size: 24px; }
+  .detail-sub { margin: 0; color: var(--sub); font-size: 17px; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 16px;
+  }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+
+  .list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .list > li { display: flex; min-width: 0; }
+
+  .card {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    align-content: start;
+    gap: 10px 14px;
+    padding: 14px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    color: inherit;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .card:hover { border-color: #b9a88e; box-shadow: 0 4px 14px rgba(60, 40, 20, .1); }
+  .card:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+
+  .thumb {
+    display: block;
+    width: 64px;
+    height: 84px;
+    object-fit: cover;
+    background: #e8dfd0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .head { min-width: 0; }
+  .shop { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.3; }
+  .no { margin-right: 8px; color: var(--red); font-variant-numeric: tabular-nums; }
+  .meta { margin: 2px 0 0; color: var(--sub); font-size: 16px; }
+  .money {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin-top: 4px;
+  }
+  .money .amt {
+    font-size: 22px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .badge {
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge.ok { background: var(--green-bg); color: var(--green); }
+  .badge.no { background: var(--red-bg); color: var(--red-dark); }
+  .badge.warn { background: var(--amber-bg); color: var(--amber); }
+
+  .note {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: #40372f;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  .see {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--red);
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .card.off { background: #f6f0e5; border-style: dashed; border-color: #c9b9a0; }
+  .card.off .money .amt { color: #7d7167; }
+  .card.off .note { padding-left: 10px; border-left: 4px solid var(--red); }
+  .card.off .note b { color: var(--red-dark); }
+
+  .rules {
+    margin: 28px 0 0;
+    padding: 14px 16px;
+    border: 1px dashed #c9b9a0;
+    border-radius: 14px;
+    color: var(--sub);
+    font-size: 16px;
+  }
+  .rules strong { color: var(--ink); }
+
+  /* ---------- 看照片 ---------- */
+  .viewer {
+    position: fixed;
+    top: 0; right: 0; bottom: 0; left: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    background: rgba(20, 16, 13, .96);
+    color: var(--cream);
+    overscroll-behavior: contain;
+  }
+  .viewer[hidden] { display: none; }
+  .v-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+  }
+  .v-title { min-width: 0; margin: 0; font-size: 18px; font-weight: 700; }
+  .v-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .v-stage img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    max-width: 100%;
+    max-height: 100%;
+    transform: translate(-50%, -50%);
+    border-radius: 4px;
+  }
+  .v-cap { margin: 0; padding: 10px 14px 4px; font-size: 17px; text-align: center; }
+  .v-tools {
+    display: flex;
+    gap: 8px;
+    padding: 8px 12px 12px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .v-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 4px;
+    background: rgba(255, 247, 232, .1);
+    border: 1px solid rgba(255, 247, 232, .4);
+    border-radius: 12px;
+    color: var(--cream);
+    font: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .v-btn:hover { background: rgba(255, 247, 232, .2); }
+  .v-btn:focus-visible { outline: 3px solid #ffd37a; outline-offset: 2px; }
+  .v-close { flex: 0 0 auto; padding: 8px 20px; }
+
+  .sr {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ---------- 寬螢幕 ---------- */
+  @media (min-width: 760px) {
+    .wrap { padding: 32px 28px 64px; }
+    .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .hero { grid-column: 1 / -1; padding: 24px 28px 26px; }
+    .stat + .stat { padding-left: 28px; }
+    .paper { padding: 22px 24px 24px; }
+    .list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .card { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <p class="eyebrow">2026 年 12 月 12 日－13 日</p>
+    <h1>台南兩天一夜　分帳結果</h1>
+    <p class="who">小美、阿哲、婷婷、大華，四個人平分</p>
+  </header>
+
+  <main>
+    <section class="summary" aria-label="分帳結果">
+
+      <div class="paper hero">
+        <div class="stats">
+          <div class="stat">
+            <span class="label">總共花了</span>
+            <span class="num">9,508<small>元</small></span>
+          </div>
+          <div class="stat each">
+            <span class="label">每人該出</span>
+            <span class="num">2,377<small>元</small></span>
+          </div>
+        </div>
+        <p class="calc">9,508 ÷ 4 人 ＝ 2,377 元。12 張照片裡，有 9 張算進去。</p>
+      </div>
+
+      <div class="paper">
+        <h2>誰要給誰多少錢</h2>
+        <ol class="pay">
+          <li>
+            <span class="names">小美<span class="arrow" aria-hidden="true">→</span><span class="sr">給</span>婷婷</span>
+            <span class="amt">1,517 元</span>
+          </li>
+          <li>
+            <span class="names">大華<span class="arrow" aria-hidden="true">→</span><span class="sr">給</span>阿哲</span>
+            <span class="amt">341 元</span>
+          </li>
+          <li>
+            <span class="names">大華<span class="arrow" aria-hidden="true">→</span><span class="sr">給</span>婷婷</span>
+            <span class="amt">6 元</span>
+          </li>
+        </ol>
+        <p class="hint">轉完這 3 筆，每個人都剛好出 2,377 元。</p>
+      </div>
+
+      <div class="paper">
+        <h2>每個人的帳</h2>
+        <ul class="people">
+          <li>
+            <div class="p-top"><span class="p-name">小美</span><span class="p-res owe">還要付 1,517 元</span></div>
+            <p class="p-sub">已經先付 860 元（照片 05、09）</p>
+          </li>
+          <li>
+            <div class="p-top"><span class="p-name">阿哲</span><span class="p-res get">可以收回 341 元</span></div>
+            <p class="p-sub">已經先付 2,718 元（照片 01、04）</p>
+          </li>
+          <li>
+            <div class="p-top"><span class="p-name">婷婷</span><span class="p-res get">可以收回 1,523 元</span></div>
+            <p class="p-sub">已經先付 3,900 元（照片 02、08）</p>
+          </li>
+          <li>
+            <div class="p-top"><span class="p-name">大華</span><span class="p-res owe">還要付 347 元</span></div>
+            <p class="p-sub">已經先付 2,030 元（照片 03、06、10）</p>
+          </li>
+        </ul>
+      </div>
+
+    </section>
+
+    <section class="detail" aria-labelledby="detailTitle">
+      <h2 id="detailTitle">12 張收據明細</h2>
+      <p class="detail-sub">點一下任何一筆，就可以看原本那張照片。</p>
+      <ul class="legend">
+        <li><span class="badge ok">有算</span>9 張，共 9,508 元</li>
+        <li><span class="badge no">不算</span>3 張，原因寫在下面</li>
+      </ul>
+
+      <ul class="list">
+
+        <li>
+          <a class="card" href="photos/01.jpg" data-n="01" data-cap="好順加油站・阿哲付・1,002 元・有算">
+            <img class="thumb" src="photos/01.jpg" alt="" width="64" height="84" loading="lazy">
+            <div class="head">
+              <p class="shop"><span class="no">01</span>好順加油站</p>
+              <p class="meta">12 月 12 日・阿哲付</p>
+              <div class="money"><span class="amt">1,002 元</span><span class="badge ok">有算</span></div>
+            </div>
+            <p class="note">加油 30 公升。收據上的日期印民國 115 年，就是 2026 年。</p>
+            <p class="see">看原本的照片 ›</p>
+          </a>
+        </li>
+
+        <li>
+          <a class="card" href="photos/02.jpg" data-n="02" data-cap="阿嬌早餐・婷婷付・300 元・有算">
+            <img class="thumb" src="photos/02.jpg" alt="" width="64" height="84" loading="lazy">
+            <div class="head">
+              <p class="shop"><span class="no">02</span>阿嬌早餐</p>
+              <p class="meta">12 月 12 日・婷婷付</p>
+              <div class="money"><span class="amt">300 元</span><span class="badge ok">有算</span></div>
+            </div>
+            <p class="note">早餐。合計 300 是手寫的，照品項加起來也是 300。</p>
+            <p class="see">看原本的照片 ›</p>
+          </a>
+        </li>
+
+        <li>
+          <a class="card" href="photos/03.jpg" data-n="03" data-cap="老街燈籠館・大華付・700 元・有算">
+            <img class="thumb" src="photos/03.jpg" alt="" width="64" height="84" loading="lazy">
+            <div class="head">
+              <p class="shop"><span class="no">03</span>老街燈籠館</p>
+              <p class="meta">12 月 12 日・大華付</p>
+              <div class="money"><span class="amt">700 元</span><span class="badge ok">有算</span></div>
+            </div>
+            <p class="note">門票：全票 200 × 3、優待票 100 × 1。</p>
+            <p class="see">看原本的照片 ›</p>
+          </a>
+        </li>
+
+        <li>
+          <a class="card" href="photos/04.jpg" data-n="04" data-cap="灶腳小館・阿哲付・1,716 元・有算">
+            <img class="thumb" src="photos/04.jpg" alt="" width="64" height="84" loading="lazy">
+            <div class="head">
+              <p class="shop"><span class="no">04</span>灶腳小館</p>
+              <p class="meta">12 月 12 日・阿哲付</p>
+              <div class="money"><span class="amt">1,716 元</span><span class="badge ok">有算</span></div>
+            </div>
+            <p class="note">午餐 4 位。小計 1,560，加一成服務費 156。</p>
+            <p class="see">看原本的照片 ›</p>
+          </a>
+        </li>
+
+        <li>
+          <a class="card" href="photos/05.jpg" data-n="05" data-cap="青蛙茶舖・小美付・210 元・有算（日期看不清楚）">
+            <img class="thumb" src="photos/05.jpg" alt="" width="64" height="84" loading="lazy">
+            <div class="head">
+              <p class="shop"><span class="no">05</span>青蛙茶舖</p>
+              <p class="meta">日期看不清楚・小美付</p>
+              <div class="money"><span class="amt">210 元</span><span class="badge ok">有算</span></div>
+            </div>
+            <p class="note">飲料 4 杯，小計 230，扣掉自備環保杯 20。收據上面撕掉了，日期看不清楚。沒寫名字，所以是小美付的。</p>
+            <p class="see">看原本的照片 ›</p>
+          </a>
+        </li>
+
+        <li>
+          <a class="card" href="photos/06.jpg" data-n="06" data-cap="中央停車場・大華付・120 元・有算">
+            <img class="thumb" src="photos/06.jpg" alt="" width="64" height="84" loading="lazy">
+            <div class="head">
+              <p class="shop"><span class="no">06</span>中央停車場</p>
+              <p class="meta">12 月 12 日・大華付</p>
+              <div class="money"><span class="amt">120 元</span><span class="badge ok">有算</span></div>
+            </div>
+            <p class="note">停車 3 小時，每小時 40 元。照片是橫著拍的，打開後可以按「旋轉」。</p>
+            <p class="see">看原本的照片 ›</p>
+          </a>
+        </li>
+
+        <li>
+          <a class="card off" href="photos/07.jpg" data-n="07" data-cap="灶腳小館（重複拍的）・1,716 元・不算">
+            <img class="thumb" src="photos/07.jpg" alt="" width="64" height="84" loading="lazy">
+            <div class="head">
+              <p class="shop"><span class="no">07</span>灶腳小館（重複拍的）</p>
+              <p class="meta">12 月 12 日・阿哲付</p>
+              <div class="money"><span class="amt">1,716 元</span><span class="badge no">不算</span></div>
+            </div>
+            <p class="note"><b>為什麼不算：</b>和照片 04 是同一張收據又拍了一次，單號、日期、時間、品項、金額全都一樣。04 已經算過，再算就重複了。這張拍糊了，也沒拍到店名。</p>
+            <p class="see">看原本的照片 ›</p>
+          </a>
+        </li>
+
+        <li>
+          <a class="card" href="photos/08.jpg" data-n="08" data-cap="小巷民宿・婷婷付・3,600 元・有算">
+            <img class="thumb" src="photos/08.jpg" alt="" width="64" height="84" loading="lazy">
+            <div class="head">
+              <p class="shop"><span class="no">08</span>小巷民宿</p>
+              <p class="meta">12 月 12 日・婷婷付</p>
+              <div class="money"><span class="amt">3,600 元</span><span class="badge ok">有算</span></div>
+            </div>
+            <p class="note">四人房住 1 晚。房價 3,600；收現 4,000、找零 400，所以實際付 3,600。</p>
+            <p class="see">看原本的照片 ›</p>
+          </a>
+        </li>
+
+        <li>
+          <a class="card" href="photos/09.jpg" data-n="09" data-cap="阿水牛肉湯・小美付・650 元（自己加的）・有算">
+            <img class="thumb" src="photos/09.jpg" alt="" width="64" height="84" loading="lazy">
+            <div class="head">
+              <p class="shop"><span class="no">09</span>阿水牛肉湯</p>
+              <p class="meta">12 月 13 日・小美付</p>
+              <div class="money"><span class="amt">650 元</span><span class="badge ok">有算</span><span class="badge warn">自己加的</span></div>
+            </div>
+            <p class="note">早餐。總計被污漬蓋住，看不清楚，所以金額是自己加的：300＋260＋50＋40＝650。沒寫名字，所以是小美付的。</p>
+            <p class="see">看原本的照片 ›</p>
+          </a>
+        </li>
+
+        <li>
+          <a class="card" href="photos/10.jpg" data-n="10" data-cap="福氣餅舖・大華付・1,210 元・有算">
+            <img class="thumb" src="photos/10.jpg" alt="" width="64" height="84" loading="lazy">
+            <div class="head">
+              <p class="shop"><span class="no">10</span>福氣餅舖</p>
+              <p class="meta">12 月 13 日・大華付</p>
+              <div class="money"><span class="amt">1,210 元</span><span class="badge ok">有算</span></div>
+            </div>
+            <p class="note">伴手禮。原本合計 1,460，退了一盒手工蛋捲 250，實際付 1,210。</p>
+            <p class="see">看原本的照片 ›</p>
+          </a>
+        </li>
+
+        <li>
+          <a class="card off" href="photos/11.jpg" data-n="11" data-cap="大發包車（估價單）・8,000 元・不算">
+            <img class="thumb" src="photos/11.jpg" alt="" width="64" height="84" loading="lazy">
+            <div class="head">
+              <p class="shop"><span class="no">11</span>大發包車（估價單）</p>
+              <p class="meta">12 月 13 日・沒有人付</p>
+              <div class="money"><span class="amt">8,000 元</span><span class="badge no">不算</span></div>
+            </div>
+            <p class="note"><b>為什麼不算：</b>這張是估價單，只是報價，上面寫「確認後再付款」，不是真的付出去的錢。</p>
+            <p class="see">看原本的照片 ›</p>
+          </a>
+        </li>
+
+        <li>
+          <a class="card off" href="photos/12.jpg" data-n="12" data-cap="轉角便利店・婷婷自己的・185 元・不算">
+            <img class="thumb" src="photos/12.jpg" alt="" width="64" height="84" loading="lazy">
+            <div class="head">
+              <p class="shop"><span class="no">12</span>轉角便利店</p>
+              <p class="meta">12 月 13 日・婷婷付</p>
+              <div class="money"><span class="amt">185 元</span><span class="badge no">不算</span></div>
+            </div>
+            <p class="note"><b>為什麼不算：</b>上面手寫「婷婷自己的」，是婷婷自己買的東西，不用大家分。照片上下顛倒，打開後可以按「旋轉」。</p>
+            <p class="see">看原本的照片 ›</p>
+          </a>
+        </li>
+
+      </ul>
+
+      <p class="rules"><strong>怎麼算的：</strong>收據上手寫誰的名字，就是誰付的；沒寫名字的是小美付的；寫「自己的」不用大家分。只算真的為大家付出去的錢，四個人平分。</p>
+    </section>
+  </main>
+</div>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="vTitle" hidden>
+  <div class="v-bar">
+    <p class="v-title" id="vTitle"></p>
+    <button type="button" class="v-btn v-close" id="vClose">關閉</button>
+  </div>
+  <div class="v-stage" id="vStage">
+    <img id="vImg" alt="">
+  </div>
+  <p class="v-cap" id="vCap"></p>
+  <div class="v-tools">
+    <button type="button" class="v-btn" id="vPrev">上一張</button>
+    <button type="button" class="v-btn" id="vRot">旋轉</button>
+    <a class="v-btn" id="vOpen" href="#" target="_blank" rel="noopener">開原圖</a>
+    <button type="button" class="v-btn" id="vNext">下一張</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var cards = Array.prototype.slice.call(document.querySelectorAll('a.card'));
+  var root = document.documentElement;
+  var viewer = document.getElementById('viewer');
+  var stage = document.getElementById('vStage');
+  var img = document.getElementById('vImg');
+  var title = document.getElementById('vTitle');
+  var cap = document.getElementById('vCap');
+  var openLink = document.getElementById('vOpen');
+  var btnClose = document.getElementById('vClose');
+  var btnPrev = document.getElementById('vPrev');
+  var btnNext = document.getElementById('vNext');
+  var btnRot = document.getElementById('vRot');
+
+  if (!cards.length || !viewer) { return; }
+
+  var idx = 0;
+  var rot = 0;
+  var lastFocus = null;
+
+  function isOpen() { return !viewer.hidden; }
+
+  /* 讓照片（包含旋轉之後）剛好放進畫面 */
+  function fit() {
+    var w = stage.clientWidth;
+    var h = stage.clientHeight;
+    var sideways = rot % 180 !== 0;
+    img.style.maxWidth = (sideways ? h : w) + 'px';
+    img.style.maxHeight = (sideways ? w : h) + 'px';
+    img.style.transform = 'translate(-50%, -50%) rotate(' + rot + 'deg)';
+  }
+
+  function show(i) {
+    idx = (i + cards.length) % cards.length;
+    var card = cards[idx];
+    var n = card.getAttribute('data-n');
+    var src = card.getAttribute('href');
+    rot = 0;
+    img.alt = '照片 ' + n + ' 的收據原圖';
+    img.src = src;
+    openLink.href = src;
+    title.textContent = '照片 ' + n + '／共 ' + cards.length + ' 張';
+    cap.textContent = card.getAttribute('data-cap') || '';
+    fit();
+  }
+
+  function open(i) {
+    lastFocus = document.activeElement;
+    viewer.hidden = false;
+    root.classList.add('lock');
+    show(i);
+    btnClose.focus();
+  }
+
+  function close() {
+    viewer.hidden = true;
+    root.classList.remove('lock');
+    img.removeAttribute('src');
+    if (lastFocus && typeof lastFocus.focus === 'function') { lastFocus.focus(); }
+  }
+
+  cards.forEach(function (card, i) {
+    card.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) { return; }
+      e.preventDefault();
+      open(i);
+    });
+  });
+
+  btnClose.addEventListener('click', close);
+  btnPrev.addEventListener('click', function () { show(idx - 1); });
+  btnNext.addEventListener('click', function () { show(idx + 1); });
+  btnRot.addEventListener('click', function () {
+    rot = (rot + 90) % 360;
+    fit();
+  });
+
+  /* 點照片旁邊的空白處也可以關掉 */
+  stage.addEventListener('click', function (e) {
+    if (e.target === stage) { close(); }
+  });
+
+  img.addEventListener('error', function () {
+    if (isOpen() && img.getAttribute('src')) {
+      cap.textContent = '這張照片讀不到，請確認照片資料夾和這個網頁放在一起。';
+    }
+  });
+
+  window.addEventListener('resize', function () {
+    if (isOpen()) { fit(); }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (!isOpen()) { return; }
+    if (e.key === 'Escape' || e.key === 'Esc') {
+      e.preventDefault();
+      close();
+    } else if (e.key === 'ArrowLeft') {
+      show(idx - 1);
+    } else if (e.key === 'ArrowRight') {
+      show(idx + 1);
+    } else if (e.key === 'Tab') {
+      var items = viewer.querySelectorAll('button, a[href]');
+      if (!items.length) { return; }
+      var first = items[0];
+      var last = items[items.length - 1];
+      var active = document.activeElement;
+      if (!viewer.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+})();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/r1_web/fable52_high/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/r1_web/fable52_high/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

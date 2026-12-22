@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  收據分帳
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/r1_web/astra63_high/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/r1_web/astra63_high/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "收據分帳", "url": "https://emilyduet.github.io/ai-model-bench/projects/r1_web/astra63_high/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台南兩日遊｜四人分帳單</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#fffef9;--ink:#173f3b;--green:#135b52;--muted:#556b67;--line:#dce2d9;--rust:#a13e23}
+body{margin:0;color:var(--ink);background:#f5f3eb;font:1.0625rem/1.55 "PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(100% - 32px,1000px);margin:clamp(16px,4vw,50px) auto 48px}
+h1,h2,p,ol,dl,dd{margin:0}
+ol{list-style:none;padding:0}
+button,a,summary{color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:#20776a22}
+button{border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #d67128;outline-offset:-3px}
+[hidden]{display:none!important}
+svg{display:block;flex:none}
+.icon{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.paper{border-radius:20px;background:var(--paper);border:1px solid #dcded2;box-shadow:0 5px 15px #4c452209;overflow:hidden}
+.top{display:grid;grid-template-columns:1.12fr 1fr}
+.trip{display:flex;flex-direction:column;min-width:0}
+.cover{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;flex:1;min-height:174px;padding:20px 6% 28px;background:linear-gradient(115deg,#fbefd3,#ffebc5)}
+.scene{position:absolute;bottom:-1px;right:0;width:55%;max-height:100%;z-index:-1}
+h1{font:900 clamp(1.85rem,3.6vw,2.72rem)/1.3 "Songti TC","Noto Serif TC","PMingLiU",serif;letter-spacing:.025em;display:flex;align-items:center;gap:.28em}
+.seal{color:#ae4329;border:2px solid;border-radius:4px;transform:rotate(6deg);writing-mode:vertical-rl;font:bold .37em/1.2 "PingFang TC","Microsoft JhengHei",sans-serif;padding:.18em .09em;letter-spacing:.08em}
+.date{font-size:1rem;font-weight:650;letter-spacing:.035em;margin-top:9px;display:flex;align-items:center;gap:8px}
+.date .icon{width:1.08em}
+.totals{display:grid;grid-template-columns:1fr 1fr;color:white;background:#15594f;padding:23px 0}
+.totals>div{padding-left:13%}
+.totals>div+div{border-left:1px dashed #90b3a9}
+.totals dt{font-weight:550;font-size:1.04rem;letter-spacing:.05em;color:#e0f1e9}
+.totals dd{font:750 clamp(2rem,4vw,2.8rem)/1.22 Arial,sans-serif;letter-spacing:-.025em;margin-top:5px}
+.totals>div+div dd{color:#ffdb8d}
+.unit{font:600 1rem/1.2 "PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;margin-left:.28em}
+.send{display:flex;flex-direction:column;justify-content:center;padding:21px 7%;min-width:0}
+h2{display:flex;align-items:center;gap:10px;font-size:1.4rem;letter-spacing:.035em}
+h2 .icon{color:var(--green);width:1.12em}
+.send h2{margin-bottom:9px}
+.count{font-size:.94rem;color:var(--muted);font-weight:500;margin-left:auto;letter-spacing:0}
+.send li{display:flex;align-items:center;gap:clamp(10px,1.55vw,22px);min-height:66px;font-size:1.15rem;font-weight:650}
+.send li+li{border-top:1px dashed var(--line)}
+.who{display:flex;align-items:center;gap:8px}
+.who:before{content:"";width:12px;height:12px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 4px var(--halo);margin:0 3px}
+.mei{--dot:#d86a4c;--halo:#fbe6dd}
+.zhe{--dot:#4887a4;--halo:#e1eff6}
+.ting{--dot:#cf9426;--halo:#faedcf}
+.hua{--dot:#43876a;--halo:#ddefe5}
+.arrow{width:1.55em;color:#779089}
+.send strong{margin-left:auto;font:700 1.47rem/1.3 Arial,sans-serif}
+.send .unit,.price .unit{font-size:.92rem}
+.balance{border-top:1px solid var(--line)}
+summary{display:flex;align-items:center;justify-content:center;gap:9px;font-weight:650;color:var(--green);padding:13px;font-size:1rem;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary .icon{width:1.05em}
+details[open] summary .icon{transform:rotate(180deg)}
+.balance dl{display:grid;grid-template-columns:repeat(4,1fr);padding:0 20px 21px;gap:10px}
+.balance dl div{padding:13px 8px;text-align:center;background:#f5f6ef;border-radius:12px}
+.balance dt{font-weight:700}
+.balance dd{font-size:1rem;color:var(--muted)}
+.balance b{display:block;color:var(--green)}
+.balance .pay{color:var(--rust)}
+.bar{margin:36px 0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bar p{color:var(--muted);font-size:.95rem;margin-top:3px}
+.filters{display:flex;gap:5px;flex-wrap:wrap}
+.filters button{min-height:44px;padding:7px 15px;border-radius:24px;font-size:1rem;font-weight:650}
+.filters [aria-pressed=true]{background:var(--ink);color:white}
+.list li+li{border-top:1px solid #e4e6dc}
+.receipt{display:grid;grid-template-columns:30px 56px minmax(0,1fr) 100px 112px 18px;align-items:center;column-gap:20px;padding:19px 26px;text-decoration:none;overflow-wrap:anywhere}
+.num{color:#647c76;font:600 1rem/1.3 Arial,sans-serif;letter-spacing:.06em}
+.thumb{width:56px;height:70px;object-fit:cover;border-radius:7px;border:1px solid #0001;background:#ebe7db}
+.shop{font-weight:700;font-size:1.16rem}
+.meta,.note{font-size:1rem;color:var(--muted)}
+.meta{display:block}
+.note{grid-column:3/4;grid-row:2;line-height:1.5;margin-top:3px}
+.receipt:has(.note) :is(.num,.thumb,.status,.price,.chev){grid-row:1/3}
+.receipt .num{grid-column:1}
+.receipt .thumb{grid-column:2}
+.info{grid-column:3;grid-row:1}
+.status{grid-column:4;justify-self:center;background:#e5f2e9;color:#19604c;padding:4px 12px;border-radius:7px;font-size:.94rem;font-weight:650}
+.price{grid-column:5;justify-self:end;font:700 1.32rem/1.35 Arial,sans-serif}
+.chev{grid-column:6;width:18px;color:#6f8780}
+.out{background:#fcf9f3}
+.out .status{background:#f8e6da;color:var(--rust)}
+.out .note{color:#884125}
+.out .price{color:#676d68}
+@media(hover:hover){.receipt:hover,summary:hover,.filters button[aria-pressed=false]:hover{background:#e8f1e9}}
+footer{text-align:center;color:var(--muted);margin:24px auto;font-size:.95rem}
+dialog{color:var(--ink);width:min(94%,680px);max-width:none;max-height:94vh;max-height:94dvh;border:none;border-radius:18px;padding:0;background:var(--paper);overflow:auto}
+dialog::backdrop{background:#0d211fe6}
+body:has(dialog[open]){overflow:hidden}
+.viewer-head,.viewer-nav{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 14px}
+.viewer-head h2{font-size:1.12rem;overflow-wrap:anywhere}
+dialog button,.viewer-nav a{min-height:44px;min-width:44px;display:grid;place-items:center;border-radius:9px;font-weight:bold;font-size:1rem}
+.viewer-nav button{padding:0 10px;background:#edf2eb}
+.viewer-nav a{color:var(--green);text-underline-offset:4px}
+.stage{display:grid;place-items:center;background:#162e2b;overflow:hidden;height:calc(92vh - 124px);height:calc(92dvh - 124px);min-height:120px;container-type:size}
+.stage img{display:block;width:100%;height:100%;min-height:0;min-width:0;object-fit:contain;grid-area:1/1}
+.stage{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.stage .side{width:100cqh;height:100cqw;transform:rotate(90deg)}
+.reverse{transform:rotate(180deg)}
+@media(max-width:880px){
+ .receipt{column-gap:13px;padding:17px;grid-template-columns:26px 56px minmax(0,1fr) 78px 102px 18px}
+ .send{padding:18px 5%}
+ .scene{width:50%}
+ .totals dt{font-size:1rem}
+}
+@media(max-width:760px){
+ main{max-width:580px}
+ .top{grid-template-columns:100%}
+ .cover{min-height:clamp(130px,34vw,175px)}
+ h1{font-size:clamp(1.65rem,7.65vw,2.6rem)}
+ .date{font-size:clamp(.875rem,3.9vw,1rem);gap:6px}
+ .scene{width:51%}
+ .totals{padding:17px 0}
+ .totals dd{font-size:clamp(1.9rem,8.9vw,2.56rem)}
+ .send{padding:19px 6% 9px}
+ .send h2{margin-bottom:3px}
+ h2{font-size:1.27rem}
+ .send li{min-height:55px;gap:5%;font-size:1.1rem}
+ .send strong{font-size:1.32rem}
+ .balance dl{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 12px 12px}
+ .bar{margin:28px 0 12px;gap:10px}
+ .bar>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+ .filters{gap:3px}
+ .filters button{padding:6px 12px}
+ .receipt{grid-template-columns:48px minmax(0,1fr) auto 14px;column-gap:11px;padding:17px 14px;position:relative}
+ .receipt .thumb{grid-column:1;grid-row:1!important;width:48px;height:62px}
+ .receipt .num{grid-column:1;grid-row:1!important;align-self:end;justify-self:start;background:#173f3bef;color:white;font-size:.8rem;padding:1px 5px;border-radius:0 5px 0 6px}
+ .info{grid-column:2}
+ .shop{font-size:1.09rem}
+ .meta{font-size:.94rem}
+ .receipt .price{grid-column:3;grid-row:1!important;align-self:start;font-size:1.18rem;margin-top:3px}
+ .receipt .status{grid-column:3;grid-row:1!important;align-self:end;justify-self:end;font-size:.875rem;padding:1px 8px}
+ .receipt .chev{grid-column:4;grid-row:1!important;width:15px}
+ .note{grid-column:1/-1;margin-top:9px;font-size:.97rem}
+}
+@media(max-width:385px){
+ main{width:calc(100% - 20px)}
+ .cover{padding-left:5%}
+ .scene{width:46%}
+ .totals>div{padding-left:10%}
+ .send li{gap:3%}
+ .who{gap:5px}
+ .send .arrow{width:1.1em}
+ .receipt{grid-template-columns:40px minmax(0,1fr) auto 12px;column-gap:8px;padding:15px 10px}
+ .receipt .thumb{width:40px;height:60px}
+ .filters button{padding-inline:9px}
+}
+@media(max-width:319px){
+ .scene,.who:before,.receipt .chev{display:none}
+ .receipt{grid-template-columns:40px minmax(0,1fr) auto}
+ .send li,.totals dd{flex-wrap:wrap}
+ .totals dd{font-size:1.55rem}
+ .balance dl{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+ <defs>
+  <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="to" viewBox="0 0 32 24"><path d="M3 12h25m-7-7 7 7-7 7"/></symbol>
+ </defs>
+</svg>
+<main>
+ <div class="paper">
+  <div class="top">
+   <header class="trip">
+    <div class="cover">
+     <h1>台南兩日遊<span class="seal">分帳</span></h1>
+     <p class="date"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>2026.12.12 — 12.13</p>
+     <svg class="scene" viewBox="0 0 300 190" aria-hidden="true" preserveAspectRatio="xMaxYMax meet">
+      <circle cx="216" cy="76" r="51" fill="#f39862"/>
+      <path fill="#fff8df" d="M205 61q4-10 15-9 12-21 36-5 19-3 26 14zm-107 24q7-9 16-8 7-14 25-7 8 1 15 15zM249 95q9-11 20-10 10-16 31-12v22z"/>
+      <g fill="none" stroke="#375d53" stroke-width="2.3" stroke-linecap="round"><path d="M94 43q7-1 12 5 4-8 12-9m-42 19q6-1 9 3 3-5 8-6m33-29q5 0 8 4 3-6 8-6"/></g>
+      <path fill="#afc2a2" d="M15 190q20-30 57-35l52-21 60 14q22-30 49-23 33-22 67-23v88z"/>
+      <path fill="#709984" d="M57 190q-2-20 17-22-2-22 19-20 9-27 33-22 23-12 39 17l68 7q17-31 32-19 14-22 35-18v77z"/>
+      <path fill="#b65438" d="M119 140h131v50H119z"/>
+      <path fill="#f5bc7e" d="M126 146h117v29H126z"/>
+      <path fill="#673e32" d="M135 149h18v25h-18zm41 0h18v25h-18zm40 0h18v25h-18z"/>
+      <path stroke="#ed9b5c" stroke-width="2" d="M144 149v24m41-24v24m40-24v24m-90-16h99"/>
+      <path fill="#b4472d" d="M143 92h83v38h-83z"/>
+      <path fill="#ffcf85" d="M149 97h71v25h-71z"/>
+      <path fill="#284d45" d="M155 101h12v19h-12zm23 0h14v19h-14zm24 0h12v19h-12z"/>
+      <g stroke-linecap="round" stroke-linejoin="round">
+       <path d="M115 79q15 12 43-9h53q28 21 43 9l-14 18H129z" fill="#bb4b30"/>
+       <path d="M115 79q15 12 43-9h53q28 21 43 9m-97-10-8-8m63 8 8-8" stroke="#8f422f" stroke-width="4" fill="none"/>
+       <path d="M119 86q66 12 131 0l-11 12H130z" fill="#244c42"/>
+       <path d="M125 88q60 10 119 0" stroke="#efa75c" stroke-width="3" fill="none"/>
+       <path d="M97 120q23 13 49-4 38 6 77 0 27 17 49 4l-17 25H114z" fill="#ca5938"/>
+       <path d="M97 120q23 13 49-4 38 6 77 0 27 17 49 4" stroke="#8c422c" stroke-width="4" fill="none"/>
+       <path d="M101 128q83 13 167 0l-13 17H114z" fill="#295149"/>
+       <path d="M106 131q78 12 157 0" fill="none" stroke="#f6ac5e" stroke-width="3"/>
+      </g>
+      <path fill="#8e4132" d="M116 145h9v31h-9zm41 0h8v31h-8zm47 0h8v31h-8zm39 0h9v31h-9z"/>
+      <path fill="#cf7248" d="M92 174h181v16H92z"/>
+      <path fill="#f8d09c" d="M92 173h181v5H92zm78 8h30v3h-30zm-5 6h40v3h-40z"/>
+      <path fill="#23584c" d="M0 190q15-9 34-8 8-13 24-8 4-17 26-14 3-19 24-13t14 25q21-4 26 18zm224 0q2-19 22-15-6-21 17-23-1-17 17-20 9-12 20-10v68z"/>
+      <path fill="#4e8164" d="M35 190q12-14 30-7 12-24 31-8 17-8 25 15zm226 0q3-14 16-13 4-14 23-16v29z"/>
+     </svg>
+    </div>
+    <dl class="totals">
+     <div><dt>共同支出</dt><dd>9,508<span class="unit">元</span></dd></div>
+     <div><dt>每人應付</dt><dd>2,377<span class="unit">元</span></dd></div>
+    </dl>
+   </header>
+   <section class="send">
+    <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18l-5-5M21 17H3l5 5"/></svg>轉帳清單<span class="count">共 3 筆</span></h2>
+    <ol>
+     <li><span class="who mei">小美</span><svg class="icon arrow" role="img" aria-label="付給"><use href="#to"/></svg><span class="who ting">婷婷</span><strong>1,176<span class="unit">元</span></strong></li>
+     <li><span class="who mei">小美</span><svg class="icon arrow" role="img" aria-label="付給"><use href="#to"/></svg><span class="who zhe">阿哲</span><strong>341<span class="unit">元</span></strong></li>
+     <li><span class="who hua">大華</span><svg class="icon arrow" role="img" aria-label="付給"><use href="#to"/></svg><span class="who ting">婷婷</span><strong>347<span class="unit">元</span></strong></li>
+    </ol>
+   </section>
+  </div>
+  <details class="balance">
+   <summary>查看四人代墊與差額<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary>
+   <dl>
+    <div><dt>小美</dt><dd>已付 860 元<b class="pay">應補 1,517 元</b></dd></div>
+    <div><dt>阿哲</dt><dd>已付 2,718 元<b>應收 341 元</b></dd></div>
+    <div><dt>婷婷</dt><dd>已付 3,900 元<b>應收 1,523 元</b></dd></div>
+    <div><dt>大華</dt><dd>已付 2,030 元<b class="pay">應補 347 元</b></dd></div>
+   </dl>
+  </details>
+ </div>
+ <section>
+  <div class="bar">
+   <div>
+    <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2l3 2 4-2 4 2 3-2v20l-3-2-4 2-4-2-3 2zM9 9h6m-6 5h4"/></svg>收據明細</h2>
+    <p>點選任一筆查看原始照片</p>
+   </div>
+   <div class="filters" role="group" aria-label="篩選收據" hidden>
+    <button aria-pressed="true" data-filter="all">全部 12</button>
+    <button aria-pressed="false" data-filter="in">已計入 9</button>
+    <button aria-pressed="false" data-filter="out">未計入 3</button>
+   </div>
+  </div>
+  <ol class="paper list">
+   <li><a class="receipt" href="photos/01.jpg">
+    <span class="num">01</span><img class="thumb" src="photos/01.jpg" alt="">
+    <span class="info"><span class="shop">好順加油站</span><span class="meta">12 月 12 日 · 阿哲付</span></span>
+    <span class="note">95 無鉛汽油 30 公升</span>
+    <span class="status">已計入</span><span class="price">1,002<span class="unit">元</span></span><svg class="icon chev" aria-hidden="true"><use href="#next"/></svg>
+   </a></li>
+   <li><a class="receipt" href="photos/02.jpg">
+    <span class="num">02</span><img class="thumb" src="photos/02.jpg" alt="">
+    <span class="info"><span class="shop">阿嬌早餐</span><span class="meta">12 月 12 日 · 婷婷付</span></span>
+    <span class="note">蛋餅、鐵板麵、蘿蔔糕和豆漿</span>
+    <span class="status">已計入</span><span class="price">300<span class="unit">元</span></span><svg class="icon chev" aria-hidden="true"><use href="#next"/></svg>
+   </a></li>
+   <li><a class="receipt" href="photos/03.jpg">
+    <span class="num">03</span><img class="thumb" src="photos/03.jpg" alt="">
+    <span class="info"><span class="shop">老街燈籠館</span><span class="meta">12 月 12 日 · 大華付</span></span>
+    <span class="note">全票 3 張、優待票 1 張</span>
+    <span class="status">已計入</span><span class="price">700<span class="unit">元</span></span><svg class="icon chev" aria-hidden="true"><use href="#next"/></svg>
+   </a></li>
+   <li><a class="receipt" href="photos/04.jpg">
+    <span class="num">04</span><img class="thumb" src="photos/04.jpg" alt="" loading="lazy">
+    <span class="info"><span class="shop">灶腳小館</span><span class="meta">12 月 12 日 · 阿哲付</span></span>
+    <span class="note">四人合菜，已含 156 元服務費。</span>
+    <span class="status">已計入</span><span class="price">1,716<span class="unit">元</span></span><svg class="icon chev" aria-hidden="true"><use href="#next"/></svg>
+   </a></li>
+   <li><a class="receipt" href="photos/05.jpg">
+    <span class="num">05</span><img class="thumb" src="photos/05.jpg" alt="" loading="lazy">
+    <span class="info"><span class="shop">青蛙茶鋪</span><span class="meta">日期看不清楚 · 小美付</span></span>
+    <span class="note">4 杯飲料，已扣除自備環保杯折抵的 20 元。</span>
+    <span class="status">已計入</span><span class="price">210<span class="unit">元</span></span><svg class="icon chev" aria-hidden="true"><use href="#next"/></svg>
+   </a></li>
+   <li><a class="receipt" href="photos/06.jpg" data-turn="side">
+    <span class="num">06</span><img class="thumb" src="photos/06.jpg" alt="" loading="lazy">
+    <span class="info"><span class="shop">中央停車場</span><span class="meta">12 月 12 日 · 大華付</span></span>
+    <span class="note">停車計費 3 小時，每小時 40 元。</span>
+    <span class="status">已計入</span><span class="price">120<span class="unit">元</span></span><svg class="icon chev" aria-hidden="true"><use href="#next"/></svg>
+   </a></li>
+   <li><a class="receipt out" href="photos/07.jpg">
+    <span class="num">07</span><img class="thumb" src="photos/07.jpg" alt="" loading="lazy">
+    <span class="info"><span class="shop">店名看不清楚</span><span class="meta">12 月 12 日 · 阿哲付</span></span>
+    <span class="note">與第 04 張灶腳小館重複。單號 A1207、時間 12:48、品項和金額都相同，只算一次。</span>
+    <span class="status">未計入</span><span class="price">1,716<span class="unit">元</span></span><svg class="icon chev" aria-hidden="true"><use href="#next"/></svg>
+   </a></li>
+   <li><a class="receipt" href="photos/08.jpg">
+    <span class="num">08</span><img class="thumb" src="photos/08.jpg" alt="" loading="lazy">
+    <span class="info"><span class="shop">小巷民宿</span><span class="meta">12 月 12 日 · 婷婷付</span></span>
+    <span class="note">四人房住一晚，付現 4,000 元，找回 400 元。</span>
+    <span class="status">已計入</span><span class="price">3,600<span class="unit">元</span></span><svg class="icon chev" aria-hidden="true"><use href="#next"/></svg>
+   </a></li>
+   <li><a class="receipt" href="photos/09.jpg">
+    <span class="num">09</span><img class="thumb" src="photos/09.jpg" alt="" loading="lazy">
+    <span class="info"><span class="shop">阿水牛肉湯</span><span class="meta">12 月 13 日 · 小美付</span></span>
+    <span class="note">總金額被遮住看不清楚，這筆是自己加的。<br>300 ＋ 260 ＋ 50 ＋ 40 ＝ 650 元</span>
+    <span class="status">已計入</span><span class="price">650<span class="unit">元</span></span><svg class="icon chev" aria-hidden="true"><use href="#next"/></svg>
+   </a></li>
+   <li><a class="receipt" href="photos/10.jpg">
+    <span class="num">10</span><img class="thumb" src="photos/10.jpg" alt="" loading="lazy">
+    <span class="info"><span class="shop">福氣餅鋪</span><span class="meta">12 月 13 日 · 大華付</span></span>
+    <span class="note">原價 1,460 元，退回一份手工蛋捲，已扣除退款 250 元。</span>
+    <span class="status">已計入</span><span class="price">1,210<span class="unit">元</span></span><svg class="icon chev" aria-hidden="true"><use href="#next"/></svg>
+   </a></li>
+   <li><a class="receipt out" href="photos/11.jpg">
+    <span class="num">11</span><img class="thumb" src="photos/11.jpg" alt="" loading="lazy">
+    <span class="info"><span class="shop">大發包車</span><span class="meta">12 月 13 日 · 僅報價</span></span>
+    <span class="note">這是估價單，註明確認後再付款。單上未署名，依規則列在小美名下，沒有實付紀錄。</span>
+    <span class="status">未計入</span><span class="price">8,000<span class="unit">元</span></span><svg class="icon chev" aria-hidden="true"><use href="#next"/></svg>
+   </a></li>
+   <li><a class="receipt out" href="photos/12.jpg" data-turn="reverse">
+    <span class="num">12</span><img class="thumb reverse" src="photos/12.jpg" alt="" loading="lazy">
+    <span class="info"><span class="shop">轉角便利店</span><span class="meta">12 月 13 日 · 婷婷付</span></span>
+    <span class="note">手寫「婷婷自己的」，是婷婷的個人消費，不用大家分。</span>
+    <span class="status">未計入</span><span class="price">185<span class="unit">元</span></span><svg class="icon chev" aria-hidden="true"><use href="#next"/></svg>
+   </a></li>
+  </ol>
+ </section>
+ <footer>金額均為新臺幣，9 筆共同支出由 4 人平分。</footer>
+</main>
+<dialog aria-labelledby="caption">
+ <div class="viewer-head">
+  <h2 id="caption" aria-live="polite">原始照片</h2>
+  <button id="close" aria-label="關閉照片" autofocus><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+ </div>
+ <div class="stage"><img id="photo" alt="收據原始照片"></div>
+ <div class="viewer-nav"><button id="previous">上一張</button><a id="original" target="_blank" rel="noopener">開啟原圖</a><button id="following">下一張</button></div>
+</dialog>
+<script>
+const rows = Array.from(document.querySelectorAll('.receipt'));
+const filters = document.querySelector('.filters');
+const viewer = document.querySelector('dialog');
+const photo = document.querySelector('#photo');
+const caption = document.querySelector('#caption');
+const original = document.querySelector('#original');
+let active = rows, position = 0;
+filters.hidden = false;
+filters.addEventListener('click', event => {
+  const btn = event.target.closest('button');
+  if (!btn) return;
+  for (const button of filters.children) button.setAttribute('aria-pressed', String(button === btn));
+  const choice = btn.dataset.filter;
+  active = rows.filter(row => {
+    const matches = choice === 'all' || row.classList.contains('out') === (choice === 'out');
+    row.parentElement.hidden = !matches;
+    return matches;
+  });
+});
+function display(index) {
+  position = (index + active.length) % active.length;
+  const row = active[position];
+  const title = row.querySelector('.num').textContent + '　' + row.querySelector('.shop').textContent;
+  caption.textContent = title;
+  photo.alt = title + '的原始照片';
+  photo.className = row.dataset.turn || '';
+  original.href = photo.src = row.getAttribute('href');
+}
+if (typeof viewer.showModal === 'function') {
+  for (const row of rows) row.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    display(active.indexOf(row));
+    viewer.showModal();
+  });
+  document.querySelector('#close').onclick = () => viewer.close();
+  document.querySelector('#previous').onclick = () => display(position - 1);
+  document.querySelector('#following').onclick = () => display(position + 1);
+  viewer.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft') display(position - 1);
+    if (event.key === 'ArrowRight') display(position + 1);
+  });
+  viewer.addEventListener('click', event => {
+    if (event.target === viewer) viewer.close();
+  });
+}
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/r1_web/astra63_high/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/r1_web/astra63_high/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>
