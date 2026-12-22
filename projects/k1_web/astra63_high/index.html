@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  租約檢查
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/k1_web/astra63_high/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/k1_web/astra63_high/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "租約檢查", "url": "https://emilyduet.github.io/ai-model-bench/projects/k1_web/astra63_high/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#154c42">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>租約檢查表｜房客簽約前核對</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1c342e;--green:#15644e;--line:#dce4dd;--soft:#edf5ef;--muted:#536961;--paper:#f5f6f1;--red:#ac382e;--gold:#89520a}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.7 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-wrap:anywhere}
+h1,h2,h3,p,figure{margin:0}
+button,a,input{font:inherit;touch-action:manipulation;cursor:pointer}
+button,a{color:var(--green);text-decoration:none}
+button{border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #c47b0d;outline-offset:3px}
+[hidden]{display:none!important}
+img,svg{display:block;max-width:100%}
+.icons{position:absolute;width:0;height:0;overflow:hidden}
+.icon{width:1.24em;height:1.24em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(1100px,calc(100% - 64px));margin:auto}
+.row,.brand,.photo-btn,.stats,.stats span,.tools,.filters,.head,.badge,.foot,.foot a,.foot label,.source,.side-title,.bar,.zoom{display:flex;align-items:center}
+.row,.tools,.head,.foot,.bar{justify-content:space-between;gap:12px}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header .row{min-height:76px}
+.brand{gap:11px;font-size:23px;letter-spacing:.035em;font-weight:800}
+.brand svg{width:38px;flex:none}
+.brand small{font-size:14px;letter-spacing:.05em;background:var(--soft);color:var(--green);border-radius:7px;padding:2px 9px}
+.photo-btn{gap:8px;border:1px solid #bfd1c7;border-radius:12px;min-height:44px;padding:5px 16px;font-weight:650;font-size:16px}
+.photo-btn:hover,.source:hover,.filters button:not([aria-pressed=true]):hover{background:var(--soft)}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(110deg,#123f38,#19594c);margin:28px 0 24px;padding:29px 40px 31px;border-radius:24px;color:#fff}
+.land{position:absolute;bottom:0;right:0;height:100%;width:auto;max-width:55%;z-index:-1}
+.kicker{display:flex;align-items:center;gap:10px;font-weight:550;letter-spacing:.1em;color:#d3ebe1;font-size:16px}
+.kicker:before{content:"";width:21px;height:2px;background:#9accb3}
+h1{display:flex;align-items:baseline;gap:10px;font-size:clamp(32px,3.6vw,42px);line-height:1.25;letter-spacing:.03em;margin:4px 0 18px}
+h1 b{font:700 76px/1.1 Georgia,serif;letter-spacing:-.04em;color:#ffdb85}
+.stats{gap:22px;flex-wrap:wrap;font-size:17px}
+.stats span{gap:8px}
+.stats i{width:10px;height:10px;background:#ff9987;border-radius:50%}
+.stats span:nth-child(2) i{background:#ffd06f}
+.stats span:nth-child(3) i{background:#8ae0b7}
+.stats b{font-size:20px;line-height:1.4;font-variant-numeric:tabular-nums}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 308px;align-items:start;gap:24px}
+main,aside,article,.source>span{min-width:0}
+.tools{position:sticky;top:0;z-index:2;background:var(--paper);padding:10px 0 14px;margin-top:-10px}
+.filters{gap:5px;flex-wrap:wrap}
+.filters button{padding:8px 16px;border-radius:11px;font-size:16px;font-weight:650;min-height:44px;color:var(--muted)}
+.filters [aria-pressed=true]{background:#1b5849;color:#fff}
+.meter{color:var(--muted);font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.track{background:#dbe4dc;height:5px;border-radius:8px;margin-top:5px;overflow:hidden}
+#fill{height:100%;background:#24815d;width:0}
+article,.panel,#done{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 3px 6px #1b453204}
+article{padding:22px 25px 0;margin-bottom:16px;scroll-margin-top:85px}
+article.checked{border-color:#92bea8}
+.head{align-items:flex-start;gap:10px}
+h2{font-size:22px;line-height:1.5;letter-spacing:.02em}
+h2 small{display:inline-block;font-size:15px;font-weight:650;letter-spacing:.04em;color:var(--muted);margin-right:14px;padding-right:14px;border-right:1px solid var(--line);vertical-align:2px;white-space:nowrap}
+.badge{font-size:15px;line-height:1.5;font-weight:700;flex:none;border-radius:9px;padding:5px 10px;gap:5px;color:#176145;background:#e6f5ec}
+.bad .badge{color:var(--red);background:#ffede9}
+.talk .badge{color:var(--gold);background:#fff2d6}
+article>p{margin-top:12px;color:#364d46}
+strong{color:var(--ink);font-weight:750}
+.bad>p strong{color:var(--red)}
+.edit,.bill{margin-top:16px;padding:14px 17px;background:#eff6f1;border-radius:12px}
+.edit h3,.bill h3,.side-title{display:flex;align-items:center;gap:8px}
+.edit h3,.bill h3{font-size:16px;color:var(--green);margin-bottom:4px}
+.bill{background:#fbf6e9}
+.bill h3{color:#765114}
+.bill b{display:block;font-size:19px;margin:4px 0}
+.bill p{font-size:16px}
+.law{font-size:15px;color:var(--muted);line-height:1.6}
+.foot{margin-top:17px;border-top:1px solid #e7ece8;min-height:58px;font-weight:600;font-size:16px;flex-wrap:wrap;gap:0 10px}
+.foot label,.foot a{gap:7px;min-height:46px}
+.foot label{cursor:pointer;color:var(--muted);margin-left:auto}
+.foot input{margin:0;accent-color:var(--green);width:21px;height:21px}
+.checked label{color:var(--green)}
+.foot a:hover,footer a:hover{text-decoration:underline}
+.foot a+a{margin-left:9px}
+aside{position:sticky;top:18px}
+.panel{padding:21px;margin-bottom:18px}
+.side-title{font-size:19px;font-weight:750;margin-bottom:10px}
+.side-title svg{color:var(--green)}
+.source{padding:12px 0;gap:14px;color:var(--ink);font-weight:700;line-height:1.45}
+.source+.source{border-top:1px solid #e7ece8}
+.source img{width:55px;height:68px;object-fit:cover;border-radius:6px;border:1px solid #deded4}
+.source small{display:block;font-size:15px;font-weight:400;color:var(--muted);margin-top:4px}
+.source .icon{margin-left:auto;color:#648276;width:18px}
+.note{padding:4px 12px;font-size:16px;color:var(--muted)}
+.note h3{font-size:17px;margin-bottom:6px;color:var(--ink)}
+.note p+p{margin-top:12px}
+footer{padding:12px 0 40px;font-size:15px;color:var(--muted)}
+footer p{margin-top:10px}
+footer a{display:inline-block;min-height:44px;padding:9px 0;font-weight:650}
+#done{padding:28px;text-align:center;font-weight:650}
+dialog{border:0;border-radius:18px;width:min(960px,96vw);max-width:96vw;padding:0;max-height:95vh;max-height:95dvh;color:var(--ink);overflow:hidden}
+dialog::backdrop{background:#0a211ed9}
+body:has(dialog[open]){overflow:hidden}
+.bar{padding:8px 13px;flex-wrap:wrap}
+.bar nav{display:flex;gap:4px}
+.bar button,.zoom,.bar a{font-size:16px;font-weight:650;min-height:44px;padding:7px 12px;border-radius:9px}
+.bar [aria-pressed=true]{background:var(--green);color:#fff}
+#close{display:flex;align-items:center;justify-content:center;gap:4px}
+.zoom{gap:7px;background:var(--soft)}
+.frame{height:calc(92vh - 125px);height:calc(92dvh - 125px);background:#1a2824;overflow:auto;overscroll-behavior:contain}
+.frame img{width:100%;height:100%;object-fit:contain;cursor:zoom-in;margin:auto}
+.frame.large img{width:185%;height:auto;max-width:none;cursor:zoom-out}
+@media(max-width:960px){
+ .wrap{width:min(740px,calc(100% - 40px))}
+ .layout{display:block}
+ aside{position:static}
+ .panel{display:none}
+ .note{padding:16px 0 4px}
+ .land{max-width:49%;height:auto}
+ .hero{padding:24px 28px}
+ h1 b{font-size:63px}
+ .stats{gap:16px}
+}
+@media(max-width:650px){
+ .wrap{width:calc(100% - 28px)}
+ header .row{min-height:64px;gap:6px}
+ .brand{font-size:20px;gap:8px}
+ .brand svg{width:32px}
+ .brand small{font-size:13px;padding:2px 6px}
+ .photo-btn{padding:4px 10px;gap:6px;font-size:15px}
+ .hero{margin:16px 0;border-radius:18px;padding:19px 18px 15px}
+ .kicker{font-size:15px;gap:7px}
+ .kicker:before{width:15px}
+ h1{font-size:clamp(22px,6vw,30px);gap:6px;margin:4px 0 13px}
+ h1 b{font-size:clamp(46px,13vw,61px)}
+ .land{height:auto;width:55%;max-width:260px;right:-7%;bottom:55px}
+ .stats{justify-content:space-between;gap:4px;padding-top:12px;border-top:1px solid #ffffff35;font-size:15px}
+ .stats span{gap:5px}
+ .stats i{width:8px;height:8px}
+ .stats b{font-size:17px}
+ .tools{padding:9px 0 11px;gap:5px;margin-top:-6px}
+ .filters{gap:2px}
+ .filters button{font-size:15px;padding:7px 11px}
+ .meter{font-size:14px}
+ article{padding:17px 16px 0;margin-bottom:13px;border-radius:16px}
+ h2{font-size:20px}
+ h2 small{font-size:14px;padding-right:9px;margin-right:9px;vertical-align:1px}
+ .badge{padding:4px 8px;font-size:14px;gap:4px}
+ .head{gap:5px}
+ article>p{margin-top:10px}
+ .edit,.bill{padding:12px 13px;margin-top:13px}
+ .foot{min-height:55px;font-size:15px;gap:0 9px;margin-top:14px}
+ .foot a+a{margin-left:0}
+ .bar{padding:7px 8px;gap:2px}
+ .bar button,.bar a{padding:7px 9px;font-size:15px}
+ .frame.large img{width:245%}
+}
+@media(max-width:390px){
+ .brand small,.badge .icon,#close span{display:none}
+ .hero{padding-inline:14px}
+ .stats span{gap:4px}
+ .stats{font-size:14px}
+ .land{width:50%;right:-8%}
+ .filters button{padding-inline:8px}
+ .foot a,.foot label{gap:4px}
+ h2 small{display:block;border:0;padding:0;margin:0 0 2px}
+ .bar button{padding-inline:7px}
+}
+@media(max-width:340px){
+ .land{display:none}
+ .tools,.row{flex-wrap:wrap}
+ .stats i{display:none}
+ .hero{padding-inline:12px}
+ .foot a .icon{display:none}
+}
+</style>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+ <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m3 17 5-4 4 3 4-5 5 5"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+ <symbol id="bad" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3v.3"/></symbol>
+ <symbol id="talk" viewBox="0 0 24 24"><path d="M6 4h12q3 0 3 3v8q0 3-3 3h-8l-6 3 1-4q-2-1-2-3V7q0-3 3-3Z"/><path d="M8 9h8m-8 4h5"/></symbol>
+ <symbol id="pen" viewBox="0 0 24 24"><path d="m4 15 12-12q1-1 2 0l3 3q1 1 0 2L9 20l-6 1Zm10-10 5 5M4 15l5 5"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6m-14-11h6m-3-3v6"/></symbol>
+ <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+</svg>
+<header>
+ <div class="wrap row">
+  <div class="brand">
+   <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#195948" rx="12"/><path d="m8 18 12-10 12 10m-21-2v15h18V16" stroke="#fff" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="m15.5 21.5 3.3 3.3 6-6.4" stroke="#ffda82" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   租約檢查表<small>房客版</small>
+  </div>
+  <a class="photo-btn" data-photo="1" href="photos/01.jpg"><svg class="icon" aria-hidden="true"><use href="#photo"/></svg>查看照片</a>
+ </div>
+</header>
+<div class="wrap">
+ <section class="hero" aria-label="檢查結果">
+  <svg class="land" viewBox="0 0 530 234" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+   <defs>
+    <g id="window"><rect width="45" height="42" rx="1" fill="#22584d"/><path fill="#b5d3bb" d="M3 3h18v36H3zm21 0h18v36H24z"/><path d="M3 3h18L3 24zm21 0h18L24 24z" fill="#d6e6ce"/><path d="M-3 42h51v4H-3z" fill="#699681"/></g>
+    <g id="pot"><path d="M0 1q-22-6-16-19Q-3-16 0 1m1 0q-12-23 1-31Q13-22 1 1m1 0q1-20 16-21Q20-7 2 1" fill="#458267"/><path d="M-11-2h23L9 12H-8Z" fill="#cb764f"/><path d="M-12-3h25v4h-25z" fill="#e69865"/></g>
+   </defs>
+   <circle cx="315" cy="127" r="100" fill="#ffdc89"/>
+   <g fill="none" stroke="#9bc9b1" stroke-width="1.6" stroke-linecap="round">
+    <path d="M128 74h68m-55-6h42m217-14h66m-52-6h22M65 135h96"/>
+    <path d="M176 34q9-2 14 6 2-9 13-11m3 23q6-2 9 4 1-6 8-8M453 90q7-4 14 3 1-8 12-11"/>
+   </g>
+   <path d="M0 234q65-26 115-83t116 3l47 32 88-29q29-14 89-49t75-19v145Z" fill="#397563"/>
+   <path d="M30 234q82-10 139-53t155 12q39-3 109-43t97-17v101Z" fill="#6e9d7c"/>
+   <path d="M61 234q21-42 65-31 23-40 80-2l157 12q65-21 81-12 19-49 86-48v81Z" fill="#0e473e"/>
+   <path d="M181 234v-93l87-72 88 72v93Z" fill="#fdf3d6"/>
+   <path d="M356 141h88v93h-88z" fill="#a5c6a8"/>
+   <path d="M387 107V65h23v56z" fill="#f9e6b8"/><path d="M383 61h31v8h-31z" fill="#b96543"/>
+   <path d="M268 67h105l85 79H350Z" fill="#d97b50"/>
+   <path d="M280 76h100m-86 11h98m-86 12h99m-85 12h98m-86 11h98m-86 12h100" stroke="#b56143" stroke-width="2"/>
+   <path d="m167 146 101-85 101 85h-17l-84-70-84 70Z" fill="#8e4b38"/>
+   <path d="m168 140 100-84 102 84h-10l-92-76-90 76Z" fill="#f5a367"/>
+   <path d="M363 143h94v7h-94z" fill="#844a37"/>
+   <circle cx="268" cy="113" r="16" fill="#e0cda1"/><circle cx="268" cy="113" r="12" fill="#316454"/>
+   <path d="M268 101v24m-12-12h24" stroke="#fff3d1" stroke-width="2"/>
+   <path d="M248 234v-62a20 20 0 1 1 40 0v62Z" fill="#225749"/><path d="M253 234v-61a15 15 0 1 1 30 0v61Z" fill="#51826a"/>
+   <circle cx="278" cy="202" r="2.8" fill="#ffdf8a"/>
+   <use href="#window" x="192" y="157"/><use href="#window" x="300" y="157"/><use href="#window" x="381" y="164"/>
+   <path d="M231 228h74v6h-74z" fill="#d3ba90"/>
+   <use href="#pot" x="213" y="222"/><use href="#pot" x="323" y="222"/>
+   <path d="M139 233q-36-31-19-76 7-36 23-41 18 0 27 46 15 41-20 71" fill="#8bb493"/>
+   <path d="M143 234v-95m0 43-15-19m15 38 16-22" stroke="#246052" stroke-width="3" fill="none"/>
+   <path d="M427 234q3-33 28-31-5-40 20-44 28 5 24 42 25-8 31 14v19Z" fill="#50876c"/>
+   <path d="M462 234q5-20 18-21 13 0 13 11 8-15 37-13v23Zm-395 0q9-26 29-17 3-19 21-16 10 2 12 18 12-7 23 1 26-26 45 14Z" fill="#286553"/>
+  </svg>
+  <p class="kicker">合約共 20 條</p>
+  <h1><b>13</b>條需要留意</h1>
+  <div class="stats"><span><i></i>違反規定 <b>12</b></span><span><i></i>可以談 <b>1</b></span><span><i></i>沒問題 <b>7</b></span></div>
+ </section>
+ <div class="layout">
+  <main aria-label="逐條檢查">
+   <div class="tools">
+    <div class="filters" aria-label="篩選條文" role="group">
+     <button aria-pressed="true" data-filter="all">全部</button>
+     <button aria-pressed="false" data-filter="issues">只看問題</button>
+     <button aria-pressed="false" data-filter="todo">未核對</button>
+    </div>
+    <div class="meter"><div id="count" aria-live="polite">已核對 0 / 20</div><div class="track"><div id="fill"></div></div></div>
+   </div>
+   <article class="ok">
+    <div class="head"><h2><small>第 1 條</small>租賃標的</h2><span class="badge">沒問題</span></div>
+    <p>幸福市快樂路 88 號 5 樓之 2，套房一間。地址與電費單相符，冷氣、冰箱、床組也已列入合約。</p>
+   </article>
+   <article class="bad">
+    <div class="head"><h2><small>第 2 條</small>審閱期間</h2><span class="badge">違反規定</span></div>
+    <p>簽約前至少要有 <strong>3 天</strong>可以審閱。即使已經看過合約，也不能要求你簽下「同意放棄契約審閱期間」。</p>
+    <div class="edit">刪除放棄審閱的文字。甲方於簽約前提供完整契約及附件，供乙方審閱至少 3 日，雙方據實填寫交付日期與審閱天數。</div>
+    <p class="law">依據　應記載事項第 1 點、不得記載事項第 1 點</p>
+   </article>
+   <article class="ok">
+    <div class="head"><h2><small>第 3 條</small>租賃期間</h2><span class="badge">沒問題</span></div>
+    <p>民國 116 年 1 月 1 日起至 12 月 31 日止，起訖日期明確，合計一年。</p>
+   </article>
+   <article class="ok">
+    <div class="head"><h2><small>第 4 條</small>租金</h2><span class="badge">沒問題</span></div>
+    <p>月租 12,000 元，每月 5 日前匯入房東帳戶。金額、期限及付款方式明確。</p>
+   </article>
+   <article class="bad">
+    <div class="head"><h2><small>第 5 條</small>租金調整</h2><span class="badge">違反規定</span></div>
+    <p>第 4 條已約定月租。租期內房東不得依市場行情單方漲租，也不能要求你不得異議。</p>
+    <div class="edit">租賃期間每月租金固定為新臺幣 12,000 元，甲方不得調漲。續約租金由雙方另議。</div>
+    <p class="law">依據　應記載事項第 4 點</p>
+   </article>
+   <article class="bad">
+    <div class="head"><h2><small>第 6 條</small>押金</h2><span class="badge">違反規定</span></div>
+    <p>房東要求 36,000 元，相當於 3 個月租金。上限是 12,000 × 2 ＝ <strong>24,000 元</strong>，多了 12,000 元。退押金的約定也要涵蓋提前終止。</p>
+    <div class="edit">押金為新臺幣 24,000 元。租期屆滿或契約提前終止，乙方返還住宅時，甲方應返還押金，或抵充本契約所生債務後返還餘額。</div>
+    <p class="law">依據　《租賃住宅市場發展及管理條例》第 7 條、應記載事項第 5 點</p>
+   </article>
+   <article class="ok">
+    <div class="head"><h2><small>第 7 條</small>管理費</h2><span class="badge">沒問題</span></div>
+    <p>可以約定由房客負擔管理費，已寫明每月 800 元。加上租金，每月固定支出為 12,800 元，另計水電等費用。</p>
+   </article>
+   <article class="talk">
+    <div class="head"><h2><small>第 8 條</small>水費、瓦斯費、網路費</h2><span class="badge">可以談</span></div>
+    <p>可以約定由你負擔，但合約沒寫怎麼算。若有共用的帳單，你會很難核對自己該付多少。</p>
+    <div class="edit">水費、瓦斯費及網路費依帳單核實計收。共用項目由雙方在簽約前逐項寫明分攤比例及結算週期，甲方收費時提供帳單供核對。</div>
+    <p class="law">參考　應記載事項第 6 點，分攤細節可由雙方協商。</p>
+   </article>
+   <article class="bad">
+    <div class="head"><h2><small>第 9 條</small>電費</h2><span class="badge">違反規定</span></div>
+    <p>按房間分表度數收費時，每度不得超過該期電費單的<strong>當期每度平均電價</strong>。合約固定收 7 元，沒有依每期上限調整。</p>
+    <div class="bill">
+     <h3>附件試算｜民國 115 年 10 月 16 日至 12 月 15 日</h3>
+     <p>帳單用電 412 度，應繳 1,590 元，列示平均電價為每度 3.86 元。</p>
+     <b>7 − 3.86 ＝ 每度多 3.14 元</b>
+     <p>這期在起租前，只供比較。412 度並非你的分表用量，入住後每期都要看新帳單。</p>
+    </div>
+    <div class="edit">乙方按房間分電表實用度數計費，每度不超過當期電費單所列平均電價。甲方每期提供電費資訊及分表起訖讀數，未併入該電費單的公共設施電費不得另收。</div>
+    <p class="law">依據　應記載事項第 6 點、第 11 點及附件電費單</p>
+   </article>
+   <article class="bad">
+    <div class="head"><h2><small>第 10 條</small>稅費</h2><span class="badge">違反規定</span></div>
+    <p>前段由房東負擔房屋稅、地價稅可以保留。後段把<strong>因出租而增加的稅額</strong>轉嫁給你，應刪除。</p>
+    <div class="edit">房屋稅、地價稅及其因出租而增加的部分，均由甲方負擔。</div>
+    <p class="law">依據　應記載事項第 7 點、不得記載事項第 5 點</p>
+   </article>
+   <article class="ok">
+    <div class="head"><h2><small>第 11 條</small>使用限制</h2><span class="badge">沒問題</span></div>
+    <p>限居住使用、未經同意不得轉租或出借，均可約定。日後如要轉租，須先取得房東書面同意。</p>
+   </article>
+   <article class="ok">
+    <div class="head"><h2><small>第 12 條</small>寵物</h2><span class="badge">沒問題</span></div>
+    <p>可以約定屋內不飼養一般寵物。若有養寵物需求，簽約前先取得書面例外約定。</p>
+   </article>
+   <article class="bad">
+    <div class="head"><h2><small>第 13 條</small>戶籍</h2><span class="badge">違反規定</span></div>
+    <p>房東不得在租約中禁止你把戶籍遷入租屋處。</p>
+    <div class="edit">乙方得依法將戶籍遷入本租賃住宅，甲方不得阻止。</div>
+    <p class="law">依據　不得記載事項第 4 點</p>
+   </article>
+   <article class="bad">
+    <div class="head"><h2><small>第 14 條</small>報稅</h2><span class="badge">違反規定</span></div>
+    <p>房東不得限制你用租約申報租金支出。實際能否扣除，由稅法及個人資格決定。</p>
+    <div class="edit">乙方得持本契約及付款證明依法申報租金支出。</div>
+    <p class="law">依據　不得記載事項第 3 點</p>
+   </article>
+   <article class="bad">
+    <div class="head"><h2><small>第 15 條</small>補助</h2><span class="badge">違反規定</span></div>
+    <p>不能用租約禁止你申請政府租金補貼。是否核准由主管機關審查。</p>
+    <div class="edit">乙方得依法申請政府租金補貼，甲方不得限制。</div>
+    <p class="law">依據　不得記載事項第 10 點</p>
+   </article>
+   <article class="ok">
+    <div class="head"><h2><small>第 16 條</small>修繕</h2><span class="badge">沒問題</span></div>
+    <p>房屋及附屬設備自然損壞由房東修繕，你只就使用不當造成的損壞負責，分工合理。</p>
+   </article>
+   <article class="bad">
+    <div class="head"><h2><small>第 17 條</small>提前終止</h2><span class="badge">違反規定</span></div>
+    <p>雙方都能提前終止、須提前 1 個月通知，這兩點可以保留。未預告就要賠 3 個月租金（36,000 元）超過上限，最多只能約定 <strong>1 個月租金（12,000 元）</strong>。</p>
+    <div class="edit">雙方均得任意提前終止租約，應至少提前 1 個月通知對方。依約通知者免付違約金，未先期通知而逕行終止者，違約金最高為 1 個月租金（12,000 元）。</div>
+    <p class="law">依據　應記載事項第 14 點</p>
+   </article>
+   <article class="bad">
+    <div class="head"><h2><small>第 18 條</small>廣告</h2><span class="badge">違反規定</span></div>
+    <p>房東不能用「僅供參考，以現場為準」概括排除招租照片及廣告承諾的效力。簽約前可先保留刊登畫面。</p>
+    <div class="edit">甲方應確保招租照片及廣告內容真實，對乙方所負義務不得低於廣告內容。雙方將廣告及照片列為附件。</div>
+    <p class="law">依據　不得記載事項第 2 點</p>
+   </article>
+   <article class="bad">
+    <div class="head"><h2><small>第 19 條</small>通知</h2><span class="badge">違反規定</span></div>
+    <p>可以打電話聯絡，但不得約定<strong>只能用電話</strong>。例如提前退租，只有通話紀錄難以證明說了什麼。</p>
+    <div class="edit">雙方得以郵寄至契約所載地址或約定的電子郵件、簡訊通知，電話可作輔助。法令另定通知方式者從其規定。</div>
+    <p class="law">依據　不得記載事項第 8 點、應記載事項第 20 點</p>
+   </article>
+   <article class="bad">
+    <div class="head"><h2><small>第 20 條</small>返還房屋</h2><span class="badge">違反規定</span></div>
+    <p>共同點交、結清費用及已設籍者遷出戶籍都可以保留。應刪除<strong>繳回契約書正本</strong>的要求，避免退租後失去舉證資料。</p>
+    <div class="edit">租約消滅時雙方共同點交並結清費用，乙方返還房屋，已設籍者遷出戶籍。契約正本雙方各執一份，乙方無須繳回。</div>
+    <p class="law">依據　應記載事項第 15 點、不得記載事項第 7 點</p>
+   </article>
+   <p id="done" hidden>20 條都已核對。選「全部」可回看或取消勾選。</p>
+  </main>
+  <aside>
+   <div class="panel">
+    <h2 class="side-title"><svg class="icon" aria-hidden="true"><use href="#photo"/></svg>合約與附件</h2>
+    <a class="source" data-photo="1" href="photos/01.jpg"><img src="photos/01.jpg" alt=""><span>合約第一頁<small>第 1 至 10 條</small></span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+    <a class="source" data-photo="2" href="photos/02.jpg"><img src="photos/02.jpg" alt=""><span>合約第二頁<small>第 11 至 20 條</small></span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+    <a class="source" data-photo="3" href="photos/03.jpg"><img src="photos/03.jpg" alt=""><span>電費單<small>第 9 條附件</small></span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+   </div>
+   <section class="note">
+    <h3>簽名前再確認</h3>
+    <p>合約上的簽約日期還空著。請填上實際日期，確認兩份正本修改一致，雙方在修改處簽名後各留一份。</p>
+    <p>本頁的「應記載事項」和「不得記載事項」均指內政部《住宅租賃定型化契約應記載及不得記載事項》。</p>
+   </section>
+  </aside>
+ </div>
+ <footer>
+  <p>依兩頁合約及一張電費單，就房東預擬的一年期住宅租約逐條檢查。未連網核對最新修法，法規以簽約時有效版本為準。</p>
+  <p id="save-note">勾選僅表示已核對條文，不代表同意條款。</p>
+  <a href="#top">↑ 回到最上方</a>
+ </footer>
+</div>
+<dialog id="viewer" aria-label="合約與電費單照片">
+ <div class="bar">
+  <nav aria-label="切換照片"><button data-page="1">合約一</button><button data-page="2">合約二</button><button data-page="3">電費單</button></nav>
+  <button id="close" aria-label="關閉照片" autofocus><svg class="icon" aria-hidden="true"><use href="#cross"/></svg><span>關閉</span></button>
+ </div>
+ <div class="frame" tabindex="0" aria-label="照片檢視區"><img id="original" alt="合約第一頁"></div>
+ <div class="bar">
+  <button class="zoom"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg><span>放大照片</span></button>
+  <a id="full" href="photos/01.jpg" target="_blank" rel="noopener">另開原圖 ↗</a>
+ </div>
+</dialog>
+<script>
+const select = s => document.querySelector(s);
+const all = s => Array.from(document.querySelectorAll(s));
+const icon = name => '<svg class="icon" aria-hidden="true"><use href="#'+name+'"/></svg>';
+const cards = all('article');
+const key = 'lease-116-88-5-2-checked';
+let saved = [], filter = 'all';
+try {
+  const stored = JSON.parse(localStorage.getItem(key));
+  if(Array.isArray(stored)) saved = stored;
+} catch(e) {}
+function photoLink(page,label){
+  return '<a data-photo="'+page+'" href="photos/0'+page+'.jpg">'+icon('photo')+label+'</a>';
+}
+cards.forEach((card,index)=>{
+  const number = index+1;
+  card.querySelector('.badge').insertAdjacentHTML('afterbegin',icon(card.className));
+  const edit = card.querySelector('.edit');
+  if(edit) edit.insertAdjacentHTML('afterbegin','<h3>'+icon('pen')+'建議改成</h3>');
+  const page = number<=10 ? 1 : 2;
+  card.insertAdjacentHTML('beforeend','<div class="foot">'+photoLink(page,'看合約')+
+    (number===9 ? photoLink(3,'電費單') : '')+
+    '<label><input type="checkbox" aria-label="第 '+number+' 條已核對">已核對</label></div>');
+  const box = card.querySelector('input');
+  box.checked = saved.includes(number);
+  box.addEventListener('change',()=>{
+    refresh();
+    try {
+      localStorage.setItem(key, JSON.stringify(cards.map((c,i)=>c.classList.contains('checked') ? i+1 : 0).filter(Boolean)));
+    } catch(e) {
+      select('#save-note').textContent='此裝置無法儲存進度。勾選只在本次開啟時有效，不代表同意條款。';
+    }
+  });
+});
+function refresh(){
+  let total = 0;
+  cards.forEach(card=>{
+    const checked = card.querySelector('input').checked;
+    if(checked) total++;
+    card.classList.toggle('checked',checked);
+    card.hidden = (filter==='issues' && card.classList.contains('ok')) || (filter==='todo' && checked);
+  });
+  select('#count').textContent='已核對 '+total+' / '+cards.length;
+  select('#fill').style.width = (100*total/cards.length)+'%';
+  select('#done').hidden = filter!=='todo' || total!==cards.length;
+}
+all('[data-filter]').forEach(button=>button.addEventListener('click',()=>{
+  const scrolled = select('main').getBoundingClientRect().top < 0;
+  filter=button.dataset.filter;
+  all('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  refresh();
+  if(scrolled) select('main').scrollIntoView({block:'start'});
+}));
+refresh();
+const viewer=select('#viewer'), original=select('#original'), frame=select('.frame');
+const sources=all('.source');
+function zoom(large,x=.5,y=.5){
+  frame.classList.toggle('large',large);
+  select('.zoom span').textContent=large?'縮回全圖':'放大照片';
+  frame.scrollLeft=large ? x*frame.scrollWidth-frame.clientWidth/2 : 0;
+  frame.scrollTop=large ? y*frame.scrollHeight-frame.clientHeight/2 : 0;
+}
+function showPhoto(page){
+  const chosen=sources[Number(page)-1];
+  original.src=chosen.getAttribute('href');
+  original.alt=chosen.innerText.replace(/\s+/g,' ');
+  select('#full').href=original.src;
+  all('[data-page]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.page===String(page))));
+  if(!viewer.open) viewer.showModal();
+  zoom(false);
+}
+all('[data-photo]').forEach(a=>a.addEventListener('click',event=>{
+  if(!viewer.showModal || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  showPhoto(a.dataset.photo);
+}));
+all('[data-page]').forEach(b=>b.addEventListener('click',()=>showPhoto(b.dataset.page)));
+select('#close').addEventListener('click',()=>viewer.close());
+select('.zoom').addEventListener('click',()=>zoom(!frame.classList.contains('large')));
+original.addEventListener('click',event=>{
+  if(frame.classList.contains('large')) return zoom(false);
+  if(!original.naturalWidth) return;
+  const rect=original.getBoundingClientRect();
+  const scale=Math.min(rect.width/original.naturalWidth,rect.height/original.naturalHeight);
+  zoom(true,.5+(event.clientX-rect.left-rect.width/2)/(scale*original.naturalWidth),
+    .5+(event.clientY-rect.top-rect.height/2)/(scale*original.naturalHeight));
+});
+viewer.addEventListener('click',event=>{
+  if(event.target!==viewer) return;
+  const r=viewer.getBoundingClientRect();
+  if(event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom) viewer.close();
+});
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/k1_web/astra63_high/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/k1_web/astra63_high/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

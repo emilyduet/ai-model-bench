@@ -2,7 +2,7 @@
 
 **Same prompt, one shot: Claude Opus 5.6 vs GPT-6.3-Astra vs Claude Fable 5.2.** Playable 3D games, three.js scenes, animations, web tools and a bug-fixing exam, with prompts, timings and token counts. Everything runs in your browser.
 
-同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 127 個成品，做壞的也照放。
+同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 132 個成品，做壞的也照放。
 
 [![各模型做出來的遊戲和動畫畫面](docs/cover.jpg)](https://emilyduet.github.io/ai-model-bench/)
 
@@ -314,6 +314,18 @@
 | GPT-6.3 Astra | high | 4 分 40 秒 | 11,339 | 373 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/r1_web/astra63_high/) |
 | Fable 5.2 | high | 6 分 00 秒 | 38,375 | 741 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/r1_web/fable52_high/) |
 
+### 租約檢查（手機檢查頁）
+
+提示詞：[prompts/k1_web.txt](prompts/k1_web.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| Opus 5.6 | low | 2 分 16 秒 | 17,782 | 235 | 漏了第 19 條 | [打開](https://emilyduet.github.io/ai-model-bench/projects/k1_web/opus56_low/) |
+| Opus 5.6 | high | 4 分 33 秒 | 35,049 | 512 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/k1_web/opus56_high/) |
+| GPT-6.3 Astra | low | 1 分 47 秒 | 4,192 | 83 | 最上面的總數少算 1 條 | [打開](https://emilyduet.github.io/ai-model-bench/projects/k1_web/astra63_low/) |
+| GPT-6.3 Astra | high | 6 分 50 秒 | 18,994 | 481 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/k1_web/astra63_high/) |
+| Fable 5.2 | high | 14 分 06 秒 | 90,904 | 858 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/k1_web/fable52_high/) |
+
 ## 踩坑筆記
 
 1. **先用低強度試方向。** Opus 5.6 的 low 七分多鐘就做得出能玩的 3D 遊戲；滿意了再開高強度重做。
@@ -412,6 +424,27 @@ python -m http.server 8000
 **少一句話就少算：**提示詞只寫「看不清楚不要猜」，Opus 和 Fable 會先把總金額被蓋住的那張拿掉，變成 8,858 元（有另外列出加進去的算法）；補上「總金額被擋住的，就把每一項加起來」，三家都是 9,508 元。可以直接貼給 AI 的版本：[prompts/receipt_chat.txt](prompts/receipt_chat.txt)。
 
 店家都是假的，照片是用 3D 模擬手機拍的，沒有真人的資料。以上都在電腦的指令工具上測，手機 App 的結果可能不一樣。金額請自己再核對一次。
+
+## 租屋合約，AI 看得出坑嗎？
+
+我編了一份 20 條的租屋合約（加一張電費單），12 條違反規定：押金 3 個月、電費每度 7 元（電費單平均 3.86 元）、租期內漲租、提前終止賠 3 個月、不准遷戶籍、不准報稅、不准申請租金補貼、放棄審閱期、增加的稅由房客付、廣告僅供參考、只用電話通知、退租繳回合約。五個版本裡 4 個抓到全部 12 條，Opus 5.6 low 漏了「只用電話通知」；沒問題的 8 條，都沒有被說成違規。
+
+**坑找得到，條號會寫錯。** 每次測試有 12 個條號要寫：
+
+| 測法 | 次數 | 條號對 | 寫錯 | 說不確定 | 沒抓到 |
+|---|---|---|---|---|---|
+| 沒附官方規定 | 12 | 107 | 18 | 17 | 2 |
+| 附上官方規定 | 8 | 96 | 0 | 0 | 0 |
+
+同一份合約、同一段話，Opus 5.6 low 問三次：前兩次寫出來的條號都對，第三次有 5 個都少一號。附上規定後，GPT-6.3 Astra low 三次都多挑了第 1 條（少寫面積、建號，沒附現況確認書），規定確實要寫。
+
+**會拿廢止的規定來講。** 沒附規定時，Opus 5.6 的 7 次有 4 次、Fable 5.2 的 4 次都提到「個人房東適用另一套規定」。那一套（住宅租賃契約應約定及不得約定事項）在民國 112 年 5 月 19 日廢止，現在租賃條例第 5 條把房東和房客一律視為消費關係。附上官方規定的 8 次，都沒有再提到。
+
+**建議做法**：合約照片加上官方規定 PDF 一起給 AI，用這段話問：[prompts/lease_chat.txt](prompts/lease_chat.txt)。
+
+官方資料：[住宅租賃定型化契約應記載及不得記載事項（行政院，114 年 4 月 18 日版）](https://www.ey.gov.tw/Page/DFB720D019CCCB0A/478917df-7599-418f-8715-fd2716b623b4)、[租賃住宅市場發展及管理條例](https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0060125)、[內政部地政司簡報第 7 頁](https://la.hl.gov.tw/Upload/202504281030146008891.pdf)。答案和閱卷結果在 [extra/lease](extra/lease)。
+
+合約、姓名、地址都是編的，照片是用 3D 模擬手機拍的。這不是法律意見；有爭議可以打 1950 消費者服務專線，或問縣市政府。以上都在電腦的指令工具上測，手機 App 的結果可能不一樣。
 
 ## 開到最高（max）值得嗎？
 

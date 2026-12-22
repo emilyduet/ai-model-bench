@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  租約檢查
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/k1_web/opus56_high/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/k1_web/opus56_high/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "租約檢查", "url": "https://emilyduet.github.io/ai-model-bench/projects/k1_web/opus56_high/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>租屋合約檢查結果</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #1b2530;
+  --ink-2: #4b5866;
+  --page: #edf1f4;
+  --card: #ffffff;
+  --line: #d3dae1;
+  --red: #b4231b;
+  --red-soft: #fbeceb;
+  --amber: #855200;
+  --amber-soft: #fdf1da;
+  --green: #1d6847;
+  --green-soft: #e6f2ec;
+  --blue: #17497f;
+  --blue-soft: #e8f0f8;
+  --sans: "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
+  --kai: "BiauKai", "Kaiti TC", "DFKai-SB", "標楷體", "PingFang TC", "Microsoft JhengHei", serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 19px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3, p, ul, ol, blockquote { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.wrap { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+
+/* 最上面的結果 */
+.top { background: var(--card); padding: 24px 0 28px; }
+.top h1 { font-size: 20px; font-weight: 600; color: var(--ink-2); line-height: 1.5; }
+.total { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 10px; font-size: 28px; font-weight: 700; line-height: 1.2; margin-top: 6px; }
+.total b { font-size: 104px; line-height: 1; color: var(--red); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.split { margin-top: 10px; }
+.split strong { white-space: nowrap; }
+.split .bad { color: var(--red); }
+.split .talk { color: var(--amber); }
+.split .ok { color: var(--green); }
+
+.map-title { margin-top: 22px; font-size: 18px; color: var(--ink-2); }
+.map { list-style: none; padding: 0; margin-top: 8px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.map a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 58px; border-radius: 8px; border: 2px solid; text-decoration: none;
+  font-size: 21px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums;
+}
+.map small { font-size: 15px; font-weight: 600; }
+.map .bad a { background: var(--red); border-color: var(--red); color: #fff; }
+.map .talk a { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+.map .ok a { background: #fff; border-color: #a9cbbb; color: var(--green); }
+.map .done a { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+
+/* 固定的切換列 */
+.bar { position: sticky; top: 0; z-index: 5; background: var(--ink); padding: 8px 0; }
+.bar .wrap { display: flex; gap: 6px; padding: 0 12px; }
+.bar button {
+  flex: 1 1 0; min-width: 0; min-height: 48px; padding: 4px 2px; border-radius: 8px;
+  border: 2px solid transparent; background: transparent; color: #fff; font-size: 17px; font-weight: 600; white-space: nowrap;
+}
+.bar button[aria-pressed="true"] { background: #fff; color: var(--ink); }
+.bar .photo { border-color: #8d9baa; }
+.bar :focus-visible { outline-color: #ffd34d; outline-offset: 1px; }
+
+/* 20 條 */
+main > .wrap { scroll-margin-top: 62px; }
+.list { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 14px; }
+.item { min-width: 0; background: var(--card); border-radius: 12px; padding: 20px 18px; scroll-margin-top: 78px; }
+.head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.head h2 { min-width: 0; font-size: 24px; line-height: 1.35; font-weight: 700; }
+.head h2 span { display: block; font-size: 18px; font-weight: 600; color: var(--ink-2); }
+.stamp { flex: none; border: 3px solid; border-radius: 8px; padding: 3px 9px; font-size: 18px; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+.bad .stamp { color: var(--red); }
+.talk .stamp { color: var(--amber); }
+.ok .stamp { color: var(--green); border-width: 0; background: var(--green-soft); }
+
+.body { margin-top: 14px; display: grid; gap: 16px; }
+.body > div { min-width: 0; }
+.label { font-size: 17px; font-weight: 700; color: var(--ink-2); line-height: 1.5; }
+.quote { font-family: var(--kai); font-size: 21px; line-height: 1.65; }
+.why { font-size: 20px; }
+.text { display: grid; gap: 16px; align-content: start; }
+.fix { border-radius: 10px; background: var(--blue-soft); padding: 14px 16px; font-size: 20px; }
+.fix .label { color: var(--blue); }
+.law { font-size: 17px; color: var(--ink-2); line-height: 1.65; }
+.see {
+  margin-top: 12px; min-height: 50px; padding: 8px 18px; border-radius: 8px;
+  border: 2px solid var(--blue); background: #fff; color: var(--blue); font-size: 18px; font-weight: 700;
+}
+.see:hover { background: var(--blue-soft); }
+.tick { display: flex; align-items: center; gap: 12px; min-height: 52px; font-size: 19px; font-weight: 600; cursor: pointer; border-top: 1px solid var(--line); padding-top: 12px; }
+.tick input { flex: none; width: 28px; height: 28px; margin: 0; accent-color: var(--blue); }
+
+/* 簽名之前 */
+.end { margin: 32px 0 0; background: var(--card); padding: 28px 0 40px; }
+.end h2 { font-size: 26px; line-height: 1.35; }
+.end h2 + * { margin-top: 10px; }
+.left { font-size: 21px; font-weight: 700; color: var(--red); }
+.left.clear { color: var(--green); }
+.tips { padding-left: 1.3em; margin-top: 12px; display: grid; gap: 8px; }
+.thumbs { list-style: none; padding: 0; margin: 12px 0 34px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 620px; }
+.thumbs button { width: 100%; padding: 0; border: 0; background: none; font-size: 17px; font-weight: 600; color: var(--blue); }
+.thumbs img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; margin-bottom: 6px; background: var(--line); }
+.note { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 17px; color: var(--ink-2); display: grid; gap: 8px; }
+
+/* 看照片 */
+dialog.viewer { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #141b22; color: #fff; overflow: hidden; }
+dialog.viewer[open] { display: flex; flex-direction: column; }
+.v-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; }
+.v-top h2 { min-width: 0; font-size: 20px; line-height: 1.35; }
+.viewer button { min-height: 48px; border-radius: 8px; border: 2px solid #8d9baa; background: transparent; color: #fff; padding: 4px 12px; font-size: 18px; font-weight: 600; white-space: nowrap; }
+.viewer button[aria-pressed="true"], .viewer .close { background: #fff; border-color: #fff; color: var(--ink); }
+.viewer button:disabled { opacity: .4; cursor: default; }
+.viewer :focus-visible { outline-color: #ffd34d; outline-offset: 1px; }
+.v-tabs, .v-zoom { display: flex; gap: 8px; padding: 0 12px 10px; }
+.v-tabs button, .v-zoom button { flex: 1 1 0; min-width: 0; padding: 4px 2px; }
+.v-zoom { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+.stage { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: #0c1116; }
+.sheet { position: relative; margin: 0 auto; aspect-ratio: 3 / 4; }
+.sheet img { display: block; width: 100%; height: 100%; }
+.sheet svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sheet polygon { fill: rgba(255, 214, 0, .16); stroke: #d5281e; stroke-width: 5; stroke-linejoin: round; }
+
+@media (min-width: 600px) {
+  .map { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .item { padding: 24px 28px; }
+  .bar .wrap { gap: 10px; padding: 0 16px; }
+  .bar button { flex: 0 1 auto; padding: 4px 22px; }
+  .bar .photo { margin-left: auto; }
+  .v-tabs button, .v-zoom button { flex: 0 1 auto; padding: 4px 22px; }
+  .v-tabs, .v-zoom { justify-content: center; }
+}
+@media (min-width: 840px) {
+  .top { padding: 36px 0 36px; }
+  .total { font-size: 36px; }
+  .total b { font-size: 136px; }
+  .body { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>租屋合約檢查結果</h1>
+    <p class="total">一共 <b id="nProblem">13</b> 條有問題</p>
+    <p class="split"><strong class="bad"><span id="nBad">12</span> 條違反規定</strong>，<strong class="talk"><span id="nTalk">1</span> 條可以談</strong>，另外 <strong class="ok"><span id="nOk">7</span> 條沒問題</strong>。</p>
+    <p class="map-title" id="mapTitle">點號碼，直接跳到那一條</p>
+    <ol class="map" id="map" aria-labelledby="mapTitle"></ol>
+  </div>
+</header>
+
+<nav class="bar" aria-label="切換顯示">
+  <div class="wrap">
+    <button type="button" data-filter="all" aria-pressed="true">全部</button>
+    <button type="button" data-filter="problem" aria-pressed="false">有問題</button>
+    <button type="button" data-filter="ok" aria-pressed="false">沒問題</button>
+    <button type="button" class="photo" id="openPhotos">看照片</button>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap">
+    <noscript><p>這一頁需要開啟瀏覽器的 JavaScript 功能，才能顯示 20 條的內容。</p></noscript>
+    <ol class="list" id="list"></ol>
+  </div>
+
+  <section class="end">
+    <div class="wrap">
+      <h2>合約照片</h2>
+      <ul class="thumbs">
+        <li><button type="button" data-page="1"><img src="photos/01.jpg" alt="合約第 1 頁的照片" width="2268" height="3024" loading="lazy">合約第 1 頁</button></li>
+        <li><button type="button" data-page="2"><img src="photos/02.jpg" alt="合約第 2 頁的照片" width="2268" height="3024" loading="lazy">合約第 2 頁</button></li>
+        <li><button type="button" data-page="3"><img src="photos/03.jpg" alt="附件電費單的照片" width="2268" height="3024" loading="lazy">電費單</button></li>
+      </ul>
+
+      <h2>簽名之前</h2>
+      <p class="left" id="left" aria-live="polite"></p>
+      <ul class="tips">
+        <li>房東已經先在這份合約上蓋章了。最好請房東改好後重印一份；如果直接在紙上改，每個修改的地方雙方都要簽名或蓋章。</li>
+        <li>押金改好之前，先不要付 36,000 元。上限是 24,000 元。</li>
+        <li>合約上只寫「林先生」。請補上房東的全名和聯絡地址，並核對身分證件，確認對方有權出租這間房子。</li>
+        <li>合約要有兩份正本，自己帶走一份。</li>
+      </ul>
+
+      <div class="note">
+        <p>寫「條號不確定」的地方，是確定有這類規定、但不確定是第幾點。這份檢查沒有上網核對最新條文，簽約前可以到內政部網站查，或打 1950 消費者服務專線詢問。</p>
+        <p>「應記載及不得記載事項」是用在以出租為業的房東。如果房東只是一般個人，看的是另一份《租賃住宅租賃契約應約定及不得約定事項》，內容相近，但點次可能不同；第 2 條的審閱期和第 18 條引用的《消費者保護法》，也不一定適用。</p>
+        <p>這是簽約前的整理，不能代替律師的意見。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog class="viewer" id="viewer" aria-labelledby="vTitle">
+  <div class="v-top">
+    <h2 id="vTitle">合約照片</h2>
+    <button type="button" class="close" id="vClose">關閉</button>
+  </div>
+  <div class="v-tabs">
+    <button type="button" data-tab="1">第 1 頁</button>
+    <button type="button" data-tab="2">第 2 頁</button>
+    <button type="button" data-tab="3">電費單</button>
+  </div>
+  <div class="stage" id="stage" tabindex="0" aria-label="照片，可以上下左右滑動">
+    <div class="sheet" id="sheet">
+      <img id="vImg" alt="">
+      <svg viewBox="0 0 1500 2000" aria-hidden="true"><polygon id="vMark" points=""></polygon></svg>
+    </div>
+  </div>
+  <div class="v-zoom">
+    <button type="button" id="zOut">縮小</button>
+    <button type="button" id="zFit">看整頁</button>
+    <button type="button" id="zIn">放大</button>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  var RULE = '《住宅租賃定型化契約應記載及不得記載事項》';
+  var BAD = '違反規定', TALK = '可以談', OK = '沒問題';
+
+  // m：這一條在照片上的四個角（照片以 1500×2000 計）
+  var items = [
+    { n: 1, t: '租賃標的', r: OK, p: 1, m: '180,462 1320,400 1320,503 180,565',
+      q: '幸福市快樂路 88 號 5 樓之 2，套房一間，附冷氣、冰箱、床組。',
+      w: '地址、房型和附的設備都有寫，地址也和電費單一致。' },
+    { n: 2, t: '審閱期間', r: BAD, p: 1, m: '180,570 1320,508 1320,610 180,672',
+      q: '乙方已看過本契約內容，同意放棄契約審閱期間。',
+      w: '房客有權先把合約帶回去看，至少 3 天。合約不可以要房客放棄這個權利。',
+      b: RULE + '不得記載事項第1點；《消費者保護法》第11條之1',
+      s: '「乙方於民國○年○月○日將本契約攜回審閱，審閱期間至少3日。」' },
+    { n: 3, t: '租賃期間', r: OK, p: 1, m: '180,676 1320,614 1320,716 180,778',
+      q: '自民國 116 年 1 月 1 日起至 116 年 12 月 31 日止，共一年。',
+      w: '起訖日期清楚，116 年 1 月 1 日到 12 月 31 日剛好一年。' },
+    { n: 4, t: '租金', r: OK, p: 1, m: '180,783 1320,721 1320,823 180,885',
+      q: '每月新臺幣 12,000 元整，乙方應於每月 5 日前匯入甲方帳戶。',
+      w: '金額、付款日和付款方式都寫清楚了。' },
+    { n: 5, t: '租金調整', r: BAD, p: 1, m: '180,888 1320,826 1320,930 180,992',
+      q: '租賃期間，甲方得依市場行情調漲租金，乙方不得有異議。',
+      w: '租期內房東不可以用任何理由漲房租。這條讓房東隨時能漲，還不准房客反對。',
+      b: RULE + '應記載事項「租金約定及支付」（條號不確定）',
+      s: '「租賃期間內，租金固定為每月新臺幣12,000元，甲方不得以任何理由要求調漲。」' },
+    { n: 6, t: '押金', r: BAD, p: 1, m: '180,995 1320,933 1320,1083 180,1145',
+      q: '乙方應於簽約時給付押金新臺幣 36,000 元整，於租期屆滿、返還房屋後無息退還。',
+      w: '押金最多只能收 2 個月租金，也就是 24,000 元。這裡收 36,000 元，等於 3 個月，多收了 12,000 元。另外只寫租期屆滿才退，提前終止時也應該退。',
+      b: '《租賃住宅市場發展及管理條例》第7條第1項',
+      s: '「乙方應於簽約時給付押金新臺幣24,000元整。租期屆滿或契約終止，乙方返還房屋時，甲方應無息返還押金，或返還抵充乙方所欠費用後之餘額。」' },
+    { n: 7, t: '管理費', r: OK, p: 1, m: '180,1149 1320,1087 1320,1191 180,1253',
+      q: '每月 800 元，由乙方負擔。',
+      w: '管理費可以約定由房客付，金額也寫明了。每月連房租一共 12,800 元。' },
+    { n: 8, t: '水費、瓦斯費、網路費', r: OK, p: 1, m: '180,1259 1320,1197 1320,1302 180,1364',
+      q: '由乙方負擔。',
+      w: '這些費用可以約定由房客付，是常見的寫法。' },
+    { n: 9, t: '電費', r: BAD, p: 1, m: '180,1371 1320,1309 1320,1414 180,1476', bill: true,
+      q: '依房間分電表計算，每度 7 元，由乙方負擔。最近一期電費單如附件。',
+      w: '每度電費不可以超過台電電費單上的「當期每度平均電價」。附件電費單是 3.86 元，合約卻收 7 元，每度多收 3.14 元。以這期 412 度計算，要付 2,884 元，比帳單的 1,590 元多 1,294 元。',
+      b: RULE + '應記載事項「租賃期間相關費用之支付」的電費規定（條號不確定）',
+      s: '「電費依房間分電表度數計算，每度單價不得超過台電電費單所載之當期每度平均電價，由乙方負擔。甲方應提供當期電費單供乙方核對。」' },
+    { n: 10, t: '稅費', r: BAD, p: 1, m: '180,1483 1320,1421 1320,1528 180,1590',
+      q: '房屋稅、地價稅由甲方負擔；但因出租而增加之部分，由乙方負擔。',
+      w: '房屋稅、地價稅應該由房東付。因為出租而增加的部分，也不可以轉給房客。',
+      b: RULE + '不得記載事項第5點',
+      s: '「房屋稅、地價稅由甲方負擔。」（刪除「但因出租而增加之部分，由乙方負擔」）' },
+    { n: 11, t: '使用限制', r: OK, p: 2, m: '292,170 1300,276 1300,379 292,273',
+      q: '本房屋供居住使用，未經甲方同意，乙方不得轉租或出借他人。',
+      w: '房子供居住使用、轉租要先經房東同意，都是合理的約定。' },
+    { n: 12, t: '寵物', r: TALK, p: 2, m: '282,273 1300,380 1300,482 282,375',
+      q: '乙方不得於屋內飼養寵物。',
+      w: '房東可以約定不准養寵物，沒有違反規定，但是對房客限制比較多。如果你有養或想養，簽約前要先談好；不養就可以不改。',
+      b: '沒有違反規定，由雙方約定',
+      s: '「乙方飼養寵物前，應先取得甲方同意；寵物造成損壞或髒污者，由乙方負責修復或清潔。」' },
+    { n: 13, t: '戶籍', r: BAD, p: 2, m: '270,374 1300,482 1300,586 270,478',
+      q: '乙方不得將戶籍遷入本房屋。',
+      w: '合約不可以禁止房客把戶籍遷進來。',
+      b: RULE + '不得記載事項第4點',
+      s: '整條刪除，或改成「乙方得將戶籍遷入本房屋，並於租期屆滿時遷出。」' },
+    { n: 14, t: '報稅', r: BAD, p: 2, m: '259,476 1300,580 1300,684 259,580',
+      q: '乙方不得以本契約申報租賃費用支出。',
+      w: '合約不可以禁止房客申報租金支出。符合條件時，房租可以用來節稅。',
+      b: RULE + '不得記載事項第3點',
+      s: '整條刪除，或改成「乙方得依法以本契約申報租賃費用支出。」' },
+    { n: 15, t: '補助', r: BAD, p: 2, m: '247,578 1300,683 1300,787 247,682',
+      q: '乙方不得以本契約申請政府租金補貼。',
+      w: '合約不可以禁止房客申請政府的租金補貼。能不能領，由政府審查，不是由房東決定。',
+      b: RULE + '不得記載事項（條號不確定）',
+      s: '整條刪除，或改成「乙方得依法以本契約申請政府租金補貼。」' },
+    { n: 16, t: '修繕', r: OK, p: 2, m: '234,682 1300,781 1300,929 234,830',
+      q: '房屋及附屬設備自然損壞者，由甲方負責修繕；因乙方使用不當而損壞者，由乙方負責。',
+      w: '自然損壞由房東修，房客使用不當才由房客負責，分得很公平。' },
+    { n: 17, t: '提前終止', r: BAD, p: 2, m: '216,828 1300,928 1300,1074 216,974',
+      q: '雙方均得提前終止本契約，但應於一個月前通知對方；未事先通知者，應賠償對方三個月租金。',
+      w: '一個月前通知沒有問題，但是沒有先通知的賠償，最多只能是 1 個月租金，也就是 12,000 元。這裡寫 3 個月，等於 36,000 元。',
+      b: RULE + '應記載事項「任意終止租約之約定」（條號不確定）',
+      s: '「雙方均得提前終止本契約，但應於一個月前通知對方；未依期限通知者，應賠償對方，最高不超過一個月租金。」' },
+    { n: 18, t: '廣告', r: BAD, p: 2, m: '199,979 1300,1078 1300,1179 199,1080',
+      q: '甲方刊登之照片及廣告內容僅供參考，以現場為準。',
+      w: '合約不可以寫廣告僅供參考。房東在廣告上寫有的東西，就要做到。',
+      b: RULE + '不得記載事項第2點；《消費者保護法》第22條',
+      s: '整條刪除，或改成「甲方應確保廣告內容真實，廣告內容為本契約之一部分。」' },
+    { n: 19, t: '通知', r: BAD, p: 2, m: '187,1085 1300,1185 1300,1288 187,1188',
+      q: '雙方關於本契約之通知，一律以電話為之。',
+      w: '合約不可以規定只能用電話通知。電話不容易留下紀錄，有爭議時很難證明說過什麼。',
+      b: RULE + '不得記載事項第8點',
+      s: '「雙方之通知應以書面送達本契約所載地址；經雙方同意，亦得以電子郵件或通訊軟體為之。」' },
+    { n: 20, t: '返還房屋', r: BAD, p: 2, m: '175,1194 1300,1290 1300,1446 175,1350',
+      q: '租期屆滿時，雙方應共同點交，乙方應結清費用、遷出戶籍，並將本契約書正本繳回甲方。',
+      w: '共同點交、結清費用、遷出戶籍都沒有問題，但是不可以要房客把合約交回去。合約是你的證據，要自己留著。',
+      b: RULE + '不得記載事項第7點',
+      s: '「租期屆滿時，雙方應共同點交，乙方應結清費用並遷出戶籍。本契約書正本由雙方各自保存，乙方無須繳回。」' }
+  ];
+
+  var BILL_MARK = '209,1031 665,1000 1291,956 1299,1053 671,1098 214,1130';
+  var PHOTOS = {
+    1: { src: 'photos/01.jpg', name: '合約第 1 頁' },
+    2: { src: 'photos/02.jpg', name: '合約第 2 頁' },
+    3: { src: 'photos/03.jpg', name: '附件電費單' }
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
+  function kind(x) { return x.r === BAD ? 'bad' : x.r === TALK ? 'talk' : 'ok'; }
+  function count(r) { return items.filter(function (x) { return x.r === r; }).length; }
+
+  /* ---------- 打勾紀錄（只存在這支手機或電腦裡） ---------- */
+  var KEY = 'lease-check-done';
+  var done = {};
+  try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { done = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) { /* 不能存也可以照常使用 */ } }
+
+  /* ---------- 畫出內容 ---------- */
+  $('nBad').textContent = count(BAD);
+  $('nTalk').textContent = count(TALK);
+  $('nOk').textContent = count(OK);
+  $('nProblem').textContent = count(BAD) + count(TALK);
+
+  $('map').innerHTML = items.map(function (x) {
+    return '<li class="' + kind(x) + '" id="m' + x.n + '"><a href="#c' + x.n + '" data-go="' + x.n + '"><span>' + x.n + '</span><small></small></a></li>';
+  }).join('');
+
+  $('list').innerHTML = items.map(function (x) {
+    var problem = x.r !== OK;
+    var html = '<li class="item ' + kind(x) + '" id="c' + x.n + '">' +
+      '<div class="head"><h2><span>第 ' + x.n + ' 條</span>' + x.t + '</h2><strong class="stamp">' + x.r + '</strong></div>' +
+      '<div class="body"><div><p class="label">合約寫的</p><blockquote class="quote">' + x.q + '</blockquote>' +
+      '<button type="button" class="see" data-see="' + x.n + '" aria-label="看第 ' + x.n + ' 條的合約照片">看合約照片</button>' +
+      (x.bill ? ' <button type="button" class="see" data-bill="1">看電費單</button>' : '') + '</div>' +
+      '<div class="text"><div><p class="label">' + (problem ? '為什麼有問題' : '為什麼沒問題') + '</p><p class="why">' + x.w + '</p></div>';
+    if (problem) {
+      html += '<div class="fix"><p class="label">可以改成</p><p>' + x.s + '</p></div>' +
+        '<div class="law"><p class="label">依據</p><p>' + x.b + '</p></div>' +
+        '<label class="tick"><input type="checkbox" data-tick="' + x.n + '"' + (done[x.n] ? ' checked' : '') + '>' +
+        (x.r === BAD ? '合約已經改好了' : '已經談好，或不用改') + '</label>';
+    }
+    return html + '</div></div></li>';
+  }).join('');
+
+  function refresh() {
+    var rest = [];
+    items.forEach(function (x) {
+      var li = $('m' + x.n), isDone = x.r !== OK && !!done[x.n];
+      var word = isDone ? '好了' : x.r === BAD ? '違反' : x.r === TALK ? '可談' : '沒事';
+      li.classList.toggle('done', isDone);
+      li.querySelector('small').textContent = word;
+      li.querySelector('a').setAttribute('aria-label', '第 ' + x.n + ' 條，' + x.t + '，' + (isDone ? '已經處理好' : x.r));
+      if (x.r !== OK && !isDone) { rest.push(x.n); }
+    });
+    var left = $('left');
+    left.classList.toggle('clear', rest.length === 0);
+    left.textContent = rest.length
+      ? '還有 ' + rest.length + ' 條沒處理好：第 ' + rest.join('、') + ' 條。'
+      : '有問題的條文都處理好了。';
+  }
+  refresh();
+
+  /* ---------- 切換顯示 ---------- */
+  function setFilter(f) {
+    each('[data-filter]', function (b) { b.setAttribute('aria-pressed', String(b.dataset.filter === f)); });
+    items.forEach(function (x) {
+      $('c' + x.n).hidden = !(f === 'all' || (f === 'ok') === (x.r === OK));
+    });
+  }
+
+  /* ---------- 照片 ---------- */
+  var viewer = $('viewer'), stage = $('stage'), sheet = $('sheet');
+  var LEVELS = [1, 1.5, 2, 2.75, 3.75];
+  var level = 0, current = null, page = 1;
+
+  function markFor(p) {
+    if (!current) { return ''; }
+    if (p === 3) { return current.bill ? BILL_MARK : ''; }
+    return current.p === p ? current.m : '';
+  }
+
+  function resize() {
+    var base = Math.min(stage.clientWidth, 900);
+    sheet.style.width = Math.round(base * LEVELS[level]) + 'px';
+    $('zOut').disabled = level === 0;
+    $('zIn').disabled = level === LEVELS.length - 1;
+  }
+
+  function goToMark() {
+    var pts = markFor(page);
+    if (!pts) { stage.scrollLeft = 0; stage.scrollTop = 0; return; }
+    var xs = [], ys = [];
+    pts.split(' ').forEach(function (s) { var a = s.split(','); xs.push(+a[0]); ys.push(+a[1]); });
+    var k = sheet.offsetWidth / 1500;
+    var mid = (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2;
+    stage.scrollLeft = Math.min.apply(null, xs) * k - 12;
+    stage.scrollTop = mid * k - stage.clientHeight / 2;
+  }
+
+  function showPage(p) {
+    page = p;
+    var pts = markFor(p);
+    $('vImg').src = PHOTOS[p].src;
+    $('vImg').alt = PHOTOS[p].name + '的照片';
+    $('vMark').setAttribute('points', pts);
+    $('vMark').style.display = pts ? '' : 'none';
+    $('vTitle').textContent = pts ? '第 ' + current.n + ' 條　' + current.t : PHOTOS[p].name;
+    each('[data-tab]', function (b) { b.setAttribute('aria-pressed', String(+b.dataset.tab === p)); });
+    // 手機看單一條文時先放大，字才看得清楚
+    level = pts && stage.clientWidth < 700 ? 2 : 0;
+    resize();
+    goToMark();
+  }
+
+  function openViewer(p, item) {
+    current = item || null;
+    if (!viewer.open) { viewer.showModal(); }
+    document.documentElement.style.overflow = 'hidden';
+    showPage(p);
+  }
+
+  function zoom(next) {
+    next = Math.max(0, Math.min(LEVELS.length - 1, next));
+    var w = sheet.offsetWidth, h = sheet.offsetHeight;
+    var cx = (stage.scrollLeft + stage.clientWidth / 2) / Math.max(w, stage.clientWidth);
+    var cy = (stage.scrollTop + stage.clientHeight / 2) / Math.max(h, stage.clientHeight);
+    level = next;
+    resize();
+    stage.scrollLeft = cx * sheet.offsetWidth - stage.clientWidth / 2;
+    stage.scrollTop = cy * sheet.offsetHeight - stage.clientHeight / 2;
+  }
+
+  $('vClose').addEventListener('click', function () { viewer.close(); });
+  viewer.addEventListener('close', function () { document.documentElement.style.overflow = ''; });
+  $('zIn').addEventListener('click', function () { zoom(level + 1); });
+  $('zOut').addEventListener('click', function () { zoom(level - 1); });
+  $('zFit').addEventListener('click', function () {
+    level = 0;
+    resize();
+    // 整頁都要放得進畫面
+    sheet.style.width = Math.floor(Math.min(stage.clientWidth, 900, stage.clientHeight * 3 / 4)) + 'px';
+    stage.scrollLeft = 0;
+    stage.scrollTop = 0;
+  });
+  window.addEventListener('resize', function () { if (viewer.open) { resize(); } });
+
+  /* ---------- 點擊 ---------- */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-filter],[data-go],[data-see],[data-bill],[data-page],[data-tab],#openPhotos');
+    if (!b) { return; }
+    var d = b.dataset;
+    if (d.filter) {
+      setFilter(d.filter);
+      var top = $('list').getBoundingClientRect().top;
+      if (top < 0) { $('list').parentNode.scrollIntoView(); }
+    } else if (d.go) {
+      // 先確定那一條有顯示出來，再讓連結跳過去
+      if ($('c' + d.go).hidden) { setFilter('all'); }
+    } else if (d.see) {
+      var x = items[+d.see - 1];
+      openViewer(x.p, x);
+    } else if (d.bill) {
+      openViewer(3, items[8]);
+    } else if (d.page) {
+      openViewer(+d.page);
+    } else if (d.tab) {
+      showPage(+d.tab);
+    } else {
+      openViewer(1);
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    var n = e.target.dataset && e.target.dataset.tick;
+    if (!n) { return; }
+    if (e.target.checked) { done[n] = 1; } else { delete done[n]; }
+    save();
+    refresh();
+  });
+})();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/k1_web/opus56_high/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/k1_web/opus56_high/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>
