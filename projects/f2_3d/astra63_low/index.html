@@ -1,0 +1,215 @@
+﻿<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一杯珍珠奶茶</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#e8ba8c}canvas{display:block}
+#copy{position:absolute;left:29%;top:48%;transform:translate(-50%,-50%);color:#492315;text-align:center;white-space:nowrap;opacity:0;pointer-events:none;font-family:"Songti TC","PMingLiU","MingLiU",serif}
+h1{font-size:min(5.65vw,10vh);letter-spacing:.065em;margin:.22em 0 .42em;font-weight:600;line-height:1.3}
+p{font:500 min(1.42vw,2.6vh) "Microsoft JhengHei",sans-serif;letter-spacing:.55em;margin:0;display:flex;align-items:center;justify-content:center;gap:1.1em;padding-left:.55em}
+p:before,p:after{content:"";width:3.4em;height:1px;background:#9b6037}
+svg{width:min(5vw,9vh);fill:#844522}
+@media(max-aspect-ratio:1/1){#copy{left:50%;top:16%}h1{font-size:9vw}p{font-size:3.6vw}svg{width:9vw}}
+</style>
+<script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="copy"><svg viewBox="0 0 100 49"><path d="M49 44Q16 48 8 13Q39 12 49 44M52 40Q50 8 90 3Q85 35 52 40"/><path fill="none" stroke="#f4d6ae" stroke-width="2" d="M45 40L19 21M55 37L79 12"/></svg><h1>一杯珍珠奶茶</h1><p>來自台灣</p></div>
+<script type="module">
+import * as T from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const R=new T.WebGLRenderer({antialias:true,alpha:false}), S=new T.Scene(), G=new T.Scene(), C=new T.PerspectiveCamera(32,1,.05,80);
+document.body.prepend(R.domElement);
+R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.08;
+const pi=Math.PI,tau=2*pi,V=T.Vector3,clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>(x=clamp(x),x*x*(3-2*x)),ease=(a,b,t)=>smooth((t-a)/(b-a)),mix=(a,b,x)=>a+(b-a)*x;
+let seed=7501;function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+function mesh(parent,geo,mat,x=0,y=0,z=0){let m=new T.Mesh(geo,mat);parent.add(m);m.position.set(x,y,z);return m}
+const phys=o=>new T.MeshPhysicalMaterial(o),sphere=new T.SphereGeometry(1,32,24);
+function ring(parent,r,d,y,mat){let m=mesh(parent,new T.TorusGeometry(r,d,16,144),mat,0,y);m.rotation.x=pi/2;return m}
+function cyl(parent,r,h,y,mat){return mesh(parent,new T.CylinderGeometry(r,r,h,128),mat,0,y)}
+// Rectangular studio softboxes in a linear HDR panorama.
+const W=768,H=384,data=new Float32Array(W*H*4);
+for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+ let u=i/W,v=j/H,k=(j*W+i)*4,b=.11+.35*v;
+ for(let [x,y,w,h,p] of [[.06,.6,.045,.29,5],[.36,.57,.017,.25,8],[.63,.63,.07,.22,3],[.84,.6,.009,.3,7],[.5,.91,.48,.055,3]]){
+ b+=p*clamp((w-Math.abs(u-x))*450)*clamp((h-Math.abs(v-y))*170)}
+ data.set([b*1.09,b*.94,b*.81,1],k)
+}
+let env=new T.DataTexture(data,W,H,T.RGBAFormat,T.FloatType);env.mapping=T.EquirectangularReflectionMapping;env.needsUpdate=true;
+S.environment=G.environment=env;
+for(let sc of [S,G]){
+ let key=new T.DirectionalLight(0xffe5c7,2.1);key.position.set(-4,7,4);sc.add(key);
+ let rim=new T.DirectionalLight(0xffdfac,2.7);rim.position.set(4,5,-4);sc.add(rim);
+}
+const target=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,samples:4}),res=new T.Vector2(),clock={value:0},fill={value:0};
+let portrait=false;
+function resize(){
+ let w=innerWidth,h=innerHeight,p=Math.min(devicePixelRatio,1.6,Math.sqrt(2600000/(w*h)));
+ R.setPixelRatio(p);R.setSize(w,h);R.getDrawingBufferSize(res);target.setSize(res.x,res.y);C.aspect=w/h;portrait=w<h
+}
+addEventListener('resize',resize);resize();
+const screen=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,2);
+const flat='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
+mesh(screen,new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{src:{value:target.texture}},vertexShader:flat,fragmentShader:`
+uniform sampler2D src;varying vec2 v;
+void main(){gl_FragColor=texture2D(src,v);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`}));
+const world=`varying vec3 P,N;void main(){vec4 p=modelMatrix*vec4(position,1.);P=p.xyz;N=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*p;}`;
+const noise=`float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+float fb(vec2 p){return .55*noise(p)+.27*noise(p*2.13)+.13*noise(p*4.27)+.05*noise(p*8.7);}`;
+let bg=mesh(S,new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthWrite:false,depthTest:false,vertexShader:flat,fragmentShader:`
+varying vec2 v;
+void main(){vec2 p=v;float a=length((p-vec2(.37,.49))*vec2(1.05,.86));
+vec3 c=mix(vec3(1.65,1.07,.58),vec3(.53,.195,.079),smoothstep(.08,.88,a));
+c+=.17*exp(-pow((p.x+.38*p.y-.49)*4.,2.))*vec3(1.,.76,.44);
+gl_FragColor=vec4(c,1.);}`}));
+bg.frustumCulled=false;bg.renderOrder=-100;
+let floor=mesh(S,new T.PlaneGeometry(150,150),new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:world,fragmentShader:`
+varying vec3 P;void main(){vec2 p=P.xz;float r=length(p);
+float shadow=.52*exp(-dot(p,p)*.85)+.32*exp(-dot((p-vec2(1.2,-.55))*vec2(.48,1.),(p-vec2(1.2,-.55))*vec2(.48,1.)));
+vec3 c=vec3(1.12,.6,.288)*(1.-shadow);
+c+=vec3(.51,.31,.11)*exp(-pow((r-1.09)*10.,2.))*(.55+.45*sin(atan(p.y,p.x)*5.));
+c*=1.-.6*exp(-pow((r-.8)*14.,2.));
+gl_FragColor=vec4(c,1.-smoothstep(1.8,8.,r));}`}));
+floor.rotation.x=-pi/2;floor.renderOrder=-10;
+const glassRoot=new T.Group();G.add(glassRoot);
+function lathe(points){return new T.LatheGeometry(points.map(p=>new T.Vector2(...p)),192)}
+const radius=y=>.908+.054*y;
+const shell=lathe([[0,.025],[.82,.025],[.88,.036],[.908,.083],[.918,.18],[1.1,3.55],[1.105,3.59],[1.097,3.62],[1.071,3.63],[1.05,3.61],[1.05,3.55],[.865,.22],[.83,.175],[0,.175]]);
+let glass=mesh(glassRoot,shell,new T.ShaderMaterial({uniforms:{src:{value:target.texture},resolution:{value:res},time:clock},vertexShader:world,fragmentShader:`
+uniform sampler2D src;uniform vec2 resolution;uniform float time;varying vec3 P,N;
+float strip(float x,float c,float w){return 1.-smoothstep(w*.72,w,abs(x-c));}
+void main(){vec3 n=normalize(N),eye=normalize(cameraPosition-P);
+float f=pow(1.-abs(dot(n,eye)),3.);float y=P.y;
+vec3 right=normalize(vec3(eye.z,0.,-eye.x));float x=dot(n,right);
+float a=atan(P.x,P.z)+max(0.,6.-time)*.29;
+float ribs=sin(a*40.)*(1.-smoothstep(.14,.96,y));
+vec2 uv=gl_FragCoord.xy/resolution;
+vec2 d=vec2(-x*(.002+.018*f)+.002*ribs,.002*sin(y*2.)-.016*n.y);
+vec3 c=texture2D(src,clamp(uv+d,.001,.999)).rgb;
+float edge=smoothstep(.87,1.,abs(x));
+c*=1.-.37*edge-.26*abs(n.y);
+float l=strip(x,-.76,.079)*.44+strip(x,-.62,.018)*.53+strip(x,.85,.039)*.85+strip(x,.54,.13)*.09;
+l*=.35+.65*smoothstep(.1,2.9,y);
+l+=.26*pow(max(0.,ribs),6.)+.75*f+.48*pow(abs(n.y),5.);
+l+=strip(x,-.28+.08*sin(a),.23)*.055;
+c+=vec3(1.,.96,.87)*l;
+gl_FragColor=vec4(c,1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`}));
+const crystal=phys({color:0xfff5de,metalness:.36,roughness:.105,transparent:true,opacity:.54,depthWrite:false});
+ring(glassRoot,1.079,.026,3.604,crystal);ring(glassRoot,.886,.022,.09,crystal);
+const gold=phys({color:0xe9ad55,metalness:.82,roughness:.23}),dark=phys({color:0x30151a,roughness:.24,clearcoat:.55});
+const pearls=[],pm=[0x170907,0x250d08,0x110707,0x30120b].map(color=>phys({color,roughness:.235,clearcoat:.78,clearcoatRoughness:.14,envMapIntensity:.52}));
+for(let layer=0;layer<3;layer++){
+ let slots=[];
+ for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){
+ let x=(i+j*.5)*.316,z=j*.274;
+ if(Math.hypot(x,z)<.70)slots.push([x,z,rand()])}
+ slots.sort((a,b)=>a[2]-b[2]);
+ for(let [x,z] of slots){
+ let m=mesh(S,sphere,pm[Math.floor(rand()*4)]),r=.148+rand()*.007;
+ m.scale.set(r,r*.97,r);pearls.push({m,x,z,y:.335+layer*.307,r})
+ }}
+const liquidMat=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{time:clock,level:fill},vertexShader:world,fragmentShader:`
+varying vec3 P,N;uniform float time,level;${noise}
+void main(){
+vec3 n=normalize(N);float h=P.y;float t=time-12.;float u=atan(P.x,P.z);
+vec2 p=vec2(u*1.65,h*1.32+t*.33);float q=fb(p+vec2(.31*t,0.));
+float b=fb(p+vec2(q*2.,q*3.8-.21*t));float wave=fb(vec2(u*2.+b*2.,h*1.9+b*4.+t*.43));
+float milk=smoothstep(.24,.8,b*.71+wave*.29+.13*(h-1.65));
+vec3 c=mix(vec3(.36,.117,.034),vec3(1.15,.72,.37),milk);
+c=mix(c,vec3(.91,.49,.218),.35*smoothstep(5.,10.,t));
+c*=mix(vec3(.32,.145,.08),vec3(1.),smoothstep(.25,1.39,h+.35*(wave-.5)));
+float light=.71+.34*dot(n,normalize(vec3(-.65,.45,.7)));
+c*=light;c+=.085*pow(1.-abs(dot(n,normalize(cameraPosition-P))),2.);
+c+=vec3(.23,.155,.09)*smoothstep(level-.045,level,h);
+gl_FragColor=vec4(c,mix(.39,.985,smoothstep(.48,1.24,h+.15*b)));}`});
+const drink=mesh(S,new T.CylinderGeometry(1,1,1,160,1,true),liquidMat);drink.renderOrder=3;
+const surface=mesh(S,new T.CircleGeometry(1,160),phys({color:0xe6ac71,roughness:.21,clearcoat:.5}));surface.rotation.x=-pi/2;
+const stream=mesh(S,new T.CylinderGeometry(1,1,1,48,60,true),phys({color:0xe8b37d,roughness:.22,clearcoat:.6}));
+const ice=[],iceGeo=new RoundedBoxGeometry(.53,.49,.55,5,.075);
+for(let i=0;i<7;i++){
+ let a=i*tau/6,r=i===6?0:.641;
+ let m=mesh(S,iceGeo,phys({color:0xffeed3,roughness:.135,transparent:true,opacity:.69,clearcoat:1,metalness:.12,depthWrite:false}),r*Math.cos(a),0,r*Math.sin(a));m.renderOrder=2;
+ ice.push({m,a,i})
+}
+const foam=[];
+for(let i=0;i<115;i++){
+ let a=rand()*tau,r=.93+.062*rand(),m=mesh(S,sphere,crystal);m.scale.setScalar(.008+.024*rand());foam.push({m,a,r})
+}
+const lid=new T.Group();S.add(lid);
+let ivory=phys({color:0xffedcc,roughness:.265,clearcoat:.38});
+cyl(lid,1.142,.115,0,ivory);cyl(lid,1.08,.062,.076,ivory);
+ring(lid,1.105,.037,.051,ivory);ring(lid,1.141,.011,-.023,gold);
+ring(lid,.995,.009,.11,gold);
+let port=ring(lid,.139,.021,.112,gold);port.position.x=.32;
+let straw=new T.Group();S.add(straw);straw.rotation.z=-.146;
+mesh(straw,lathe([[.115,-2.3],[.115,1.48],[.111,1.49],[.093,1.49],[.093,-2.3]]),dark);
+cyl(straw,.094,.01,1.31,phys({color:0x090303}));for(let y of [1.32,1.37])ring(straw,.115,.006,y,gold);
+let drops=[],dew=phys({color:0xfff1d7,transparent:true,opacity:.46,roughness:.08,metalness:.32,clearcoat:1,depthWrite:false});
+for(let i=0;i<320;i++){
+ let a=(rand()-.5)*3.3,y=.28+rand()*3.19,r=radius(y),size=.006+.034*Math.pow(rand(),3);
+ let m=mesh(glassRoot,sphere,dew,r*Math.sin(a),y,r*Math.cos(a));m.rotation.y=a;
+ drops.push({m,size,start:20.4+rand()*3.6,stretch:1+rand()*.55})
+}
+// A small fired-gold tea sprig follows the curvature of the tumbler.
+const mark=new T.Group();glassRoot.add(mark);
+function point(x,y){let r=radius(y)+.009;return new V(r*Math.sin(x/r),y,r*Math.cos(x/r))}
+function stroke(coords,w){mesh(mark,new T.TubeGeometry(new T.CatmullRomCurve3(coords.map(([x,y])=>point(x,y))),48,w,8,false),gold)}
+stroke(Array.from({length:81},(_,i)=>[.311*Math.sin(i*tau/80),1.94+.405*Math.cos(i*tau/80)]),.008);
+stroke([[-.1,1.69],[.01,1.91],[.06,2.12]],.012);
+for(let [x,y,dx,dy] of [[.012,1.93,-.202,.149],[-.035,1.83,.223,.146],[.045,2.04,.082,.155]]){
+ for(let j=-3;j<=3;j++)stroke([[x,y],[x+dx*.5-j*.012,y+dy*.5+j*.011],[x+dx,y+dy]],.009)
+}
+const copy=document.getElementById('copy');R.autoClear=false;
+function frame(ms){
+ let t=((ms-origin)/1000)%30;clock.value=t;
+ let end=ease(26,29.15,t),detail=ease(19.8,24.6,t),intro=ease(0,6,t),pour=ease(11.6,19.98,t);
+ let yaw=.55*(1-intro)-.16*Math.sin(pi*ease(6,18,t))+.23*detail*(1-end);
+ let aim=1.84+.18*intro+.24*pour+.43*detail-.11*end;
+ let dist=8.65+.92*intro+.86*pour-4.72*detail+5.55*end;
+ if(portrait)dist*=Math.max(1.12,.61/C.aspect);
+ let tilt=.11+.15*ease(4,10,t)-.11*ease(16,22,t)+.035*end;
+ C.position.set(dist*Math.sin(yaw),aim+dist*tilt,dist*Math.cos(yaw));C.lookAt(0,aim,0);
+ C.updateProjectionMatrix();C.projectionMatrix.elements[8]=portrait?0:-.39*end;C.projectionMatrix.elements[9]=portrait?.19*end:0;
+ C.projectionMatrixInverse.copy(C.projectionMatrix).invert();
+ glassRoot.rotation.y=-1.78*(1-intro);
+ pearls.forEach(({m,x,y,z},i)=>{
+ let s=t-6-i*5.09/pearls.length;m.visible=s>=0;if(s<0)return;
+ let d=Math.max(0,s-.71),bounce=d<.21?.208*4*d/.21*(1-d/.21):d<.32?.041*Math.sin(pi*(d-.21)/.11):0;
+ m.position.set(x,y+Math.max(0,1-(s/.71)**2)*(6.55-y)+bounce,z);
+ });
+ let h=fill.value=.18+3.175*pour,rad=radius(h)-.059;
+ drink.visible=surface.visible=t>12;
+ let pos=drink.geometry.attributes.position;
+ for(let i=0;i<pos.count;i++){let a=(i%161)*tau/160,top=i<161,r=top?rad:.855;pos.setXYZ(i,r*Math.sin(a),top?h:.175,r*Math.cos(a))}
+ pos.needsUpdate=true;drink.frustumCulled=false;
+ surface.position.y=h-.002;surface.scale.setScalar(rad);
+ let flow=ease(12,12.32,t)*(1-ease(19.51,20,t));stream.visible=flow>0;
+ if(flow){let p=stream.geometry.attributes.position;for(let i=0;i<p.count;i++){
+ let f=Math.floor(i/49)/60,a=i%49*tau/48,r=flow*(.109+.037*f+.009*Math.sin(f*22-t*11));
+ p.setXYZ(i,-.2+.08*Math.sin(f*3+t*2)+r*Math.sin(a),mix(7,h-.06,f),.05+r*Math.cos(a))}
+ p.needsUpdate=true;stream.geometry.computeVertexNormals();stream.frustumCulled=false}
+ for(let {m,a,i} of ice){
+ let k=ease(13+i*.19,13.65+i*.19,t);m.visible=k>0;m.scale.setScalar(k*.91);
+ m.position.y=Math.max(1.29,h-.084)+.042*Math.sin(t*2.3+a);m.rotation.set(.19*Math.sin(a+t),a+t*.12,.22*Math.cos(t+a))}
+ for(let {m,a,r} of foam){m.visible=t>12.4;m.position.set(r*rad*Math.cos(a),h+.003,r*rad*Math.sin(a))}
+ lid.visible=t>=20;lid.position.y=3.635+3.6*(1-ease(20,21.58,t));
+ let shift=5.95*(1-ease(21.42,23.19,t));straw.visible=t>21.42;straw.position.set(.32+shift*.146,3.75+shift,0);
+ for(let {m,size,start,stretch} of drops){let r=size*ease(start,start+1.28,t);m.visible=r>0;m.scale.set(r,r*stretch,r*.64)}
+ copy.style.opacity=ease(26.85,28.35,t);copy.style.transform='translate(-50%,'+(-42-8*ease(26.85,28.5,t))+'%)';
+ R.setRenderTarget(target);R.clear();R.render(S,C);
+ R.setRenderTarget(null);R.clear();R.render(screen,ortho);R.clearDepth();R.render(G,C);
+ requestAnimationFrame(frame)
+}
+let origin=performance.now();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
