@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  日文點餐過敏卡（大家都能用）
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/japan/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/japan/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "日文點餐過敏卡（大家都能用）", "url": "https://emilyduet.github.io/ai-model-bench/japan/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#24150d">
+<link rel="icon" href="data:,">
+<title>日文點餐過敏卡</title>
+<style>
+:root{
+  color-scheme:light;
+  --wood:#24150d; --paper:#f6ecd9; --ink:#2a1a10;
+  --indigo:#22365c; --indigo2:#172744; --cream:#fff1d4; --glow:#ffd27a;
+  --red:#c4161c; --orange:#f28a14; --green:#1b7a3a; --blue:#1d4fa0;
+  --bar:84px;
+  --zh:"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+  --ja:"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic","Meiryo",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-bottom:calc(var(--bar) + 12px)}
+body{
+  font-family:var(--zh);font-size:18px;line-height:1.5;color:var(--ink);
+  background-color:var(--wood);
+  background-image:
+    repeating-linear-gradient(90deg,rgba(0,0,0,.38) 0 2px,transparent 2px 118px),
+    repeating-linear-gradient(90deg,rgba(255,190,120,.05) 0 3px,transparent 3px 11px,rgba(0,0,0,.09) 11px 13px,transparent 13px 23px);
+  overflow-wrap:anywhere;min-height:100vh;
+}
+body.isfull{background:#fff}
+[lang="ja"]{font-family:var(--ja)}
+ul{list-style:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #4da3ff;outline-offset:3px}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 12px}
+.keep{word-break:keep-all}
+.nb{display:inline-block;max-width:100%}
+#app{padding-bottom:calc(var(--bar) + 24px)}
+
+/* 暖簾 */
+.noren{position:relative;padding:18px 12px 0;max-width:760px;margin:0 auto}
+.noren::before{
+  content:"";position:absolute;left:0;right:0;top:12px;height:12px;border-radius:6px;
+  background:linear-gradient(#b98450,#7a4d28);box-shadow:0 4px 10px rgba(0,0,0,.6);z-index:1;
+}
+.noren h1{display:flex;gap:3px;font-size:clamp(24px,8.2vw,60px);line-height:1;font-weight:900}
+.noren h1 span{
+  flex:1 1 0;min-width:0;text-align:center;color:var(--cream);
+  padding:.8em 0 .55em;border-radius:0 0 4px 4px;
+  background:linear-gradient(90deg,rgba(0,0,0,.24),transparent 22% 74%,rgba(0,0,0,.2)),linear-gradient(var(--indigo2),var(--indigo) 45%,#2b4472);
+  box-shadow:0 10px 16px rgba(0,0,0,.45);
+}
+.noren h1 span:nth-child(even){padding-bottom:.65em}
+
+/* 紙 */
+.sheet{
+  background:linear-gradient(170deg,#fbf4e6,var(--paper) 40%,#eee0c6);
+  border-radius:4px;box-shadow:0 8px 22px rgba(0,0,0,.5);margin-top:26px;overflow:hidden;
+}
+.sheet>h2{
+  display:inline-block;margin:18px 14px 8px;padding:5px 20px;background:var(--indigo);color:var(--cream);
+  font-size:25px;line-height:1.4;letter-spacing:.08em;
+}
+.sheet.help>h2{background:var(--red);color:#fff}
+.lead{padding:2px 16px 10px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr))}
+.items>li{border-top:2px dotted #cdb795;min-width:0}
+.zh{font-size:22px;font-weight:800;line-height:1.3}
+.ja{font-size:18px;line-height:1.4;color:#4d3626}
+.btn{min-height:48px;padding:6px 18px;border-radius:8px;background:var(--indigo);color:#fff;font-weight:800}
+
+/* 選食物 */
+.foods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:4px 10px 12px}
+.food{
+  display:grid;grid-template-columns:minmax(0,1fr) 24px;gap:6px;align-items:center;text-align:left;
+  min-height:62px;padding:8px;border:2px solid #b0906a;border-radius:8px;background:#fffaf0;
+}
+.food span{display:block}
+.food .zh{font-size:19px}
+.food .ja{font-size:16px}
+.food .mk{width:24px;height:24px;border-radius:50%;border:2px solid #8d7762;font-size:15px;line-height:20px;font-weight:900;text-align:center}
+.food[aria-pressed="true"]{background:var(--red);border-color:#8d0d12;color:#fff}
+.food[aria-pressed="true"] .ja{color:#fff}
+.food[aria-pressed="true"] .mk{background:#fff;border-color:#fff;color:var(--red)}
+.food[aria-pressed="true"] .mk::after{content:"✕"}
+.must .food{min-height:86px}
+.must .food .zh{font-size:28px}
+.must .food .ja{font-size:17px}
+.must .food:last-child{grid-column:1/-1}
+summary{
+  display:flex;flex-wrap:wrap;gap:0 12px;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;
+  margin:0 10px 12px;min-height:56px;padding:8px 16px;border:2px solid var(--indigo);border-radius:8px;
+  color:var(--indigo);font-size:20px;font-weight:800;
+}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";font-size:24px}
+details[open]>summary::after{content:"－"}
+#moreN{margin-left:auto;color:var(--red)}
+.switch{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;
+  padding:14px 16px;background:none;border-top:2px dotted #cdb795;font-size:20px;font-weight:800;line-height:1.4;
+}
+.switch:focus-visible{outline-offset:-4px}
+.sw{display:flex;align-items:center;gap:8px}
+.track{width:62px;height:34px;border-radius:17px;background:#8d7762;padding:4px;transition:background-color .15s}
+.track i{display:block;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch[aria-checked="true"] .track{background:var(--red)}
+.switch[aria-checked="true"] .track i{transform:translateX(28px)}
+.picked{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:12px 16px;border-top:2px dotted #cdb795}
+.picked p{flex:1 1 200px;min-width:0;font-weight:700}
+.show{
+  display:block;width:100%;min-height:76px;margin-top:22px;padding:10px 18px;border-radius:10px;
+  background:var(--glow);color:#2d1600;font-size:30px;font-weight:900;box-shadow:0 5px 0 #a86a1b;
+}
+.show:active{transform:translateY(3px);box-shadow:0 2px 0 #a86a1b}
+.notice{margin-top:26px;padding:14px 16px;border-radius:6px;background:#ffe58a;color:#2a1a00;border:3px dashed #7a5600;font-size:18px;font-weight:700;line-height:1.55}
+
+/* 看菜單 */
+.words{padding:12px 16px 16px}
+.words .hd{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline}
+.words ul{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.words li{
+  max-width:100%;padding:4px 12px;border:2px solid #b0906a;border-radius:6px;background:#fffdf6;
+  font-size:30px;line-height:1.35;font-weight:800;
+}
+.small li{padding:12px 16px}
+.small .ja{font-size:27px;font-weight:800;color:var(--ink)}
+
+/* 說日文 */
+.phrase{display:block;width:100%;height:100%;min-height:76px;padding:12px 16px;background:none;text-align:left}
+.phrase:focus-visible{outline-offset:-4px}
+.phrase:active{background:#ffe6c2}
+.phrase span{display:block}
+.phrase .ja{font-size:22px;font-weight:800;color:var(--ink)}
+.phrase .need{display:inline-block;margin-top:4px;padding:1px 10px;border-radius:5px;background:var(--orange);color:#231000;font-size:16px;font-weight:800}
+.count{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:4px 16px 14px;font-size:20px;font-weight:800}
+.step{display:grid;grid-template-columns:52px 48px 52px;align-items:center;text-align:center}
+.step button{height:52px;border-radius:50%;background:var(--indigo);color:#fff;font-size:30px;font-weight:700;line-height:1}
+.step button:active{transform:scale(.94)}
+.step button:disabled{background:none;color:#8d7762;box-shadow:inset 0 0 0 2px #bfa88a;cursor:default}
+.step output{font-size:28px;font-weight:900}
+
+/* 算錢 */
+.form{display:grid;gap:18px;padding:6px 16px 20px}
+.field{min-width:0;border:0}
+.field>label,.field>legend{display:block;font-size:19px;font-weight:800;margin-bottom:6px;padding:0}
+.inp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.form input[type="text"]{
+  width:100%;min-width:0;height:56px;padding:4px 14px;border:2px solid #8d7762;border-radius:8px;
+  background:#fffdf6;color:var(--ink);font:inherit;font-size:24px;font-weight:800;
+}
+.form input::placeholder{color:#7d6a58;font-size:18px;font-weight:500}
+.form .step{grid-template-columns:52px 90px 52px;gap:10px}
+.form .step input[type="text"]{text-align:center}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts label{display:flex;gap:10px;align-items:center;min-height:56px;padding:8px 14px;border:2px solid #8d7762;border-radius:8px;background:#fffdf6;font-size:20px;font-weight:800;line-height:1.3;cursor:pointer}
+.opts input{flex:none;width:22px;height:22px;accent-color:var(--indigo)}
+.opts label:has(input:checked){border-color:var(--indigo);background:#dfe7f6}
+.tip{font-size:16px;color:#574030;margin-top:4px}
+.err{color:#a30f14;font-weight:800;margin-top:4px}
+.sum{padding:0 16px 18px}
+.sum dl>div{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline;justify-content:space-between;padding:10px 0;border-bottom:2px dotted #cdb795}
+.sum dt{font-size:20px;font-weight:800}
+.sum dd{font-size:clamp(28px,8vw,38px);line-height:1.3;font-weight:900;margin-left:auto;text-align:right}
+.sum dd small{font-size:18px;font-weight:700}
+.sum h3{font-size:19px;margin-top:16px}
+.sum .how li{padding:6px 0;font-size:17px;color:#4d3626}
+
+.foot{color:#e8d3b2;margin-top:28px;font-size:14px;line-height:1.6;text-align:center}
+.foot a{color:var(--glow);display:inline-block;padding:6px 0}
+
+/* 底部切換 */
+.bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:10;color:var(--cream);
+  background:linear-gradient(#4a2f1c,#2b190e);border-top:4px solid #a87445;box-shadow:0 -8px 22px rgba(0,0,0,.55);
+  padding:8px 0 calc(8px + env(safe-area-inset-bottom));
+}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tabs button{min-height:56px;padding:4px 2px;border-radius:8px;background:rgba(0,0,0,.28);font-size:20px;font-weight:800;line-height:1.2}
+.tabs button[aria-current="page"]{background:var(--glow);color:#2d1600}
+
+/* 提醒 */
+dialog{
+  margin:auto;width:calc(100% - 32px);max-width:440px;padding:24px 20px;border:4px solid var(--red);border-radius:10px;
+  background:#fffaf0;color:var(--ink);text-align:center;
+}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog h2{font-size:28px;line-height:1.3;color:#a30f14}
+dialog p{margin:10px 0 18px}
+dialog .btn{width:100%;min-height:60px;font-size:22px}
+
+/* 整個畫面的大字 */
+#full{background:#fff;color:#000;min-height:100vh;min-height:100dvh;outline:none}
+#full [lang="ja"]{line-break:strict;word-break:auto-phrase}
+.cardv{max-width:932px;margin:0 auto;padding:14px 16px calc(28px + env(safe-area-inset-bottom))}
+.shut{display:block;margin-left:auto;min-height:48px;padding:6px 18px;border:2px solid #555;border-radius:8px;background:#fff;color:#222;font-size:17px;font-weight:700}
+.line{margin-top:18px}
+.line .j{font-size:clamp(26px,7.2vw,44px);line-height:1.4;font-weight:800}
+.line .j.big{font-size:clamp(30px,10vw,76px);line-height:1.3;font-weight:900;color:#d0021b;word-break:keep-all!important}
+.line .z{font-size:17px;line-height:1.45;color:#444}
+.ans{display:grid;gap:14px;margin:30px 0 40px;padding-top:26px;border-top:4px solid #000}
+.ans button{min-height:92px;padding:12px 14px;border-radius:12px;text-align:center}
+.ans span{display:block}
+.ans .j{font-size:clamp(25px,7vw,38px);line-height:1.3;font-weight:900}
+.ans .z{font-size:17px;line-height:1.4;font-weight:600;margin-top:2px}
+.green{background:var(--green);color:#fff}
+.red{background:var(--red);color:#fff}
+.orange{background:var(--orange);color:#231000}
+.blue{background:var(--blue);color:#fff}
+.tap{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:26px;text-align:center;cursor:pointer;
+  min-height:100vh;min-height:100dvh;padding:28px 16px calc(28px + env(safe-area-inset-bottom));
+}
+.tap>*{max-width:100%}
+.tap .answer{line-height:1.25;font-weight:900}
+.tap .j2{font-size:22px;font-weight:700}
+.tap .say{max-width:1100px;font-size:clamp(34px,11vw,92px);line-height:1.4;font-weight:900}
+.tap .z{font-size:21px;color:#444}
+.tap button{min-height:48px;padding:6px 20px;border:2px solid currentColor;border-radius:8px;background:none;font-size:17px;font-weight:700}
+
+@media (min-width:700px){
+  .foods{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:6px 16px 16px}
+  .must{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .must .food{min-height:100px;padding:12px 16px}
+  .must .food .zh{font-size:32px}
+  .must .food .ja{font-size:20px}
+  .must .food:last-child{grid-column:auto}
+  summary{margin:0 16px 16px}
+  .ans{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tabs button{font-size:23px}
+}
+@media (min-width:900px){
+  .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+}
+@media (max-height:480px){
+  .bar{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+  .tabs button{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<meta property="og:title" content="日文點餐過敏卡：不會日文，也能問店員"><meta property="og:description" content="29 種過敏原、給店員看的日文、菜單單字、算錢。免費、不用登入。"><meta property="og:image" content="https://emilyduet.github.io/ai-model-bench/docs/japan.jpg"><meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+
+<div id="app">
+  <header class="noren">
+    <h1 aria-label="日文點餐過敏卡"><span aria-hidden="true">日</span><span aria-hidden="true">文</span><span aria-hidden="true">點</span><span aria-hidden="true">餐</span><span aria-hidden="true">過</span><span aria-hidden="true">敏</span><span aria-hidden="true">卡</span></h1>
+  </header>
+
+  <main class="wrap">
+    <!-- 1 過敏卡 -->
+    <div id="pageCard">
+      <section class="sheet" id="pick" aria-labelledby="hPick">
+        <h2 id="hPick">我不能吃的食物</h2>
+        <p class="lead">按一下就選，可以選很多個。</p>
+        <div class="foods must" id="must"></div>
+        <details id="more">
+          <summary><span id="moreT">更多</span><span id="moreN"></span></summary>
+          <div class="foods" id="rest"></div>
+        </details>
+        <button class="switch" id="shared" type="button" role="switch" aria-checked="true">
+          <span>同一鍋油、同樣器具做的，也不行</span>
+          <span class="sw" aria-hidden="true"><span class="track"><i></i></span><span id="sharedT">開</span></span>
+        </button>
+        <div class="picked">
+          <p id="pickedT" aria-live="polite"></p>
+          <button class="btn" id="clear" type="button">全部取消</button>
+        </div>
+      </section>
+      <button class="show" id="show" type="button">給店員看</button>
+      <p class="notice">菜單沒寫，不代表沒有。日本的餐廳沒有義務標示過敏原，一定要問店員；不確定就不要吃。嚴重過敏的人，請先問醫生，藥帶在身上。</p>
+    </div>
+
+    <!-- 2 看菜單 -->
+    <div id="pageMenu" hidden>
+      <p class="notice">菜單沒寫，不代表沒有。日本的餐廳沒有義務標示過敏原，一定要問店員；不確定就不要吃。嚴重過敏的人，請先問醫生，藥帶在身上。</p>
+      <section class="sheet" aria-labelledby="hWords">
+        <h2 id="hWords">菜單上可能這樣寫</h2>
+        <p class="lead" id="wordsT"></p>
+        <ul class="items" id="words"></ul>
+      </section>
+      <section class="sheet" aria-labelledby="hSmall">
+        <h2 id="hSmall">容易漏看的小字</h2>
+        <ul class="items small" id="small"></ul>
+      </section>
+    </div>
+
+    <!-- 3 說日文 -->
+    <div id="pageTalk" hidden></div>
+
+    <!-- 4 算錢 -->
+    <div id="pageMoney" class="cols" hidden>
+      <section class="sheet" aria-labelledby="hForm">
+        <h2 id="hForm">填數字</h2>
+        <div class="form">
+          <div class="field">
+            <label for="fAmount">餐點加起來多少日圓</label>
+            <div class="inp"><input id="fAmount" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="例如 3200" aria-describedby="eAmount"><span>日圓</span></div>
+            <p class="err" id="eAmount" hidden></p>
+          </div>
+          <fieldset class="field">
+            <legend>這個金額是含稅還是未稅</legend>
+            <div class="opts">
+              <label><input type="radio" name="tax" id="taxIn" checked><span>含稅</span></label>
+              <label><input type="radio" name="tax" id="taxOut"><span>未稅</span></label>
+            </div>
+            <p class="tip">選未稅，會加 10%。</p>
+          </fieldset>
+          <div class="field">
+            <label for="fPeople">幾個人</label>
+            <div class="step">
+              <button type="button" id="pMinus" aria-label="減少一個人">−</button>
+              <input id="fPeople" type="text" inputmode="numeric" autocomplete="off" maxlength="3" aria-describedby="ePeople">
+              <button type="button" id="pPlus" aria-label="增加一個人">＋</button>
+            </div>
+            <p class="err" id="ePeople" hidden></p>
+          </div>
+          <div class="field">
+            <label for="fOtoshi">小菜費，一個人多少日圓（含稅）</label>
+            <div class="inp"><input id="fOtoshi" type="text" inputmode="numeric" autocomplete="off" maxlength="7" aria-describedby="eOtoshi"><span>日圓</span></div>
+            <p class="tip">沒有收就填 0。</p>
+            <p class="err" id="eOtoshi" hidden></p>
+          </div>
+          <div class="field">
+            <label for="fRate">匯率，1 日圓等於多少台幣</label>
+            <div class="inp"><input id="fRate" type="text" inputmode="decimal" autocomplete="off" maxlength="10" placeholder="例如 0.2" aria-describedby="eRate"><span>台幣</span></div>
+            <p class="tip">請自己查當天的匯率。沒填就不顯示台幣。</p>
+            <p class="err" id="eRate" hidden></p>
+          </div>
+        </div>
+      </section>
+      <section class="sheet" aria-labelledby="hSum">
+        <h2 id="hSum">要付多少</h2>
+        <div class="sum" id="sum" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <footer class="foot">
+      <p><a href="https://www.youtube.com/@EmilyDuet" target="_blank" rel="noopener noreferrer">EmilyDuet</a>｜免費使用，不用登入，不會存資料</p>
+      <p><a href="https://www.caa.go.jp/policies/policy/food_labeling/food_sanitation/allergy/efforts" target="_blank" rel="noopener noreferrer">依據：日本消費者廳外食手冊</a></p>
+    </footer>
+  </main>
+
+  <nav class="bar" id="bar" aria-label="切換頁面">
+    <div class="wrap tabs" id="tabs">
+      <button type="button" data-page="pageCard" aria-current="page">過敏卡</button>
+      <button type="button" data-page="pageMenu">看菜單</button>
+      <button type="button" data-page="pageTalk">說日文</button>
+      <button type="button" data-page="pageMoney">算錢</button>
+    </div>
+  </nav>
+</div>
+
+<div id="full" tabindex="-1" hidden></div>
+
+<dialog id="ask" aria-labelledby="askH">
+  <h2 id="askH">請先選食物</h2>
+  <p>還沒選不能吃的食物。先在「過敏卡」選好，才能給店員看。</p>
+  <button class="btn" id="askGo" type="button">去選食物</button>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+
+// data.json 的內容，日文一字不改
+var DATA = {
+"allergens":[
+{"ja":"えび","zh":"蝦","must":true,"words":["えび","エビ","海老","桜えび","甘えび","小えび","干しえび","むきえび","えびせん"]},
+{"ja":"カシューナッツ","zh":"腰果","must":true,"words":["カシューナッツ","カシュー"]},
+{"ja":"かに","zh":"螃蟹","must":true,"words":["かに","カニ","蟹","ずわいがに","たらばがに","毛がに","かにみそ"]},
+{"ja":"くるみ","zh":"核桃","must":true,"words":["くるみ","クルミ","胡桃"]},
+{"ja":"小麦","zh":"小麥","must":true,"words":["小麦","小麦粉","うどん","ラーメン","パン","パン粉","天ぷら","フライ","餃子"]},
+{"ja":"そば","zh":"蕎麥","must":true,"words":["そば","蕎麦","ソバ","そば粉","そば茶"]},
+{"ja":"卵","zh":"蛋","must":true,"words":["卵","玉子","たまご","エッグ","温玉","マヨネーズ"]},
+{"ja":"乳","zh":"牛奶","must":true,"words":["乳","牛乳","ミルク","バター","チーズ","生クリーム","ヨーグルト"]},
+{"ja":"落花生（ピーナッツ）","zh":"花生","must":true,"words":["落花生","ピーナッツ","ピーナツ","南京豆"]},
+{"ja":"アーモンド","zh":"杏仁果","must":false,"words":["アーモンド"]},
+{"ja":"あわび","zh":"鮑魚","must":false,"words":["あわび","アワビ","鮑"]},
+{"ja":"いか","zh":"花枝、魷魚","must":false,"words":["いか","イカ","塩辛","するめ"]},
+{"ja":"いくら","zh":"鮭魚卵","must":false,"words":["いくら","イクラ","すじこ"]},
+{"ja":"オレンジ","zh":"柳橙","must":false,"words":["オレンジ"]},
+{"ja":"キウイフルーツ","zh":"奇異果","must":false,"words":["キウイ"]},
+{"ja":"牛肉","zh":"牛肉","must":false,"words":["牛","牛肉","ビーフ","和牛","牛すじ"]},
+{"ja":"ごま","zh":"芝麻","must":false,"words":["ごま","ゴマ","胡麻","ごま油"]},
+{"ja":"さけ","zh":"鮭魚","must":false,"words":["さけ","鮭","サーモン"]},
+{"ja":"さば","zh":"鯖魚","must":false,"words":["さば","サバ","鯖","しめさば"]},
+{"ja":"大豆","zh":"大豆、黃豆","must":false,"words":["大豆","豆腐","しょうゆ","みそ","納豆","枝豆","豆乳"]},
+{"ja":"鶏肉","zh":"雞肉","must":false,"words":["鶏","鶏肉","とり","チキン","焼き鳥","つくね"]},
+{"ja":"バナナ","zh":"香蕉","must":false,"words":["バナナ"]},
+{"ja":"ピスタチオ","zh":"開心果","must":false,"words":["ピスタチオ"]},
+{"ja":"豚肉","zh":"豬肉","must":false,"words":["豚","豚肉","ポーク","ベーコン","ハム","チャーシュー","とんこつ"]},
+{"ja":"マカダミアナッツ","zh":"夏威夷豆","must":false,"words":["マカダミアナッツ","マカダミア"]},
+{"ja":"もも","zh":"桃子","must":false,"words":["もも","桃","ピーチ"]},
+{"ja":"やまいも","zh":"山藥","must":false,"words":["やまいも","山芋","長芋","とろろ"]},
+{"ja":"りんご","zh":"蘋果","must":false,"words":["りんご","リンゴ","アップル"]},
+{"ja":"ゼラチン","zh":"吉利丁、明膠","must":false,"words":["ゼラチン","ゼリー"]}
+],
+"card":[
+{"ja":"食物アレルギーがあります。","zh":"我有食物過敏。"},
+{"ja":"{list}","zh":"（我不能吃的食物）","big":true},
+{"ja":"これが入っている料理は、少しでも食べられません。","zh":"有放這些的菜，一點點也不能吃。"},
+{"ja":"だし、ソース、薬味に入っているものも、食べられません。","zh":"高湯、醬汁、佐料裡有的，也不能吃。"},
+{"ja":"同じ油や、同じ調理器具を使った料理も、食べられません。","zh":"用同一鍋油、同樣器具做的菜，也不能吃。","only":"shared"},
+{"ja":"食べられる料理はありますか。メニューを指さして教えてください。","zh":"有我可以吃的菜嗎？請在菜單上指給我看。"},
+{"ja":"分からないときは、「分かりません」を押してください。","zh":"不確定的時候，請按「不知道」。"}
+],
+"answers":[
+{"ja":"食べられます","zh":"可以吃","color":"green"},
+{"ja":"食べられません","zh":"不能吃","color":"red"},
+{"ja":"分かりません","zh":"不知道，不要點這道","color":"orange"},
+{"ja":"確認しますので、お待ちください","zh":"店員去確認，請等一下","color":"blue"}
+],
+"small":[
+{"ja":"税込","zh":"含稅，要付的是這個價錢"},
+{"ja":"税抜","zh":"未稅，結帳會再加 10%"},
+{"ja":"お通し代","zh":"小菜費，沒點也會送、會收錢"},
+{"ja":"席料","zh":"座位費"},
+{"ja":"お一人様","zh":"一個人"},
+{"ja":"二人前から","zh":"最少要點兩人份"},
+{"ja":"各二本から","zh":"每一種最少要點兩串"},
+{"ja":"同じ油で揚げております","zh":"用同一鍋油炸的"},
+{"ja":"ラストオーダー","zh":"最後點餐時間"},
+{"ja":"時価","zh":"價錢看當天，先問再點"},
+{"ja":"売り切れ","zh":"賣完了"},
+{"ja":"食べ放題","zh":"吃到飽"},
+{"ja":"飲み放題","zh":"喝到飽"}
+],
+"phrases":[
+{"cat":"入座","items":[
+{"ja":"{n}人です。","zh":"{n} 位。"},
+{"ja":"予約しています。","zh":"我有訂位。"},
+{"ja":"予約していません。入れますか。","zh":"我沒有訂位，可以進去嗎？"},
+{"ja":"禁煙席はありますか。","zh":"有禁菸的座位嗎？"}
+]},
+{"cat":"問過敏","items":[
+{"ja":"この料理に、{list}は入っていますか。","zh":"這道菜有{list}嗎？"},
+{"ja":"お通しに、{list}は入っていますか。","zh":"小菜裡有{list}嗎？"},
+{"ja":"{list}を抜いて作れますか。","zh":"可以不要放{list}嗎？"},
+{"ja":"アレルギーに詳しい方か、責任者の方に確認していただけますか。","zh":"可以請熟悉過敏的人或負責人確認嗎？"},
+{"ja":"原材料の表示を見せていただけますか。","zh":"可以讓我看成分標示嗎？"}
+]},
+{"cat":"點餐","items":[
+{"ja":"注文をお願いします。","zh":"我要點餐。"},
+{"ja":"これをください。","zh":"我要這個。（指著菜單）"},
+{"ja":"同じものを、もう一つください。","zh":"一樣的，再來一份。"},
+{"ja":"おすすめは何ですか。","zh":"有什麼推薦的嗎？"},
+{"ja":"お通しは、なしにできますか。","zh":"可以不要小菜嗎？"},
+{"ja":"辛くない料理はどれですか。","zh":"哪些菜不會辣？"},
+{"ja":"お水をください。","zh":"請給我水。"},
+{"ja":"取り皿をください。","zh":"請給我小盤子。"}
+]},
+{"cat":"結帳","items":[
+{"ja":"お会計をお願いします。","zh":"我要結帳。"},
+{"ja":"別々に払えますか。","zh":"可以分開付嗎？"},
+{"ja":"クレジットカードは使えますか。","zh":"可以刷卡嗎？"},
+{"ja":"領収書をください。","zh":"請給我收據。"}
+]},
+{"cat":"求助","items":[
+{"ja":"アレルギーの症状が出ています。救急車を呼んでください。","zh":"我過敏發作了，請幫我叫救護車。（日本是 119）"},
+{"ja":"気分が悪いです。","zh":"我不舒服。"},
+{"ja":"近くに病院はありますか。","zh":"附近有醫院嗎？"},
+{"ja":"中国語か英語を話せる方はいますか。","zh":"有人會說中文或英文嗎？"}
+]}
+]
+};
+
+var MUST = DATA.allergens.filter(function(a){ return a.must; });
+var REST = DATA.allergens.filter(function(a){ return !a.must; });
+
+var state = {
+  foods:[],          // 選的食物（data.json 的那一筆），照選的順序
+  shared:true,
+  n:2,
+  bill:{amount:null, taxed:true, people:2, otoshi:0, rate:null}
+};
+var full = null;     // null、{type:'card'}、{type:'answer', a:…}、{type:'phrase', p:…}
+
+var $ = function(id){ return document.getElementById(id); };
+var num = function(n){ return n.toLocaleString('en-US'); };
+function el(tag, cls, text){
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function ja(tag, cls, text){ var e = el(tag, cls, text); e.lang = 'ja'; return e; }
+function btn(cls, text, fn){
+  var b = el('button', cls, text);
+  b.type = 'button';
+  if (fn) b.onclick = fn;
+  return b;
+}
+
+var listJa = function(){ return state.foods.map(function(f){ return f.ja; }).join('・'); };
+var listZh = function(){ return state.foods.map(function(f){ return f.zh; }).join('、'); };
+var needsFood = function(p){ return p.ja.indexOf('{list}') >= 0; };
+function fill(text, list){
+  return text.split('{n}').join(String(state.n)).split('{list}').join(list || '＿＿');
+}
+function cardLines(){
+  return DATA.card.filter(function(c){ return c.only !== 'shared' || state.shared; });
+}
+
+/* ---------- 過敏卡 ---------- */
+var foodBtns = [];
+function buildFoods(){
+  function add(box, f){
+    var b = btn('food', undefined, function(){
+      var i = state.foods.indexOf(f);
+      if (i < 0) state.foods.push(f); else state.foods.splice(i, 1);
+      render();
+    });
+    var t = el('span');
+    t.append(el('span', 'zh keep', f.zh), ja('span', 'ja keep', f.ja));
+    var mk = el('span', 'mk');
+    mk.setAttribute('aria-hidden', 'true');
+    b.append(t, mk);
+    box.append(b);
+    foodBtns.push({f:f, b:b});
+  }
+  MUST.forEach(function(f){ add($('must'), f); });
+  REST.forEach(function(f){ add($('rest'), f); });
+  $('moreT').textContent = '更多（' + REST.length + ' 種）';
+}
+function renderFoods(){
+  foodBtns.forEach(function(x){
+    x.b.setAttribute('aria-pressed', String(state.foods.indexOf(x.f) >= 0));
+  });
+  var r = state.foods.filter(function(f){ return !f.must; }).length;
+  $('moreN').textContent = r ? '已選 ' + r + ' 種' : '';
+  $('shared').setAttribute('aria-checked', String(state.shared));
+  $('sharedT').textContent = state.shared ? '開' : '關';
+  $('pickedT').textContent = state.foods.length
+    ? '已選 ' + state.foods.length + ' 種：' + listZh()
+    : '還沒選食物。';
+  $('clear').hidden = !state.foods.length;
+}
+
+/* ---------- 看菜單 ---------- */
+function buildSmall(){
+  DATA.small.forEach(function(s){
+    var li = el('li');
+    li.append(ja('p', 'ja', s.ja), el('p', '', s.zh));
+    $('small').append(li);
+  });
+}
+function renderWords(){
+  var picked = state.foods.length > 0;
+  $('wordsT').textContent = picked
+    ? '你選的 ' + state.foods.length + ' 種食物，拿來對照菜單。'
+    : '還沒選食物，先列出前 ' + MUST.length + ' 種。到「過敏卡」選好，這裡就只列你選的。';
+  var box = $('words');
+  box.textContent = '';
+  (picked ? state.foods : MUST).forEach(function(f){
+    var li = el('li', 'words'), hd = el('div', 'hd'), ul = el('ul');
+    hd.append(el('h3', 'zh', f.zh), ja('span', 'ja', f.ja));
+    f.words.forEach(function(w){ ul.append(ja('li', 'keep', w)); });
+    li.append(hd, ul);
+    box.append(li);
+  });
+}
+
+/* ---------- 說日文 ---------- */
+var phraseUi = [], nUi = {};
+function buildTalk(){
+  DATA.phrases.forEach(function(c){
+    var sec = el('section', 'sheet' + (c.cat === '求助' ? ' help' : ''));
+    sec.append(el('h2', '', c.cat));
+    if (c.items.some(function(p){ return p.ja.indexOf('{n}') >= 0; })){
+      var row = el('div', 'count'), step = el('div', 'step');
+      nUi.minus = btn('', '−', function(){ setN(state.n - 1); });
+      nUi.plus = btn('', '＋', function(){ setN(state.n + 1); });
+      nUi.out = el('output');
+      nUi.minus.setAttribute('aria-label', '減少一個人');
+      nUi.plus.setAttribute('aria-label', '增加一個人');
+      step.append(nUi.minus, nUi.out, nUi.plus);
+      row.append(el('span', '', '我們有幾個人'), step);
+      sec.append(row);
+    }
+    var ul = el('ul', 'items');
+    c.items.forEach(function(p){
+      var li = el('li');
+      var b = btn('phrase', undefined, function(){
+        if (needsFood(p) && !state.foods.length) askFood();
+        else setFull({type:'phrase', p:p});
+      });
+      var u = {p:p, ja:ja('span', 'ja'), zh:el('span'), need:el('span', 'need', '要先選食物')};
+      b.append(u.ja, u.zh, u.need);
+      li.append(b);
+      ul.append(li);
+      phraseUi.push(u);
+    });
+    sec.append(ul);
+    $('pageTalk').append(sec);
+  });
+}
+function setN(n){ state.n = Math.min(10, Math.max(1, n)); renderTalk(); }
+function renderTalk(){
+  nUi.out.textContent = state.n;
+  nUi.minus.disabled = state.n <= 1;
+  nUi.plus.disabled = state.n >= 10;
+  phraseUi.forEach(function(u){
+    u.ja.textContent = fill(u.p.ja, listJa());
+    u.zh.textContent = fill(u.p.zh, listZh());
+    u.need.hidden = !needsFood(u.p) || state.foods.length > 0;
+  });
+}
+
+/* ---------- 算錢 ---------- */
+var billErr = {};
+function calc(b){
+  var amount = b.amount || 0;
+  var meal = b.taxed ? amount : amount + Math.floor(amount / 10);
+  var fee = b.otoshi * b.people;
+  var total = meal + fee;
+  return {
+    meal:meal, fee:fee, total:total,
+    each:Math.ceil(total / b.people),
+    // 先收掉小數運算的誤差，再四捨五入
+    twd:b.rate === null ? null : Math.round(Number((total * b.rate).toPrecision(12)))
+  };
+}
+function clean(id){
+  return $(id).value
+    .replace(/[０-９．]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+    .replace(/[,，\s]/g, '');
+}
+function readBill(){
+  var b = state.bill, v;
+  billErr = {};
+  v = clean('fAmount');
+  b.amount = /^\d+$/.test(v) ? Number(v) : null;
+  if (v && b.amount === null) billErr.eAmount = '請填整數，例如 3200。';
+  v = clean('fPeople');
+  if (/^\d+$/.test(v) && Number(v) >= 1) b.people = Number(v);
+  else billErr.ePeople = '請填人數，最少 1 個人。';
+  v = clean('fOtoshi');
+  if (v === '' || /^\d+$/.test(v)) b.otoshi = Number(v);
+  else billErr.eOtoshi = '請填整數，沒有收就填 0。';
+  v = clean('fRate');
+  b.rate = null;
+  if (/^(\d+\.?\d*|\.\d+)$/.test(v)) b.rate = Number(v) > 0 ? Number(v) : null;
+  else if (v) billErr.eRate = '請填數字，例如 0.2。';
+  b.taxed = $('taxIn').checked;
+  renderBill();
+}
+function writeBill(){
+  var b = state.bill;
+  billErr = {};
+  $('fAmount').value = b.amount === null ? '' : String(b.amount);
+  $('fPeople').value = String(b.people);
+  $('fOtoshi').value = String(b.otoshi);
+  $('fRate').value = b.rate === null ? '' : String(b.rate);
+  $('taxIn').checked = b.taxed;
+  $('taxOut').checked = !b.taxed;
+  renderBill();
+}
+function stepPeople(d){
+  $('fPeople').value = String(Math.min(999, Math.max(1, state.bill.people + d)));
+  readBill();
+}
+function renderBill(){
+  var b = state.bill, box = $('sum');
+  [['eAmount','fAmount'], ['ePeople','fPeople'], ['eOtoshi','fOtoshi'], ['eRate','fRate']].forEach(function(x){
+    $(x[0]).textContent = billErr[x[0]] || '';
+    $(x[0]).hidden = !billErr[x[0]];
+    $(x[1]).setAttribute('aria-invalid', String(!!billErr[x[0]]));
+  });
+  $('pMinus').disabled = b.people <= 1;
+  $('pPlus').disabled = b.people >= 999;
+  box.textContent = '';
+  if (Object.keys(billErr).length){
+    box.append(el('p', '', '有數字沒填對，改好就會算出來。'));
+    return;
+  }
+  if (b.amount === null){
+    box.append(el('p', '', '填了餐點的金額，就會算在這裡。'));
+    return;
+  }
+  var r = calc(b), dl = el('dl');
+  function row(name, value, unit){
+    var d = el('div'), dd = el('dd', '', value + ' ');
+    dd.append(el('small', '', unit));
+    d.append(el('dt', '', name), dd);
+    dl.append(d);
+  }
+  row('總共', num(r.total), '日圓');
+  row('一個人', num(r.each), '日圓');
+  if (r.twd !== null) row('總共換成台幣，大約', num(r.twd), '元');
+
+  var how = el('ul', 'how');
+  function line(t){ how.append(el('li', '', t)); }
+  line(b.taxed
+    ? '餐點：' + num(b.amount) + ' 日圓（含稅，不用再加）'
+    : '餐點：' + num(b.amount) + ' 日圓（未稅）加 10%，小數點以下捨去 ＝ ' + num(r.meal) + ' 日圓');
+  line('小菜：' + num(b.otoshi) + ' 日圓 × ' + b.people + ' 人 ＝ ' + num(r.fee) + ' 日圓');
+  line('總共：' + num(r.meal) + ' ＋ ' + num(r.fee) + ' ＝ ' + num(r.total) + ' 日圓');
+  line('一個人：' + num(r.total) + ' ÷ ' + b.people + ' 人' +
+    (r.total % b.people ? '，除不盡，無條件進位' : '') + ' ＝ ' + num(r.each) + ' 日圓');
+  if (r.twd !== null) line('台幣：' + num(r.total) + ' × ' + b.rate + '，四捨五入到整數，大約 ' + num(r.twd) + ' 元');
+  box.append(dl, el('h3', '', '怎麼算的'), how);
+}
+
+/* ---------- 整個畫面的大字 ---------- */
+function backToCard(){ setFull({type:'card'}, cardY); }
+function drawFull(){
+  var box = $('full');
+  box.textContent = '';
+  if (full.type === 'card') drawCard(box);
+  else if (full.type === 'answer') drawAnswer(box, full.a);
+  else drawPhrase(box, full.p);
+}
+function drawCard(box){
+  var v = el('div', 'cardv');
+  v.append(btn('shut', '關掉日文卡', closeFull));
+  cardLines().forEach(function(c){
+    var d = el('div', 'line'), j = ja('p', 'j' + (c.big ? ' big' : '')), zh = c.zh;
+    if (c.ja === '{list}'){
+      // 一種食物一塊，換行時不會把名字切成兩半
+      state.foods.forEach(function(f, i){
+        j.append(el('span', 'nb', f.ja + (i < state.foods.length - 1 ? '・' : '')));
+      });
+      zh += listZh();
+    } else {
+      j.textContent = fill(c.ja, listJa());
+    }
+    d.append(j, el('p', 'z', zh));
+    v.append(d);
+  });
+  var ans = el('div', 'ans');
+  DATA.answers.forEach(function(a){
+    var b = btn(a.color, undefined, function(){
+      cardY = window.scrollY;
+      setFull({type:'answer', a:a});
+    });
+    b.append(ja('span', 'j', a.ja), el('span', 'z', a.zh));
+    ans.append(b);
+  });
+  v.append(ans, btn('shut', '關掉日文卡', closeFull));
+  box.append(v);
+}
+function drawAnswer(box, a){
+  var v = el('div', 'tap ' + a.color), p = el('p', 'answer');
+  var parts = a.zh.split('，').map(function(s, i, all){ return i < all.length - 1 ? s + '，' : s; });
+  var longest = Math.max.apply(null, parts.map(function(s){ return s.length; }));
+  p.style.fontSize = 'min(' + (86 / longest).toFixed(2) + 'vw, 190px)';
+  parts.forEach(function(s){ p.append(el('span', 'nb', s)); });
+  v.append(p, ja('p', 'j2', a.ja), btn('', '再按一下，回到日文卡'));
+  v.onclick = backToCard;
+  box.append(v);
+}
+function drawPhrase(box, p){
+  var v = el('div', 'tap');
+  v.append(ja('p', 'say', fill(p.ja, listJa())), el('p', 'z', fill(p.zh, listZh())), btn('', '再按一下，回去'));
+  v.onclick = closeFull;
+  box.append(v);
+}
+
+var savedY = 0, cardY = 0, lastFocus = null;
+function setFull(v, y){
+  var was = full;
+  if (!was && !v) return;
+  if (!was){ savedY = window.scrollY; lastFocus = document.activeElement; }
+  full = v;
+  $('app').hidden = !!v;
+  $('full').hidden = !v;
+  document.body.classList.toggle('isfull', !!v);
+  if (v) drawFull(); else $('full').textContent = '';
+  window.scrollTo(0, v ? (y || 0) : savedY);
+  var f = v ? $('full') : lastFocus;
+  if (f && f.focus) f.focus({preventScroll:true});
+  syncHistory();
+}
+function closeFull(){ setFull(null); }
+
+// 手機按返回鍵：先回日文卡或關掉大字，不會離開網頁
+var depth = 0, going = false;
+try {
+  history.scrollRestoration = 'manual';
+  depth = (history.state && history.state.depth) || 0;
+} catch(e){}
+function level(){ return !full ? 0 : full.type === 'answer' ? 2 : 1; }
+function syncHistory(){
+  if (going) return;
+  try {
+    while (depth < level()){
+      history.pushState({depth:depth + 1}, '');
+      depth++;
+    }
+    if (depth > level()){
+      going = true;
+      history.go(level() - depth);
+    }
+  } catch(e){ going = false; }
+}
+window.addEventListener('popstate', function(e){
+  depth = (e.state && e.state.depth) || 0;
+  if (going){ going = false; syncHistory(); return; }
+  if (level() <= depth) return;
+  if (depth === 1) backToCard(); else closeFull();
+});
+document.addEventListener('keydown', function(e){
+  if (e.key !== 'Escape' || !full) return;
+  if (full.type === 'answer') backToCard(); else closeFull();
+});
+
+/* ---------- 切換、提醒 ---------- */
+function goPage(id){
+  Array.prototype.forEach.call($('tabs').children, function(b){
+    var on = b.dataset.page === id;
+    $(b.dataset.page).hidden = !on;
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  window.scrollTo(0, 0);
+}
+function askFood(){ if (!$('ask').open) $('ask').showModal(); }
+function showCard(){
+  if (!state.foods.length){ askFood(); return false; }
+  setFull({type:'card'});
+  return true;
+}
+
+function render(){
+  renderFoods();
+  renderWords();
+  renderTalk();
+  if (!full) return;
+  var needs = full.type !== 'phrase' || needsFood(full.p);
+  if (needs && !state.foods.length) closeFull(); else drawFull();
+}
+
+buildFoods();
+buildSmall();
+buildTalk();
+render();
+writeBill();
+
+Array.prototype.forEach.call($('tabs').children, function(b){
+  b.onclick = function(){ goPage(b.dataset.page); };
+});
+$('shared').onclick = function(){ state.shared = !state.shared; render(); };
+$('clear').onclick = function(){ state.foods = []; render(); };
+$('show').onclick = showCard;
+$('askGo').onclick = function(){
+  $('ask').close();
+  closeFull();
+  goPage('pageCard');
+  $('pick').scrollIntoView();
+};
+['fAmount', 'fPeople', 'fOtoshi', 'fRate'].forEach(function(id){ $(id).oninput = readBill; });
+$('taxIn').onchange = $('taxOut').onchange = readBill;
+$('pMinus').onclick = function(){ stepPeople(-1); };
+$('pPlus').onclick = function(){ stepPeople(1); };
+
+/* ---------- 給程式檢查用 ---------- */
+window.setFoods = function(names, shared){
+  var foods = [];
+  (names || []).forEach(function(n){
+    var f = DATA.allergens.filter(function(a){ return a.ja === n; })[0];
+    if (f && foods.indexOf(f) < 0) foods.push(f);
+  });
+  state.foods = foods;
+  if (shared !== undefined) state.shared = !!shared;
+  if (foods.some(function(f){ return !f.must; })) $('more').open = true;
+  if (foods.length && $('ask').open) $('ask').close();
+  render();
+};
+window.cardText = function(){
+  if (!state.foods.length) return '';
+  return cardLines().map(function(c){ return fill(c.ja, listJa()); }).join('\n');
+};
+window.showCard = showCard;
+window.closeFull = closeFull;
+window.bill = function(o){
+  o = o || {};
+  function whole(v, min){
+    var n = Math.floor(Number(v));
+    return isFinite(n) && n > min ? n : min;
+  }
+  var rate = Number(o.rate);
+  state.bill = {
+    amount:whole(o.amount, 0),
+    taxed:o.taxed !== false,
+    people:whole(o.people, 1),
+    otoshi:whole(o.otoshi, 0),
+    rate:isFinite(rate) && rate > 0 ? rate : null
+  };
+  writeBill();
+  var r = calc(state.bill);
+  return {total:r.total, each:r.each, twd:r.twd};
+};
+
+// 底部按鈕有多高，內容下面就留多少空間
+function fit(){
+  var h = $('bar').offsetHeight;
+  if (h) document.documentElement.style.setProperty('--bar', h + 'px');
+}
+fit();
+if (window.ResizeObserver) new ResizeObserver(fit).observe($('bar'));
+else window.addEventListener('resize', fit);
+})();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/japan/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/japan/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

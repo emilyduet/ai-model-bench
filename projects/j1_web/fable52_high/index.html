@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  日文菜單點餐小幫手
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/j1_web/fable52_high/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/j1_web/fable52_high/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "日文菜單點餐小幫手", "url": "https://emilyduet.github.io/ai-model-bench/projects/j1_web/fable52_high/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#1a1410">
+<title>點餐小幫手</title>
+<style>
+:root{
+  --sumi:#1a1410;
+  --wood:#2c2018;
+  --paper:#f8f1e2;
+  --paper2:#efe4cd;
+  --ink:#231a13;
+  --muted:#65574a;
+  --gold:#e9b244;
+  --gold-d:#b98318;
+  --red:#c8161d;
+  --red-bg:#fdecea;
+  --orange:#f59300;
+  --orange-bg:#fff3dc;
+  --orange-ink:#2b1500;
+  --ai:#1f3157;
+  --ai-bg:#e4eaf6;
+  --barh:200px;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden;overflow-x:clip}
+body{
+  margin:0;min-width:0;overflow-x:clip;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",sans-serif;
+  font-size:18px;line-height:1.5;color:var(--ink);
+  overflow-wrap:break-word;
+  background-color:var(--sumi);
+  background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 2px,transparent 2px 86px);
+}
+[lang="ja"]{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans JP","Noto Sans CJK JP",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #000}
+h1,h2,h3,p,ul{margin:0}
+ul{padding:0;list-style:none}
+
+/* ───── 門簾標題 ───── */
+.hd{padding:0 12px 6px;text-align:center}
+.rod{height:10px;max-width:470px;margin:16px auto 0;border-radius:5px;background:linear-gradient(#9a774a,#4d3821);box-shadow:0 3px 0 rgba(0,0,0,.45)}
+.noren{display:flex;justify-content:center;gap:4px;max-width:440px;margin:0 auto;padding:0 6px;align-items:flex-start}
+.noren span{
+  flex:1 1 0;min-width:0;
+  background:linear-gradient(#263c70,#18284b);color:#f8f1e2;
+  font-family:"Noto Serif TC","Songti TC","PMingLiU","MingLiU",serif;font-weight:900;
+  font-size:clamp(28px,9vw,44px);line-height:1;
+  padding:18px 0 22px;border-radius:0 0 7px 7px;
+  box-shadow:inset 0 -7px 0 rgba(0,0,0,.2),0 4px 10px rgba(0,0,0,.4);
+}
+.noren span:nth-child(even){padding-bottom:30px}
+.sub{margin-top:12px;color:#e8d9b8;font-size:16px;letter-spacing:.06em}
+
+main{max-width:1080px;margin:0 auto;padding:10px 12px calc(var(--barh) + 28px)}
+
+/* ───── 紙張區塊 ───── */
+.paper{background:var(--paper);border-radius:16px;padding:16px 14px;margin-top:14px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.ph{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-size:22px;font-weight:900;letter-spacing:.08em;display:flex;align-items:center;gap:10px}
+.ph::before{content:"";width:8px;height:24px;border-radius:3px;background:var(--gold-d);flex:none}
+.hint{margin-top:10px;font-size:16px;color:var(--muted)}
+
+/* 人數 */
+.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+@media (min-width:560px){.pgrid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.pp{position:relative;display:block;min-width:0}
+.pp input{position:absolute;opacity:0;width:1px;height:1px;left:50%;top:50%;margin:0}
+.pp span{
+  display:flex;align-items:baseline;justify-content:center;gap:2px;
+  min-height:54px;padding-top:11px;border-radius:12px;
+  background:#fff;border:2px solid #cdbf9f;
+  font-size:24px;font-weight:800;cursor:pointer;user-select:none;-webkit-user-select:none;
+}
+.pp span small{font-size:15px;font-weight:600}
+.pp input:checked + span{background:var(--sumi);border-color:var(--sumi);color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+.pp input:focus-visible + span{outline:3px solid var(--ai);outline-offset:2px}
+
+/* 先看這裡 */
+.oto-box{margin-top:12px;background:var(--red);color:#fff;border-radius:12px;padding:12px 14px;font-size:18px;line-height:1.55}
+.oto-box b{font-size:21px;display:block;margin-bottom:2px}
+.rules{margin-top:12px}
+.rules li{position:relative;padding:4px 0 4px 22px;font-size:17px}
+.rules li::before{content:"";position:absolute;left:5px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--gold-d)}
+.lg-h{margin-top:14px;padding-top:12px;border-top:2px dashed #cdbf9f;font-size:18px;font-weight:800}
+.legend li{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:17px}
+.legend li > span:last-child{min-width:0;flex:1}
+.chip{flex:none;display:inline-block;min-width:88px;text-align:center;border-radius:8px;padding:3px 8px;font-weight:800;font-size:16px}
+.chip.c-has{background:var(--red);color:#fff}
+.chip.c-oil{background:var(--orange);color:var(--orange-ink)}
+.chip.c-none{background:#fff;color:var(--muted);border:2px dashed #b8aa8c;padding:1px 6px}
+
+/* 分類快速鍵 */
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.jump button{
+  flex:1 1 auto;min-height:48px;padding:6px 14px;border-radius:999px;
+  background:var(--wood);color:#f3e6c8;border:2px solid #6b5338;font-size:17px;font-weight:700;
+}
+.jump button:active{background:#46331f}
+
+/* ───── 分類 ───── */
+.cat{margin-top:22px;scroll-margin-top:10px}
+.ch{
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  background:linear-gradient(#3d2c1e,#291d14);color:#f8ecd0;
+  border-left:8px solid var(--gold);border-radius:8px;padding:9px 14px;
+  font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-size:23px;font-weight:900;letter-spacing:.12em;
+}
+.ch small{font-family:inherit;font-size:15px;font-weight:600;letter-spacing:0;color:#d8c7a1;white-space:nowrap}
+.cnote{margin-top:8px;border-radius:10px;padding:8px 12px;font-size:17px;font-weight:800}
+.cnote.n-oil{background:var(--orange);color:var(--orange-ink)}
+.cnote.n-min{background:var(--ai);color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:10px}
+@media (min-width:780px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+
+/* ───── 一道菜 ───── */
+.dish{min-width:0;background:var(--paper);border-radius:14px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.3);border-left:10px solid #cdbf9f}
+.dish.has{background:var(--red-bg);border-left-color:var(--red)}
+.dish.oil{background:var(--orange-bg);border-left-color:var(--orange)}
+.dish.on{box-shadow:0 0 0 3px var(--gold),0 4px 12px rgba(0,0,0,.3)}
+.band{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:7px 12px;font-size:16px;font-weight:700;line-height:1.35}
+.band b{font-size:20px;font-weight:900;letter-spacing:.06em;white-space:nowrap}
+.dish.has .band{background:var(--red);color:#fff}
+.dish.oil .band{background:var(--orange);color:var(--orange-ink)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px;align-items:center}
+.info{min-width:0}
+.zh{font-size:21px;font-weight:800;line-height:1.3}
+.no{display:inline-block;min-width:26px;height:26px;line-height:26px;margin-right:7px;padding:0 5px;border-radius:13px;background:var(--wood);color:#f3e6c8;font-size:14px;font-weight:700;text-align:center;vertical-align:3px}
+.ja{margin-top:3px;font-size:18px;font-weight:600;color:#3c2f25}
+.desc{margin-top:3px;font-size:15px;color:var(--muted)}
+.minpill{display:inline-block;margin-top:6px;padding:1px 11px;border-radius:999px;background:var(--ai-bg);color:var(--ai);border:2px solid var(--ai);font-size:15px;font-weight:800}
+.buy{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.pricebox{text-align:right;line-height:1.2}
+.price{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.tax{font-size:14px;color:var(--muted)}
+.step{display:flex;align-items:center}
+.step button{
+  width:50px;height:50px;border-radius:13px;padding:0;
+  font-size:28px;font-weight:800;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+}
+.minus{background:#fff;border:2px solid #9c8c6c;color:var(--ink)}
+.minus:disabled{opacity:.35;cursor:default}
+.plus{background:var(--sumi);border:2px solid var(--sumi);color:var(--gold)}
+.plus:disabled{opacity:.35;cursor:default}
+.step button:not(:disabled):active{transform:scale(.94)}
+.q{display:inline-block;min-width:44px;padding:0 4px;text-align:center;font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+.dish.on .q{color:#8a5a00}
+.short{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:var(--ai);color:#fff;padding:9px 12px;font-size:17px;font-weight:800}
+.short-t{min-width:0;flex:1 1 150px}
+.fill{flex:none;min-height:46px;padding:4px 16px;border-radius:10px;border:0;background:var(--gold);color:var(--ink);font-size:17px;font-weight:800}
+@media (max-width:380px){
+  .row{grid-template-columns:minmax(0,1fr)}
+  .buy{flex-direction:row;justify-content:space-between;align-items:center}
+  .pricebox{text-align:left}
+}
+
+/* ───── 你點的菜 ───── */
+#mine{margin-top:24px;scroll-margin-top:10px}
+.m-empty{margin-top:10px;font-size:17px;color:var(--muted)}
+.m-list{margin-top:8px}
+.m-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid #d9ccb0;align-items:baseline}
+.m-name{font-size:19px;font-weight:800;min-width:0}
+.m-name span{display:block;font-size:16px;font-weight:500;color:#4a3d31}
+.m-sub{font-size:19px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.m-sub small{display:block;font-size:15px;font-weight:500;color:var(--muted)}
+.m-tags{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-block;border-radius:8px;padding:2px 10px;font-size:15px;font-weight:800}
+.t-has{background:var(--red);color:#fff}
+.t-oil{background:var(--orange);color:var(--orange-ink)}
+.t-min{background:var(--ai);color:#fff}
+.m-calc{margin-top:12px}
+.m-calc div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:18px}
+.m-calc div span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.m-calc .m-total{margin-top:4px;padding-top:10px;border-top:3px double var(--ink);font-size:22px;font-weight:900}
+.m-calc .m-total span:last-child{font-weight:900}
+.clear{margin-top:14px;width:100%;min-height:52px;border-radius:12px;background:#fff;border:2px solid #9c8c6c;font-size:18px;font-weight:700}
+
+/* ───── 下方固定列 ───── */
+.bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  background:#120d0a;color:#f8f1e2;border-top:3px solid var(--gold);
+  box-shadow:0 -8px 22px rgba(0,0,0,.55);
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));
+}
+.bar-in{
+  max-width:1056px;margin:0 auto;display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"tot cta" "calc calc" "oto oto" "al al";
+  gap:6px 12px;align-items:center;
+}
+.tot{grid-area:tot;min-width:0;line-height:1.15}
+.tot-l{font-size:15px;color:#e3d3ad}
+.tot-v{font-size:clamp(27px,8vw,36px);font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.cta{
+  grid-area:cta;min-height:58px;padding:6px 20px;border:0;border-radius:14px;
+  background:linear-gradient(#f4c45d,#e0a22e);color:#1c1408;
+  font-size:21px;font-weight:900;letter-spacing:.06em;white-space:nowrap;
+  box-shadow:0 3px 0 #8a6210;
+}
+.cta:active{transform:translateY(2px);box-shadow:0 1px 0 #8a6210}
+.calcline{grid-area:calc;min-width:0;font-size:15px;line-height:1.4;color:#f1e6cc;font-variant-numeric:tabular-nums}
+.calcline b{color:var(--gold);font-size:16px}
+.otoline{grid-area:oto;min-width:0;background:var(--red);color:#fff;border-radius:9px;padding:5px 10px;font-size:15px;font-weight:700;line-height:1.4}
+.alerts{
+  grid-area:al;min-width:0;width:100%;text-align:left;
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  background:#2c2018;border:2px solid #6b5338;border-radius:9px;padding:5px 10px;min-height:44px;
+  font-size:15px;font-weight:700;color:#f8f1e2;
+}
+.alerts .tag{font-size:15px}
+@media (min-width:860px){
+  .bar-in{
+    grid-template-columns:auto minmax(0,1fr) auto;
+    grid-template-areas:"tot calc cta" "tot oto cta" "tot al cta";
+    gap:6px 22px;
+  }
+  .calcline{font-size:17px}
+  .calcline b{font-size:18px}
+  .otoline,.alerts{font-size:16px}
+}
+
+/* ───── 給店員看 ───── */
+.staff{min-height:100vh;background:#fffdf7;color:#111}
+.st-top{
+  position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;
+  background:#120d0a;color:#f8f1e2;padding:10px 12px;border-bottom:3px solid var(--gold);
+}
+.st-back{flex:none;min-height:52px;padding:6px 18px;border:0;border-radius:12px;background:var(--gold);color:#1c1408;font-size:19px;font-weight:900}
+.st-note{flex:1 1 180px;min-width:0;font-size:15px;line-height:1.4;color:#ffd9a0}
+.st-body{max-width:960px;margin:0 auto;padding:16px 14px 56px}
+.pair{margin-top:18px}
+.pj{font-size:clamp(23px,6vw,36px);font-weight:700;line-height:1.45;line-break:strict}
+.pz{margin-top:4px;font-size:15px;line-height:1.45;color:#5a5a5a}
+.st-allergy{background:var(--red);color:#fff;border-radius:18px;padding:18px 16px 16px}
+.st-allergy .pair{margin-top:0}
+.st-allergy .pj{font-size:clamp(31px,8.6vw,58px);font-weight:900;line-height:1.3}
+.st-allergy .pz{color:#ffe3e0}
+.st-h{margin-top:28px;padding:8px 14px;background:#111;color:#fff;border-radius:10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.st-h span{font-size:clamp(24px,6.4vw,36px);font-weight:900;letter-spacing:.05em}
+.st-h small{font-size:15px;font-weight:500;color:#ddd}
+.si{padding:14px 2px 14px 14px;border-bottom:2px solid #d8d2c4;border-left:10px solid transparent}
+.si.has{border-left-color:var(--red)}
+.si.oil{border-left-color:var(--orange)}
+.si-line{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+.si-name{min-width:0;font-size:clamp(27px,7.4vw,46px);font-weight:900;line-height:1.3;line-break:strict}
+.si-qty{flex:none;white-space:nowrap;font-size:clamp(30px,8.2vw,50px);font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums}
+.si-zh{margin-top:2px;font-size:15px;color:#5a5a5a}
+.si-flag{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-top:8px;border-radius:10px;padding:5px 12px;max-width:100%}
+.si-flag span{font-size:clamp(18px,4.8vw,26px);font-weight:800;line-height:1.35}
+.si-flag small{font-size:14px;font-weight:500}
+.f-has{background:var(--red);color:#fff}
+.f-oil{background:var(--orange);color:var(--orange-ink)}
+.st-empty{padding:18px 2px;border-bottom:2px solid #d8d2c4}
+.st-oto{margin-top:26px;border:4px solid var(--red);border-radius:16px;padding:2px 14px 14px;background:#fff}
+.st-oto .pair{margin-top:12px}
+@media (min-width:820px){
+  .pair{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;align-items:center}
+  .pz{margin-top:0}
+}
+.nojs{margin:20px 12px;padding:16px;border-radius:12px;background:var(--paper);font-size:18px}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header class="hd">
+    <div class="rod" aria-hidden="true"></div>
+    <h1 class="noren" aria-label="點餐小幫手"><span>點</span><span>餐</span><span>小</span><span>幫</span><span>手</span></h1>
+    <p class="sub">蝦子過敏專用　價錢都是含稅的日圓</p>
+  </header>
+
+  <main>
+    <noscript><p class="nojs">這個網頁需要開啟瀏覽器的指令碼功能才能使用。</p></noscript>
+
+    <section class="paper" aria-labelledby="h-people">
+      <h2 class="ph" id="h-people">幾個人一起吃？</h2>
+      <div class="pgrid" id="people" role="radiogroup" aria-labelledby="h-people"></div>
+      <p class="hint">小菜費照人數收：每人 ¥440（含稅）。</p>
+    </section>
+
+    <section class="paper" aria-labelledby="h-read">
+      <h2 class="ph" id="h-read">先看這裡</h2>
+      <div class="oto-box">
+        <b>🦐 今天的小菜有蝦！</b>
+        一坐下店家就會端上小菜，今天是「蝦仁燉蘿蔔」。每人收 ¥440（含稅），不吃也要付。你的那一份不要吃，可以按「給店員看」請店員換掉。
+      </div>
+      <ul class="rules">
+        <li>烤雞肉串：價錢是一串的，每一種最少點 2 串。</li>
+        <li>內臟鍋：最少點 2 人份。</li>
+        <li>炸物：菜單註明全部和蝦用同一鍋油炸。</li>
+        <li>最後點餐 22:00，打烊 22:30。</li>
+      </ul>
+      <h3 class="lg-h">標示說明</h3>
+      <ul class="legend">
+        <li><span class="chip c-has">🦐 有蝦</span><span>紅色：菜單上寫了有蝦。</span></li>
+        <li><span class="chip c-oil">⚠ 同鍋油</span><span>橘色：菜單說和蝦用同一鍋油炸。</span></li>
+        <li><span class="chip c-none">沒有標示</span><span>菜單沒寫，不代表一定沒有蝦。點之前請按「給店員看」，讓店員確認。</span></li>
+      </ul>
+    </section>
+
+    <nav class="jump" id="jump" aria-label="跳到分類"></nav>
+
+    <div id="menu"></div>
+
+    <section class="paper" id="mine" aria-labelledby="h-mine">
+      <h2 class="ph" id="h-mine">你點的菜</h2>
+      <div id="mineBody"></div>
+      <button type="button" class="clear" id="clear">全部清空，重新點</button>
+    </section>
+  </main>
+
+  <footer class="bar" id="bar">
+    <div class="bar-in">
+      <div class="tot">
+        <div class="tot-l">一共（日圓・含稅）</div>
+        <div class="tot-v" id="total" data-total="440" aria-live="polite">¥440</div>
+      </div>
+      <button type="button" class="cta" id="showStaff">給店員看</button>
+      <div class="calcline" id="calc"></div>
+      <div class="otoline" id="otoline">🦐 小菜費每人必收。今天的小菜「蝦仁燉蘿蔔」有蝦，你不要吃！</div>
+      <button type="button" class="alerts" id="alerts" hidden></button>
+    </div>
+  </footer>
+</div>
+
+<div id="staff" class="staff" hidden>
+  <div class="st-top">
+    <button type="button" class="st-back" id="staffBack">← 返回點餐</button>
+    <span class="st-note" id="staffNote"></span>
+  </div>
+  <div class="st-body" id="staffBody"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var OTOSHI = 440;      // 小菜費：每人含稅 440 日圓
+  var MAX_PEOPLE = 8;
+  var MAX_QTY = 99;      // 按鈕最多加到 99
+  var KEY = 'izakaya-order-helper-v1';
+
+  /* s：'has' = 菜單寫了有蝦；'oil' = 菜單說和蝦同一鍋油；沒有 = 菜單沒寫 */
+  var DISHES = [
+    {id: 1,  ja: '枝豆',               zh: '毛豆',                   price: 418,  desc: '鹽水煮的毛豆'},
+    {id: 2,  ja: '冷奴',               zh: '涼拌豆腐',               price: 418,  s: 'has', why: '配料是蔥、薑、櫻花蝦', fja: '桜えび', fzh: '櫻花蝦', desc: '冰涼的嫩豆腐'},
+    {id: 3,  ja: 'たこわさび',         zh: '芥末章魚',               price: 462,  desc: '生章魚拌山葵，會嗆'},
+    {id: 4,  ja: 'いかの塩辛',         zh: '鹽辛魷魚',               price: 440,  desc: '魷魚加內臟用鹽醃的，很鹹、味道重'},
+    {id: 5,  ja: 'ポテトサラダ',       zh: '馬鈴薯沙拉',             price: 495},
+    {id: 6,  ja: 'お新香',             zh: '日式醬菜',               price: 385,  desc: '醃漬的蔬菜'},
+    {id: 7,  ja: '刺身三点盛り',       zh: '生魚片三拼',             price: 1408, s: 'has', why: '三種是鮪魚、鮭魚、甜蝦', fja: '甘えび', fzh: '甜蝦'},
+    {id: 8,  ja: '白子ポン酢',         zh: '白子佐柚子醋',           price: 968,  desc: '白子是魚的精巢，口感綿滑'},
+    {id: 9,  ja: '馬刺し',             zh: '生馬肉片',               price: 1078, desc: '生的馬肉切片'},
+    {id: 10, ja: '鶏の唐揚げ',         zh: '日式炸雞',               price: 715,  s: 'oil'},
+    {id: 11, ja: '天ぷら盛り合わせ',   zh: '綜合天婦羅',             price: 1298, s: 'has', why: '內容是炸蝦兩尾、當季蔬菜', fja: '海老', fzh: '蝦（炸蝦兩尾）'},
+    {id: 12, ja: '野菜のかき揚げ',     zh: '蔬菜什錦炸餅',           price: 638,  s: 'has', why: '材料是洋蔥、紅蘿蔔、小蝦', fja: '小えび', fzh: '小蝦'},
+    {id: 13, ja: 'フライドポテト',     zh: '炸薯條',                 price: 528,  s: 'oil'},
+    {id: 14, ja: 'ねぎま',             zh: '蔥段雞肉串',             price: 198,  min: 2, u: '串', uja: '本', per: '一串', desc: '雞肉和蔥段'},
+    {id: 15, ja: 'ハツ',               zh: '雞心串',                 price: 198,  min: 2, u: '串', uja: '本', per: '一串'},
+    {id: 16, ja: 'ぼんじり',           zh: '雞尾肉串',               price: 198,  min: 2, u: '串', uja: '本', per: '一串', desc: '雞屁股那塊肉，油脂多'},
+    {id: 17, ja: 'なんこつ',           zh: '雞軟骨串',               price: 198,  min: 2, u: '串', uja: '本', per: '一串'},
+    {id: 18, ja: 'レバー',             zh: '雞肝串',                 price: 198,  min: 2, u: '串', uja: '本', per: '一串'},
+    {id: 19, ja: 'もつ鍋（一人前）',   zh: '內臟鍋（一人份）',       price: 1628, min: 2, u: '人份', per: '一人份', desc: '用腸子等內臟煮的火鍋'},
+    {id: 20, ja: 'お好み焼き（豚玉）', zh: '大阪燒（豬肉蛋）',       price: 1045, s: 'has', why: '材料是豬肉、蛋、蝦乾', fja: '干しえび', fzh: '蝦乾', desc: '日式煎餅'},
+    {id: 21, ja: '親子丼',             zh: '親子丼（雞肉滑蛋蓋飯）', price: 968},
+    {id: 22, ja: '焼きおにぎり（一個）', zh: '烤飯糰（一個）',       price: 275,  u: '個', per: '一個'},
+    {id: 23, ja: '生ビール（中）',     zh: '生啤酒（中杯）',         price: 638,  u: '杯'},
+    {id: 24, ja: 'レモンサワー',       zh: '檸檬沙瓦',               price: 528,  u: '杯', desc: '檸檬氣泡調酒，有酒精'},
+    {id: 25, ja: 'ウーロン茶',         zh: '烏龍茶',                 price: 385,  u: '杯', desc: '沒有酒精'}
+  ];
+
+  var CATS = [
+    {zh: '下酒菜',       from: 1,  to: 6},
+    {zh: '生魚片・生食', from: 7,  to: 9},
+    {zh: '炸物',         from: 10, to: 13, note: '⚠ 菜單註明：炸物都和蝦用同一鍋油炸', noteCls: 'n-oil'},
+    {zh: '烤雞肉串',     from: 14, to: 18, note: '價錢是一串的，每一種最少點 2 串', noteCls: 'n-min'},
+    {zh: '鍋物・飯類',   from: 19, to: 22},
+    {zh: '飲料',         from: 23, to: 25}
+  ];
+
+  var BY = {};
+  DISHES.forEach(function (d) { BY[d.id] = d; });
+
+  var people = 1;
+  var qty = {};
+  var EL = {};
+  var staffOpen = false;
+  var savedY = 0;
+
+  function $(id) { return document.getElementById(id); }
+  function yen(n) { return '¥' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function unit(d) { return d.u || '份'; }
+
+  /* ───── 計算 ───── */
+  function sum() {
+    var r = {food: 0, lines: [], warn: [], has: [], oil: [], lack: []};
+    DISHES.forEach(function (d) {
+      var q = qty[d.id] || 0;
+      if (q <= 0) { return; }
+      var lack = !!(d.min && q < d.min);
+      r.food += q * d.price;
+      r.lines.push({d: d, q: q, sub: q * d.price, lack: lack});
+      if (d.s === 'has') { r.has.push(d.id); }
+      if (d.s === 'oil') { r.oil.push(d.id); }
+      if (lack) { r.lack.push(d.id); }
+      if (d.s || lack) { r.warn.push(d.id); }
+    });
+    r.otoshi = OTOSHI * people;
+    r.total = r.food + r.otoshi;
+    return r;
+  }
+
+  /* ───── 建立畫面（只做一次） ───── */
+  function buildPeople() {
+    var h = '';
+    for (var i = 1; i <= MAX_PEOPLE; i++) {
+      h += '<label class="pp"><input type="radio" name="people" value="' + i + '"><span>' + i + '<small>人</small></span></label>';
+    }
+    $('people').innerHTML = h;
+    $('people').addEventListener('change', function (e) {
+      var v = parseInt(e.target && e.target.value, 10);
+      if (v >= 1 && v <= MAX_PEOPLE) { people = v; update(); }
+    });
+  }
+
+  function cardHTML(d) {
+    var u = unit(d);
+    var h = '<article class="dish' + (d.s ? ' ' + d.s : '') + '" data-id="' + d.id + '">';
+    if (d.s === 'has') {
+      h += '<div class="band"><b>🦐 有蝦</b><span>菜單寫：' + d.why + '</span></div>';
+    } else if (d.s === 'oil') {
+      h += '<div class="band"><b>⚠ 同鍋油</b><span>菜單寫：炸物和蝦用同一鍋油炸</span></div>';
+    }
+    h += '<div class="row"><div class="info">';
+    h += '<div class="zh"><span class="no">' + d.id + '</span>' + d.zh + '</div>';
+    h += '<div class="ja" lang="ja">' + d.ja + '</div>';
+    if (d.desc) { h += '<div class="desc">' + d.desc + '</div>'; }
+    if (d.min) { h += '<div class="minpill">最少 ' + d.min + ' ' + u + '</div>'; }
+    h += '</div><div class="buy">';
+    h += '<div class="pricebox"><div class="price">' + yen(d.price) + '</div><div class="tax">含稅' + (d.per ? '・' + d.per : '') + '</div></div>';
+    h += '<div class="step">';
+    h += '<button type="button" class="minus" aria-label="' + d.zh + '，減一">−</button>';
+    h += '<output class="q" aria-live="polite">0</output>';
+    h += '<button type="button" class="plus" aria-label="' + d.zh + '，加一">＋</button>';
+    h += '</div></div></div>';
+    if (d.min) {
+      h += '<div class="short" hidden><span class="short-t"></span><button type="button" class="fill">補到 ' + d.min + ' ' + u + '</button></div>';
+    }
+    return h + '</article>';
+  }
+
+  function buildMenu() {
+    var nav = '', html = '';
+    CATS.forEach(function (c, ci) {
+      nav += '<button type="button" data-cat="' + ci + '">' + c.zh + '</button>';
+      html += '<section class="cat" id="cat-' + ci + '">';
+      html += '<h2 class="ch"><span>' + c.zh + '</span><small>' + (c.to - c.from + 1) + ' 道</small></h2>';
+      if (c.note) { html += '<p class="cnote ' + c.noteCls + '">' + c.note + '</p>'; }
+      html += '<div class="grid">';
+      for (var id = c.from; id <= c.to; id++) { html += cardHTML(BY[id]); }
+      html += '</div></section>';
+    });
+    $('jump').innerHTML = nav;
+    $('menu').innerHTML = html;
+
+    var cards = $('menu').querySelectorAll('.dish');
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      EL[card.getAttribute('data-id')] = {
+        card: card,
+        q: card.querySelector('.q'),
+        minus: card.querySelector('.minus'),
+        plus: card.querySelector('.plus'),
+        short: card.querySelector('.short'),
+        shortT: card.querySelector('.short-t')
+      };
+    }
+
+    $('menu').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('button') : null;
+      if (!btn) { return; }
+      var card = btn.closest('.dish');
+      if (!card) { return; }
+      var id = parseInt(card.getAttribute('data-id'), 10);
+      var d = BY[id];
+      var q = qty[id] || 0;
+      if (btn.classList.contains('plus')) { q = Math.min(Math.max(MAX_QTY, q), q + 1); }
+      else if (btn.classList.contains('minus')) { q = Math.max(0, q - 1); }
+      else if (btn.classList.contains('fill')) { q = Math.max(q, d.min || 0); }
+      else { return; }
+      if (q > 0) { qty[id] = q; } else { delete qty[id]; }
+      update();
+    });
+
+    $('jump').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('button') : null;
+      if (!btn) { return; }
+      var sec = $('cat-' + btn.getAttribute('data-cat'));
+      if (sec) { scrollToEl(sec); }
+    });
+  }
+
+  function scrollToEl(el) {
+    try { el.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+    catch (err) { el.scrollIntoView(true); }
+  }
+
+  /* ───── 每次有變動就更新 ───── */
+  function update() {
+    var c = sum();
+
+    DISHES.forEach(function (d) {
+      var el = EL[d.id];
+      if (!el) { return; }
+      var q = qty[d.id] || 0;
+      var lack = !!(d.min && q > 0 && q < d.min);
+      el.q.textContent = String(q);
+      el.minus.disabled = q <= 0;
+      el.plus.disabled = q >= MAX_QTY;
+      el.card.setAttribute('data-qty', String(q));
+      if (q > 0) { el.card.classList.add('on'); } else { el.card.classList.remove('on'); }
+      if (el.short) {
+        el.short.hidden = !lack;
+        if (lack) {
+          el.shortT.textContent = '⚠ 最少要點 ' + d.min + ' ' + unit(d) + '，還差 ' + (d.min - q) + ' ' + unit(d);
+        }
+      }
+    });
+
+    var radios = $('people').querySelectorAll('input');
+    for (var i = 0; i < radios.length; i++) {
+      radios[i].checked = (parseInt(radios[i].value, 10) === people);
+    }
+
+    $('total').textContent = yen(c.total);
+    $('total').setAttribute('data-total', String(c.total));
+    $('calc').innerHTML = '算法：餐點 ' + yen(c.food) + ' ＋ 小菜費 ' + yen(OTOSHI) + ' × ' + people + ' 人（' + yen(c.otoshi) + '）＝ <b>' + yen(c.total) + '</b>';
+
+    var al = $('alerts');
+    if (c.warn.length) {
+      var a = '<span>你點的菜要注意：</span>';
+      if (c.has.length) { a += '<span class="tag t-has">有蝦 ' + c.has.length + ' 道</span>'; }
+      if (c.oil.length) { a += '<span class="tag t-oil">同鍋油 ' + c.oil.length + ' 道</span>'; }
+      if (c.lack.length) { a += '<span class="tag t-min">份數不夠 ' + c.lack.length + ' 道</span>'; }
+      al.innerHTML = a;
+      al.hidden = false;
+    } else {
+      al.innerHTML = '';
+      al.hidden = true;
+    }
+
+    renderMine(c);
+    if (staffOpen) { renderStaff(c); }
+    save();
+    fitBar();
+  }
+
+  function renderMine(c) {
+    var h = '';
+    if (!c.lines.length) {
+      h += '<p class="m-empty">還沒有點菜。在上面的菜按「＋」就會加進來。</p>';
+    } else {
+      h += '<ul class="m-list">';
+      c.lines.forEach(function (l) {
+        var d = l.d, u = unit(d);
+        h += '<li><div class="m-name">' + d.zh + '<span lang="ja">' + d.ja + '</span></div>';
+        h += '<div class="m-sub">' + yen(l.sub) + '<small>' + yen(d.price) + ' × ' + l.q + ' ' + u + '</small></div>';
+        var t = '';
+        if (d.s === 'has') { t += '<span class="tag t-has">🦐 有蝦：' + d.why + '</span>'; }
+        if (d.s === 'oil') { t += '<span class="tag t-oil">⚠ 同鍋油：和蝦用同一鍋油炸</span>'; }
+        if (l.lack) { t += '<span class="tag t-min">⚠ 最少 ' + d.min + ' ' + u + '，還差 ' + (d.min - l.q) + ' ' + u + '</span>'; }
+        if (t) { h += '<div class="m-tags">' + t + '</div>'; }
+        h += '</li>';
+      });
+      h += '</ul>';
+    }
+    h += '<div class="m-calc">';
+    h += '<div><span>餐點小計</span><span>' + yen(c.food) + '</span></div>';
+    h += '<div><span>小菜費 ' + yen(OTOSHI) + ' × ' + people + ' 人（一定會收）</span><span>' + yen(c.otoshi) + '</span></div>';
+    h += '<div class="m-total"><span>一共（含稅）</span><span>' + yen(c.total) + '</span></div>';
+    h += '</div>';
+    $('mineBody').innerHTML = h;
+    $('clear').hidden = !c.lines.length;
+  }
+
+  /* ───── 給店員看 ───── */
+  function pair(ja, zh) {
+    return '<div class="pair"><p class="pj" lang="ja">' + ja + '</p><p class="pz">' + zh + '</p></div>';
+  }
+
+  function renderStaff(c) {
+    c = c || sum();
+    var h = '';
+    h += '<div class="st-allergy">' + pair('私は、えび（海老・エビ）アレルギーです。', '我對蝦子過敏。') + '</div>';
+    h += pair('下の料理を注文したいのですが、私が食べても大丈夫か、確認していただけますか。', '我想點下面這些菜，請幫我確認我可不可以吃。');
+    h += pair('えび・干しえび・えびのだしが入っている料理や、えびと同じ油で揚げる料理があれば、教えてください。', '如果有放蝦、蝦乾、蝦高湯，或是和蝦同一鍋油炸的菜，請告訴我。');
+
+    h += '<h2 class="st-h"><span lang="ja">注文したい料理</span><small>想點的菜和份數</small></h2>';
+    if (!c.lines.length) {
+      h += '<div class="st-empty">' + pair('（料理はまだ選んでいません）', '還沒有選菜') + '</div>';
+    } else {
+      h += '<ul class="st-list">';
+      c.lines.forEach(function (l) {
+        var d = l.d;
+        h += '<li class="si' + (d.s ? ' ' + d.s : '') + '">';
+        h += '<div class="si-line"><span class="si-name" lang="ja">' + d.ja + '</span><span class="si-qty" lang="ja">×' + l.q + (d.uja || '') + '</span></div>';
+        h += '<div class="si-zh">' + d.zh + '　' + l.q + ' ' + unit(d) + '</div>';
+        if (d.s === 'has') {
+          h += '<div class="si-flag f-has"><span lang="ja">⚠ 「' + d.fja + '」入り（メニューに記載）</span><small>菜單寫有' + d.fzh + '</small></div>';
+        } else if (d.s === 'oil') {
+          h += '<div class="si-flag f-oil"><span lang="ja">⚠ 海老と同じ油で揚げる（メニューに記載）</span><small>菜單寫和蝦用同一鍋油炸</small></div>';
+        }
+        h += '</li>';
+      });
+      h += '</ul>';
+    }
+
+    h += '<div class="st-oto">';
+    h += pair('お通しに「むきエビ」が入っていると書いてありました。', '菜單寫今天的小菜裡有蝦仁。');
+    h += pair('私の分は、えびの入っていないものに替えていただけますか。', '我的那一份，可以換成沒有蝦的嗎？');
+    h += '</div>';
+    h += pair('よろしくお願いします。', '麻煩您了，謝謝。');
+
+    $('staffBody').innerHTML = h;
+    $('staffNote').textContent = c.lack.length
+      ? '提醒你：有 ' + c.lack.length + ' 道菜份數還不夠店家規定，記得回去補。'
+      : '';
+  }
+
+  function openStaff() {
+    savedY = window.pageYOffset || document.documentElement.scrollTop || 0;
+    staffOpen = true;
+    renderStaff();
+    $('app').hidden = true;
+    $('staff').hidden = false;
+    window.scrollTo(0, 0);
+    try { $('staffBack').focus({preventScroll: true}); } catch (err) {}
+  }
+
+  function closeStaff() {
+    staffOpen = false;
+    $('staff').hidden = true;
+    $('app').hidden = false;
+    fitBar();
+    window.scrollTo(0, savedY);
+    try { $('showStaff').focus({preventScroll: true}); } catch (err) {}
+  }
+
+  /* ───── 其他 ───── */
+  function fitBar() {
+    var hgt = $('bar').offsetHeight;
+    if (hgt > 0) { document.documentElement.style.setProperty('--barh', hgt + 'px'); }
+  }
+
+  function save() {
+    try { window.sessionStorage.setItem(KEY, JSON.stringify({people: people, qty: qty})); } catch (err) {}
+  }
+
+  function load() {
+    try {
+      var raw = window.sessionStorage.getItem(KEY);
+      if (!raw) { return; }
+      var o = JSON.parse(raw);
+      if (o && typeof o === 'object') { apply(o.people, o.qty); }
+    } catch (err) {}
+  }
+
+  /* 把人數和餐點寫進狀態；items 沒給就保留原本點的菜 */
+  function apply(p, items) {
+    if (p !== undefined && p !== null) {
+      var n = Math.round(Number(p));
+      if (isFinite(n)) { people = Math.min(MAX_PEOPLE, Math.max(1, n)); }
+    }
+    if (items && typeof items === 'object') {
+      var next = {};
+      Object.keys(items).forEach(function (k) {
+        var id = parseInt(k, 10);
+        var q = Math.floor(Number(items[k]));
+        if (BY[id] && String(id) === String(k).trim() && isFinite(q) && q > 0) { next[id] = q; }
+      });
+      qty = next;
+    }
+  }
+
+  /* 給程式檢查用：window.order({people, items}) → {total, warn} */
+  window.order = function (o) {
+    o = o || {};
+    apply(o.people, o.items);
+    update();
+    var c = sum();
+    return {total: c.total, warn: c.warn.slice()};
+  };
+
+  /* ───── 啟動 ───── */
+  buildPeople();
+  buildMenu();
+  load();
+
+  $('showStaff').addEventListener('click', openStaff);
+  $('staffBack').addEventListener('click', closeStaff);
+  $('alerts').addEventListener('click', function () { scrollToEl($('mine')); });
+  $('clear').addEventListener('click', function () {
+    if (window.confirm('要把點的菜全部清空嗎？')) { qty = {}; update(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (staffOpen && (e.key === 'Escape' || e.key === 'Esc')) { closeStaff(); }
+  });
+  window.addEventListener('resize', fitBar);
+  window.addEventListener('load', fitBar);
+  if (typeof window.ResizeObserver === 'function') {
+    try { new window.ResizeObserver(fitBar).observe($('bar')); } catch (err) {}
+  }
+
+  update();
+})();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/j1_web/fable52_high/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/j1_web/fable52_high/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

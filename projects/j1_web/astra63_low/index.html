@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>居酒屋｜點餐小幫手</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f2e5;color:#30231d;font:17px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+main,.wrap{width:min(100%,780px);margin:auto;padding:0 16px}
+header,footer{background:#202e35;color:#fff8e8}
+header{border-bottom:4px double #d2ad72}
+.flex,article,h2,.step{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header .wrap{padding-block:21px}
+h1,h2,.name{font-family:serif;font-weight:bold}
+h1{margin:0;font-size:clamp(23px,6vw,34px);letter-spacing:.06em}
+.brand{color:#f2c589;letter-spacing:.25em;font-size:15px}
+button,select{font:inherit;font-weight:bold;cursor:pointer;min-height:46px;border-radius:8px;border:0;touch-action:manipulation}
+select{background:#fff8e9;color:#30231d;padding:0 9px;font-size:19px}
+label{font-size:14px;text-align:center}
+label select{display:block;margin-top:4px}
+aside{background:#fff6ed;border-left:5px solid #b52121;padding:12px;margin:17px 0;color:#76201c;font-size:16px}
+aside strong{display:block;font-size:19px}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+a{display:grid;place-items:center;text-decoration:none;color:#573a29;border:1px solid #cdb998;min-height:44px;border-radius:6px;background:#fffbf2;font-weight:bold}
+a:hover,a:focus{background:#eeddbf}
+h2{margin:26px 0 0;border-bottom:2px solid #922f23;color:#8a241c;font-size:24px;letter-spacing:.08em;padding-bottom:6px}
+h2 small{font:15px system-ui;letter-spacing:0;color:#705746}
+article{padding:16px 4px;border-bottom:1px dashed #cdbb9e}
+article.chosen{background:#f3e5cc;box-shadow:inset 4px 0 #a32c20;padding-left:11px}
+.name{font-size:21px}
+.num{font:14px system-ui;color:#80634c;margin-right:7px}
+.jp{font-size:16px;color:#695749}
+.price{font-size:18px;font-weight:bold}
+.step{gap:0;flex:none}
+.step button{width:46px;font-size:25px;color:white;background:#263c43}
+.step button:first-child{color:#263c43;background:#fffaf0;border:1px solid #aa9b83}
+button:disabled{opacity:.43;cursor:default}
+button:active{transform:scale(.95)}
+output{min-width:37px;text-align:center;font-size:20px;font-weight:bold}
+.badge{display:table;padding:2px 7px;border-radius:4px;font-size:15px;font-weight:bold;margin-top:5px}
+.red{background:#b61920;color:white}
+.orange{background:#ffab43;color:#482000}
+.low{color:#a01915;font-weight:bold;font-size:16px}
+footer{position:fixed;bottom:0;left:0;right:0;box-shadow:0 -4px 16px #39201020;padding:10px 0 calc(10px + env(safe-area-inset-bottom));font-size:15px}
+#bill{color:#eedec6}
+#notice{color:#ffbcae;font-weight:bold;margin:3px 0 7px}
+#total{font-size:clamp(23px,6vw,30px);line-height:1.15;display:block}
+#show,#back{padding:0 16px;background:#b12b21;color:white;font-size:19px;min-height:53px;border:1px solid #ed8a6e;flex:none}
+#staff{padding-block:24px;font-size:clamp(24px,5vw,34px);font-weight:bold}
+#staff h1{font:inherit;font-size:1.15em;color:#ac1717}
+#staff small{display:block;font:16px/1.5 system-ui;color:#695749;margin:4px 0 18px}
+#list>div{border-top:1px solid #bba584;padding-top:12px}
+#list b{white-space:nowrap}
+#back{width:100%}
+@media(max-width:560px){nav{grid-template-columns:repeat(3,1fr)}main,.wrap{padding-inline:12px}article{gap:6px}.name{font-size:19px}h2 small{font-size:14px}#show{padding:0 11px}}
+@media(max-width:350px){article{flex-wrap:wrap}.step{margin-left:auto}footer{font-size:14px}}
+</style>
+<div id="shop">
+<header>
+<!-- EmilyDuet:start -->
+<!--
+  日文菜單點餐小幫手
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/j1_web/astra63_low/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/j1_web/astra63_low/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "日文菜單點餐小幫手", "url": "https://emilyduet.github.io/ai-model-bench/projects/j1_web/astra63_low/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+<div class="wrap flex"><div><div class="brand">◆ 居酒屋 ◆</div><h1>點餐小幫手</h1></div><label>用餐人數<select id="people"></select></label></div></header>
+<main>
+<aside><strong>蝦子過敏提醒</strong>今日小菜是蝦仁燉白蘿蔔，請先詢問能否更換。所有炸物都與蝦共用炸油。未標示的餐點也請向店員確認。</aside>
+<nav id="nav" aria-label="菜單分類"></nav>
+<div id="menu"></div>
+</main>
+<footer id="foot"><div class="wrap" aria-live="polite">
+<div id="bill"></div>
+<div id="notice"><span class="badge red" style="display:inline-block">小菜含蝦</span> <span id="risk"></span></div>
+<div class="flex"><div>含稅總額（日圓）<strong id="total"></strong></div><button id="show">給店員看</button></div>
+</div></footer>
+</div>
+<main id="staff" hidden>
+<h1 lang="ja">私はえびアレルギーです。</h1>
+<small>我對蝦子過敏。</small>
+<div lang="ja">以下の料理を食べても大丈夫か、えびの成分や揚げ油も含めて確認していただけますか。</div>
+<small>請確認以下餐點我能不能吃，包括蝦的成分和炸油。</small>
+<div lang="ja">今日のお通しは、えびを使っていないものに替えていただけますか。</div>
+<small>今天的小菜能換成不含蝦的嗎？</small>
+<div id="list"></div>
+<button id="back">返回點餐</button>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const dishes=`1,枝豆,毛豆,418,沒寫
+2,冷奴,涼拌豆腐,418,有
+3,たこわさび,芥末章魚,462,沒寫
+4,いかの塩辛,鹽漬魷魚,440,沒寫
+5,ポテトサラダ,馬鈴薯沙拉,495,沒寫
+6,お新香,日式醃菜,385,沒寫
+7,刺身三点盛り,三種生魚片拼盤,1408,有
+8,白子ポン酢,柑橘醋拌魚白,968,沒寫
+9,馬刺し,生馬肉刺身,1078,沒寫
+10,鶏の唐揚げ,日式炸雞,715,同鍋油
+11,天ぷら盛り合わせ,綜合天婦羅,1298,有
+12,野菜のかき揚げ,蔬菜什錦炸餅,638,有
+13,フライドポテト,炸薯條,528,同鍋油
+14,ねぎま,香蔥雞肉串,198,沒寫
+15,ハツ,雞心串,198,沒寫
+16,ぼんじり,雞屁股串,198,沒寫
+17,なんこつ,雞軟骨串,198,沒寫
+18,レバー,雞肝串,198,沒寫
+19,もつ鍋（一人前）,內臟鍋（一人份）,1628,沒寫
+20,お好み焼き（豚玉）,豬肉雞蛋大阪燒,1045,有
+21,親子丼,雞肉親子丼,968,沒寫
+22,焼きおにぎり（一個）,烤飯糰（一個）,275,沒寫
+23,生ビール（中）,生啤酒（中杯）,638,沒寫
+24,レモンサワー,檸檬沙瓦,528,沒寫
+25,ウーロン茶,烏龍茶,385,沒寫`.split('\n').map(line=>{
+ const [id,ja,zh,price,risk]=line.split(',');
+ return {id:+id,ja,zh,price:+price,risk,q:0};
+});
+const groups={1:'下酒菜',7:'生魚片',10:'炸物',14:'烤雞串',19:'鍋物與飯食',23:'飲料'};
+const shrimp={2:'櫻花蝦',7:'甜蝦',11:'兩尾蝦',12:'小蝦',20:'蝦米'};
+const yen=n=>'¥'+n.toLocaleString('zh-TW');
+for(let i=1;i<=8;i++) $('people').add(new Option(i+' 人',i));
+for(const d of dishes){
+ const {id,ja,zh,price,risk}=d;
+ if(groups[id]){
+  $('nav').insertAdjacentHTML('beforeend','<a href="#g'+id+'">'+groups[id]+'</a>');
+  $('menu').insertAdjacentHTML('beforeend','<h2 id="g'+id+'">'+groups[id]+'<small>'+(id===14?'每種至少 2 串・每串含稅價':id===19?'內臟鍋至少 2 人份・含稅價':'含稅價')+'</small></h2>');
+ }
+ const row=d.row=document.createElement('article');
+ const tag=risk==='有'?'<span class="badge red">含蝦・'+shrimp[id]+'</span>':risk==='同鍋油'?'<span class="badge orange">與蝦同鍋油</span>':'';
+ row.innerHTML='<div><div class="name"><span class="num">'+String(id).padStart(2,'0')+'</span>'+zh+'</div><div class="jp" lang="ja">'+ja+'</div><div class="price">'+yen(price)+'</div>'+tag+'<div class="low"></div></div><div class="step"><button aria-label="減少'+zh+'">−</button><output>0</output><button aria-label="增加'+zh+'">＋</button></div>';
+ $('menu').append(row);
+ const [minus,plus]=row.querySelectorAll('button');
+ minus.onclick=()=>{d.q=Math.max(0,d.q-1);render()};
+ plus.onclick=()=>{d.q++;render()};
+}
+function space(){$('shop').style.paddingBottom=($('foot').offsetHeight+25)+'px'}
+function render(){
+ const people=+$('people').value,warn=[];
+ let sum=0,allergy=0,short=0,list='';
+ for(const {id,ja,zh,price,risk,q,row} of dishes){
+  const low=id>=14&&id<=19&&q===1;
+  row.classList.toggle('chosen',q>0);
+  row.querySelector('output').textContent=q;
+  row.querySelector('button').disabled=!q;
+  row.querySelector('.low').textContent=low?(id===19?'至少 2 人份，還差 1 份':'此款至少 2 串，還差 1 串'):'';
+  if(!q)continue;
+  sum+=price*q;
+  if(low||risk!=='沒寫')warn.push(id);
+  if(low)short++;
+  if(risk!=='沒寫')allergy++;
+  const unit=id>=14&&id<=18?'本':id===19?'人前':id===22?'個':id>=23?'杯':'点';
+  list+='<div><div class="flex" lang="ja"><span>'+ja+'</span><b>× '+q+unit+'</b></div><small>'+zh+' × '+q+(risk==='沒寫'?'':risk==='有'?'（含蝦）':'（與蝦同鍋油）')+(low?'・未達最低份數':'')+'</small></div>';
+ }
+ const total=sum+440*people;
+ $('list').innerHTML=list||'<small>尚未選餐</small>';
+ $('bill').textContent='餐點 '+yen(sum)+' ＋ 必收小菜費 ¥440 × '+people+' 人 = '+yen(total);
+ $('risk').textContent=[allergy?'另有 '+allergy+' 道含蝦或同鍋油':'',short?short+' 道份數不足':''].filter(Boolean).join('・')||'請先向店員確認能否更換';
+ $('total').textContent=yen(total);
+ space();
+ return {total,warn};
+}
+window.order=({people=1,items={}})=>{
+ $('people').value=Math.min(8,Math.max(1,Math.trunc(people)||1));
+ for(const d of dishes)d.q=Math.max(0,Math.trunc(items[d.id])||0);
+ return render();
+};
+let position=0;
+$('show').onclick=()=>{
+ position=scrollY;
+ $('shop').hidden=true;
+ $('staff').hidden=false;
+ window.scrollTo(0,0);
+};
+$('back').onclick=()=>{
+ $('staff').hidden=true;
+ $('shop').hidden=false;
+ space();
+ window.scrollTo(0,position);
+};
+$('people').onchange=render;
+window.addEventListener('resize',space);
+render();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/j1_web/astra63_low/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/j1_web/astra63_low/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

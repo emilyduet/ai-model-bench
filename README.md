@@ -2,7 +2,7 @@
 
 **Same prompt, one shot: Claude Opus 5.6 vs GPT-6.3-Astra vs Claude Fable 5.2.** Playable 3D games, three.js scenes, animations, web tools and a bug-fixing exam, with prompts, timings and token counts. Everything runs in your browser.
 
-同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 152 個成品，做壞的也照放。
+同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 157 個成品，做壞的也照放。
 
 [![各模型做出來的遊戲和動畫畫面](docs/cover.jpg)](https://emilyduet.github.io/ai-model-bench/)
 
@@ -374,6 +374,18 @@
 | GPT-6.3 Astra | high | 8 分 08 秒 | 21,754 | 692 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/h1_web/astra63_high/) |
 | Fable 5.2 | high | 13 分 55 秒 | 88,790 | 882 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/h1_web/fable52_high/) |
 
+### 日文菜單點餐小幫手（手機點餐小幫手）
+
+提示詞：[prompts/j1_web.txt](prompts/j1_web.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| Opus 5.6 | low | 1 分 31 秒 | 11,925 | 328 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/j1_web/opus56_low/) |
+| Opus 5.6 | high | 2 分 54 秒 | 22,475 | 548 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/j1_web/opus56_high/) |
+| GPT-6.3 Astra | low | 1 分 37 秒 | 3,744 | 177 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/j1_web/astra63_low/) |
+| GPT-6.3 Astra | high | 9 分 35 秒 | 23,357 | 739 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/j1_web/astra63_high/) |
+| Fable 5.2 | high | 8 分 34 秒 | 52,750 | 723 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/j1_web/fable52_high/) |
+
 ## 踩坑筆記
 
 1. **先用低強度試方向。** Opus 5.6 的 low 七分多鐘就做得出能玩的 3D 遊戲；滿意了再開高強度重做。
@@ -594,6 +606,38 @@ GPT 有一次把端午節寫成 6/10，官方是 6/9（三）。它有上網查�
 **免費數學錯題練習機**：https://emilyduet.github.io/ai-model-bench/homework/ 。10 種題型、兩種難度、10 題小考，還有給家長看的說明。不用登入，資料不會存，也不會傳出去。由 GPT-6.3 Astra high 做的網頁，請 Claude Opus 5.6 high 改成大家都能用的版本，另外手動加了「寫單位也算對」。
 
 拍自己孩子的作業，姓名、學校、座號先遮住再上傳。算法跟老師教的不一樣，以老師教的為準。
+
+## 日文菜單拍照給 AI 看，會不會看錯？
+
+自己編的日本居酒屋菜單，25 道菜。5 道有蝦，只寫在旁邊的小字裡；炸雞和薯條跟蝦用同一鍋油；沒點也會送來的小菜是蝦仁煮蘿蔔。所以對蝦過敏的人，一共有 8 樣要避開。照片是電腦模擬拍的，不是真的店。三家 AI 一共問了 129 次，除了補測的 12 次，都用 low。
+
+**找蝦**：每種照片 18 次（三家、兩種問法、各 3 次），每次 8 樣。
+
+| 照片 | 找到 |
+|---|---|
+| 清楚 | 144／144 |
+| 縮小（像傳過來的圖） | 144／144 |
+| 店裡很暗、手又晃 | 143／144 |
+
+漏掉的 1 樣是涼拌豆腐的櫻花蝦（GPT，一句話問的時候，1 次），字暗到看不清楚。
+
+**算結帳**：每一道的價格、份數、小菜費，三家都對，錯的是最後的總額。每種問法 18 次：
+
+| 問法 | 第一句就講錯 | 錯到最後 |
+|---|---|---|
+| 直接問 | 4 次（Fable 2、Opus 2） | 2 次（Fable） |
+| 請它一筆一筆加起來 | 3 次（Fable） | 1 次（Fable） |
+| 請它先不要講總額，最後一行才寫 | 0 次 | 0 次 |
+
+有一次 Fable 逐筆加到最後，寫「6,292 + 880 = 7,524」，正確是 7,172。Opus 兩次都是先講錯，後面自己更正。GPT 18 次都對。把思考開高（Fable high、Opus medium 和 high）補問 12 次，也都對。
+
+**建議做法**：看菜單用 [prompts/japan_menu_chat.txt](prompts/japan_menu_chat.txt)，算結帳用 [prompts/japan_menu_bill.txt](prompts/japan_menu_bill.txt)，請它寫日文給店員看用 [prompts/japan_menu_staff.txt](prompts/japan_menu_staff.txt)。總額再用計算機按一次。
+
+**點餐小幫手**：五個版本，25 道菜的日文、含稅價、有沒有蝦全部正確；用程式各點了 66 次餐，總額和提醒也都對。GPT-6.3 Astra high 替 25 道菜各畫了圖，可是程式把 `foodArt(d.id)` 寫成 `foodArt(d)`，25 張都變成同一杯飲料。題目規定不能打開來測，所以它沒有發現；這裡放的是沒有改過的原本版本。
+
+**免費日文點餐過敏卡**：https://emilyduet.github.io/ai-model-bench/japan/ 。選不能吃的食物（29 種），打開就是大字的日文；店員按一個按鈕，手機就變成中文。還有菜單單字、常用日文、算錢。不用登入，資料不會存，也不會傳出去，沒有網路也能用。日文是我先寫好、核對過的，網頁由 Claude Opus 5.6 high 做。
+
+日本的餐廳沒有義務標示過敏原，菜單沒寫不代表沒有，一定要問店員，不確定就不要吃（依據：[日本消費者廳](https://www.caa.go.jp/policies/policy/food_labeling/food_sanitation/allergy/efforts)）。嚴重過敏的人先問醫生，藥帶在身上。
 
 ## 開到最高（max）值得嗎？
 
