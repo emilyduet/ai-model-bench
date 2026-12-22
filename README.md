@@ -19,7 +19,10 @@
 ### 對應影片
 
 - [1 段提示詞做出 3D 遊戲！我花 token 你少踩坑：Claude Opus 5.6、GPT-6.3、Fable 5.2｜AI 模型同題實測 02](https://youtu.be/qDey9sKA4fM)
+- [2 分鐘做出 3D 遊戲！GPT-6.3 最低強度就夠？4 種強度實測，我花 token 你少踩坑｜AI 模型同題實測 04](https://youtu.be/xdT6jsuq39A)
 - [3 大 AI 做同一款 3D 遊戲！Claude、GPT-6.3 誰好玩？我花 token，你少踩坑](https://youtu.be/3UnTnyMsM-w)
+- [2 分鐘做出 3D 遊戲！GPT-6.3 開最低強度就能玩，ChatGPT、Codex 強度這樣調](https://youtu.be/1WLlBpedK58)
+- [1 段提示詞做出 3D 太陽系！GPT-6.3 寫的，手機就能點，免費送你和孩子玩](https://youtu.be/qClbs_vM1k8)
 
 ## 題目和成績
 
