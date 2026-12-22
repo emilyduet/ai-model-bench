@@ -1,14 +1,25 @@
 # AI 模型同題實測：我花 token，你少踩坑
 
-同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷，把做出來的遊戲、3D 影片和動畫全部放在這裡。目前收錄 39 個成品，持續增加。
+**Same prompt, one shot: Claude Opus 5.6 vs GPT-6.3-Astra vs Claude Fable 5.2.** Playable 3D games, three.js scenes, animations, web tools and a bug-fixing exam, with prompts, timings and token counts. Everything runs in your browser.
+
+同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 41 個成品，做壞的也照放。
+
+[![各模型做出來的遊戲和動畫畫面](docs/cover.jpg)](https://emilyduet.github.io/ai-model-bench/)
 
 ▶ **線上直接玩：https://emilyduet.github.io/ai-model-bench/**
 
+📺 影片比較：[YouTube @EmilyDuet](https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ)
+
+## 3 步驟使用
+
+1. **玩**：打開 [展示頁](https://emilyduet.github.io/ai-model-bench/)，點任何一張圖。飛行遊戲要用電腦鍵盤，太陽系和夜市疊疊樂手機也能玩。
+2. **抄提示詞**：到 [prompts](prompts) 複製同一段提示詞，貼給你自己的 Claude、ChatGPT 或 Gemini。
+3. **比**：把你做出來的跟這裡的放在一起看，差多少一眼就知道。
+
 ### 對應影片
 
+- [1 段提示詞做出 3D 遊戲！我花 token 你少踩坑：Claude Opus 5.6、GPT-6.3、Fable 5.2｜AI 模型同題實測 02](https://youtu.be/qDey9sKA4fM)
 - [3 大 AI 做同一款 3D 遊戲！Claude、GPT-6.3 誰好玩？我花 token，你少踩坑](https://youtu.be/3UnTnyMsM-w)
-
-📺 影片比較：[YouTube @EmilyDuet](https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ)
 
 ## 題目和成績
 
@@ -22,6 +33,7 @@
 | Opus 5.6 | medium | 8 分 27 秒 | 63,751 | 956 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/opus56_medium/?demo=1) |
 | Opus 5.6 | high | 15 分 18 秒 | 120,793 | 1,473 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/opus56_high/?demo=1) |
 | Opus 5.6 | xhigh | 24 分 42 秒 | 191,723 | 1,668 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/opus56_xhigh/?demo=1) |
+| GPT-6.3 Astra | low | 2 分 13 秒 | 5,977 | 136 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/astra63_low/?demo=1) |
 | GPT-6.3 Astra | high | 10 分 53 秒 | 27,793 | 1,042 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/astra63_high/?demo=1) |
 | GPT-6.3 Astra | max | 21 分 24 秒 | 52,306 | 1,772 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/astra63_max/?demo=1) |
 | Fable 5.2 | high | 28 分 33 秒 | 165,597 | 930 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/fable52_high/?demo=1) |
@@ -120,6 +132,14 @@
 | GPT-6.3 Astra | medium | 0 分 46 秒 | 1,719 | 145 | 修好 12/12 題 | [打開](https://emilyduet.github.io/ai-model-bench/projects/b1_fix/astra63_medium/) |
 | GPT-6.3 Astra | high | 1 分 18 秒 | 3,164 | 155 | 修好 12/12 題 | [打開](https://emilyduet.github.io/ai-model-bench/projects/b1_fix/astra63_high/) |
 | GPT-6.3 Astra | max | 2 分 16 秒 | 5,992 | 151 | 修好 12/12 題 | [打開](https://emilyduet.github.io/ai-model-bench/projects/b1_fix/astra63_max/) |
+
+### 帳本整理工具（一頁式店家網站）
+
+提示詞：[prompts/d1_web.txt](prompts/d1_web.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| GPT-6.3 Astra | high | 8 分 16 秒 | 21,871 | 1,034 | 答對 12/12 題 | [打開](https://emilyduet.github.io/ai-model-bench/projects/d1_web/astra63_high/) |
 
 ## 踩坑筆記
 
