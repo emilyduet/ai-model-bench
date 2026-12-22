@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  發票對獎
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/p1_web/opus56_low/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/p1_web/opus56_low/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "發票對獎", "url": "https://emilyduet.github.io/ai-model-bench/projects/p1_web/opus56_low/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>統一發票對獎</title>
+<style>
+:root{--ink:#22302b;--soft:#55635d;--paper:#fffdf8;--bg:#f1ece0;--line:#d8d0bf;--green:#14594a;--red:#b3261e;--gold:#ffe9a8}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.5 "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;overflow-wrap:anywhere}
+main{width:100%;max-width:680px;margin:0 auto;padding:14px 14px 48px}
+h1{font-size:28px;line-height:1.3;margin:2px 0 12px;color:var(--green)}
+h2{font-size:26px;line-height:1.3;margin:40px 0 12px;color:var(--green)}
+h3{font-size:21px;line-height:1.4;margin:26px 0 10px}
+p{margin:0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 3px 12px rgba(70,55,20,.09)}
+label{display:block;font-weight:700;margin-bottom:4px}
+select,input,button{display:block;width:100%;min-width:0;font:inherit;color:var(--ink);border-radius:12px}
+select,input{background:#fff;border:2px solid #7d8b84}
+select{height:60px;padding:0 12px;font-size:23px;font-weight:700;margin-bottom:12px}
+input{height:78px;text-align:center;font-size:44px;font-weight:700;letter-spacing:.12em;padding:0 6px;font-variant-numeric:tabular-nums}
+#full{font-size:34px;letter-spacing:.06em}
+input::placeholder{color:#767e7a;font-size:22px;font-weight:400;letter-spacing:0}
+select:focus,input:focus,button:focus-visible{outline:4px solid #e6b53c;outline-offset:1px;border-color:var(--green)}
+#result{margin:12px 0;min-height:112px;padding:12px;border-radius:14px;background:#eae7de;text-align:center;display:flex;flex-direction:column;justify-content:center}
+#result .big{font-size:36px;line-height:1.25;font-weight:800}
+#result .money{font-size:42px;line-height:1.25;font-weight:800;color:var(--red)}
+#result.no{background:#dfe3e2}
+#result.maybe{background:var(--gold)}
+#result.win{background:#fff0ee;box-shadow:inset 0 0 0 3px var(--red)}
+#result.win .big{color:var(--red)}
+button{min-height:64px;margin-top:14px;padding:8px;border:0;background:var(--green);color:#fff;font-size:24px;font-weight:700;cursor:pointer;touch-action:manipulation}
+button:active{background:#0d4034}
+.last{margin-top:10px;text-align:center;color:var(--soft)}
+.tip{margin-top:12px;font-size:18px;color:var(--soft)}
+.total{background:var(--green);color:#fff;border:0;text-align:center}
+.total strong{display:block;font-size:48px;line-height:1.25}
+ul{list-style:none;margin:0;padding:0}
+li{background:var(--paper);border:1px solid var(--line);border-left:8px solid #8b9690;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+li.win{border-left-color:var(--red)}
+li.wait{border-left-color:#d49a14}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;font-weight:700}
+.row .r{font-size:23px}
+.win .r{color:var(--red)}
+.num{font-size:23px;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.meta{font-size:18px;color:var(--soft)}
+.urgent{color:var(--red)}
+</style>
+</head>
+<body>
+<main>
+<h1>統一發票對獎</h1>
+<section class="card" aria-label="對獎">
+  <label for="period">1. 選發票期別</label>
+  <select id="period">
+    <option value="0708">115年 7～8月</option>
+    <option value="0910">115年 9～10月</option>
+  </select>
+  <label for="last3">2. 輸入發票最後 3 碼</label>
+  <input id="last3" type="text" inputmode="numeric" autocomplete="off" placeholder="最後 3 個數字">
+  <div id="result" role="status" aria-live="polite"></div>
+  <div id="fullBox" hidden>
+    <label for="full">3. 輸入完整 8 碼</label>
+    <input id="full" type="text" inputmode="numeric" autocomplete="off" placeholder="全部 8 個數字">
+  </div>
+  <button id="next" type="button">清除，對下一張</button>
+  <p class="last" id="last" hidden></p>
+  <p class="tip">沒中時不用清除，直接打下一張的 3 碼就好。有打公司統編的發票，中了也不能領。</p>
+</section>
+
+<h2>我家的 24 張發票</h2>
+<div class="card total">總共中了<strong id="sum"></strong><span id="sumNote"></span></div>
+<div id="list"></div>
+</main>
+<script>
+(function(){
+"use strict";
+var DRAW={
+  "0708":{name:"7～8月",special:"89996565",grand:"91098182",heads:["54348835","44991397","06595111"],due:"116年1月5日",end:[2027,0,5]},
+  "0910":{name:"9～10月",special:"97606522",grand:"76160702",heads:["02096005","28745017","76740352"],due:"116年3月5日",end:[2027,2,5]}
+};
+var PRIZES={8:["頭獎",200000],7:["二獎",40000],6:["三獎",10000],5:["四獎",4000],4:["五獎",1000],3:["六獎",200]};
+// 編號, 期別, 號碼, 結果, 獎金, 說明
+var MINE=[
+[1,"09-10","38415005","六獎",200,"最後 3 碼和頭獎相同"],
+[2,"09-10","97606532","沒中",0,"和特別獎差一碼"],
+[3,"09-10","51837522","沒中",0,"特別獎要 8 碼全對"],
+[4,"07-08","20463397","六獎",200,"最後 3 碼和頭獎相同"],
+[5,"09-10","60174397","沒中",0,"397 是 7～8月的號碼，不是這一期"],
+[6,"09-10","35960352","五獎",1000,"最後 4 碼和頭獎相同"],
+[7,"09-10","74051863","沒中",0,"最後 3 碼沒有對中"],
+[8,"07-08","91098128","沒中",0,"和特獎最後兩碼順序不同"],
+[9,"11-12","62738017","還沒開獎",0,"這一期還沒開獎，請先留著"],
+[10,"09-10","45208017","不能領",0,"有對中六獎，但發票上有買方統編，不能領獎"],
+[11,"07-08","83995111","四獎",4000,"最後 5 碼和頭獎相同"],
+[12,"05-06","19264335","不能領",0,"這一期的領獎期限已經過了"],
+[13,"09-10","28745071","沒中",0,"和頭獎最後兩碼順序不同"],
+[14,"07-08","48006835","六獎",200,"最後 3 碼和頭獎相同"],
+[15,"09-10","90562096","沒中",0,"最後 3 碼沒有對中"],
+[16,"07-08","66120352","沒中",0,"352 是 9～10月的號碼，不是這一期"],
+[17,"09-10","13679005","六獎",200,"最後 3 碼和頭獎相同"],
+[18,"","","不是發票",0,"這是免用統一發票收據，不能對獎"],
+[19,"07-08","57204839","沒中",0,"最後 3 碼沒有對中"],
+[20,"09-10","82913702","沒中",0,"特獎要 8 碼全對"],
+[21,"09-10","5081701?","看不清楚",0,"最後一碼被污漬蓋住。如果是 7，就中六獎 200 元，116年3月5日以前要領；其他數字都沒中"],
+[22,"07-08","30577182","沒中",0,"特獎要 8 碼全對"],
+[23,"09-10","06118642","沒中",0,"最後 3 碼沒有對中"],
+[24,"07-08","71234565","沒中",0,"特別獎要 8 碼全對"]
+];
+function $(id){return document.getElementById(id);}
+var period=$("period"),last3=$("last3"),full=$("full"),fullBox=$("fullBox"),result=$("result"),last=$("last");
+var done3=false; // 三碼已經對完，再打數字就是下一張
+
+function money(n){return n.toLocaleString("en-US")+" 元";}
+function digits(s){return s.normalize("NFKC").replace(/[^0-9]/g,"");}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+function daysLeft(d){
+  var n=new Date(),today=Math.max(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()),Date.UTC(2026,11,23));
+  return Math.round((Date.UTC(d.end[0],d.end[1],d.end[2])-today)/86400000);
+}
+function leftText(d){var n=daysLeft(d);return n<0?"已經過期，不能領了":n===0?"今天是最後一天":"還有 "+n+" 天";}
+function show(cls,lines){
+  result.className=cls;
+  result.textContent="";
+  lines.forEach(function(l){result.appendChild(el("div",l[1],l[0]));});
+}
+function hasChance(d,s){
+  return [d.special,d.grand].concat(d.heads).some(function(n){return n.slice(-3)===s;});
+}
+function check(d,s){
+  if(s===d.special)return ["特別獎",10000000];
+  if(s===d.grand)return ["特獎",2000000];
+  for(var k=8;k>=3;k--){
+    if(d.heads.some(function(h){return h.slice(-k)===s.slice(-k);}))return PRIZES[k];
+  }
+  return null;
+}
+function remember(text){last.textContent="剛才對的："+text;last.hidden=false;}
+
+function update(){
+  var d=DRAW[period.value],a=last3.value,b=full.value;
+  done3=a.length===3;
+  if(!done3){
+    full.value="";fullBox.hidden=true;
+    show("",[[a?"再輸入 "+(3-a.length)+" 碼":"請輸入最後 3 碼"]]);
+    return;
+  }
+  if(!hasChance(d,a)){
+    full.value="";fullBox.hidden=true;
+    show("no",[["沒中","big"],["直接打下一張的 3 碼"]]);
+    remember(d.name+" "+a+"，沒中");
+    return;
+  }
+  fullBox.hidden=false;
+  if(b.length<8){
+    show("maybe",[["有機會","big"],[b?"再輸入 "+(8-b.length)+" 碼":"請在下面輸入完整 8 碼"]]);
+    return;
+  }
+  var p=check(d,b),lines;
+  if(p){
+    lines=[["中了"+p[0]+"！","big"],[money(p[1]),"money"],[d.due+"以前要領（"+leftText(d)+"）"]];
+  }else{
+    lines=[["沒中","big"]];
+  }
+  if(b.slice(-3)!==a)lines.push(["注意：8 碼的最後 3 碼和剛才輸入的不一樣，請再看一次"]);
+  show(p?"win":"no",lines);
+  remember(d.name+" "+b+"，"+(p?p[0]+" "+money(p[1]):"沒中"));
+}
+
+function onLast3(e){
+  if(e.isComposing)return;
+  var v=digits(last3.value);
+  if(v.length>3){
+    var typed=done3&&e.data?digits(e.data):"";
+    v=(typed||v).slice(-3);
+  }
+  if(last3.value!==v)last3.value=v;
+  full.value="";
+  update();
+  if(!fullBox.hidden)full.focus();
+}
+function onFull(e){
+  if(e.isComposing)return;
+  var v=digits(full.value).slice(0,8);
+  if(full.value!==v)full.value=v;
+  update();
+}
+function next(){last3.value="";full.value="";update();last3.focus();}
+
+last3.addEventListener("input",onLast3);
+last3.addEventListener("compositionend",onLast3);
+full.addEventListener("input",onFull);
+full.addEventListener("compositionend",onFull);
+full.addEventListener("keydown",function(e){if(e.key==="Enter"&&full.value.length===8)next();});
+period.addEventListener("change",update);
+$("next").addEventListener("click",next);
+
+function drawList(){
+  var list=$("list"),wins=MINE.filter(function(r){return r[4]>0;});
+  function group(title,cls,rows,urgent){
+    if(!rows.length)return;
+    list.appendChild(el("h3",urgent?"urgent":"",title));
+    var ul=el("ul");
+    rows.forEach(function(r){
+      var li=el("li",cls),row=el("div","row");
+      row.appendChild(el("span","num","#"+r[0]+"　"+(r[2]||"沒有號碼")));
+      row.appendChild(el("span","r",r[3]+(r[4]?" "+money(r[4]):"")));
+      li.appendChild(row);
+      li.appendChild(el("div","meta",(r[1]?r[1]+" 月｜":"")+r[5]));
+      ul.appendChild(li);
+    });
+    list.appendChild(ul);
+  }
+  function by(name){return MINE.filter(function(r){return r[3]===name;});}
+  function sum(rows){return rows.reduce(function(t,r){return t+r[4];},0);}
+  $("sum").textContent=money(sum(wins));
+  $("sumNote").textContent="共 "+wins.length+" 張中獎";
+  ["0708","0910"].forEach(function(k,i){
+    var d=DRAW[k],rows=wins.filter(function(r){return r[1].replace("-","")===k;});
+    rows.sort(function(a,b){return b[4]-a[4]||a[0]-b[0];});
+    group(d.due+"以前要領，共 "+money(sum(rows))+"（"+leftText(d)+"）","win",rows,i===0);
+  });
+  group("要再看清楚","wait",by("看不清楚"));
+  group("先留著，還沒開獎","wait",by("還沒開獎"));
+  group("不能領","",by("不能領"));
+  group("沒中","",by("沒中"));
+  group("不是發票","",by("不是發票"));
+}
+drawList();
+update();
+})();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/p1_web/opus56_low/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/p1_web/opus56_low/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

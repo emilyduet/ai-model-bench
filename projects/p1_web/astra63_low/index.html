@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我家的統一發票對獎</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f1;color:#183b39;font:18px/1.55 system-ui,"Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(760px,94%);margin:0 auto;padding:26px 0 60px}
+header,.line,article{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,4vw,30px);display:flex;align-items:center;gap:10px}
+small,time,.note{color:#536b67;font-size:16px}
+section{background:white;border:1px solid #dbe3dc;border-radius:22px;margin-top:20px;box-shadow:0 5px 16px #163a3408}
+.check{padding:clamp(16px,4vw,30px)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+label{display:block;font-weight:700;min-width:0}
+i{display:inline-grid;place-items:center;background:#d9f2e7;color:#08664f;border-radius:50%;width:28px;height:28px;font:700 17px system-ui;margin-right:8px}
+select,input,button{display:block;width:100%;min-width:0;border:2px solid #adc3bb;border-radius:12px;background:white;color:inherit;font:inherit;font-weight:700;height:62px;margin-top:8px;padding:0 10px}
+select{font-size:20px}input{text-align:center;font:700 30px system-ui;letter-spacing:.13em}
+input::placeholder{color:#758782}input:focus,select:focus,button:focus-visible{outline:3px solid #f4b848;outline-offset:2px}
+#more{margin-top:18px}[hidden]{display:none!important}
+#result{margin:20px 0 14px;border-radius:12px;background:#f0f4f2;padding:15px 8px;text-align:center;font-weight:700;white-space:pre-line}
+#result.done{font-size:24px}#result.good{background:#fff1ce;color:#854007}
+button{background:#086955;color:white;border:none;cursor:pointer;font-size:21px;height:56px}
+button:active{background:#12483f}.note{margin-top:14px}
+.summary{background:#123f39;color:white;padding:22px clamp(16px,4vw,30px);border-radius:21px 21px 0 0}
+h2{font-size:23px}.summary strong{color:#ffda83;font-size:34px;white-space:nowrap}
+.summary p{border-top:1px dashed #87a8a0;padding-top:14px;margin-top:12px;color:#ffedc4}
+article{padding:16px clamp(12px,3vw,26px);border-bottom:1px solid #e2e9e5}
+article:last-child{border:0}article>div:last-child{text-align:right;margin-left:auto}
+article b{font-size:21px;letter-spacing:.035em}article small{display:block}
+.num{display:inline-block;color:#ac4233;min-width:44px;font-weight:700}
+.win{color:#00664d}.warn{color:#994809}.urgent{background:#fff9ea}
+@media(max-width:560px){main{padding-top:16px}.fields{grid-template-columns:1fr;gap:14px}select,input{height:56px}header{gap:4px}article{gap:5px}article b{font-size:19px}.summary strong{font-size:29px}.num{min-width:38px}article small{font-size:15px}.line{gap:4px}}
+</style>
+<main>
+<header>
+<!-- EmilyDuet:start -->
+<!--
+  發票對獎
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/p1_web/astra63_low/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/p1_web/astra63_low/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "發票對獎", "url": "https://emilyduet.github.io/ai-model-bench/projects/p1_web/astra63_low/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+<h1><svg aria-hidden="true" width="39" height="45" viewBox="0 0 40 46"><path fill="#086955" d="M3 2l5 4 5-4 5 4 5-4 5 4 5-4v42l-5-4-5 4-5-4-5 4-5-4-5 4Z"/><path stroke="white" stroke-width="3" d="M9 14h17M9 21h12M9 28h8"/><circle cx="29" cy="31" r="11" fill="#ffce65"/><path d="m23 31 4 4 8-9" fill="none" stroke="#123f39" stroke-width="3"/></svg>統一發票對獎</h1><time>民國 115 年 12 月 23 日</time></header>
+<section class="check" aria-label="快速對獎">
+<div class="fields">
+<label><i>1</i>選擇期別<select id="period"><option value="0708">115 年 07–08 月</option><option value="0910" selected>115 年 09–10 月</option></select></label>
+<label><i>2</i>輸入末三碼<input id="last3" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="０００" enterkeyhint="next"></label>
+</div>
+<label id="more" hidden><i>3</i>輸入完整 8 碼（不含英文）<input id="full" inputmode="numeric" maxlength="8" autocomplete="off" enterkeyhint="done"></label>
+<div id="result" role="status" aria-live="polite"></div>
+<button id="next">對下一張　→</button>
+<p class="note">輸入滿三碼就會自動對獎。按「對下一張」會保留期別。領獎前請確認發票有載明金額，且買方符合領獎資格。</p>
+</section>
+<section aria-label="照片對獎明細">
+<div class="summary">
+<div class="line"><h2>我家的 24 張</h2><span>中獎 6 張</span></div>
+<div class="line"><span>可領獎金合計</span><strong>5,800 元</strong></div>
+<p>優先領取　#4、#11、#14 共 4,400 元<br>最晚請在 116 年 1 月 5 日領獎</p>
+</div>
+<div id="list"></div>
+</section>
+</main>
+<script>
+const get=id=>document.getElementById(id)
+const period=get('period'),last=get('last3'),full=get('full'),more=get('more'),result=get('result')
+const draws={
+ '0708':{numbers:['89996565','91098182','54348835','44991397','06595111'],end:'116年1月5日'},
+ '0910':{numbers:['97606522','76160702','02096005','28745017','76740352'],end:'116年3月5日'}
+}
+const awards=['特別獎','特獎','頭獎','二獎','三獎','四獎','五獎','六獎']
+const amounts=[10000000,2000000,200000,40000,10000,4000,1000,200]
+function match(key,n){
+ const a=draws[key].numbers
+ if(n===a[0])return 0
+ if(n===a[1])return 1
+ for(let len=8;len>=3;len--){
+  if(a.slice(2).some(x=>x.endsWith(n.slice(-len))))return 10-len
+ }
+ return -1
+}
+function prize(i){return awards[i]+'　'+amounts[i].toLocaleString('zh-TW')+' 元'}
+function show(message,style=''){result.textContent=message;result.className=style}
+function clean(field){
+ const digits=field.value.normalize('NFKC').replace(/[^0-9]/g,'').slice(0,field.maxLength)
+ if(field.value!==digits)field.value=digits
+ return digits
+}
+function check(){
+ full.value=''
+ more.hidden=true
+ const n=clean(last)
+ if(n.length<3)return show(n?'再輸入 '+(3-n.length)+' 碼':'請輸入發票末三碼')
+ if(!draws[period.value].numbers.some(x=>x.endsWith(n))){
+  show('沒中','done')
+  last.select()
+  return
+ }
+ more.hidden=false
+ show('有機會！請輸入完整 8 碼','good')
+ full.focus()
+}
+function reset(){last.value='';check();last.focus()}
+last.oninput=check
+period.onchange=reset
+get('next').onclick=reset
+full.oninput=()=>{
+ const n=clean(full)
+ if(n.length<8)return show('有機會！還差 '+(8-n.length)+' 碼','good')
+ const i=match(period.value,n)
+ show(i<0?'沒中':prize(i)+'\n請於'+draws[period.value].end+'（含）前領獎',i<0?'done':'done good')
+ full.select()
+}
+for(const field of [last,full]){
+ field.onclick=()=>{if(field.value.length===field.maxLength)field.select()}
+ field.onkeydown=e=>{
+  if(e.key!=='Enter')return
+  if(field===last&&!more.hidden)full.focus()
+  else if(field.value.length===field.maxLength)reset()
+ }
+}
+check()
+const rows=[
+ [4,'0708','20463397'],[11,'0708','83995111'],[14,'0708','48006835'],
+ [1,'0910','38415005'],[6,'0910','35960352'],[17,'0910','13679005'],
+ [21,'0910','5081701?','看不清楚','末碼若為 7，中六獎 200 元，最晚 116年3月5日領取'],
+ [9,'1112','62738017','還沒開獎','請保留發票'],
+ [10,'0910','45208017','不能領','符合六獎，但有買方統編'],
+ [12,'0506','19264335','不能領','已過領獎期限'],
+ [18,'','','不是發票','免用統一發票收據'],
+ [2,'0910','97606532'],[3,'0910','51837522'],[5,'0910','60174397'],
+ [7,'0910','74051863'],[8,'0708','91098128'],[13,'0910','28745071'],
+ [15,'0910','90562096'],[16,'0708','66120352'],[19,'0708','57204839'],
+ [20,'0910','82913702'],[22,'0708','30577182'],[23,'0910','06118642'],[24,'0708','71234565']
+]
+for(const [id,key,n,status,note] of rows){
+ const i=status?-1:match(key,n)
+ const row=document.createElement('article')
+ if(i>=0&&key==='0708')row.className='urgent'
+ const label=key?key.slice(0,2)+'–'+key.slice(2)+' 月':''
+ const detail=note||(i>=0?draws[key].end+' 截止':'')
+ row.innerHTML='<div><span class="num">#'+id+'</span><b>'+(n||'收據')+'</b><small>'+label+'</small></div>'+
+ '<div><strong class="'+(status?'warn':i>=0?'win':'')+'">'+(status||(i>=0?prize(i):'沒中'))+'</strong><small>'+detail+'</small></div>'
+ get('list').append(row)
+}
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/p1_web/astra63_low/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/p1_web/astra63_low/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

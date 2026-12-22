@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  統一發票對獎（大家都能用）
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/invoice/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/invoice/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "統一發票對獎（大家都能用）", "url": "https://emilyduet.github.io/ai-model-bench/invoice/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf8ef">
+<title>統一發票對獎｜好運發票</title>
+<style>
+:root {
+  --ink:#163b36;
+  --green:#086849;
+  --muted:#526963;
+  --red:#b83c1d;
+  --paper:#faf8ef;
+  --gold:#ffda62;
+  --rule:#dce4dc;
+}
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body {
+  margin:0;
+  color:var(--ink);
+  background:var(--paper);
+  font:18px/1.55 "PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+h1,h2,p,ul { margin:0 }
+a { color:inherit; text-decoration:none }
+button,input,select { font:inherit; color:inherit; min-width:0 }
+button,select,a { touch-action:manipulation; cursor:pointer }
+button { border:0 }
+svg { display:block; flex-shrink:0 }
+:focus-visible { outline:4px solid #296cb7; outline-offset:4px }
+.wrap { width:min(964px, 92%); margin:auto }
+header, .brand, .next, .result-bar, #result, .back, .deadline {
+  display:flex; align-items:center
+}
+.result-bar { justify-content:space-between }
+header { padding:17px 0; gap:10px }
+.brand { gap:9px; font-size:24px; font-weight:900; letter-spacing:.04em }
+.back { min-height:48px; gap:8px; font-weight:700; font-size:17px }
+.back:hover { text-decoration:underline; text-underline-offset:5px }
+.icon { width:1.25em; height:1.25em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+.ticket {
+  border:2px solid var(--ink);
+  border-radius:24px;
+  background:white;
+  box-shadow:0 5px var(--ink);
+  --pad:clamp(22px, 4vw, 44px);
+}
+.banner {
+  background-color:var(--gold);
+  background-image:radial-gradient(#cd890f40 1px,transparent 1.3px);
+  background-size:10px 10px;
+  isolation:isolate;
+  position:relative;
+  overflow:hidden;
+  border-radius:22px 22px 0 0;
+  border-bottom:2px solid var(--ink);
+  padding:29px var(--pad) 28px;
+}
+.banner::before {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(110deg,#ffdb68 15%,#ffdc6cde 46%,transparent 74%);
+  z-index:-2
+}
+h1 { font-size:clamp(36px,4.6vw,48px); line-height:1.3; letter-spacing:.035em; font-weight:900 }
+.banner p { margin-top:10px; font-weight:600; font-size:19px }
+.lucky { position:absolute; width:36%; max-height:100%; bottom:-2px; right:3%; z-index:-1 }
+.fields { display:grid; grid-template-columns:1fr 1fr; gap:22px 32px; padding:26px var(--pad) 29px }
+.field { min-width:0 }
+.field label { display:flex; align-items:center; gap:10px; font-weight:800; font-size:20px; margin-bottom:10px }
+.step { display:grid; place-items:center; background:var(--ink); color:white; font:700 17px/1 Arial,sans-serif; width:27px; height:27px; border-radius:50% }
+.select-box { position:relative }
+.select-box svg { position:absolute; pointer-events:none; top:50%; right:18px; transform:translateY(-50%) }
+select,input {
+  display:block; width:100%; height:66px; border-radius:12px;
+  border:2px solid #81978f; background:#fff; font-weight:700;
+}
+select { appearance:none; -webkit-appearance:none; padding:0 46px 0 18px; font-size:23px }
+input { padding:0 4px 0 .44em; font:700 36px/1.2 ui-monospace,Consolas,monospace; letter-spacing:.4em; text-align:center; caret-color:var(--green) }
+input::placeholder { color:#82928e; opacity:1 }
+input:hover,select:hover { border-color:var(--ink) }
+input:focus,select:focus { outline:none; border-color:var(--green); box-shadow:0 0 0 4px #c4e9d9 }
+#complete { grid-column:1/-1 }
+#full { letter-spacing:.22em; padding-left:.22em }
+.result-bar {
+  position:relative;
+  gap:16px; border-top:2px dashed #b5c6be;
+  padding:21px var(--pad) 22px;
+}
+.result-bar::before,.result-bar::after {
+  content:""; position:absolute; width:13px; height:26px;
+  top:-16px; background:var(--paper); border:2px solid var(--ink);
+}
+.result-bar::before { left:-2px; border-left:none; border-radius:0 24px 24px 0 }
+.result-bar::after { right:-2px; border-right:none; border-radius:24px 0 0 24px }
+#result { gap:12px; min-width:0; min-height:68px; font-weight:700; color:var(--muted); font-size:20px }
+#result strong { display:block; font-size:28px; line-height:1.4 }
+#result[data-kind="miss"] strong { color:var(--ink) }
+#result small { display:block; font-size:17px; font-weight:600; color:var(--muted); margin-top:2px }
+#result[data-kind="maybe"],#result[data-kind="win"] { color:var(--green) }
+#result[data-kind="win"] strong { color:var(--red) }
+.signal { display:grid; place-items:center; width:46px; height:46px; background:#eef2f0; border-radius:50%; flex-shrink:0 }
+[data-kind="maybe"] .signal, [data-kind="win"] .signal { background:var(--gold); color:var(--ink) }
+.next {
+  justify-content:center; gap:15px; min-height:58px; padding:10px 28px; flex:none;
+  background:var(--green); color:white; border-radius:13px;
+  font-size:21px; font-weight:800; box-shadow:0 3px 0 #103e32;
+}
+.next:hover { background:#05583d }
+.next:active { transform:translateY(2px); box-shadow:0 1px #103e32 }
+.deadline { gap:7px; margin-top:10px; font-weight:700; font-size:18px }
+.urgent { color:var(--red) }
+ul { list-style:none; padding:0 }
+h2 { font-size:28px; font-weight:900; line-height:1.4 }
+.panel { border:1px solid #ccd8cf; border-radius:18px; background:white; overflow:hidden; box-shadow:0 3px 0 #1838320c }
+.number { font:bold 22px/1.4 ui-monospace,Consolas,monospace; letter-spacing:.035em; white-space:nowrap }
+
+.numbers { margin-top:28px }
+.numbers summary {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  min-height:62px; padding:12px 24px; font-size:20px; font-weight:800;
+  list-style:none; cursor:pointer; touch-action:manipulation;
+}
+.numbers summary::-webkit-details-marker { display:none }
+.numbers summary:hover { background:#f1f6f2 }
+.numbers summary:focus-visible { outline-offset:-5px; border-radius:18px }
+.numbers[open] summary svg { transform:rotate(180deg) }
+.numbers li { display:grid; grid-template-columns:190px minmax(0,1fr); gap:4px 16px; align-items:center; padding:13px 24px; border-top:1px solid var(--rule) }
+.numbers li strong { display:block; font-size:20px }
+.numbers li small { display:block; font-size:17px; color:var(--muted) }
+.numbers .set { display:flex; flex-wrap:wrap; gap:4px 28px }
+.numbers .number { font-size:25px }
+.numbers .number b { color:var(--red) }
+.numbers p { padding:13px 24px 17px; border-top:1px solid var(--rule); font-size:17px; color:var(--muted) }
+
+#tally { padding-top:36px }
+#tally h2:focus { outline:none }
+.stats { display:grid; grid-template-columns:1fr 1fr 2fr; gap:12px; margin:14px 0 }
+.stats p { padding:12px 20px; font-weight:700 }
+.stats strong { font-size:36px; font-weight:900; line-height:1.3; margin-right:5px }
+.stats .sum strong { color:var(--red) }
+.stats span { display:block; color:var(--muted) }
+.hint { color:var(--muted); font-size:17px; margin-bottom:14px }
+#expired { color:var(--red); font-weight:700; margin-bottom:10px }
+#empty { padding:20px 24px; color:var(--muted); font-weight:700 }
+.entry {
+  display:grid; align-items:center; gap:4px 16px; padding:14px 24px;
+  grid-template-columns:auto 80px 140px minmax(0,1fr) auto;
+  grid-template-areas:"num badge amount note del";
+  border-top:1px solid var(--rule);
+}
+.entry:first-child { border-top:none }
+.entry .number { grid-area:num }
+.badge { grid-area:badge; justify-self:start; padding:4px 11px; border-radius:8px; font-weight:700; font-size:18px; color:#076346; background:#d8f4e6; white-space:nowrap }
+.amount { grid-area:amount; text-align:right; font-weight:800; color:var(--green); font-size:20px; white-space:nowrap }
+.note { grid-area:note; font-weight:700; font-size:18px }
+.note small { display:block; font-size:17px; font-weight:400; color:var(--muted) }
+.delete { grid-area:del; min-height:50px; min-width:72px; padding:8px 14px; border:2px solid #bacbc2; border-radius:12px; background:white; font-size:18px; font-weight:700 }
+.delete:hover { border-color:var(--red); color:var(--red) }
+
+footer { padding:32px 0 38px; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap }
+footer p { color:var(--muted); font-size:17px; max-width:730px }
+.reminders { flex:0 0 100%; min-width:0 }
+.reminders ul { list-style:disc; padding-left:1.3em; margin-top:10px }
+.reminders li { margin-bottom:8px }
+.reminders a { display:flex; align-items:center; width:fit-content; min-height:48px; color:var(--green); font-weight:700; text-decoration:underline; text-underline-offset:5px }
+@media(max-width:900px) {
+  .lucky { right:1%; width:37% }
+  .banner p { font-size:17px }
+}
+@media(max-width:760px) {
+  .wrap { width:92% }
+  .entry {
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"num amount" "badge del" "note del";
+    gap:6px 10px; padding:16px 20px;
+  }
+  .delete { justify-self:end }
+  .fields { gap:20px }
+  .banner { padding-block:24px }
+  .lucky { right:-2%; width:40% }
+  .banner p { max-width:57%; font-size:16px }
+  select { font-size:20px; padding-left:12px; padding-right:34px }
+  .select-box svg { right:10px }
+  .next { padding:10px 18px; gap:9px }
+  h2 { font-size:25px }
+  #result { gap:9px }
+  #result strong { font-size:25px }
+  .signal { width:38px; height:38px }
+}
+@media(max-width:590px) {
+  header { padding:10px 0 }
+  .brand { font-size:21px; gap:6px }
+  .brand svg { width:35px }
+  .ticket { --pad:20px; border-radius:19px }
+  .banner { padding-block:21px; border-radius:17px 17px 0 0 }
+  h1 { font-size:clamp(23px,6.65vw,34px); letter-spacing:0 }
+  .banner p { margin-top:6px; max-width:56%; line-height:1.45; text-wrap:balance }
+  .lucky { width:49%; right:-6%; bottom:-2px }
+  .fields { grid-template-columns:minmax(0,1fr); padding-block:18px 22px; gap:16px }
+  .field label { font-size:19px; margin-bottom:7px; gap:8px }
+  .step { width:25px; height:25px; font-size:16px }
+  select { height:55px; font-size:21px; padding-left:16px }
+  .select-box svg { right:16px }
+  input { height:62px; font-size:34px }
+  #full { font-size:clamp(24px,7vw,32px); letter-spacing:.15em }
+  .result-bar { padding-block:17px 21px; flex-direction:column; align-items:stretch; gap:14px }
+  #result { font-size:18px }
+  .next { min-height:54px }
+  .numbers { margin-top:24px }
+  .numbers summary { padding-inline:18px; font-size:19px }
+  .numbers li { grid-template-columns:minmax(0,1fr); padding-inline:18px }
+  .numbers p { padding-inline:18px }
+  #tally { padding-top:30px }
+  .stats { grid-template-columns:1fr 1fr; gap:10px }
+  .stats p { padding:10px 16px }
+  .stats strong { font-size:32px }
+  .stats .sum { grid-column:1/-1 }
+  .entry { padding:14px }
+  footer { gap:8px; padding-bottom:25px }
+  .back { margin-left:auto }
+}
+@media(max-width:365px) {
+  .ticket { --pad:15px }
+  .entry { padding:13px 10px }
+  .entry .number { font-size:20px; letter-spacing:0 }
+  .lucky { width:48%; right:-7% }
+  .banner p { font-size:16px; max-width:58% }
+}
+</style>
+<meta property="og:title" content="統一發票對獎，打 3 碼就知道"><meta property="og:description" content="115 年 7～8 月、9～10 月。手機打開就能對，免費、不用登入。"><meta property="og:image" content="https://emilyduet.github.io/ai-model-bench/docs/invoice.jpg"><meta name="twitter:card" content="summary_large_image">
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.5 7 1-5.1 5 1.3 7-6.3-3.4-6.3 3.4 1.3-7-5.1-5 7-1Z"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+</svg>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg width="41" height="43" viewBox="0 0 44 46" aria-hidden="true">
+        <g transform="rotate(-10 22 23)" stroke="#163b36" stroke-width="2.6" stroke-linejoin="round">
+          <path d="M6 5h28v36l-5-3-5 3-5-3-5 3-4-3-4 3Z" fill="#fff"/>
+          <path d="M12 12h15m-15 6h9" stroke-linecap="round"/>
+          <circle cx="30" cy="29" r="11" fill="#ffda62"/>
+          <path d="m25 29 3.5 3.5L35 26" fill="none" stroke-width="3" stroke-linecap="round"/>
+        </g>
+      </svg>
+      好運發票
+    </div>
+  </header>
+  <main>
+    <section class="ticket" aria-labelledby="title">
+      <div class="banner">
+        <h1 id="title">統一發票對獎</h1>
+        <p>先對末三碼，有機會再輸入完整號碼。</p>
+        <svg class="lucky" viewBox="0 0 360 164" preserveAspectRatio="xMidYMax meet" aria-hidden="true" fill="none" stroke="#163b36" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="rotate(-17 69 92)">
+            <path d="M41 53l8 5 8-5 8 5 8-5 8 5 8-5 8 5v78l-8-5-8 5-8-5-8 5-8-5-8 5-8-5Z" fill="#e4a43e" stroke="none" transform="translate(4 5)"/>
+            <path d="M41 53l8 5 8-5 8 5 8-5 8 5 8-5 8 5v78l-8-5-8 5-8-5-8 5-8-5-8 5-8-5Z" fill="#fffef9"/>
+            <path d="M52 72h32m-32 10h20" stroke-width="3"/>
+            <path d="M52 96v18m6-18v18m5-18v18m8-18v18m8-18v18m6-18v18" stroke-width="2.5" stroke-linecap="butt"/>
+            <path d="M66 96v18m10-18v18" stroke-width="4" stroke-linecap="butt"/>
+          </g>
+          <g stroke-width="3">
+            <path fill="#fff" d="M93 11q2 14 13 15-11 2-13 16-2-14-13-16 11-1 13-15Z"/>
+            <path fill="#fff" d="M326 90q2 13 12 14-10 2-12 14-2-12-12-14 10-1 12-14Z"/>
+            <path d="M27 105v14m-7-7h14M265 19v12m-6-6h12"/>
+            <path d="m11 62 11 5M26 42l7 10m270 5 12-8m-21-2 4-14m11 37 15-2" stroke="#c23c1d" stroke-width="4.5"/>
+          </g>
+          <path d="M119 172q5-59 69-62 51-3 66 21l9-40 36 3q3 50-24 78" fill="#fffdf5"/>
+          <path d="M253 137q10-16 7-32m37 6q-18 9-37 1" stroke-width="3"/>
+          <path d="M260 105q-14-7-8-29 4-17 22-17 25-1 26 25 1 27-19 28-13 1-21-7Z" fill="#fffdf5"/>
+          <path d="M255 90q7-8 16-6 11 1 17 7m-21-7 1-10m11 11 2-10" stroke-width="3"/>
+          <path d="M134 113q-27-9-15-47l7-41q1-9 10-5l33 17q21-5 42 0l31-17q9-4 10 7l5 44q12 43-34 53-50 12-89-11Z" fill="#fffdf5"/>
+          <path d="m132 55 4-24 20 12Z" fill="#ff9275" stroke="none"/>
+          <path d="m224 43 19-12 3 24Z" fill="#ff9275" stroke="none"/>
+          <path d="M163 39q23-7 49 0l-5 9q-3 5-7 0l-4-7-3 11q-4 6-7 0l-4-11-4 7q-5 5-8-1Z" fill="#ed962b" stroke="none"/>
+          <g fill="#ffab92" stroke="none">
+            <ellipse cx="144" cy="92" rx="12" ry="7"/><ellipse cx="232" cy="92" rx="12" ry="7"/>
+          </g>
+          <path d="M145 79q10-13 20 0m45 0q10-13 20 0" stroke-width="4.5"/>
+          <path d="M174 94q13 3 14-7 2 10 14 7-3 17-14 17-10 0-14-17Z" fill="#ff8164" stroke-width="3"/>
+          <path d="m184 85 4 3 4-3Z" fill="#163b36"/>
+          <path d="m131 81-21-5m21 14-22 3m135-11 13-4m-12 13 13 2" stroke-width="3"/>
+          <path d="M138 115q49 21 97 1 8-4 10 3 3 7-4 10-49 22-105-1-8-4-4-10 2-4 6-3Z" fill="#f25735"/>
+          <circle cx="190" cy="141" r="13" fill="#ffc43a"/>
+          <path d="M180 139h20m-10 7v6" stroke-width="3"/>
+          <circle cx="190" cy="145" r="2.5" fill="#163b36" stroke="none"/>
+          <g transform="rotate(-16 143 158)">
+            <ellipse cx="143" cy="165" rx="35" ry="38" fill="#f5ac26"/>
+            <ellipse cx="147" cy="165" rx="33" ry="38" fill="#ffda62"/>
+            <ellipse cx="147" cy="165" rx="25" ry="30" stroke="#e89a23" stroke-width="2.5"/>
+            <path d="M155 152c-15-9-24 7-9 10s8 18-8 9m9-26v33" stroke-width="4"/>
+          </g>
+          <path d="M101 169q-4-10 6-18 14-10 23 0 6 7 2 18" fill="#fffdf5"/>
+          <path d="m111 162 1 4m9-7 1 7" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="fields">
+        <div class="field">
+          <label for="period"><span class="step" aria-hidden="true">1</span>選擇期別</label>
+          <div class="select-box">
+            <!-- 期別選項由最下面程式裡的 SETTINGS 產生 -->
+            <select id="period" autocomplete="off" aria-describedby="deadline"></select>
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg>
+          </div>
+          <p class="deadline" id="deadline"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg><span id="deadline-text"></span></p>
+        </div>
+        <div class="field">
+          <label for="last3"><span class="step" aria-hidden="true">2</span>輸入末三碼</label>
+          <input id="last3" type="text" inputmode="numeric" maxlength="3" pattern="[0-9]{3}" enterkeyhint="next" placeholder="–––" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field" id="complete" hidden>
+          <label for="full"><span class="step" aria-hidden="true">3</span>輸入完整 8 碼</label>
+          <input id="full" type="text" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" enterkeyhint="done" placeholder="––––––––" autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+      <div class="result-bar">
+        <div id="result" role="status" aria-live="polite" aria-atomic="true"></div>
+        <button class="next" id="next" type="button">下一張<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+    </section>
+    <details class="panel numbers">
+      <summary>
+        <span>看這一期的中獎號碼</span>
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg>
+      </summary>
+      <ul id="numbers"></ul>
+      <p>紅字是末三碼。跟任何一組頭獎的末三碼一樣，至少有六獎 200 元。</p>
+    </details>
+    <section id="tally" aria-labelledby="tally-title">
+      <h2 id="tally-title" tabindex="-1">這次對了幾張</h2>
+      <div class="stats">
+        <p class="panel"><span>對了</span><strong id="checked-count">0</strong>張</p>
+        <p class="panel"><span>中了</span><strong id="win-count">0</strong>張</p>
+        <p class="panel sum"><span>總共</span><strong id="sum">0</strong>元</p>
+      </div>
+      <p id="expired" hidden></p>
+      <p class="hint">這些只留在畫面上，關掉網頁就沒了。中獎的發票請先收好；有打買方統一編號的不能領，請按「刪掉」。</p>
+      <div class="panel">
+        <p id="empty">還沒有中獎的發票</p>
+        <ul id="entries" aria-label="中獎的發票，最急著領的排最前面"></ul>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <section class="reminders" aria-labelledby="reminders-title">
+      <h2 id="reminders-title">提醒</h2>
+      <ul>
+        <li>中獎號碼抄自財政部稅務入口網，以官方公布的為準。<span id="sources"></span></li>
+        <li>有打買方統一編號的發票，中了也不能領。</li>
+        <li>這裡不含雲端發票專屬獎。</li>
+        <li id="not-drawn"></li>
+      </ul>
+    </section>
+    <p>每張發票只領最高一個獎項。逾期、未依規定載明金額，或買方為政府機關、公營事業、公立學校、部隊及營業人者，均不得領獎。</p>
+    <a class="back" href="#top">回到對獎區<svg class="icon" style="transform:rotate(-90deg)" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </footer>
+</div>
+<script>
+"use strict";
+/* ==================================================================
+   下一期開獎時，只要改這裡（SETTINGS），下面的程式都不用動。
+
+   1. 複製一整段 { ... }, （連最後的逗號一起），貼在 periods 的最後面，改成新一期的資料。
+   2. 已經過了領獎期限的舊期別，可以把那一整段刪掉。
+   3. 把 notDrawn 改成下一個還沒開獎的月份。
+
+   號碼都要用英文引號 " " 包起來，開頭的 0 不能省略。
+   ================================================================== */
+const SETTINGS = {
+  // 舊的在上面，新的在下面。網頁打開時會先選最下面那一期。
+  periods: [
+    {
+      id: "0708",                 // 期別代號：兩個月份共四個數字，每一期不能重複
+      name: "115 年 07–08 月",    // 選單上顯示的名稱
+      special: "89996565",        // 特別獎（1,000 萬元），8 碼
+      grand: "91098182",          // 特獎（200 萬元），8 碼
+      first: ["54348835", "44991397", "06595111"],  // 頭獎（20 萬元），每組 8 碼
+      deadline: "116/1/5",        // 領獎的最後一天：民國年/月/日
+      link: "https://www.etax.nat.gov.tw/etw-main/ETW183W2_11507/"  // 財政部公布這一期號碼的網頁
+    },
+    {
+      id: "0910",
+      name: "115 年 09–10 月",
+      special: "97606522",
+      grand: "76160702",
+      first: ["02096005", "28745017", "76740352"],
+      deadline: "116/3/5",
+      link: "https://www.etax.nat.gov.tw/etw-main/ETW183W2_11509/"
+    },
+  ],
+  // 還沒開獎的月份，會寫在最下面的提醒。不需要提醒時改成 ""。
+  notDrawn: "11-12 月"
+};
+/* ===================== 要改的地方到這裡為止 ===================== */
+
+const PAUSE = 900; // 沒中之後，停多久才清空（毫秒）
+const ranks = {
+  8:["頭獎",200000], 7:["二獎",40000], 6:["三獎",10000],
+  5:["四獎",4000], 4:["五獎",1000], 3:["六獎",200]
+};
+function prize(draw, number) {
+  if (number === draw.special) return ["特別獎",10000000];
+  if (number === draw.grand) return ["特獎",2000000];
+  for (let n = 8; n >= 3; n--) {
+    if (draw.first.some(winning => winning.endsWith(number.slice(-n)))) return ranks[n];
+  }
+  return ["沒中",0];
+}
+const get = id => document.getElementById(id);
+const money = amount => amount.toLocaleString("zh-TW");
+const period = get("period"), last3 = get("last3"), full = get("full");
+const result = get("result"), complete = get("complete");
+let timer = 0;
+let waiting = "";  // 剛判定沒中、還停在畫面上等著清空的末三碼
+let checked = 0;   // 對了幾張
+let serial = 0;
+let wins = [];     // 中獎的發票，只放在記憶體裡，不存檔
+
+const currentDraw = () => SETTINGS.periods.find(draw => draw.id === period.value);
+function make(tag, className, text = "") {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  node.textContent = text;
+  return node;
+}
+function dateText(draw) {
+  const [year,month,day] = draw.deadline.split("/").map(Number);
+  return year + " 年 " + month + " 月 " + day + " 日";
+}
+function daysLeft(draw) {
+  const [year,month,day] = draw.deadline.split("/").map(Number);
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+  return Math.round((Date.UTC(year + 1911,month - 1,day) - today) / 86400000);
+}
+function leftText(draw) {
+  const days = daysLeft(draw);
+  if (days < 0) return "已經過了領獎期限";
+  return days === 0 ? "今天是最後一天" : "還剩 " + days + " 天";
+}
+// 手機鍵盤打開時，如果結果被蓋住，就往上捲一點。
+function keepResultVisible() {
+  const view = window.visualViewport;
+  const input = document.activeElement;
+  if (!view || view.scale > 1.05 || (input !== last3 && input !== full)) return;
+  const covered = result.getBoundingClientRect().bottom + 12 - (view.offsetTop + view.height);
+  const room = input.getBoundingClientRect().top - view.offsetTop - 12;
+  const distance = Math.min(covered,room);
+  if (distance > 0) window.scrollBy(0,distance);
+}
+function show(kind, title, detail = "") {
+  const icon = {idle:"search",miss:"minus",maybe:"star",win:"check"}[kind];
+  result.dataset.kind = kind;
+  result.innerHTML = '<span class="signal"><svg class="icon" aria-hidden="true"><use href="#' + icon + '"/></svg></span>';
+  const box = document.createElement("div");
+  const heading = document.createElement(kind === "idle" ? "span" : "strong");
+  heading.textContent = title;
+  box.append(heading);
+  if (detail) {
+    const hint = document.createElement("small");
+    hint.textContent = detail;
+    box.append(hint);
+  }
+  result.append(box);
+  keepResultVisible();
+}
+const showIdle = () => show("idle","輸入滿三碼，自動對獎");
+const showMaybe = () => show("maybe","有機會","請輸入發票上的完整 8 碼。");
+function digits(value, size) {
+  return value.normalize("NFKC").replace(/[^0-9]/g,"").slice(0,size);
+}
+// 只清空號碼，不動結果，所以「沒中」會留到開始打下一張。
+function clearFields() {
+  clearTimeout(timer);
+  waiting = "";
+  last3.value = "";
+  full.value = "";
+  complete.hidden = true;
+}
+function screenLast() {
+  clearTimeout(timer);
+  waiting = "";
+  const draw = currentDraw();
+  const tail = last3.value;
+  const possible = tail.length === 3 &&
+    [draw.special,draw.grand,...draw.first].some(number => number.endsWith(tail));
+  full.value = "";
+  complete.hidden = !possible;
+  if (tail.length !== 3) {
+    showIdle();
+  } else if (possible) {
+    full.focus();
+    showMaybe();
+  } else {
+    checked++;
+    renderTally();
+    show("miss","沒中",draw.name + "，末三碼 " + tail);
+    last3.select(); // 選起來，不等清空直接打下一張也可以
+    waiting = tail;
+    timer = setTimeout(() => {
+      clearFields();
+      if (document.activeElement === document.body) last3.focus();
+    },PAUSE);
+  }
+}
+function screenFull() {
+  if (complete.hidden) return;
+  const number = full.value;
+  if (number.length !== 8) {
+    showMaybe();
+    return;
+  }
+  const draw = currentDraw();
+  const [name,amount] = prize(draw,number);
+  // 兩次打的末三碼不同，多半是打錯，不能直接說沒中，免得丟掉中獎的發票。
+  if (!amount && number.slice(-3) !== last3.value) {
+    show("maybe","號碼對不起來","剛才末三碼打 " + last3.value + "，現在最後三碼是 " + number.slice(-3) +
+      "。請看著發票改正，或按「下一張」重打。");
+    return;
+  }
+  checked++;
+  if (amount) {
+    const repeated = wins.some(item => item.draw === draw && item.number === number);
+    wins.push({id:++serial,draw,number,name,amount});
+    show("win",name + "　" + money(amount) + " 元","號碼 " + number + "，" +
+      (daysLeft(draw) < 0 ? "但是已經過了領獎期限。" : dateText(draw) + "以前要領。") +
+      (repeated ? "這個號碼前面記過了，如果是同一張，請在下面刪掉一張。" : ""));
+  } else {
+    show("miss","沒中",draw.name + "，號碼 " + number);
+  }
+  renderTally();
+  last3.focus(); // 先移游標再收起 8 碼那一格，手機鍵盤才不會關掉
+  clearFields();
+}
+function nextTicket() {
+  last3.focus();
+  clearFields();
+  showIdle();
+}
+function accept(input) {
+  const value = digits(input.value,input.maxLength);
+  if (input.value !== value) input.value = value;
+  if (input === full) {
+    screenFull();
+  } else if (waiting && value === waiting) {
+    return; // 有些輸入法同一次輸入會通知兩次，不要重複算
+  } else if (!value && ["miss","win"].includes(result.dataset.kind)) {
+    clearFields(); // 還沒打下一張的數字，結果先留著
+  } else {
+    screenLast();
+  }
+}
+for (const input of [last3,full]) {
+  input.addEventListener("input", event => {
+    // 輸入法還在組字時先不動，除非已經是單純的數字
+    if (event.isComposing && !/^[0-9]+$/.test(input.value)) return;
+    accept(input);
+  });
+  input.addEventListener("compositionend", () => {
+    if (input.value) accept(input);
+  });
+  input.addEventListener("paste", event => {
+    if (!event.clipboardData) return;
+    event.preventDefault();
+    const pasted = digits(event.clipboardData.getData("text"));
+    if (!pasted) return;
+    // 在末三碼貼上整組號碼時，取最後三碼
+    input.value = input === last3 ? pasted.slice(-3) : pasted.slice(0,8);
+    accept(input);
+  });
+  input.addEventListener("keydown", event => {
+    if (event.isComposing) return;
+    if (event.key === "Escape") nextTicket();
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (input === last3 && !complete.hidden) full.focus();
+      else if (waiting) clearFields();
+    }
+  });
+}
+// 「沒中」還在停頓時就打下一張：這個數字算新的一張，不會被三碼上限擋掉。
+last3.addEventListener("beforeinput", event => {
+  if (!waiting || !event.data || !event.cancelable || event.isComposing) return;
+  event.preventDefault();
+  const value = digits(event.data,3);
+  if (!value) return;
+  clearFields();
+  last3.value = value;
+  accept(last3);
+});
+get("next").addEventListener("click",nextTicket);
+period.addEventListener("change",() => {
+  renderPeriod();
+  if (waiting) clearFields(); // 這張已經對過了，不要用新的期別再算一次
+  last3.focus();
+  if (last3.value) screenLast();
+});
+
+function renderPeriod() {
+  const draw = currentDraw();
+  get("deadline-text").textContent = "領獎期限：" + dateText(draw) + "，" + leftText(draw);
+  get("deadline").classList.toggle("urgent",daysLeft(draw) <= 14);
+  const rows = [
+    ["特別獎",10000000,[draw.special]],
+    ["特獎",2000000,[draw.grand]],
+    ["頭獎",ranks[8][1],draw.first]
+  ].map(([name,amount,numbers]) => {
+    const row = make("li");
+    const title = make("div");
+    title.append(make("strong","",name),make("small","",money(amount) + " 元"));
+    const set = make("div","set");
+    for (const number of numbers) {
+      const item = make("span","number",number.slice(0,-3));
+      item.append(make("b","",number.slice(-3)));
+      set.append(item);
+    }
+    row.append(title,set);
+    return row;
+  });
+  get("numbers").replaceChildren(...rows);
+}
+function renderTally() {
+  const add = list => list.reduce((sum,item) => sum + item.amount,0);
+  const late = item => daysLeft(item.draw) < 0;
+  const expired = wins.filter(late);
+  get("checked-count").textContent = money(checked);
+  get("win-count").textContent = money(wins.length);
+  get("sum").textContent = money(add(wins) - add(expired));
+  get("expired").hidden = !expired.length;
+  get("expired").textContent = "有 " + expired.length + " 張已經過了領獎期限，" +
+    money(add(expired)) + " 元領不到，沒有算進總共。";
+  get("empty").hidden = wins.length > 0;
+  // 最急的在最前面；已經過期的領不到，排最後
+  const sorted = [...wins].sort((a,b) =>
+    late(a) - late(b) || daysLeft(a.draw) - daysLeft(b.draw) || b.amount - a.amount || a.id - b.id);
+  get("entries").replaceChildren(...sorted.map(item => {
+    const row = make("li","entry");
+    const note = make("span","note" + (daysLeft(item.draw) <= 14 ? " urgent" : ""),
+      dateText(item.draw) + "以前要領，" + leftText(item.draw));
+    note.append(make("small","",item.draw.name));
+    const button = make("button","delete","刪掉");
+    button.type = "button";
+    button.setAttribute("aria-label","刪掉 " + item.number + "，" + item.name);
+    button.addEventListener("click",() => removeWin(item));
+    row.append(make("span","number",item.number),make("span","badge",item.name),
+      make("span","amount",money(item.amount) + " 元"),note,button);
+    return row;
+  }));
+}
+function removeWin(item) {
+  wins = wins.filter(other => other !== item);
+  checked--;
+  renderTally();
+  // 上面如果還顯示著這一張，也一起拿掉
+  if (item.id === serial && result.dataset.kind === "win") showIdle();
+  get("tally-title").focus({preventScroll:true});
+}
+
+for (const draw of SETTINGS.periods) {
+  period.add(new Option(draw.name,draw.id));
+  const link = make("a","",draw.name + "中獎號碼（財政部）");
+  link.href = draw.link;
+  link.target = "_blank"; // 開新分頁，這次對獎的紀錄才不會不見
+  link.rel = "noopener noreferrer";
+  get("sources").prepend(link);
+}
+period.value = SETTINGS.periods[SETTINGS.periods.length - 1].id;
+get("not-drawn").textContent = SETTINGS.notDrawn + "的發票不能在這裡對。請先留著，開獎後到財政部網站對。";
+get("not-drawn").hidden = !SETTINGS.notDrawn;
+renderPeriod();
+renderTally();
+showIdle();
+if (window.visualViewport) window.visualViewport.addEventListener("resize",keepResultVisible);
+// 網頁放著過夜再回來看，剩下的天數要重算
+document.addEventListener("visibilitychange",() => {
+  if (document.hidden) return;
+  renderPeriod();
+  renderTally();
+});
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/invoice/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/invoice/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

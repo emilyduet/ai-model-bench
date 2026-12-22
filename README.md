@@ -2,7 +2,7 @@
 
 **Same prompt, one shot: Claude Opus 5.6 vs GPT-6.3-Astra vs Claude Fable 5.2.** Playable 3D games, three.js scenes, animations, web tools and a bug-fixing exam, with prompts, timings and token counts. Everything runs in your browser.
 
-同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 137 個成品，做壞的也照放。
+同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 142 個成品，做壞的也照放。
 
 [![各模型做出來的遊戲和動畫畫面](docs/cover.jpg)](https://emilyduet.github.io/ai-model-bench/)
 
@@ -338,6 +338,18 @@
 | GPT-6.3 Astra | high | 6 分 54 秒 | 18,272 | 583 | 第 13 則抄錯一個字 | [打開](https://emilyduet.github.io/ai-model-bench/projects/m1_web/astra63_high/) |
 | Fable 5.2 | high | 7 分 52 秒 | 51,392 | 894 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/m1_web/fable52_high/) |
 
+### 發票對獎（手機對獎網頁）
+
+提示詞：[prompts/p1_web.txt](prompts/p1_web.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| Opus 5.6 | low | 1 分 32 秒 | 11,327 | 236 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/p1_web/opus56_low/) |
+| Opus 5.6 | high | 2 分 53 秒 | 21,086 | 422 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/p1_web/opus56_high/) |
+| GPT-6.3 Astra | low | 1 分 51 秒 | 4,247 | 140 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/p1_web/astra63_low/) |
+| GPT-6.3 Astra | high | 5 分 07 秒 | 13,497 | 567 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/p1_web/astra63_high/) |
+| Fable 5.2 | high | 9 分 58 秒 | 60,759 | 854 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/p1_web/fable52_high/) |
+
 ## 踩坑筆記
 
 1. **先用低強度試方向。** Opus 5.6 的 low 七分多鐘就做得出能玩的 3D 遊戲；滿意了再開高強度重做。
@@ -479,6 +491,31 @@ GPT-6.3 Astra 會自己上網找數位發展部的說明；Claude 這次只能�
 官方資料：[政府 111 專屬短碼簡訊平臺管理及使用說明（數位發展部）](https://www-api.moda.gov.tw/File/Get/moda/zh-tw/iJOQNx8u18CCBgu)、[111 簡訊加上末三碼（數位發展部新聞稿）](https://moda.gov.tw/press/press-releases/16458)、[常見的詐騙簡訊（行政院）](https://www.ey.gov.tw/Page/9277F759E41CCD91/752cb47e-7aab-478f-87da-2946b0ce3c5b)。題目、答案和回答原文在 [extra/scam](extra/scam)。
 
 簡訊、機關和人名都是編的，網址不存在，電話和 LINE 帳號都遮住了。AI 也會看錯；有疑問，或已經被騙，請打 165 反詐騙專線。
+
+## 統一發票，AI 對獎會錯嗎？
+
+24 張統一發票，拍成照片請 AI 對獎。正確答案是中 6 張，共 5,800 元。發票和店家是編的，中獎號碼是財政部公布的（115 年 7～8 月、9～10 月）。裡面有陷阱：末三碼跟特別獎一樣、月份不對、有買方統一編號、還沒開獎、最後一碼被弄髒。每種問法各問三次，看總金額：
+
+| 問法 | Opus 5.6 low | GPT-6.3 Astra low | Fable 5.2 low |
+|---|---|---|---|
+| 一句話，沒給中獎號碼 | 請我給號碼、請我給號碼、請我給號碼 | 對、對、對 | 請我給號碼、請我給號碼、請我給號碼 |
+| 一句話＋中獎號碼 | 對、對、對 | 對、對、先錯後更正 | 對、對、對 |
+| 建議的提示詞＋中獎號碼 | 對、對、對 | 對、對、對 | 對、對、對 |
+| 24 張拍成 1 張（4032 像素） | 對、對、對 | 對、對、對 | 對、對、對 |
+| 縮到 1280 像素 | 對、對、對 | 對、對、先錯後更正 | 對、對、對 |
+| 縮到 800 像素 | 多算 200、多算 200、多算 200 | 多算 200、多算 200、對 | 多算 200、多算 200、多算 200 |
+
+沒給號碼的時候，三家都沒有亂編：Opus 和 Fable 請我提供號碼，GPT-6.3 Astra 自己上網找到財政部公布的號碼。Claude 這次只能讀寫檔案，不能上網，條件不一樣。
+
+縮到 800 像素，買方統一編號看不清楚，不能領的那張也被算進去；多算的 8 次，每次都有提醒。另外 GPT 有一次把 28745071 抄成 28745017，變成頭獎（它有說要再確認）。
+
+**建議做法**：照片傳原圖，用 [prompts/invoice_chat.txt](prompts/invoice_chat.txt)，請 AI 先把號碼抄下來再對獎。說中大獎的，自己再對一次。
+
+**免費對獎網頁**：https://emilyduet.github.io/ai-model-bench/invoice/ 。打末三碼就知道有沒有機會，中了會寫獎金和領獎期限。號碼不會存，也不會傳出去。由 GPT-6.3 Astra high 做的網頁，請 Claude Opus 5.6 high 改成。下一期開獎時，只要改程式最上面的設定。
+
+官方資料：[115 年 9～10 月中獎號碼](https://www.etax.nat.gov.tw/etw-main/ETW183W2_11509/)（領到 116 年 3 月 5 日）、[115 年 7～8 月中獎號碼](https://www.etax.nat.gov.tw/etw-main/ETW183W2_11507/)（領到 116 年 1 月 5 日）。照片、答案和回答原文在 [extra/invoice](extra/invoice)。
+
+AI 也會看錯，領獎前請拿發票自己再對一次。
 
 ## 開到最高（max）值得嗎？
 

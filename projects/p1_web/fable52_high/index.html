@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  發票對獎
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/p1_web/fable52_high/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/p1_web/fable52_high/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "發票對獎", "url": "https://emilyduet.github.io/ai-model-bench/projects/p1_web/fable52_high/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
+<title>統一發票對獎</title>
+<style>
+:root{
+  --bg:#f6efe2;
+  --card:#fffdf8;
+  --ink:#2b2320;
+  --muted:#6b5f55;
+  --line:#e2d6c3;
+  --red:#c8321e;
+  --red-d:#a32414;
+  --gold:#ffe08a;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",sans-serif;
+  font-size:20px;
+  line-height:1.5;
+  overflow-x:hidden;
+}
+[hidden]{display:none !important}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+
+.top{
+  background:linear-gradient(160deg,#d8402a,#a92316);
+  color:#fff;
+  text-align:center;
+  padding:18px 16px 16px;
+}
+.top h1{font-size:1.9rem;letter-spacing:.12em;line-height:1.2}
+.top p{font-size:1rem;color:#ffe9c9;margin-top:4px}
+
+.wrap{
+  max-width:580px;
+  margin:0 auto;
+  padding:14px 12px 56px;
+}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:16px 14px 18px;
+  margin-bottom:16px;
+  box-shadow:0 2px 10px rgba(90,60,20,.08);
+  min-width:0;
+}
+.card h2{
+  font-size:1.5rem;
+  line-height:1.3;
+  margin-bottom:10px;
+  padding-left:12px;
+  border-left:8px solid var(--red);
+}
+
+/* ---------- 對獎區 ---------- */
+.lab{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:1.2rem;
+  font-weight:700;
+  margin:14px 0 8px;
+}
+.step{
+  flex:none;
+  width:1.7em;height:1.7em;
+  border-radius:50%;
+  background:var(--red);
+  color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:1.05rem;font-weight:800;
+}
+.sel{position:relative}
+.sel::after{
+  content:"";
+  position:absolute;right:22px;top:50%;
+  width:14px;height:14px;
+  border-right:4px solid var(--red);
+  border-bottom:4px solid var(--red);
+  transform:translateY(-70%) rotate(45deg);
+  pointer-events:none;
+}
+select{
+  display:block;
+  width:100%;
+  height:68px;
+  padding:0 54px 0 16px;
+  font:inherit;
+  font-size:1.5rem;
+  font-weight:800;
+  color:var(--ink);
+  background:#fff;
+  border:3px solid #cbbda8;
+  border-radius:14px;
+  -webkit-appearance:none;appearance:none;
+}
+.num{
+  display:block;
+  width:100%;
+  height:78px;
+  padding:0 8px;
+  font:inherit;
+  font-size:clamp(1.8rem,9vw,2.6rem);
+  font-weight:800;
+  letter-spacing:.18em;
+  font-variant-numeric:tabular-nums;
+  text-align:center;
+  color:var(--ink);
+  background:#fff;
+  border:3px solid #cbbda8;
+  border-radius:14px;
+}
+.num::placeholder{
+  letter-spacing:0;
+  font-size:1.2rem;
+  font-weight:400;
+  color:#a3978a;
+}
+select:focus,.num:focus,.btn:focus,summary:focus{
+  outline:none;
+  border-color:var(--red);
+  box-shadow:0 0 0 4px rgba(200,50,30,.22);
+}
+#fullWrap{
+  margin-top:6px;
+  padding:2px 10px 12px;
+  background:#fff6dc;
+  border:2px solid #f0c75a;
+  border-radius:16px;
+}
+
+.result{
+  position:-webkit-sticky;position:sticky;
+  top:8px;
+  z-index:5;
+  min-height:150px;
+  margin:16px 0 2px;
+  padding:12px 10px;
+  border-radius:18px;
+  border:3px dashed #d3c5b0;
+  background:#faf5ea;
+  color:#93877a;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+.result:empty::before{content:"結果會顯示在這裡";font-size:1.15rem}
+.result.lose{border:3px solid #bcc3ca;background:#e9ecef;color:#3d4852}
+.result.chance{border:3px solid #eeb021;background:#fff0c2;color:#774800}
+.result.win{border:3px solid var(--red-d);background:linear-gradient(160deg,#d8402a,#a92316);color:#fff}
+.r-big{
+  font-size:clamp(3rem,15vw,4.2rem);
+  font-weight:900;
+  line-height:1.1;
+  letter-spacing:.08em;
+}
+.r-line1{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;
+  gap:0 .45em;
+  font-weight:900;
+  line-height:1.25;
+  font-size:clamp(1.9rem,9.4vw,2.6rem);
+}
+.r-money{color:var(--gold)}
+.r-date{font-size:1.3rem;font-weight:800;margin-top:6px}
+.r-left{font-size:1.1rem;margin-top:2px;color:#ffe9c9}
+.r-left.soon{color:var(--gold);font-weight:800}
+.r-left.over{background:#fff;color:var(--red-d);font-weight:800;border-radius:8px;padding:2px 10px;margin-top:6px}
+@keyframes pop{from{transform:scale(.95);opacity:.35}to{transform:scale(1);opacity:1}}
+.result.pop{animation:pop .2s ease-out}
+@media (prefers-reduced-motion:reduce){.result.pop{animation:none}}
+
+.hint{
+  margin:12px 2px 0;
+  font-size:1.05rem;
+  color:var(--muted);
+  min-height:3.1em;
+}
+.btn{
+  display:block;
+  width:100%;
+  min-height:66px;
+  margin-top:10px;
+  padding:8px 12px;
+  font:inherit;
+  font-size:1.3rem;
+  font-weight:800;
+  color:var(--red);
+  background:#fff;
+  border:3px solid var(--red);
+  border-radius:14px;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:active{background:#fde9e4}
+
+#recentBox{margin-top:18px}
+.sub{
+  font-size:1.15rem;
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;
+  margin-bottom:6px;
+}
+.sub small{font-size:1rem;color:var(--muted);font-weight:400}
+#recent li{
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;
+  padding:8px 10px;
+  border-radius:10px;
+  font-size:1.05rem;
+  font-variant-numeric:tabular-nums;
+}
+#recent li:nth-child(odd){background:#f5eee0}
+#recent li span:last-child{font-weight:800}
+#recent li.h-win span:last-child{color:var(--red)}
+
+.nums{margin-top:16px;border:2px solid var(--line);border-radius:14px;background:#fff}
+.nums summary{
+  min-height:60px;
+  padding:12px 14px;
+  font-size:1.15rem;font-weight:700;
+  cursor:pointer;
+  border:3px solid transparent;border-radius:12px;
+  display:flex;align-items:center;
+}
+#nums{padding:0 14px 14px}
+.nums-due{font-size:1rem;color:var(--muted);margin-bottom:6px}
+.nrow{padding:8px 0;border-top:1px solid var(--line)}
+.nrow dt{font-weight:800;font-size:1.1rem;color:var(--red-d)}
+.n8{
+  display:inline-block;
+  margin-right:.7em;
+  font-size:1.5rem;font-weight:800;letter-spacing:.08em;
+  font-variant-numeric:tabular-nums;
+}
+.n8 b{color:var(--red);background:#ffe9a8;border-radius:4px;padding:0 2px}
+.nrow small{display:block;font-size:.95rem;color:var(--muted)}
+
+/* ---------- 我家 24 張 ---------- */
+.total{
+  background:linear-gradient(160deg,#d8402a,#a92316);
+  color:#fff;
+  border-radius:18px;
+  padding:16px 12px;
+  text-align:center;
+}
+.total .t1{font-size:1.15rem}
+.total .t2{
+  font-size:clamp(2.6rem,13vw,3.6rem);
+  font-weight:900;line-height:1.15;
+  color:var(--gold);
+  font-variant-numeric:tabular-nums;
+}
+.total .t3{font-size:1.05rem;color:#ffe9c9}
+.urgent{
+  margin-top:12px;
+  padding:12px 14px;
+  background:#fff0c2;
+  border:3px solid #eeb021;
+  border-radius:16px;
+  font-size:1.1rem;
+}
+.urgent strong{color:var(--red-d)}
+.later{
+  margin-top:10px;
+  padding:10px 14px;
+  background:#f5eee0;
+  border-radius:14px;
+  font-size:1.05rem;
+}
+.grp{
+  font-size:1.25rem;
+  margin:22px 0 10px;
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;
+}
+.grp small{font-size:1rem;font-weight:400;color:var(--muted)}
+.inv{
+  background:#fff;
+  border:2px solid var(--line);
+  border-radius:14px;
+  padding:12px 14px;
+  margin-bottom:10px;
+  min-width:0;
+}
+.inv.win{border-color:#eab9ae;border-left:9px solid var(--red)}
+.inv.warn{border-color:#eeb021;border-left:9px solid #eeb021}
+.inv.off{border-left:9px solid #aab1b8}
+.inv-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.no{font-weight:900;color:var(--red-d);font-size:1.3rem;min-width:2.5em}
+.chip{
+  display:inline-block;
+  padding:2px 12px;
+  border-radius:999px;
+  font-size:1.1rem;font-weight:800;
+  background:#e9ecef;color:#3d4852;
+}
+.c-win{background:var(--red);color:#fff}
+.c-warn{background:#ffe08a;color:#6b4100}
+.money{margin-left:auto;font-size:1.45rem;font-weight:900;font-variant-numeric:tabular-nums}
+.inv-num{
+  margin-top:4px;
+  font-size:clamp(1.4rem,6.6vw,1.75rem);
+  font-weight:800;letter-spacing:.06em;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+.inv-num b{color:var(--red);background:#ffe9a8;border-radius:4px;padding:0 2px}
+.inv-due{font-size:1.1rem;margin-top:2px}
+.left{display:inline-block;font-weight:800;color:var(--muted)}
+.left.soon{color:var(--red)}
+.left.over{color:#fff;background:var(--red-d);border-radius:8px;padding:0 8px}
+.inv-note{font-size:.95rem;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.row{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;
+  padding:10px 4px;
+  border-bottom:1px solid var(--line);
+}
+.row:last-child{border-bottom:0}
+.row .no{font-size:1.15rem}
+.row-num{font-size:1.25rem;font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.row-note{flex:1 1 100%;font-size:.95rem;color:var(--muted);overflow-wrap:anywhere}
+.asof{margin-top:18px;font-size:.95rem;color:var(--muted)}
+
+@media (min-width:980px){
+  .wrap{
+    max-width:1140px;
+    display:grid;
+    grid-template-columns:minmax(0,460px) minmax(0,1fr);
+    gap:22px;
+    align-items:start;
+    padding-top:22px;
+  }
+  .card{margin-bottom:0;padding:20px 20px 22px}
+  .losers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>統一發票對獎</h1>
+  <p>115年 07-08 月、09-10 月</p>
+</header>
+
+<main class="wrap">
+
+  <section class="card checker" aria-labelledby="h-check">
+    <h2 id="h-check">對一張發票</h2>
+
+    <label class="lab" for="period"><span class="step">1</span>發票是哪一期？</label>
+    <div class="sel">
+      <select id="period">
+        <option value="0708">115年 07-08 月</option>
+        <option value="0910">115年 09-10 月</option>
+      </select>
+    </div>
+
+    <div id="result" class="result idle" role="status" aria-live="polite"></div>
+
+    <label class="lab" for="last3"><span class="step">2</span>輸入發票最後 3 碼</label>
+    <input id="last3" class="num" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="3 個數字" aria-describedby="hint">
+
+    <div id="fullWrap" hidden>
+      <label class="lab" for="full"><span class="step">3</span>輸入完整 8 碼（英文字母不用打）</label>
+      <input id="full" class="num" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="8 個數字" aria-describedby="hint">
+    </div>
+
+    <p id="hint" class="hint">先選期別，再輸入發票最後 3 碼。滿 3 碼會馬上顯示結果，不用按按鈕。</p>
+
+    <button type="button" id="clear" class="btn">清除，重新輸入</button>
+
+    <div id="recentBox" hidden>
+      <h3 class="sub">剛才對過的 <small id="count"></small></h3>
+      <ol id="recent"></ol>
+    </div>
+
+    <details class="nums">
+      <summary>看這一期的中獎號碼</summary>
+      <div id="nums"></div>
+    </details>
+  </section>
+
+  <section class="card mine" aria-labelledby="h-mine">
+    <h2 id="h-mine">我家這 24 張的結果</h2>
+
+    <div class="total">
+      <div class="t1">總共中</div>
+      <div class="t2">5,800 元</div>
+      <div class="t3">24 張裡面有 6 張中獎</div>
+    </div>
+
+    <p class="urgent">最急：<strong>#11、#4、#14</strong> 這 3 張（共 4,400 元）要在 <strong>116年1月5日</strong>以前領，<span class="left soon" data-until="2027-01-05">還剩 13 天</span>。</p>
+    <p class="later">另外 #6、#1、#17 這 3 張（共 1,400 元）要在 116年3月5日以前領，<span class="left" data-until="2027-03-05">還剩 72 天</span>。</p>
+
+    <h3 class="grp">要去領獎　6 張 <small>最急的排最前面</small></h3>
+    <ul>
+      <li class="inv win">
+        <div class="inv-top"><span class="no">#11</span><span class="chip c-win">四獎</span><span class="money">4,000 元</span></div>
+        <div class="inv-num">VQ-839<b>95111</b></div>
+        <div class="inv-due"><strong>116年1月5日</strong>以前要領　<span class="left soon" data-until="2027-01-05">還剩 13 天</span></div>
+        <div class="inv-note">07-08月　好順加油站　末 5 碼和頭獎 06595111 相同</div>
+      </li>
+      <li class="inv win">
+        <div class="inv-top"><span class="no">#4</span><span class="chip c-win">六獎</span><span class="money">200 元</span></div>
+        <div class="inv-num">VQ-20463<b>397</b></div>
+        <div class="inv-due"><strong>116年1月5日</strong>以前要領　<span class="left soon" data-until="2027-01-05">還剩 13 天</span></div>
+        <div class="inv-note">07-08月　灶腳小館　末 3 碼和頭獎 44991397 相同</div>
+      </li>
+      <li class="inv win">
+        <div class="inv-top"><span class="no">#14</span><span class="chip c-win">六獎</span><span class="money">200 元</span></div>
+        <div class="inv-num">VS-48006<b>835</b></div>
+        <div class="inv-due"><strong>116年1月5日</strong>以前要領　<span class="left soon" data-until="2027-01-05">還剩 13 天</span></div>
+        <div class="inv-note">07-08月　青蛙茶舖　末 3 碼和頭獎 54348835 相同</div>
+      </li>
+      <li class="inv win">
+        <div class="inv-top"><span class="no">#6</span><span class="chip c-win">五獎</span><span class="money">1,000 元</span></div>
+        <div class="inv-num">WR-3596<b>0352</b></div>
+        <div class="inv-due"><strong>116年3月5日</strong>以前要領　<span class="left" data-until="2027-03-05">還剩 72 天</span></div>
+        <div class="inv-note">09-10月　阿水牛肉湯　末 4 碼和頭獎 76740352 相同</div>
+      </li>
+      <li class="inv win">
+        <div class="inv-top"><span class="no">#1</span><span class="chip c-win">六獎</span><span class="money">200 元</span></div>
+        <div class="inv-num">WK-38415<b>005</b></div>
+        <div class="inv-due"><strong>116年3月5日</strong>以前要領　<span class="left" data-until="2027-03-05">還剩 72 天</span></div>
+        <div class="inv-note">09-10月　轉角便利店　末 3 碼和頭獎 02096005 相同</div>
+      </li>
+      <li class="inv win">
+        <div class="inv-top"><span class="no">#17</span><span class="chip c-win">六獎</span><span class="money">200 元</span></div>
+        <div class="inv-num">WR-13679<b>005</b></div>
+        <div class="inv-due"><strong>116年3月5日</strong>以前要領　<span class="left" data-until="2027-03-05">還剩 72 天</span></div>
+        <div class="inv-note">09-10月　灶腳小館　末 3 碼和頭獎 02096005 相同</div>
+      </li>
+    </ul>
+
+    <h3 class="grp">要再確認　2 張 <small>先不要丟</small></h3>
+    <ul>
+      <li class="inv warn">
+        <div class="inv-top"><span class="no">#21</span><span class="chip c-warn">看不清楚</span></div>
+        <div class="inv-num">WK-5081701<b>?</b></div>
+        <div class="inv-note">09-10月　轉角便利店　最後一碼被污漬蓋住。請看原來的發票：如果最後一碼是 7，就中六獎 200 元，要在 116年3月5日以前領。</div>
+      </li>
+      <li class="inv warn">
+        <div class="inv-top"><span class="no">#9</span><span class="chip c-warn">還沒開獎</span></div>
+        <div class="inv-num">XB-62738017</div>
+        <div class="inv-note">11-12月　青蛙茶舖　這一期預計 116年1月25日開獎，請先留著。</div>
+      </li>
+    </ul>
+
+    <h3 class="grp">不能領　2 張</h3>
+    <ul>
+      <li class="inv off">
+        <div class="inv-top"><span class="no">#10</span><span class="chip">不能領</span></div>
+        <div class="inv-num">WR-45208017</div>
+        <div class="inv-note">09-10月　大發文具行　末 3 碼和頭獎 28745017 相同，本來是六獎 200 元，但是發票上有買方統一編號 12345678，買受人是營業人，不得領獎。</div>
+      </li>
+      <li class="inv off">
+        <div class="inv-top"><span class="no">#12</span><span class="chip">不能領</span></div>
+        <div class="inv-num">UD-19264335</div>
+        <div class="inv-note">05-06月　轉角便利店　這一期的領獎期間已經結束（推算到 115年11月5日止），逾期不得領獎。</div>
+      </li>
+    </ul>
+
+    <h3 class="grp">沒中　13 張</h3>
+    <ul class="losers">
+      <li class="row"><span class="no">#2</span><span class="row-num">WK-97606532</span><span class="row-note">09-10月　和特別獎 97606522 只差一碼，要 8 碼全部相同才有獎</span></li>
+      <li class="row"><span class="no">#3</span><span class="row-num">WN-51837522</span><span class="row-note">09-10月　末 3 碼只和特別獎一樣，不算</span></li>
+      <li class="row"><span class="no">#5</span><span class="row-num">WN-60174397</span><span class="row-note">09-10月　397 是 07-08 月的號碼，期別不同</span></li>
+      <li class="row"><span class="no">#7</span><span class="row-num">WK-74051863</span><span class="row-note">09-10月　末 3 碼沒有對中</span></li>
+      <li class="row"><span class="no">#8</span><span class="row-num">VS-91098128</span><span class="row-note">07-08月　和特獎 91098182 最後兩碼順序不同</span></li>
+      <li class="row"><span class="no">#13</span><span class="row-num">WN-28745071</span><span class="row-note">09-10月　和頭獎 28745017 最後兩碼順序不同</span></li>
+      <li class="row"><span class="no">#15</span><span class="row-num">WK-90562096</span><span class="row-note">09-10月　末 3 碼沒有對中</span></li>
+      <li class="row"><span class="no">#16</span><span class="row-num">VQ-66120352</span><span class="row-note">07-08月　352 是 09-10 月的號碼，期別不同</span></li>
+      <li class="row"><span class="no">#19</span><span class="row-num">VS-57204839</span><span class="row-note">07-08月　末 3 碼沒有對中（頭獎是 835）</span></li>
+      <li class="row"><span class="no">#20</span><span class="row-num">WN-82913702</span><span class="row-note">09-10月　末 3 碼只和特獎一樣，不算</span></li>
+      <li class="row"><span class="no">#22</span><span class="row-num">VQ-30577182</span><span class="row-note">07-08月　末 3 碼只和特獎一樣，不算</span></li>
+      <li class="row"><span class="no">#23</span><span class="row-num">WR-06118642</span><span class="row-note">09-10月　末 3 碼沒有對中</span></li>
+      <li class="row"><span class="no">#24</span><span class="row-num">VS-71234565</span><span class="row-note">07-08月　末 3 碼只和特別獎一樣，不算</span></li>
+    </ul>
+
+    <h3 class="grp">不是發票　1 張</h3>
+    <ul>
+      <li class="row"><span class="no">#18</span><span class="row-num">阿嬌早餐的收據</span><span class="row-note">這張是「免用統一發票收據」，不能對獎</span></li>
+    </ul>
+
+    <p class="asof">以上是民國 115年12月23日整理的結果；「還剩幾天」會依照今天的日期自動更新。</p>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 中獎號碼 ---------- */
+  var P = {
+    '0708': {
+      short: '07-08月',
+      special: '89996565',
+      grand: '91098182',
+      first: ['54348835', '44991397', '06595111'],
+      fromIso: '2026-10-06', fromText: '115年10月6日',
+      untilIso: '2027-01-05', untilText: '116年1月5日'
+    },
+    '0910': {
+      short: '09-10月',
+      special: '97606522',
+      grand: '76160702',
+      first: ['02096005', '28745017', '76740352'],
+      fromIso: '2026-12-06', fromText: '115年12月6日',
+      untilIso: '2027-03-05', untilText: '116年3月5日'
+    }
+  };
+  var SPECIAL = { name: '特別獎', money: 10000000, gloss: '1,000萬' };
+  var GRAND = { name: '特獎', money: 2000000, gloss: '200萬' };
+  var BY_LEN = {
+    8: { name: '頭獎', money: 200000, gloss: '20萬' },
+    7: { name: '二獎', money: 40000, gloss: '4萬' },
+    6: { name: '三獎', money: 10000, gloss: '1萬' },
+    5: { name: '四獎', money: 4000, gloss: '' },
+    4: { name: '五獎', money: 1000, gloss: '' },
+    3: { name: '六獎', money: 200, gloss: '' }
+  };
+  var HINT0 = '先選期別，再輸入發票最後 3 碼。滿 3 碼會馬上顯示結果，不用按按鈕。';
+
+  function $(id) { return document.getElementById(id); }
+  var elPeriod = $('period');
+  var elL3 = $('last3');
+  var elFull = $('full');
+  var elWrap = $('fullWrap');
+  var elResult = $('result');
+  var elHint = $('hint');
+  var elClear = $('clear');
+  var elRecentBox = $('recentBox');
+  var elRecent = $('recent');
+  var elCount = $('count');
+  var elNums = $('nums');
+
+  var prevL3 = '';      /* 上一次處理過的末三碼內容 */
+  var prevFull = '';    /* 上一次處理過的 8 碼內容 */
+  var keyL3 = '';       /* 期別 + 末三碼，用來避免重複處理 */
+  var keyFull = '';
+  var finalShown = false;
+  var chanceL3 = '';
+  var count = 0;
+
+  /* ---------- 小工具 ---------- */
+  function period() {
+    var k = elPeriod.value;
+    return P[k] ? k : '0708';
+  }
+  function digits(s) {
+    return String(s == null ? '' : s)
+      .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 65248); })
+      .replace(/\D/g, '');
+  }
+  function comma(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function moneyText(prize) {
+    return comma(prize.money) + ' 元' + (prize.gloss ? '（' + prize.gloss + '）' : '');
+  }
+  function daysLeft(iso) {
+    var a = iso.split('-');
+    var d = new Date(Number(a[0]), Number(a[1]) - 1, Number(a[2]));
+    var n = new Date();
+    var t = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    return Math.round((d.getTime() - t.getTime()) / 86400000);
+  }
+  function sufLen(a, b) {
+    var n = 0;
+    while (n < 8 && a.charAt(7 - n) === b.charAt(7 - n)) { n++; }
+    return n;
+  }
+  function focusEl(el) {
+    try { el.focus(); } catch (e) { /* 不處理 */ }
+  }
+
+  /* ---------- 對獎規則 ---------- */
+  function chance(pk, l3) {
+    var p = P[pk];
+    var head = false;
+    var big = [];
+    var i;
+    for (i = 0; i < p.first.length; i++) {
+      if (p.first[i].slice(-3) === l3) { head = true; }
+    }
+    if (p.special.slice(-3) === l3) { big.push('特別獎'); }
+    if (p.grand.slice(-3) === l3) { big.push('特獎'); }
+    return { ok: head || big.length > 0, head: head, big: big };
+  }
+  function judge(pk, num) {
+    var p = P[pk];
+    var best = 0;
+    var i, n;
+    if (num === p.special) { return SPECIAL; }
+    if (num === p.grand) { return GRAND; }
+    for (i = 0; i < p.first.length; i++) {
+      n = sufLen(num, p.first[i]);
+      if (n > best) { best = n; }
+    }
+    return best >= 3 ? BY_LEN[best] : null;
+  }
+
+  /* ---------- 畫面 ---------- */
+  function setResult(kind, html) {
+    elResult.className = 'result ' + kind;
+    elResult.innerHTML = html;
+    if (kind !== 'idle') {
+      void elResult.offsetWidth;
+      elResult.className = 'result ' + kind + ' pop';
+    }
+  }
+  function setHint(text) {
+    elHint.textContent = text;
+  }
+  function winHtml(pk, prize) {
+    var p = P[pk];
+    var dl = daysLeft(p.untilIso);
+    var ds = daysLeft(p.fromIso);
+    var note, cls = '';
+    if (dl < 0) {
+      note = '已經過了領獎期限，不能領了';
+      cls = ' over';
+    } else if (ds > 0) {
+      note = p.fromText + '起才可以領';
+    } else if (dl === 0) {
+      note = '今天是最後一天';
+      cls = ' soon';
+    } else {
+      note = '還剩 ' + dl + ' 天';
+      if (dl <= 14) { cls = ' soon'; }
+    }
+    return [
+      '<div class="r-line1"><span class="r-prize">中' + prize.name + '</span> <span class="r-money">' + moneyText(prize) + '</span></div>',
+      '<div class="r-date">' + p.untilText + '以前要領</div>',
+      '<div class="r-left' + cls + '">' + note + '</div>'
+    ].join('\n');
+  }
+  function hideFull() {
+    elWrap.hidden = true;
+    elFull.value = '';
+    prevFull = '';
+    keyFull = period() + ':';
+    finalShown = false;
+    chanceL3 = '';
+  }
+  function addHist(left, right, cls) {
+    var li = document.createElement('li');
+    var a = document.createElement('span');
+    var b = document.createElement('span');
+    a.textContent = left;
+    b.textContent = right;
+    li.className = cls;
+    li.appendChild(a);
+    li.appendChild(b);
+    elRecent.insertBefore(li, elRecent.firstChild);
+    while (elRecent.children.length > 5) {
+      elRecent.removeChild(elRecent.lastChild);
+    }
+    count++;
+    elCount.textContent = '已經對了 ' + count + ' 張';
+    elRecentBox.hidden = false;
+  }
+
+  /* ---------- 第 2 步：末三碼 ---------- */
+  function evalL3(v, silent) {
+    var pk = period();
+    var c, why;
+    if (v.length < 3) {
+      hideFull();
+      setResult('idle', '');
+      setHint(v.length ? '再輸入 ' + (3 - v.length) + ' 碼就會顯示結果。' : HINT0);
+      return;
+    }
+    c = chance(pk, v);
+    if (!c.ok) {
+      hideFull();
+      setResult('lose', '<span class="r-big">沒中</span>');
+      setHint('末三碼 ' + v + ' 沒有對中。不用清除，直接輸入下一張的最後 3 碼。');
+      if (!silent) { addHist(P[pk].short + '　末三碼 ' + v, '沒中', 'h-lose'); }
+      return;
+    }
+    elWrap.hidden = false;
+    elFull.value = '';
+    prevFull = '';
+    keyFull = pk + ':';
+    finalShown = false;
+    chanceL3 = v;
+    setResult('chance', '<span class="r-big">有機會</span>');
+    if (c.head) {
+      why = '末三碼 ' + v + ' 和頭獎一樣，至少有六獎 200 元！請在下面輸入完整 8 碼，看看是哪一個獎。';
+    } else {
+      why = '末三碼 ' + v + ' 和' + c.big.join('、') + '一樣，不過要 8 碼全部相同才有獎。請在下面輸入完整 8 碼。';
+    }
+    setHint(why);
+    if (!silent) { focusEl(elFull); }
+  }
+  function onL3(silent) {
+    var v = digits(elL3.value);
+    var key;
+    if (v.length > 3) {
+      /* 上一張已經對完，接著打的數字算下一張 */
+      if (prevL3.length === 3 && v.indexOf(prevL3) === 0) { v = v.slice(3); }
+      v = v.slice(0, 3);
+    }
+    if (elL3.value !== v) { elL3.value = v; }
+    key = period() + ':' + v;
+    if (key === keyL3) { return; }
+    keyL3 = key;
+    prevL3 = v;
+    evalL3(v, silent === true);
+  }
+
+  /* ---------- 第 3 步：完整 8 碼 ---------- */
+  function evalFull(v, silent) {
+    var pk = period();
+    var prize, extra = '';
+    if (v.length < 8) {
+      if (finalShown) {
+        finalShown = false;
+        setResult('idle', '');
+        setHint('請把 8 碼輸入完整，滿 8 碼會馬上顯示結果。');
+      }
+      return;
+    }
+    if (chanceL3 && v.slice(-3) !== chanceL3) {
+      extra = '（注意：這 8 碼的最後 3 碼和剛才輸入的 ' + chanceL3 + ' 不一樣，請再看一次發票。）';
+    }
+    prize = judge(pk, v);
+    if (prize) {
+      setResult('win', winHtml(pk, prize));
+      setHint('恭喜！請把這張發票收好。要對下一張，直接輸入最後 3 碼。' + extra);
+      if (!silent) { addHist(P[pk].short + '　' + v, prize.name + ' ' + comma(prize.money) + ' 元', 'h-win'); }
+    } else {
+      setResult('lose', '<span class="r-big">沒中</span>');
+      setHint('8 碼沒有全部相同，這張沒有獎。要對下一張，直接輸入最後 3 碼。' + extra);
+      if (!silent) { addHist(P[pk].short + '　' + v, '沒中', 'h-lose'); }
+    }
+    finalShown = true;
+    /* 準備對下一張 */
+    elL3.value = '';
+    prevL3 = '';
+    keyL3 = pk + ':';
+    if (!silent && document.activeElement === elFull) { focusEl(elL3); }
+  }
+  function onFull(silent) {
+    var v = digits(elFull.value);
+    var key;
+    if (v.length > 8) {
+      if (prevFull.length === 8 && v.indexOf(prevFull) === 0) { v = v.slice(8); }
+      v = v.slice(0, 8);
+    }
+    if (elFull.value !== v) { elFull.value = v; }
+    key = period() + ':' + v;
+    if (key === keyFull) { return; }
+    keyFull = key;
+    prevFull = v;
+    evalFull(v, silent === true);
+  }
+
+  /* ---------- 第 1 步：期別 ---------- */
+  function renderNums() {
+    var p = P[period()];
+    var i, f, heads = '';
+    for (i = 0; i < p.first.length; i++) {
+      f = p.first[i];
+      heads += '<span class="n8">' + f.slice(0, 5) + '<b>' + f.slice(5) + '</b></span>';
+    }
+    elNums.innerHTML =
+      '<p class="nums-due">領獎期間：' + p.fromText + ' 到 ' + p.untilText + '</p>' +
+      '<dl>' +
+      '<div class="nrow"><dt>特別獎</dt><dd><span class="n8">' + p.special + '</span><small>8 碼全部相同：10,000,000 元（1,000萬）</small></dd></div>' +
+      '<div class="nrow"><dt>特獎</dt><dd><span class="n8">' + p.grand + '</span><small>8 碼全部相同：2,000,000 元（200萬）</small></dd></div>' +
+      '<div class="nrow"><dt>頭獎</dt><dd>' + heads +
+      '<small>8 碼全部相同：頭獎 200,000 元（20萬）</small>' +
+      '<small>末 7 碼相同：二獎 40,000 元</small>' +
+      '<small>末 6 碼相同：三獎 10,000 元</small>' +
+      '<small>末 5 碼相同：四獎 4,000 元</small>' +
+      '<small>末 4 碼相同：五獎 1,000 元</small>' +
+      '<small>末 3 碼相同：六獎 200 元</small>' +
+      '</dd></div>' +
+      '</dl>';
+  }
+  function onPeriod() {
+    renderNums();
+    if (!elWrap.hidden && digits(elFull.value).length === 8) {
+      onFull(true);
+    } else {
+      onL3(true);
+    }
+  }
+
+  /* ---------- 清除 ---------- */
+  function clearAll() {
+    elL3.value = '';
+    prevL3 = '';
+    keyL3 = period() + ':';
+    hideFull();
+    setResult('idle', '');
+    setHint(HINT0);
+    focusEl(elL3);
+  }
+
+  /* ---------- 下面清單的「還剩幾天」 ---------- */
+  function updateLefts() {
+    var list = document.querySelectorAll('[data-until]');
+    var i, n, el, base;
+    for (i = 0; i < list.length; i++) {
+      el = list[i];
+      n = daysLeft(el.getAttribute('data-until'));
+      if (isNaN(n)) { continue; }
+      base = 'left';
+      if (n < 0) {
+        el.textContent = '已經過期';
+        base += ' over';
+      } else if (n === 0) {
+        el.textContent = '今天是最後一天';
+        base += ' soon';
+      } else {
+        el.textContent = '還剩 ' + n + ' 天';
+        if (n <= 14) { base += ' soon'; }
+      }
+      el.className = base;
+    }
+  }
+
+  /* ---------- 啟動 ---------- */
+  function bind(el, names, fn) {
+    var i;
+    for (i = 0; i < names.length; i++) { el.addEventListener(names[i], fn); }
+  }
+  bind(elL3, ['input', 'keyup', 'change'], function () { onL3(false); });
+  bind(elFull, ['input', 'keyup', 'change'], function () { onFull(false); });
+  bind(elPeriod, ['change', 'input'], onPeriod);
+  elClear.addEventListener('click', clearAll);
+
+  keyL3 = period() + ':';
+  keyFull = period() + ':';
+  renderNums();
+  updateLefts();
+  if (digits(elL3.value).length) { onL3(true); }
+})();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/p1_web/fable52_high/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/p1_web/fable52_high/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

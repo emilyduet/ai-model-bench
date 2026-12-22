@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  發票對獎
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/p1_web/astra63_high/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/p1_web/astra63_high/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "發票對獎", "url": "https://emilyduet.github.io/ai-model-bench/projects/p1_web/astra63_high/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf8ef">
+<title>統一發票對獎｜好運發票</title>
+<style>
+:root {
+  --ink:#163b36;
+  --green:#086849;
+  --muted:#526963;
+  --red:#b83c1d;
+  --paper:#faf8ef;
+  --gold:#ffda62;
+  --rule:#dce4dc;
+}
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body {
+  margin:0;
+  color:var(--ink);
+  background:var(--paper);
+  font:18px/1.55 "PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+h1,h2,p,ul { margin:0 }
+a { color:inherit; text-decoration:none }
+button,input,select { font:inherit; color:inherit; min-width:0 }
+button,select,a { touch-action:manipulation; cursor:pointer }
+button { border:0 }
+svg { display:block; flex-shrink:0 }
+:focus-visible { outline:4px solid #296cb7; outline-offset:4px }
+.wrap { width:min(964px, 92%); margin:auto }
+header, .brand, .jump, .next, .summary, h2, .result-bar, #result, .date, .filter, .back, .deadline, .alert {
+  display:flex; align-items:center
+}
+header,.summary,.result-bar { justify-content:space-between }
+header { padding:17px 0; gap:10px }
+.brand { gap:9px; font-size:24px; font-weight:900; letter-spacing:.04em }
+.jump,.back { min-height:48px; gap:8px; font-weight:700; font-size:17px }
+.jump:hover,.back:hover { text-decoration:underline; text-underline-offset:5px }
+.icon { width:1.25em; height:1.25em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+.ticket {
+  border:2px solid var(--ink);
+  border-radius:24px;
+  background:white;
+  box-shadow:0 5px var(--ink);
+  --pad:clamp(22px, 4vw, 44px);
+}
+.banner {
+  background-color:var(--gold);
+  background-image:radial-gradient(#cd890f40 1px,transparent 1.3px);
+  background-size:10px 10px;
+  isolation:isolate;
+  position:relative;
+  overflow:hidden;
+  border-radius:22px 22px 0 0;
+  border-bottom:2px solid var(--ink);
+  padding:29px var(--pad) 28px;
+}
+.banner::before {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(110deg,#ffdb68 15%,#ffdc6cde 46%,transparent 74%);
+  z-index:-2
+}
+h1 { font-size:clamp(36px,4.6vw,48px); line-height:1.3; letter-spacing:.035em; font-weight:900 }
+.banner p { margin-top:10px; font-weight:600; font-size:19px }
+.lucky { position:absolute; width:36%; max-height:100%; bottom:-2px; right:3%; z-index:-1 }
+.fields { display:grid; grid-template-columns:1fr 1fr; gap:22px 32px; padding:26px var(--pad) 29px }
+.field { min-width:0 }
+.field label { display:flex; align-items:center; gap:10px; font-weight:800; font-size:20px; margin-bottom:10px }
+.step { display:grid; place-items:center; background:var(--ink); color:white; font:700 17px/1 Arial,sans-serif; width:27px; height:27px; border-radius:50% }
+.select-box { position:relative }
+.select-box svg { position:absolute; pointer-events:none; top:50%; right:18px; transform:translateY(-50%) }
+select,input {
+  display:block; width:100%; height:66px; border-radius:12px;
+  border:2px solid #81978f; background:#fff; font-weight:700;
+}
+select { appearance:none; -webkit-appearance:none; padding:0 46px 0 18px; font-size:23px }
+input { padding:0 4px 0 .44em; font:700 36px/1.2 ui-monospace,Consolas,monospace; letter-spacing:.4em; text-align:center; caret-color:var(--green) }
+input::placeholder { color:#82928e; opacity:1 }
+input:hover,select:hover { border-color:var(--ink) }
+input:focus,select:focus { outline:none; border-color:var(--green); box-shadow:0 0 0 4px #c4e9d9 }
+#complete { grid-column:1/-1 }
+#full { letter-spacing:.22em; padding-left:.22em }
+.result-bar {
+  position:relative;
+  gap:16px; border-top:2px dashed #b5c6be;
+  padding:21px var(--pad) 22px;
+}
+.result-bar::before,.result-bar::after {
+  content:""; position:absolute; width:13px; height:26px;
+  top:-16px; background:var(--paper); border:2px solid var(--ink);
+}
+.result-bar::before { left:-2px; border-left:none; border-radius:0 24px 24px 0 }
+.result-bar::after { right:-2px; border-right:none; border-radius:24px 0 0 24px }
+#result { gap:12px; min-width:0; font-weight:700; color:var(--muted); font-size:20px }
+#result strong { display:block; font-size:26px; line-height:1.4 }
+#result small { display:block; font-size:17px; font-weight:600; color:var(--muted); margin-top:2px }
+#result[data-kind="maybe"],#result[data-kind="win"] { color:var(--green) }
+#result[data-kind="win"] strong { color:var(--red) }
+.signal { display:grid; place-items:center; width:46px; height:46px; background:#eef2f0; border-radius:50%; flex-shrink:0 }
+[data-kind="maybe"] .signal, [data-kind="win"] .signal { background:var(--gold); color:var(--ink) }
+.next {
+  justify-content:center; gap:15px; min-height:58px; padding:10px 28px; flex:none;
+  background:var(--green); color:white; border-radius:13px;
+  font-size:21px; font-weight:800; box-shadow:0 3px 0 #103e32;
+}
+.next:hover { background:#05583d }
+.next:active { transform:translateY(2px); box-shadow:0 1px #103e32 }
+#home-list { padding-top:40px }
+.summary { gap:16px; flex-wrap:wrap; margin-bottom:19px }
+h2 { font-size:28px; font-weight:900; gap:10px; line-height:1.4 }
+.date { color:var(--muted); font-size:16px; gap:6px; margin-top:5px }
+.total { font-weight:700; display:flex; gap:12px; align-items:baseline; flex-wrap:wrap }
+.total strong { font-size:38px; font-weight:900; color:var(--red); line-height:1.35 }
+.total small { font-size:21px; margin-left:5px }
+.alert {
+  gap:10px; background:#ffedcd; color:#863216; padding:14px 20px; font-weight:700;
+  border:1px solid #f0ce93; border-radius:14px; margin-bottom:18px;
+}
+.alert b { font-weight:900 }
+.filter { gap:8px; margin-bottom:14px; flex-wrap:wrap }
+.filter button {
+  font-size:17px; font-weight:700; min-height:46px; border-radius:23px; padding:7px 18px;
+  background:#fff; border:1px solid #bacbc2;
+}
+.filter button:hover { border-color:var(--green) }
+.filter [aria-pressed="true"] { background:var(--ink); color:white; border-color:var(--ink) }
+.ledger { border:1px solid #ccd8cf; border-radius:18px; background:white; overflow:hidden; box-shadow:0 3px 0 #1838320c }
+.columns,.entry {
+  display:grid; align-items:center; gap:10px;
+  grid-template-columns:65px 100px 1.2fr 114px 108px minmax(0,2fr);
+  padding:15px 24px;
+}
+.columns { background:#e8efe9; color:#405953; font-size:16px; font-weight:700; padding-block:12px }
+ul { list-style:none; padding:0 }
+.entry { border-top:1px solid var(--rule) }
+.entry:first-child { border-top:none }
+.serial { font-weight:800; color:#a23a27 }
+.number { font:bold 21px/1.4 ui-monospace,Consolas,monospace; letter-spacing:.035em }
+.period { font-size:17px; color:var(--muted) }
+.badge { font-weight:700; width:fit-content; font-size:17px; border-radius:8px; color:var(--muted) }
+.winner .badge, .pending .badge, .special .badge { padding:4px 11px }
+.winner .badge { color:#076346; background:#d8f4e6 }
+.pending .badge { background:#fff0c2; color:#78490d }
+.special .badge { background:#eef0f0; color:#485657 }
+.amount { text-align:right; padding-right:12px }
+.winner .amount { font-weight:800; color:var(--green); font-size:19px }
+.note { color:var(--muted); font-size:16px; padding-left:12px }
+.deadline { gap:6px; color:var(--ink); font-weight:700; font-size:17px }
+.urgent .deadline { color:var(--red) }
+footer { padding:22px 0 38px; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap }
+footer p { color:var(--muted); font-size:16px; max-width:730px }
+@media(max-width:900px) {
+  .columns,.entry { grid-template-columns:50px 77px 123px 104px 92px minmax(0,1fr); padding:14px 16px; gap:5px }
+  .note { padding-left:5px }
+  .lucky { right:1%; width:37% }
+  .banner p { font-size:17px }
+  .amount { padding-right:7px }
+  .deadline { gap:4px; font-size:16px }
+  .summary { gap:10px }
+  .total { gap:8px }
+  .total strong { font-size:34px }
+}
+@media(max-width:760px) {
+  .wrap { width:92% }
+  .columns { display:none }
+  .entry {
+    grid-template-columns:50px minmax(0,1fr) auto;
+    grid-template-areas:"id num badge" "id period amount" "note note note";
+    gap:2px 7px; padding:16px 20px;
+  }
+  .serial { grid-area:id; align-self:start; line-height:30px }
+  .number { grid-area:num }
+  .period { grid-area:period; font-size:16px }
+  .period:not(:empty)::after { content:" 月" }
+  .badge { grid-area:badge; justify-self:end }
+  .amount { grid-area:amount; padding:0 }
+  .amount:empty { display:none }
+  .note { grid-area:note; padding:5px 0 0 57px }
+  .note:empty { display:none }
+  .deadline::after { content:"截止" }
+  .fields { gap:20px }
+  .banner { padding-block:24px }
+  .lucky { right:-2%; width:40% }
+  .banner p { max-width:57%; font-size:16px }
+  select { font-size:20px; padding-left:12px; padding-right:34px }
+  .select-box svg { right:10px }
+  .next { padding:10px 18px; gap:9px }
+  .summary { align-items:start; flex-direction:column }
+  .total { width:100%; justify-content:space-between }
+  h2 { font-size:25px }
+  #result { gap:9px }
+  #result strong { font-size:23px }
+  .signal { width:38px; height:38px }
+}
+@media(max-width:590px) {
+  header { padding:10px 0 }
+  .brand { font-size:21px; gap:6px }
+  .brand svg { width:35px }
+  .jump { font-size:16px; gap:5px }
+  .ticket { --pad:20px; border-radius:19px }
+  .banner { padding-block:21px; border-radius:17px 17px 0 0 }
+  h1 { font-size:clamp(23px,6.65vw,34px); letter-spacing:0 }
+  .banner p { margin-top:6px; max-width:56%; line-height:1.45; text-wrap:balance }
+  .lucky { width:49%; right:-6%; bottom:-2px }
+  .fields { grid-template-columns:minmax(0,1fr); padding-block:18px 22px; gap:16px }
+  .field label { font-size:19px; margin-bottom:7px; gap:8px }
+  .step { width:25px; height:25px; font-size:16px }
+  select { height:55px; font-size:21px; padding-left:16px }
+  .select-box svg { right:16px }
+  input { height:62px; font-size:34px }
+  #full { font-size:clamp(24px,7vw,32px); letter-spacing:.15em }
+  .result-bar { padding-block:17px 21px; flex-direction:column; align-items:stretch; gap:14px }
+  #result { font-size:18px; min-height:40px }
+  #result small { font-size:16px }
+  .next { min-height:54px }
+  #home-list { padding-top:31px }
+  .summary { margin-bottom:12px }
+  .alert { font-size:17px; padding:12px 14px; gap:9px; align-items:flex-start }
+  .alert svg { margin-top:3px }
+  .filter { gap:6px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .filter button { padding:6px 2px; font-size:16px }
+  .entry { grid-template-columns:40px minmax(0,1fr) auto; padding:14px; gap:3px 6px }
+  .note { padding-left:46px }
+  .number { font-size:20px }
+  .winner .badge, .pending .badge, .special .badge { padding:3px 8px }
+  footer { gap:8px; padding-bottom:25px }
+  .back { margin-left:auto }
+}
+@media(max-width:365px) {
+  .ticket { --pad:15px }
+  .entry { padding:13px 9px; grid-template-columns:36px minmax(0,1fr) auto; column-gap:4px }
+  .number { font-size:18px; letter-spacing:0 }
+  .note { padding-left:40px }
+  .badge { font-size:16px }
+  .filter button { font-size:15px }
+  .total strong { font-size:30px }
+  .total { font-size:17px }
+  .lucky { width:48%; right:-7% }
+  .banner p { font-size:15px; max-width:58% }
+}
+</style>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.5 7 1-5.1 5 1.3 7-6.3-3.4-6.3 3.4 1.3-7-5.1-5 7-1Z"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+</svg>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg width="41" height="43" viewBox="0 0 44 46" aria-hidden="true">
+        <g transform="rotate(-10 22 23)" stroke="#163b36" stroke-width="2.6" stroke-linejoin="round">
+          <path d="M6 5h28v36l-5-3-5 3-5-3-5 3-4-3-4 3Z" fill="#fff"/>
+          <path d="M12 12h15m-15 6h9" stroke-linecap="round"/>
+          <circle cx="30" cy="29" r="11" fill="#ffda62"/>
+          <path d="m25 29 3.5 3.5L35 26" fill="none" stroke-width="3" stroke-linecap="round"/>
+        </g>
+      </svg>
+      好運發票
+    </div>
+    <a class="jump" href="#home-list">我家的 24 張<svg class="icon" aria-hidden="true" style="transform:rotate(90deg)"><use href="#arrow"/></svg></a>
+  </header>
+  <main>
+    <section class="ticket" aria-labelledby="title">
+      <div class="banner">
+        <h1 id="title">統一發票對獎</h1>
+        <p>先對末三碼，有機會再輸入完整號碼。</p>
+        <svg class="lucky" viewBox="0 0 360 164" preserveAspectRatio="xMidYMax meet" aria-hidden="true" fill="none" stroke="#163b36" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="rotate(-17 69 92)">
+            <path d="M41 53l8 5 8-5 8 5 8-5 8 5 8-5 8 5v78l-8-5-8 5-8-5-8 5-8-5-8 5-8-5Z" fill="#e4a43e" stroke="none" transform="translate(4 5)"/>
+            <path d="M41 53l8 5 8-5 8 5 8-5 8 5 8-5 8 5v78l-8-5-8 5-8-5-8 5-8-5-8 5-8-5Z" fill="#fffef9"/>
+            <path d="M52 72h32m-32 10h20" stroke-width="3"/>
+            <path d="M52 96v18m6-18v18m5-18v18m8-18v18m8-18v18m6-18v18" stroke-width="2.5" stroke-linecap="butt"/>
+            <path d="M66 96v18m10-18v18" stroke-width="4" stroke-linecap="butt"/>
+          </g>
+          <g stroke-width="3">
+            <path fill="#fff" d="M93 11q2 14 13 15-11 2-13 16-2-14-13-16 11-1 13-15Z"/>
+            <path fill="#fff" d="M326 90q2 13 12 14-10 2-12 14-2-12-12-14 10-1 12-14Z"/>
+            <path d="M27 105v14m-7-7h14M265 19v12m-6-6h12"/>
+            <path d="m11 62 11 5M26 42l7 10m270 5 12-8m-21-2 4-14m11 37 15-2" stroke="#c23c1d" stroke-width="4.5"/>
+          </g>
+          <path d="M119 172q5-59 69-62 51-3 66 21l9-40 36 3q3 50-24 78" fill="#fffdf5"/>
+          <path d="M253 137q10-16 7-32m37 6q-18 9-37 1" stroke-width="3"/>
+          <path d="M260 105q-14-7-8-29 4-17 22-17 25-1 26 25 1 27-19 28-13 1-21-7Z" fill="#fffdf5"/>
+          <path d="M255 90q7-8 16-6 11 1 17 7m-21-7 1-10m11 11 2-10" stroke-width="3"/>
+          <path d="M134 113q-27-9-15-47l7-41q1-9 10-5l33 17q21-5 42 0l31-17q9-4 10 7l5 44q12 43-34 53-50 12-89-11Z" fill="#fffdf5"/>
+          <path d="m132 55 4-24 20 12Z" fill="#ff9275" stroke="none"/>
+          <path d="m224 43 19-12 3 24Z" fill="#ff9275" stroke="none"/>
+          <path d="M163 39q23-7 49 0l-5 9q-3 5-7 0l-4-7-3 11q-4 6-7 0l-4-11-4 7q-5 5-8-1Z" fill="#ed962b" stroke="none"/>
+          <g fill="#ffab92" stroke="none">
+            <ellipse cx="144" cy="92" rx="12" ry="7"/><ellipse cx="232" cy="92" rx="12" ry="7"/>
+          </g>
+          <path d="M145 79q10-13 20 0m45 0q10-13 20 0" stroke-width="4.5"/>
+          <path d="M174 94q13 3 14-7 2 10 14 7-3 17-14 17-10 0-14-17Z" fill="#ff8164" stroke-width="3"/>
+          <path d="m184 85 4 3 4-3Z" fill="#163b36"/>
+          <path d="m131 81-21-5m21 14-22 3m135-11 13-4m-12 13 13 2" stroke-width="3"/>
+          <path d="M138 115q49 21 97 1 8-4 10 3 3 7-4 10-49 22-105-1-8-4-4-10 2-4 6-3Z" fill="#f25735"/>
+          <circle cx="190" cy="141" r="13" fill="#ffc43a"/>
+          <path d="M180 139h20m-10 7v6" stroke-width="3"/>
+          <circle cx="190" cy="145" r="2.5" fill="#163b36" stroke="none"/>
+          <g transform="rotate(-16 143 158)">
+            <ellipse cx="143" cy="165" rx="35" ry="38" fill="#f5ac26"/>
+            <ellipse cx="147" cy="165" rx="33" ry="38" fill="#ffda62"/>
+            <ellipse cx="147" cy="165" rx="25" ry="30" stroke="#e89a23" stroke-width="2.5"/>
+            <path d="M155 152c-15-9-24 7-9 10s8 18-8 9m9-26v33" stroke-width="4"/>
+          </g>
+          <path d="M101 169q-4-10 6-18 14-10 23 0 6 7 2 18" fill="#fffdf5"/>
+          <path d="m111 162 1 4m9-7 1 7" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="fields">
+        <div class="field">
+          <label for="period"><span class="step" aria-hidden="true">1</span>選擇期別</label>
+          <div class="select-box">
+            <select id="period">
+              <option value="0708">115 年 07–08 月</option>
+              <option value="0910" selected>115 年 09–10 月</option>
+            </select>
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg>
+          </div>
+        </div>
+        <div class="field">
+          <label for="last3"><span class="step" aria-hidden="true">2</span>輸入末三碼</label>
+          <input id="last3" type="text" inputmode="numeric" maxlength="3" pattern="[0-9]{3}" enterkeyhint="next" placeholder="–––" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field" id="complete" hidden>
+          <label for="full"><span class="step" aria-hidden="true">3</span>輸入完整 8 碼</label>
+          <input id="full" type="text" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" enterkeyhint="done" placeholder="––––––––" autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+      <div class="result-bar">
+        <div id="result" role="status" aria-live="polite" aria-atomic="true"></div>
+        <button class="next" id="next" type="button">下一張<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+    </section>
+    <section id="home-list" aria-labelledby="list-title">
+      <div class="summary">
+        <div>
+          <h2 id="list-title">我家的對獎結果</h2>
+          <p class="date">民國 115 年 12 月 23 日・共 24 張</p>
+        </div>
+        <div class="total"><span id="count"></span><strong><span id="sum"></span><small>元</small></strong></div>
+      </div>
+      <p class="alert"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg><span>優先領取第 <b>4、11、14</b> 張，共 <b>4,400 元</b>，領獎至 <b>116 年 1 月 5 日</b> 止。</span></p>
+      <div class="filter" role="group" aria-label="篩選對獎結果">
+        <button type="button" data-filter="all" aria-pressed="true">全部 24 張</button>
+        <button type="button" data-filter="winner" aria-pressed="false">中獎 6 張</button>
+        <button type="button" data-filter="pending" aria-pressed="false">待確認 2 張</button>
+      </div>
+      <div class="ledger">
+        <div class="columns" aria-hidden="true"><span>編號</span><span>期別</span><span>發票號碼</span><span>結果</span><span class="amount">獎金</span><span class="note">領獎期限／說明</span></div>
+        <ul id="entries" aria-label="依領獎期限排列的對獎清單"></ul>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <p>每張發票只領最高一個獎項。逾期、未依規定載明金額，或買方為政府機關、公營事業、公立學校、部隊及營業人者，均不得領獎。</p>
+    <a class="back" href="#top">回到對獎區<svg class="icon" style="transform:rotate(-90deg)" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </footer>
+</div>
+<script>
+"use strict";
+const draws = {
+  "0708": {
+    special:"89996565", grand:"91098182",
+    first:["54348835","44991397","06595111"], deadline:"116年1月5日"
+  },
+  "0910": {
+    special:"97606522", grand:"76160702",
+    first:["02096005","28745017","76740352"], deadline:"116年3月5日"
+  }
+};
+const ranks = {
+  8:["頭獎",200000], 7:["二獎",40000], 6:["三獎",10000],
+  5:["四獎",4000], 4:["五獎",1000], 3:["六獎",200]
+};
+function prize(draw, number) {
+  if (number === draw.special) return ["特別獎",10000000];
+  if (number === draw.grand) return ["特獎",2000000];
+  for (let n = 8; n >= 3; n--) {
+    if (draw.first.some(winning => winning.endsWith(number.slice(-n)))) return ranks[n];
+  }
+  return ["沒中",0];
+}
+const get = id => document.getElementById(id);
+const money = amount => amount.toLocaleString("zh-TW");
+const period = get("period"), last3 = get("last3"), full = get("full");
+const result = get("result"), complete = get("complete");
+function show(kind, title, detail = "") {
+  const icon = {idle:"search",miss:"minus",maybe:"star",win:"check"}[kind];
+  result.dataset.kind = kind;
+  result.innerHTML = '<span class="signal"><svg class="icon" aria-hidden="true"><use href="#' + icon + '"/></svg></span>';
+  const box = document.createElement("div");
+  const heading = document.createElement(kind === "idle" ? "span" : "strong");
+  heading.textContent = title;
+  box.append(heading);
+  if (detail) {
+    const hint = document.createElement("small");
+    hint.textContent = detail;
+    box.append(hint);
+  }
+  result.append(box);
+}
+function digits(value, size) {
+  return value.normalize("NFKC").replace(/[^0-9]/g,"").slice(0,size);
+}
+function screenLast(moveFocus) {
+  const draw = draws[period.value];
+  const tail = last3.value;
+  const possible = tail.length === 3 &&
+    [draw.special,draw.grand,...draw.first].some(number => number.endsWith(tail));
+  full.value = "";
+  complete.hidden = !possible;
+  if (tail.length !== 3) {
+    show("idle","輸入滿三碼，自動對獎");
+  } else if (!possible) {
+    show("miss","沒中");
+    if (moveFocus) last3.select();
+  } else {
+    show("maybe","有機會","請輸入發票上的完整 8 碼。");
+    if (moveFocus) full.focus();
+  }
+}
+function screenFull() {
+  if (complete.hidden) return;
+  if (full.value.length !== 8) {
+    show("maybe","有機會","請輸入發票上的完整 8 碼。");
+    return;
+  }
+  const draw = draws[period.value];
+  const [name,amount] = prize(draw,full.value);
+  // 完整號碼優先，讓末三碼欄也顯示實際核對的尾碼。
+  last3.value = full.value.slice(-3);
+  if (amount) {
+    show("win",name + "　" + money(amount) + " 元","領獎期限至 " + draw.deadline + "（含當日）");
+  } else {
+    show("miss","沒中");
+  }
+}
+function nextTicket() {
+  last3.value = "";
+  screenLast(false);
+  last3.focus();
+}
+function accept(input) {
+  const value = digits(input.value,input.maxLength);
+  if (input.value !== value) input.value = value;
+  if (input === last3) screenLast(true);
+  else screenFull();
+}
+for (const input of [last3,full]) {
+  input.addEventListener("input", event => {
+    if (!event.isComposing) accept(input);
+  });
+  input.addEventListener("paste", event => {
+    if (!event.clipboardData) return;
+    event.preventDefault();
+    const clean = digits(event.clipboardData.getData("text"),input.maxLength);
+    if (!clean) return;
+    input.value = clean;
+    accept(input);
+  });
+  input.addEventListener("keydown", event => {
+    if (event.isComposing) return;
+    if (event.key === "Escape") nextTicket();
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (input === last3 && !complete.hidden) full.focus();
+      else if (input.value.length === input.maxLength) nextTicket();
+    }
+  });
+}
+get("next").addEventListener("click",nextTicket);
+period.addEventListener("change",() => {
+  screenLast(false);
+  last3.focus();
+  last3.select();
+});
+screenLast(false);
+
+const receipts = [
+  ["0910","38415005"],
+  ["0910","97606532","","特別獎須八碼全同，這張差一碼。"],
+  ["0910","51837522","","末三碼與特別獎相同，八碼未全中。"],
+  ["0708","20463397"],
+  ["0910","60174397","","397 是 07–08 月的頭獎尾碼。"],
+  ["0910","35960352"],
+  ["0910","74051863"],
+  ["0708","91098128","","與特獎末兩碼順序不同。"],
+  ["1112","62738017","還沒開獎","請保留發票，等 11–12 月開獎。"],
+  ["0910","45208017","不能領","末三碼符合六獎，但有買方統編 12345678，營業人不得領獎。"],
+  ["0708","83995111"],
+  ["0506","19264335","不能領","05–06 月已逾領獎期限。"],
+  ["0910","28745071","","與頭獎末兩碼順序不同。"],
+  ["0708","48006835"],
+  ["0910","90562096"],
+  ["0708","66120352","","0352 是 09–10 月的頭獎尾碼。"],
+  ["0910","13679005"],
+  ["","","不是發票","9 月 18 日的免用統一發票收據。"],
+  ["0708","57204839"],
+  ["0910","82913702","","末三碼與特獎相同，八碼未全中。"],
+  ["0910","5081701?","看不清楚","請核對被遮住的最後一碼。若是 7，可領六獎 200 元，至 116年3月5日止。尚未計入總額。"],
+  ["0708","30577182","","末三碼與特獎相同，八碼未全中。"],
+  ["0910","06118642"],
+  ["0708","71234565","","末三碼與特別獎相同，八碼未全中。"]
+];
+const records = receipts.map(([key,number,exception,note],index) => {
+  const [name,amount] = exception ? [exception,0] : prize(draws[key],number);
+  const pending = name === "看不清楚" || name === "還沒開獎";
+  const kind = amount ? "winner" : pending ? "pending" : exception ? "special" : "miss";
+  const order = amount ? (key === "0708" ? 0 : 1) :
+    name === "看不清楚" ? 2 : pending ? 3 : exception ? 4 : 5;
+  return {id:index+1,key,number,name,amount,note,kind,order};
+});
+records.sort((a,b) => a.order - b.order || a.id - b.id);
+const winners = records.filter(item => item.amount > 0);
+get("count").textContent = winners.length + " 張中獎，合計";
+get("sum").textContent = money(winners.reduce((sum,item) => sum + item.amount,0));
+function renderList(filter) {
+  const fragment = document.createDocumentFragment();
+  for (const item of records) {
+    if (filter !== "all" && item.kind !== filter) continue;
+    const row = document.createElement("li");
+    row.className = "entry " + item.kind + (item.order === 0 ? " urgent" : "");
+    function cell(style,text) {
+      const span = document.createElement("span");
+      span.className = style;
+      span.textContent = text;
+      row.append(span);
+      return span;
+    }
+    cell("serial","#" + item.id);
+    cell("period",item.key ? item.key.slice(0,2) + "-" + item.key.slice(2) : "");
+    cell("number",item.number || "收據");
+    cell("badge",item.name);
+    cell("amount",item.amount ? money(item.amount) + " 元" : "");
+    const note = cell("note",item.note || "");
+    if (item.amount) {
+      note.classList.add("deadline");
+      note.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#clock"/></svg>';
+      note.append(draws[item.key].deadline);
+      note.setAttribute("aria-label","領獎期限 " + draws[item.key].deadline);
+    }
+    fragment.append(row);
+  }
+  get("entries").replaceChildren(fragment);
+}
+const filters = document.querySelectorAll("[data-filter]");
+for (const button of filters) {
+  button.addEventListener("click",() => {
+    for (const option of filters) option.setAttribute("aria-pressed",String(button === option));
+    renderList(button.dataset.filter);
+  });
+}
+renderList("all");
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/p1_web/astra63_high/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/p1_web/astra63_high/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>
