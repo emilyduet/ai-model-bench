@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  防詐簡訊
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/m1_web/opus56_high/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/m1_web/opus56_high/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "防詐簡訊", "url": "https://emilyduet.github.io/ai-model-bench/projects/m1_web/opus56_high/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta name="theme-color" content="#34526d">
+<title>這則簡訊是真的嗎？防詐小測驗</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --ink: #17232f;
+  --soft: #465564;
+  --page: #e8edf1;
+  --card: #ffffff;
+  --line: #c9d3dc;
+  --deep: #23415a;
+  --scam: #b3261e;
+  --scam-bg: #ffdcd7;
+  --ok: #17693f;
+  --ok-bg: #cfeedd;
+  --ask: #855000;
+  --ask-bg: #ffe6b3;
+  --dusk: linear-gradient(168deg, #34526d 0%, #6f86a0 58%, #b9aca1 100%);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { font-size: 125%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+h1, h2, h3 { line-height: 1.3; }
+svg { display: block; flex: none; }
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  margin: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible, summary:focus-visible { outline: 4px solid #f2a900; outline-offset: 3px; }
+[tabindex="-1"]:focus { outline: none; }
+
+.big-btn {
+  display: block;
+  width: 100%;
+  min-height: 3.6rem;
+  padding: .6rem 1rem;
+  border-radius: 1rem;
+  background: var(--deep);
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.big-btn:active { transform: translateY(2px); }
+.big-btn.plain { background: #fff; color: var(--deep); box-shadow: inset 0 0 0 3px var(--deep); }
+
+.tag {
+  display: inline-block;
+  padding: .05em .6em;
+  border-radius: .45em;
+  color: #fff;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tag.scam { background: var(--scam); }
+.tag.ok { background: var(--ok); }
+.tag.ask { background: var(--ask); }
+
+/* ---------- 開始畫面 ---------- */
+.start {
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 2rem 1rem;
+  background: var(--dusk);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.start-in { width: 100%; max-width: 30rem; margin: 0 auto; }
+.start h1 { color: #fff; font-size: 2.1rem; font-weight: 800; text-wrap: balance; }
+.start .lead { color: #fff; font-size: 1.1rem; margin: .5rem 0 1.3rem; }
+.start-card { background: var(--card); border-radius: 1.4rem; padding: 1.3rem 1.1rem 1.1rem; }
+.start-card h2 { font-size: 1.2rem; }
+.kinds { margin: .8rem 0 1rem; }
+.kinds li { display: flex; align-items: center; gap: .8rem; padding: .55rem 0; border-top: 1px solid var(--line); }
+.kinds .tag { min-width: 4.7em; text-align: center; font-size: 1.05rem; }
+.note { background: #e3ebf2; border-radius: .8rem; padding: .7rem .9rem; margin-bottom: 1.1rem; }
+.start-card .big-btn + .big-btn { margin-top: .7rem; }
+
+/* ---------- 題目畫面 ---------- */
+.quiz {
+  display: flex;
+  flex-direction: column;
+  gap: .8rem;
+  min-height: 100vh;
+  min-height: 100svh;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: .8rem .8rem 0;
+}
+.head-row { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 1rem; font-weight: 700; }
+.head-row span:last-child { color: var(--ok); }
+.steps { display: flex; gap: 3px; margin-top: .35rem; }
+.steps i { flex: 1 1 0; min-width: 0; height: .5rem; border-radius: 3px; background: #c3ced8; }
+.steps i.hit { background: var(--ok); }
+.steps i.miss { background: var(--scam); }
+.steps i.now { background: var(--deep); box-shadow: 0 0 0 2px var(--page), 0 0 0 4px var(--deep); }
+
+.prompt h2 { font-size: 1.4rem; font-weight: 800; }
+.verdict { border-radius: 1rem; padding: .7rem 1rem; color: #fff; display: flex; align-items: center; gap: .8rem; }
+.verdict.hit { background: var(--ok); }
+.verdict.miss { background: #3b4650; }
+.verdict h2 { font-size: 1.4rem; }
+.verdict p { font-size: 1.05rem; }
+.verdict .tag { box-shadow: 0 0 0 2px #fff; margin: 0 .15em; }
+
+.phone { background: var(--dusk); border-radius: 1.6rem; padding: .8rem .7rem 1.1rem; }
+.phone-top {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: .3rem .8rem; padding: 0 .4rem .7rem; color: #fff; font-weight: 700;
+}
+.phone-top .own { background: #fff; color: var(--deep); border-radius: 2rem; padding: .05rem .8rem; }
+
+/* 簡訊卡片 */
+.sms {
+  background: #fbfcfd;
+  color: #1a222b;
+  border-radius: 1.2rem;
+  padding: .8rem .95rem 1rem;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.sms-head { display: flex; align-items: center; gap: .5rem; color: #59636e; font-size: .9rem; }
+.sms-head time { margin-left: auto; }
+.sms-icon { width: 1.25rem; height: 1.25rem; border-radius: .35rem; background: #2e9f62; display: grid; place-items: center; flex: none; }
+.sms-icon::after { content: ""; width: .65rem; height: .45rem; border-radius: .16rem; background: #fff; }
+.sms-from { font-size: 1.2rem; font-weight: 700; margin-top: .3rem; line-height: 1.45; }
+.sms-text { font-size: 1.15rem; line-height: 1.65; }
+.sms-gap {
+  display: inline-block; margin: .25rem 0; padding: .1rem .6rem;
+  border: 2px dashed var(--scam); border-radius: .5rem; color: var(--scam);
+  font-size: .95rem; font-weight: 700;
+}
+mark {
+  color: inherit; font-weight: 700; padding: .08em .12em; border-radius: .2em;
+  text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .2em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+mark.scam { background: var(--scam-bg); color: #8f1710; text-decoration-color: var(--scam); }
+mark.ok { background: var(--ok-bg); color: #0f4f2e; text-decoration-color: var(--ok); }
+mark.ask { background: var(--ask-bg); color: #633b00; text-decoration-color: var(--ask); }
+
+/* 說明 */
+.explain { background: var(--card); border-radius: 1.2rem; padding: 1rem 1.05rem; }
+.legend { display: flex; align-items: center; gap: .5rem; color: var(--soft); font-size: .95rem; }
+.legend i { width: 1.3rem; height: 1.1rem; border-radius: .25rem; border-bottom: 3px solid; flex: none; }
+.legend i.scam { background: var(--scam-bg); border-color: var(--scam); }
+.legend i.ok { background: var(--ok-bg); border-color: var(--ok); }
+.legend i.ask { background: var(--ask-bg); border-color: var(--ask); }
+.explain h3 { font-size: 1.05rem; color: var(--deep); margin-top: .7rem; }
+.explain p { font-size: 1.15rem; }
+.explain .do { font-weight: 700; }
+
+/* 按鈕列 */
+.actions {
+  position: sticky;
+  bottom: 0;
+  margin: auto -.8rem 0;
+  padding: 1rem .8rem calc(.8rem + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, var(--page) 82%, rgba(232, 237, 241, 0));
+}
+.choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.choice {
+  min-height: 4.8rem; padding: .5rem .2rem; border-radius: 1rem; color: #fff;
+  font-size: 1.25rem; font-weight: 800; line-height: 1.3;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem;
+}
+.choice.scam { background: var(--scam); }
+.choice.ok { background: var(--ok); }
+.choice.ask { background: var(--ask); }
+.choice:active { transform: translateY(2px); }
+
+/* ---------- 成績畫面 ---------- */
+.result { max-width: 38rem; margin: 0 auto; padding: 1rem .8rem 2.5rem; }
+.score { background: var(--dusk); background-color: #34526d; color: #fff; border-radius: 1.6rem; padding: 1.4rem 1.2rem; }
+.score-in { background: rgba(20, 38, 54, .72); border-radius: 1.1rem; padding: 1rem 1.1rem 1.2rem; }
+.score h1 { font-size: 1.2rem; }
+.score .num { font-size: 4.4rem; font-weight: 800; line-height: 1.15; }
+.score .num small { font-size: 1.5rem; margin-left: .2em; }
+.score p { font-size: 1.1rem; }
+.block { margin-top: 2rem; }
+.block > h2 { font-size: 1.5rem; font-weight: 800; }
+.block > p { margin-top: .2rem; }
+.again { background: var(--card); border-radius: 1.1rem; margin-top: .7rem; }
+.again summary { list-style: none; cursor: pointer; padding: .9rem 1rem; border-radius: 1.1rem; display: flex; align-items: center; gap: .7rem; }
+.again summary::-webkit-details-marker { display: none; }
+.again .what { flex: 1 1 auto; min-width: 0; }
+.again .what b { display: block; font-size: 1.1rem; }
+.again .chev { transition: transform .2s; color: var(--deep); }
+.again[open] .chev { transform: rotate(180deg); }
+.again .inside { padding: 0 .6rem .7rem; }
+.again .phone { padding: .7rem; }
+.again .explain { padding: .9rem .5rem .3rem; }
+.block > .big-btn { margin-top: 1rem; }
+
+.rules { margin-top: .8rem; background: var(--card); border-radius: 1.2rem; padding: .3rem 1.1rem; }
+.rules li { display: flex; gap: .9rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+.rules li:first-child { border-top: 0; }
+.rules .n { flex: none; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--deep); color: #fff; font-weight: 800; display: grid; place-items: center; }
+.rules b { display: block; font-size: 1.3rem; line-height: 1.4; }
+.rules div { min-width: 0; }
+
+.call { margin-top: 1.2rem; background: var(--deep); color: #fff; border-radius: 1.4rem; padding: 1.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1.3rem; }
+.call .no { font-size: 4rem; font-weight: 800; line-height: 1.1; }
+.call div { flex: 1 1 11rem; min-width: 0; }
+.call h2 { font-size: 1.3rem; }
+
+/* ---------- 電腦 ---------- */
+@media (min-width: 900px) {
+  .quiz {
+    display: grid;
+    max-width: 1100px;
+    min-height: 0;
+    padding: 5vh 2rem 2rem;
+    gap: 1.2rem 2.4rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas: "head head" "phone prompt" "phone explain" "phone actions";
+  }
+  .quiz .head { grid-area: head; }
+  .quiz > .prompt { grid-area: prompt; }
+  .quiz > .phone { grid-area: phone; min-height: 27rem; border-radius: 2.2rem; padding: 1.2rem 1rem; align-self: start; }
+  .quiz > .explain { grid-area: explain; }
+  .quiz > .actions { grid-area: actions; position: static; margin: 0; padding: 0; background: none; }
+  .prompt h2 { font-size: 1.6rem; }
+  .choice { min-height: 5.6rem; }
+}
+@media (hover: hover) {
+  .big-btn:hover, .choice:hover { filter: brightness(1.12); }
+  .big-btn.plain:hover { filter: none; background: #e3ebf2; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pop { animation: pop .28s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}
+</style>
+</head>
+<body>
+
+<main>
+  <section class="start" id="start">
+    <div class="start-in">
+      <h1>這則簡訊，是真的嗎？</h1>
+      <p class="lead">一共 20 則，慢慢看，不限時間。</p>
+      <div class="start-card">
+        <h2>看完簡訊，選一個答案</h2>
+        <ul class="kinds">
+          <li><span class="tag scam">詐騙</span><span>想騙您的錢或資料</span></li>
+          <li><span class="tag ok">正常</span><span>可以放心，照著做就好</span></li>
+          <li><span class="tag ask">要查證</span><span>光看簡訊不知道，要再問一次</span></li>
+        </ul>
+        <p class="note">這些是家人手機收到的簡訊。<b>那支手機的末三碼是 528</b>，作答時會用到。</p>
+        <button class="big-btn" id="btnResume" type="button" hidden></button>
+        <button class="big-btn" id="btnStart" type="button">開始測驗</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="quiz" id="quiz" hidden>
+    <div class="head">
+      <div class="head-row"><span id="count"></span><span id="hits"></span></div>
+      <div class="steps" id="steps" aria-hidden="true"></div>
+    </div>
+    <div class="prompt" id="prompt" tabindex="-1" aria-live="polite"></div>
+    <div class="phone">
+      <div class="phone-top"><span>通知　12 月 23 日</span><span class="own">手機末三碼 528</span></div>
+      <div id="smsBox"></div>
+    </div>
+    <div class="explain" id="explain" hidden></div>
+    <div class="actions">
+      <div class="choices" id="choices">
+        <button class="choice scam" type="button" data-v="scam">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5h8L21.5 8v8L16 21.5H8L2.5 16V8z"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+          詐騙</button>
+        <button class="choice ok" type="button" data-v="ok">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>
+          正常</button>
+        <button class="choice ask" type="button" data-v="ask">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.3a2.9 2.9 0 1 1 4.3 2.6c-1 .6-1.5 1.1-1.5 2"/><path d="M12 17.2v.1"/></svg>
+          要查證</button>
+      </div>
+      <button class="big-btn" id="btnNext" type="button" hidden></button>
+    </div>
+  </section>
+
+  <section class="result" id="result" hidden>
+    <div class="score">
+      <div class="score-in">
+        <h1 id="scTitle" tabindex="-1"></h1>
+        <div class="num" id="scNum"></div>
+        <p id="scText"></p>
+      </div>
+    </div>
+
+    <div class="block" id="wrongBlock">
+      <h2 id="wrongTitle"></h2>
+      <p>點一下，就能再看一次哪裡有問題。</p>
+      <div id="wrongList"></div>
+      <button class="big-btn" id="btnRetry" type="button">答錯的再練一次</button>
+    </div>
+
+    <div class="block">
+      <h2>防詐口訣，記這 5 句</h2>
+      <ol class="rules">
+        <li><span class="n">1</span><div><b>簡訊網址先別點，自己查電話問</b>打帳單上、卡片背面的電話，不要打簡訊給的電話。</div></li>
+        <li><span class="n">2</span><div><b>111 要對三碼，gov 前面要有點</b>開頭三碼要跟自己手機的末三碼一樣，網址結尾要是「.gov.tw」；寫成「-gov.tw」就是假的。</div></li>
+        <li><span class="n">3</span><div><b>他越催您快，您越要慢</b>「今天到期」、「馬上停電」、「名額只剩 5 位」，都是要您來不及想。</div></li>
+        <li><span class="n">4</span><div><b>密碼不要給，錢不要先付</b>驗證碼、信用卡號也不要給；說保證賺錢的，不要信。</div></li>
+        <li><span class="n">5</span><div><b>說換了號碼，就打舊號碼</b>親口問到本人，才算數。</div></li>
+      </ol>
+      <div class="call">
+        <span class="no">165</span>
+        <div><h2>不確定，就打 165 查證</h2><p>這是警政署的反詐騙專線，打去問一聲，不會不好意思。</p></div>
+      </div>
+      <button class="big-btn plain" id="btnRestart" type="button">20 則從頭再玩一次</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  // a：答案　m：內容要標出來的字　fm：寄件者要標出來的字　gap：少了什麼
+  var ITEMS = [
+    { t: "08:30", from: "111", a: "ok",
+      text: "528【幸福市衛生局】您預約 12/26 上午 10 點接種流感疫苗，請帶健保卡，到幸福市立醫院 1 樓報到。",
+      fm: "111", m: ["528"],
+      why: "寄件者是政府專用的 111，開頭的 528 也跟手機末三碼一樣，沒有網址，也沒有要錢。",
+      act: "照預約的時間，帶健保卡去報到就好。" },
+    { t: "09:12", from: "111", a: "scam",
+      text: "【幸福市監理站】您有一筆交通罰鍰 600 元今日到期，逾期加倍並移送強制執行，請立即繳納：https://gov-tw.k7x2q9m.top/pay",
+      gap: "開頭少了末三碼 528", m: ["今日到期", "請立即繳納", "gov-tw.k7x2q9m.top"],
+      why: "開頭沒有手機末三碼 528，網址是 k7x2q9m.top，不是政府的 .gov.tw。",
+      act: "不要點、不要付錢，想知道有沒有罰單，自己查監理站的電話去問。" },
+    { t: "09:40", from: "+63 917 ●●● ●●21", a: "scam",
+      text: "您的包裹因地址不完整，無法配送，將於 24 小時內退回。請更新地址：https://post-tw.r8v3p1z.vip",
+      fm: "+63", m: ["24 小時內退回", "post-tw.r8v3p1z.vip"],
+      why: "+63 是菲律賓的號碼，網址假裝成郵局的 post-tw，其實是 r8v3p1z.vip。",
+      act: "不要點、不要填地址，有在等包裹，就到原本買東西的地方查。" },
+    { t: "10:05", from: "0912-●●●-●●8", a: "ok",
+      text: "【好鄰居超商】您的包裹已到幸福門市，請於 12/29 前帶證件取件，已付款，取件免付費。",
+      m: ["帶證件取件，已付款，取件免付費"],
+      why: "沒有網址，也寫明「已付款，取件免付費」，只是請您到門市拿包裹。",
+      act: "12/29 前帶證件去拿，如果到了店裡卻要您付錢，就先不要付、不要領。" },
+    { t: "10:21", from: "0933-●●●-●●2", a: "scam",
+      text: "媽，我手機摔壞了，這是我的新號碼，舊的先不要打。我急著付維修費 3 萬，你先幫我轉一下，我晚上還你。",
+      m: ["這是我的新號碼，舊的先不要打", "3 萬，你先幫我轉一下"],
+      why: "叫您「舊的先不要打」，是怕您找到真正的孩子，接著馬上要您轉 3 萬。",
+      act: "不要轉錢，馬上打孩子原本的舊號碼，問本人。" },
+    { t: "10:48", from: "111", a: "scam",
+      text: "731【幸福市稅務局】您有一筆退稅款 3,200 元待領，今日截止，請盡快撥打 0906-●●●-●●●，由專人協助辦理。",
+      m: ["731", "今日截止", "0906-●●●-●●●"],
+      why: "開頭是 731，不是手機末三碼 528，還要您打 0906 開頭的私人手機。",
+      act: "不要打那支電話，想知道有沒有退稅，自己查稅務局的電話去問。" },
+    { t: "11:15", from: "0917-●●●-●●5", a: "ok",
+      text: "【幸福銀行】您末四碼 1234 的信用卡，12/23 11:14 於幸福百貨消費 NT$1,280。若非本人交易，請撥卡片背面的客服電話。",
+      m: ["請撥卡片背面的客服電話"],
+      why: "只是通知刷了 1,280 元，沒有網址，也沒有要資料，有問題是請您打卡片背面的電話。",
+      act: "是自己刷的就不用理，不是自己刷的，馬上打卡片背面的電話。" },
+    { t: "11:32", from: "0905-●●●-●●7", a: "scam",
+      text: "【幸福銀行】您的帳戶出現異常登入，已暫停使用。請於 2 小時內重新驗證帳號與密碼，恢復服務：https://happybank-tw.w5n8c2d.com",
+      m: ["2 小時內重新驗證帳號與密碼", "happybank-tw.w5n8c2d.com"],
+      why: "銀行不會傳網址要您輸入密碼，而且這個網址其實是 w5n8c2d.com，不是銀行的。",
+      act: "不要點、不要輸入密碼，擔心的話，打提款卡背面的電話問銀行。" },
+    { t: "12:03", from: "111", a: "ok",
+      text: "528【幸福市立圖書館】您借的 3 本書 12/26 到期，可到 https://lib.xfcity.gov.tw 線上續借，或到館辦理。",
+      fm: "111", m: ["528", "lib.xfcity.gov.tw"],
+      why: "寄件者是 111，開頭 528 對得上，網址結尾也是政府的「.gov.tw」。",
+      act: "12/26 前還書就好，還沒看完，可以上網或到圖書館續借。" },
+    { t: "12:20", from: "+852 6●●● ●●47", a: "scam",
+      text: "【幸福電信】您有 8,600 點積分將於今日 23:59 到期歸零，請立即兌換藍牙耳機：https://points.h4t9y6b.shop",
+      fm: "+852", m: ["今日 23:59 到期歸零", "points.h4t9y6b.shop"],
+      why: "+852 是香港的號碼，網址 h4t9y6b.shop 也不是電信公司的。",
+      act: "不要點、不要填信用卡，想查點數，就到電信公司的門市問。" },
+    { t: "13:02", from: "0921-●●●-●●3", a: "ok",
+      text: "【幸福電信】您 12 月帳單 499 元，繳費期限 12/31。請開啟幸福電信 App 查看明細，或到門市繳費。",
+      m: ["請開啟幸福電信 App 查看明細，或到門市繳費"],
+      why: "沒有網址，只請您自己開 App 或到門市繳費，也沒有催您馬上付。",
+      act: "12/31 前用原本的 App 或到門市繳，金額不對就問門市。" },
+    { t: "13:25", from: "111", a: "scam",
+      text: "528【幸福市監理站】您的汽車燃料使用費尚未繳納，請於今日完成，以免受罰：https://pay.xfcity-gov.tw",
+      m: ["請於今日完成，以免受罰", "xfcity-gov.tw"],
+      why: "111 和 528 都對，但網址的 gov 前面是橫線「-」，不是點「.」，所以不是政府網站。",
+      act: "不要點、不要付錢，想知道繳了沒，自己查監理站的電話去問。" },
+    { t: "14:10", from: "0976-●●●-●●6", a: "ok",
+      text: "【幸福銀行】驗證碼 482913，您正在網路刷卡 NT$12,800，5 分鐘內有效。請勿把驗證碼告訴任何人，包含銀行人員。",
+      m: ["請勿把驗證碼告訴任何人，包含銀行人員"],
+      why: "這是刷卡用的驗證碼，沒有網址，也沒有要您回覆，還提醒您不要告訴任何人。",
+      act: "自己正在刷這筆才輸入，不是您刷的，誰問都不要給，馬上打卡片背面的電話。" },
+    { t: "14:33", from: "0968-●●●-●●1", a: "scam",
+      text: "在家就能賺！幫商家按讚、寫評論，日領 3,000 元，免經驗，名額只剩 5 位。意者加 LINE：●●●●●●",
+      m: ["按讚、寫評論，日領 3,000 元", "名額只剩 5 位", "加 LINE"],
+      why: "按讚就能一天領 3,000 元，沒有這麼好的事，加了 LINE 常會再叫您先匯錢。",
+      act: "不要加 LINE，直接刪掉、封鎖。" },
+    { t: "15:07", from: "0988-●●●-●●4", a: "ask",
+      text: "我是小美，我換號碼了，之後打這支。跨年那天一樣約 6 點，在捷運站 2 號出口喔！",
+      fm: "0988-●●●-●●4", m: ["我是小美，我換號碼了"],
+      why: "沒有要錢，也沒有網址，但光看這支新號碼，不知道是不是小美本人。",
+      act: "打小美原本的舊號碼問一次，確定是本人，再存新號碼。" },
+    { t: "15:41", from: "0903-●●●-●●9", a: "scam",
+      text: "【幸福電力】您的電費 1,590 元逾期未繳，今日 18:00 前未繳清將停止供電：https://bill.m3q7f5s.cc",
+      m: ["今日 18:00 前未繳清將停止供電", "bill.m3q7f5s.cc"],
+      why: "網址 m3q7f5s.cc 不是電力公司的，還用今天就停電來嚇您。",
+      act: "不要點、不要付錢，拿出家裡的電費單，打上面的電話問。" },
+    { t: "16:00", from: "微笑牙醫", a: "ok",
+      text: "提醒您，明天 12/24 下午 2:30 回診洗牙。要改時間，請打掛號單上的電話。",
+      m: ["請打掛號單上的電話"],
+      why: "只是提醒看牙的時間，沒有網址，也沒有要錢，改時間是打您手上掛號單的電話。",
+      act: "時間到了去看牙就好，要改時間，就打掛號單上的電話。" },
+    { t: "16:22", from: "0909-●●●-●●0", a: "scam",
+      text: "王老師內部消息：明天開盤這一檔必漲，保證獲利三成。前 50 名免費進群，加 LINE：●●●●●●",
+      m: ["內部消息", "必漲，保證獲利三成", "加 LINE"],
+      why: "投資有賺有賠，說「必漲」、「保證獲利三成」的就是騙人。",
+      act: "不要加 LINE、不要匯錢，直接刪掉、封鎖。" },
+    { t: "17:05", from: "0955-●●●-●●8", a: "scam",
+      text: "【幸福影音】您的會員扣款失敗，帳號將於 24 小時後刪除。請更新信用卡資料：https://vip-account.z2j6g8k.net",
+      m: ["24 小時後刪除", "請更新信用卡資料", "vip-account.z2j6g8k.net"],
+      why: "要您點網址填信用卡，但網址其實是 z2j6g8k.net，不是影音公司的。",
+      act: "不要點、不要填信用卡，想確認，就自己打開原本的 App 看。" },
+    { t: "17:48", from: "0980-●●●-●●6", a: "scam",
+      text: "免聯徵、免保人，最高 50 萬當日撥款！先付 3,000 元手續費，馬上審核。加 LINE：●●●●●●",
+      m: ["免聯徵、免保人", "先付 3,000 元手續費", "加 LINE"],
+      why: "錢還沒借到，就要您先付 3,000 元手續費，付了對方就不見了。",
+      act: "不要付錢、不要加 LINE，需要借錢，就親自到銀行問。" }
+  ];
+
+  var LABEL = { scam: "詐騙", ok: "正常", ask: "要查證" };
+  var LEGEND = { scam: "紅色的字，是有問題的地方", ok: "綠色的字，是可以放心的地方", ask: "黃色的字，是要再問清楚的地方" };
+  var KEY = "sms-quiz-1223";
+  var TOTAL = ITEMS.length;
+
+  var answers = load();   // 第一輪的作答
+  var retry = [];         // 再練一次的作答
+  var mode = "all";
+  var queue = [];
+  var pos = 0;
+  var answered = false;
+  var lockUntil = 0;      // 避免連按兩下就跳過說明
+  var wrongNow = [];
+
+  function $(id) { return document.getElementById(id); }
+
+  function make(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (text !== undefined) { n.textContent = text; }
+    return n;
+  }
+
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(KEY));
+      if (Array.isArray(v) && v.length <= TOTAL && v.every(function (x) { return LABEL.hasOwnProperty(x); })) { return v; }
+    } catch (e) { /* 不能存檔也可以玩 */ }
+    return [];
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(answers)); } catch (e) { /* 同上 */ }
+  }
+
+  function lock() { lockUntil = Date.now() + 500; }
+  function locked() { return Date.now() < lockUntil; }
+
+  function show(id) {
+    ["start", "quiz", "result"].forEach(function (s) { $(s).hidden = s !== id; });
+    window.scrollTo(0, 0);
+  }
+
+  // 把文字放進去，需要標示的字用 mark 包起來（全部是純文字，不會變成連結）
+  function putText(node, text, marks, kind) {
+    var ranges = marks.map(function (m) {
+      var i = text.indexOf(m);
+      return [i, i + m.length];
+    }).filter(function (r) { return r[0] >= 0; }).sort(function (a, b) { return a[0] - b[0]; });
+    var at = 0;
+    ranges.forEach(function (r) {
+      if (r[0] < at) { return; }
+      node.appendChild(document.createTextNode(text.slice(at, r[0])));
+      node.appendChild(make("mark", kind, text.slice(r[0], r[1])));
+      at = r[1];
+    });
+    node.appendChild(document.createTextNode(text.slice(at)));
+  }
+
+  function smsCard(item, reveal) {
+    var card = make("article", "sms");
+    var head = make("div", "sms-head");
+    head.appendChild(make("span", "sms-icon"));
+    head.appendChild(make("span", "", "訊息"));
+    head.appendChild(make("time", "", item.t));
+    card.appendChild(head);
+
+    var from = make("div", "sms-from");
+    putText(from, item.from, reveal && item.fm ? [item.fm] : [], item.a);
+    card.appendChild(from);
+
+    if (reveal && item.gap) { card.appendChild(make("div", "sms-gap", item.gap)); }
+
+    var text = make("div", "sms-text");
+    putText(text, item.text, reveal ? item.m : [], item.a);
+    card.appendChild(text);
+    return card;
+  }
+
+  function fillExplain(box, item) {
+    box.textContent = "";
+    var lg = make("div", "legend");
+    lg.appendChild(make("i", item.a));
+    lg.appendChild(make("span", "", LEGEND[item.a]));
+    box.appendChild(lg);
+    box.appendChild(make("h3", "", "為什麼"));
+    box.appendChild(make("p", "", item.why));
+    box.appendChild(make("h3", "", "該怎麼做"));
+    box.appendChild(make("p", "do", item.act));
+  }
+
+  function picks() { return mode === "all" ? answers : retry; }
+
+  function drawHead() {
+    var p = picks();
+    var hit = 0;
+    var steps = $("steps");
+    steps.textContent = "";
+    queue.forEach(function (q, k) {
+      var cls = "";
+      if (k < p.length) {
+        var good = p[k] === ITEMS[q].a;
+        if (good) { hit++; }
+        cls = good ? "hit" : "miss";
+      } else if (k === pos) { cls = "now"; }
+      steps.appendChild(make("i", cls));
+    });
+    $("count").textContent = (mode === "all" ? "第 " : "再練一次：第 ") + (pos + 1) + " 則，共 " + queue.length + " 則";
+    $("hits").textContent = "答對 " + hit + " 則";
+  }
+
+  function drawQuestion() {
+    var item = ITEMS[queue[pos]];
+    answered = false;
+    lock();
+    drawHead();
+    var prompt = $("prompt");
+    prompt.textContent = "";
+    prompt.appendChild(make("h2", "", "您覺得這則簡訊是？"));
+    var box = $("smsBox");
+    box.textContent = "";
+    var card = smsCard(item, false);
+    card.classList.add("pop");
+    box.appendChild(card);
+    $("explain").hidden = true;
+    $("choices").hidden = false;
+    $("btnNext").hidden = true;
+    show("quiz");
+    prompt.focus({ preventScroll: true });
+  }
+
+  function choose(v) {
+    if (answered || locked()) { return; }
+    answered = true;
+    lock();
+    var item = ITEMS[queue[pos]];
+    var good = v === item.a;
+    picks().push(v);
+    if (mode === "all") { save(); }
+    drawHead();
+
+    var prompt = $("prompt");
+    prompt.textContent = "";
+    var ver = make("div", "verdict pop " + (good ? "hit" : "miss"));
+    var words = make("div");
+    words.appendChild(make("h2", "", good ? "答對了！" : "答錯了，沒關係"));
+    var line = make("p");
+    line.appendChild(document.createTextNode(good ? "這則是 " : "您選「" + LABEL[v] + "」，答案是 "));
+    line.appendChild(make("span", "tag " + item.a, LABEL[item.a]));
+    words.appendChild(line);
+    ver.appendChild(words);
+    prompt.appendChild(ver);
+
+    var box = $("smsBox");
+    box.textContent = "";
+    box.appendChild(smsCard(item, true));
+
+    fillExplain($("explain"), item);
+    $("explain").hidden = false;
+    $("choices").hidden = true;
+    $("btnNext").textContent = pos + 1 < queue.length ? "下一則" : "看成績";
+    $("btnNext").hidden = false;
+    window.scrollTo(0, 0);
+    prompt.focus({ preventScroll: true });
+  }
+
+  function next() {
+    if (!answered || locked()) { return; }
+    pos++;
+    if (pos < queue.length) { drawQuestion(); } else { drawResult(); }
+  }
+
+  function startAll(from) {
+    mode = "all";
+    queue = ITEMS.map(function (_, i) { return i; });
+    pos = from;
+    drawQuestion();
+  }
+
+  function restart() {
+    answers = [];
+    save();
+    startAll(0);
+  }
+
+  function startRetry() {
+    mode = "retry";
+    queue = wrongNow.slice();
+    retry = [];
+    pos = 0;
+    drawQuestion();
+  }
+
+  function drawResult() {
+    var firstHit = answers.filter(function (v, i) { return v === ITEMS[i].a; }).length;
+    var p = picks();
+    var picked = {};
+    queue.forEach(function (q, k) { picked[q] = p[k]; });
+    wrongNow = queue.filter(function (q) { return picked[q] !== ITEMS[q].a; });
+
+    var num = $("scNum");
+    num.textContent = "";
+    if (mode === "all") {
+      var fooled = wrongNow.filter(function (q) { return ITEMS[q].a === "scam"; }).length;
+      $("scTitle").textContent = "您的總分";
+      num.appendChild(document.createTextNode(String(Math.round(firstHit * 100 / TOTAL))));
+      num.appendChild(make("small", "", "分"));
+      var msg = TOTAL + " 則答對 " + firstHit + " 則。";
+      if (firstHit === TOTAL) { msg += "全部答對，騙子騙不到您！"; }
+      else if (fooled === 0) { msg += "詐騙全部都看出來了，很厲害！"; }
+      else { msg += "有 " + fooled + " 則詐騙沒看出來，下面再看一次就會了。"; }
+      $("scText").textContent = msg;
+    } else {
+      $("scTitle").textContent = "再練一次的結果";
+      num.appendChild(document.createTextNode(String(queue.length - wrongNow.length)));
+      num.appendChild(make("small", "", "則答對，共 " + queue.length + " 則"));
+      $("scText").textContent = (wrongNow.length ? "還有 " + wrongNow.length + " 則，再看一次就會了。" : "剛才答錯的，現在都會了！") +
+        "第一次的總分是 " + Math.round(firstHit * 100 / TOTAL) + " 分。";
+    }
+
+    $("wrongBlock").hidden = wrongNow.length === 0;
+    $("wrongTitle").textContent = "答錯的 " + wrongNow.length + " 則";
+    var list = $("wrongList");
+    list.textContent = "";
+    wrongNow.forEach(function (q) {
+      var item = ITEMS[q];
+      var d = make("details", "again");
+      var s = make("summary");
+      var what = make("div", "what");
+      what.appendChild(make("b", "", "第 " + (q + 1) + " 則　" + item.from));
+      var line = make("span");
+      line.appendChild(document.createTextNode("您選「" + LABEL[picked[q]] + "」，答案是 "));
+      line.appendChild(make("span", "tag " + item.a, LABEL[item.a]));
+      what.appendChild(line);
+      s.appendChild(what);
+      s.insertAdjacentHTML("beforeend", '<svg class="chev" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>');
+      d.appendChild(s);
+      var inside = make("div", "inside");
+      var ph = make("div", "phone");
+      ph.appendChild(smsCard(item, true));
+      inside.appendChild(ph);
+      var ex = make("div", "explain");
+      fillExplain(ex, item);
+      inside.appendChild(ex);
+      d.appendChild(inside);
+      list.appendChild(d);
+    });
+
+    show("result");
+    $("scTitle").focus({ preventScroll: true });
+  }
+
+  $("choices").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-v]");
+    if (b) { choose(b.getAttribute("data-v")); }
+  });
+  $("btnNext").addEventListener("click", next);
+  $("btnStart").addEventListener("click", restart);
+  $("btnRestart").addEventListener("click", restart);
+  $("btnRetry").addEventListener("click", startRetry);
+
+  // 上次玩到一半，可以接著玩
+  if (answers.length > 0) {
+    var done = answers.length === TOTAL;
+    $("btnResume").textContent = done ? "看上次的成績" : "從第 " + (answers.length + 1) + " 則接著玩";
+    $("btnResume").hidden = false;
+    $("btnStart").textContent = "從頭開始";
+    $("btnStart").classList.add("plain");
+    $("btnResume").addEventListener("click", function () {
+      if (done) {
+        mode = "all";
+        queue = ITEMS.map(function (_, i) { return i; });
+        drawResult();
+      } else {
+        startAll(answers.length);
+      }
+    });
+  }
+})();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/m1_web/opus56_high/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/m1_web/opus56_high/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

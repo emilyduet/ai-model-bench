@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  簡訊防詐小測驗（家人版）
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/scam/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/scam/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "簡訊防詐小測驗（家人版）", "url": "https://emilyduet.github.io/ai-model-bench/scam/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>簡訊防詐小測驗</title>
+<style>
+:root{color-scheme:light;--ink:#153e44;--teal:#086c64;--muted:#4b6569;--line:#c9dfd9;--paper:#fffefa;--size:1}
+*{box-sizing:border-box}
+html{min-height:100%;background:#eaf6ed;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;line-height:1.55;isolation:isolate;overflow-wrap:anywhere}
+body.large{--size:1.21}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:48px;border:0;background:none;padding:0}
+button:focus-visible{outline:4px solid #2057b8;outline-offset:4px}
+[tabindex="-1"]:focus{outline:none}
+svg{display:block;max-width:100%;flex:none}
+h1,h2,p{margin:0}
+[hidden]{display:none!important}
+.scenery{position:absolute;inset:0 0 auto;z-index:-1;overflow:hidden;pointer-events:none;height:clamp(520px,74vh,840px);background:linear-gradient(#c9efed 0%,#e6f7ee 50%,#fff5d8 83%)}
+.scenery>svg{position:absolute;bottom:0;width:100%;height:100%}
+.skyline{fill:#98d0c9}
+.wrap{width:min(820px,calc(100% - 48px));margin:0 auto;padding-top:clamp(15px,4vh,60px);padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.mast{display:flex;align-items:center;justify-content:space-between;position:relative;min-height:163px;padding:7px 0 20px 28px}
+h1{position:relative;isolation:isolate;font-size:clamp(36px,5.4vw,54px);line-height:1.33;font-weight:900;letter-spacing:.03em;color:#103f43;white-space:nowrap}
+.underline{position:relative}
+.underline svg{position:absolute;width:114%;height:28%;bottom:-3%;left:-7%;z-index:-1}
+.context{display:flex;align-items:center;gap:7px;margin-top:11px;font-size:calc(21px * var(--size));font-weight:650;color:#29575a}
+.context strong{font-size:1.15em;letter-spacing:.06em;font-weight:850}
+.bear{position:absolute;right:4%;width:255px;bottom:-17px;pointer-events:none;z-index:1}
+.board{background:var(--paper);border:2px solid #9fcac0;border-radius:32px;padding:26px 34px 34px;box-shadow:0 6px 0 #b9dcd0,0 16px 36px #1d686318}
+.status,.progress,.font-button,.meta,.question,.choices,.choice,.hotline,.action,.feedback-title,.scoreline,.review-controls,.score-actions{display:flex;align-items:center}
+.status{gap:clamp(14px,3vw,30px);justify-content:space-between}
+.progress{gap:20px;flex:1;min-width:0}
+.counter{font-size:calc(20px * var(--size));font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
+.counter b{color:var(--teal);font-size:1.4em;line-height:1}
+.counter small{font-size:.91em;font-weight:650;color:#506e6a}
+.track{display:flex;gap:4px;flex:1;min-width:0}
+.track i{height:12px;flex:1;border-radius:4px;background:#deebe5}
+.track .lit{background:#179583}
+.font-button{border:1.5px solid #98bcb6;min-height:46px;justify-content:center;background:#f9fffc;padding:6px 14px;border-radius:15px;gap:7px;font-size:18px;font-weight:750;color:#235754;white-space:nowrap}
+.font-button[aria-pressed="true"]{background:#dcf4ed}
+.sms{background:linear-gradient(110deg,#f1f6fa,#edf4f8);border:1.5px solid #c8dae5;border-radius:23px;margin-top:20px;padding:21px 26px 24px;color:#142d40;box-shadow:0 2px 3px #153e4405}
+.meta{gap:10px;font-size:calc(19px * var(--size));color:#4d6476;font-weight:650;line-height:1.35}
+.meta time{font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:14px;margin-left:auto;font-size:.97em;font-weight:550}
+.sender{font-size:calc(29px * var(--size));line-height:1.35;margin:12px 0 6px;font-weight:800;white-space:pre-wrap;letter-spacing:.01em}
+.body-text{font-size:calc(25px * var(--size));font-weight:500;line-height:1.68;white-space:pre-wrap;line-break:strict}
+.sms,.explanation{word-break:normal;overflow-wrap:anywhere}
+.sms a,.explanation a{color:inherit!important;text-decoration:none!important;pointer-events:none!important}
+.question{font-weight:800;font-size:calc(26px * var(--size));line-height:1.4;justify-content:center;text-align:center;margin:25px 0 19px;gap:12px}
+.question:before,.question:after{content:"";width:27px;height:3px;border-radius:3px;background:#86c3b4}
+.choices{gap:16px;align-items:stretch}
+.choice,.action{justify-content:center;font-weight:800;border-radius:19px;line-height:1.35;transition:transform .12s,box-shadow .12s,filter .12s}
+.choice{gap:10px;flex:1;min-width:0;font-size:calc(28px * var(--size));padding:16px 4px;min-height:90px;color:var(--tone);background:var(--fill);border:2px solid var(--edge);box-shadow:0 5px 0 var(--edge)}
+.choice svg{width:45px;height:45px}
+.fraud{--tone:#922f29;--fill:#ffe3db;--edge:#e67d68}
+.safe{--tone:#08634c;--fill:#d9f5e7;--edge:#50b093}
+.check{--tone:#774804;--fill:#fff0c7;--edge:#e5ad3d}
+.hotline{color:#315d58;font-weight:650;font-size:calc(18px * var(--size));gap:8px;justify-content:center;margin:27px auto 0;text-align:center;line-height:1.55}
+.hotline b{font-size:1.25em;color:#04695f;font-weight:850;letter-spacing:.025em}
+mark{background:var(--tint,#ffe4a0);color:inherit;border-bottom:3px solid var(--stroke,#c28927);padding:0 1px;box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:4px}
+[data-kind="0"]{--tint:#ffd9cd;--stroke:#c9513b}
+[data-kind="1"]{--tint:#bcefd8;--stroke:#238465}
+.feedback{margin-top:22px}
+.feedback-title{gap:10px;font-weight:850;font-size:calc(25px * var(--size));line-height:1.45}
+.feedback-title svg{width:37px;height:37px}
+.chosen{font-size:calc(18px * var(--size));color:var(--muted);margin-top:7px;font-weight:650}
+.explanation{font-size:calc(22px * var(--size));margin-top:10px;line-height:1.65}
+.action{gap:8px;background:#08756a;color:white;font-size:calc(23px * var(--size));min-height:65px;padding:12px 20px;box-shadow:0 4px 0 #064e48}
+.action svg{width:1.15em;height:1.15em}
+.secondary{background:#f3faf7;border:2px solid #7db2a6;color:#155c54;box-shadow:0 4px 0 #94c3bb}
+.review-controls,.score-actions{margin-top:22px;gap:16px;align-items:stretch}
+.review-controls button,.score-actions button{flex:1}
+.return{color:#11665d;font-weight:700;font-size:calc(19px * var(--size));text-decoration:underline;text-underline-offset:5px;margin:14px auto -10px;display:block}
+.scoreline{justify-content:center;gap:15px;font-weight:800;font-size:calc(24px * var(--size));line-height:1.35}
+.scoreline strong{font-size:2.35em;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:var(--teal)}
+.scoreline svg{width:64px}
+.summary{text-align:center;font-size:calc(21px * var(--size));font-weight:650;margin:10px auto 0}
+.tips{border-top:2px dashed var(--line);margin-top:28px;padding-top:21px}
+.tips h2{font-size:calc(25px * var(--size))}
+.tips ol{padding:0;list-style:none;counter-reset:tip;margin:15px 0 0}
+.tips li{display:flex;gap:12px;font-size:calc(20px * var(--size));line-height:1.55;align-items:flex-start;margin:12px 0;counter-increment:tip}
+.tips li:before{content:counter(tip);background:#d1eee5;border-radius:50%;width:1.54em;flex:none;text-align:center;font-weight:800;color:#16665d}
+.tips li:last-child{margin-bottom:0}
+.page-title{font-size:calc(28px * var(--size));font-weight:850;line-height:1.4;margin-top:24px}
+.lead{font-size:calc(21px * var(--size));line-height:1.6;margin-top:8px}
+.number-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:20px}
+.number-row input{font:inherit;font-size:calc(44px * var(--size));font-weight:850;line-height:1.3;width:4.6em;max-width:100%;text-align:center;letter-spacing:.2em;padding:8px 0 8px .2em;border:3px solid #7db2a6;border-radius:18px;background:#fff;color:var(--ink);font-variant-numeric:tabular-nums}
+.number-row input::placeholder{color:#b3c9c4;opacity:1}
+.number-row input:focus{outline:4px solid #2057b8;outline-offset:3px}
+.privacy{display:flex;align-items:center;gap:10px;flex:1 1 220px;min-width:0;font-size:calc(20px * var(--size));font-weight:700;color:#155c54;line-height:1.5}
+.error{color:#922f29;font-size:calc(20px * var(--size));font-weight:750}
+.error:not(:empty){margin-top:14px}
+.start-actions{flex-wrap:wrap}
+.start-actions button{flex:1 1 auto;white-space:nowrap}
+.mode-choices{margin-top:22px}
+.mode{--tone:#155c54;--fill:#e6f6f0;--edge:#7db2a6}
+.mode small{display:block;font-size:calc(20px * var(--size));font-weight:700}
+.level{color:var(--teal);font-size:calc(21px * var(--size));font-weight:800;line-height:1.4;margin-top:16px}
+.level + .sms{margin-top:9px}
+.lesson-list{border-top:0;margin-top:0;padding-top:2px}
+.remind{background:#fff0c7;border:2px solid #e5ad3d;border-radius:18px;color:#6b4104;font-size:calc(21px * var(--size));font-weight:700;line-height:1.55;padding:13px 17px;margin-top:20px}
+.wide{width:100%;margin-top:22px}
+.share{background:#fff0c7;border:2px solid #e5ad3d;color:#774804;box-shadow:0 4px 0 #e5ad3d;margin-top:18px}
+.track.many{gap:2px}
+mark.gap{border:2px dashed var(--stroke);font-size:.88em;font-weight:750;padding:1px 6px;margin-right:4px}
+@media (hover:hover){
+ button:hover{filter:brightness(.965)}
+ .choice:hover,.action:hover{transform:translateY(-2px)}
+ .font-button:hover{background:#e4f7ef}
+}
+.choice:active,.action:active{transform:translateY(4px);box-shadow:none}
+@media(min-width:761px) and (max-height:800px){
+ .wrap{padding-top:12px}.mast{min-height:145px;padding-bottom:14px}.bear{width:222px}
+ .board{padding:22px 32px 29px}.sms{margin-top:16px;padding:17px 23px 20px}
+ .question{margin:21px 0 15px}.choice{min-height:82px}.hotline{margin-top:22px}
+}
+@media(max-width:760px){
+ .wrap{width:calc(100% - 32px);padding-top:15px}
+ .mast{min-height:clamp(120px,20vw,150px);padding:6px 0 15px 12px}
+ .bear{right:1%;width:31%;bottom:-2vw}
+ h1{font-size:6.4vw}
+ .context{font-size:calc(18px * var(--size));gap:5px;margin-top:9px}
+ .board{padding:22px 22px 27px;border-radius:26px}
+ .choices{gap:12px}.choice{gap:6px;font-size:calc(24px * var(--size))}
+ .choice svg{width:37px;height:37px}
+ .sms{padding:18px 20px 21px;margin-top:17px}
+ .body-text{font-size:calc(23px * var(--size))}.sender{font-size:calc(26px * var(--size))}
+ .progress{gap:13px}.track{gap:3px}.track i{height:10px}
+ .question{font-size:calc(24px * var(--size))}
+ .large .choice{flex-direction:column}
+ .track.many{gap:1px}
+}
+@media(max-width:580px){
+ .wrap{width:calc(100% - 24px);padding-top:9px}
+ .mast{padding-left:6px;min-height:clamp(105px,26vw,135px);padding-bottom:10px}
+ h1{font-size:7.05vw;letter-spacing:.015em}
+ .bear{width:34%;right:-1%;bottom:-2.5vw}
+ .context{font-size:calc(16px * var(--size));gap:4px;margin-top:6px}
+ .context svg{width:17px;height:22px}
+ .large .context{font-size:clamp(16px,4.6vw,20px)}
+ .board{padding:15px 15px 23px;border-radius:23px}
+ .status{gap:12px}
+ .progress{display:block}
+ .counter{font-size:calc(17px * var(--size));line-height:1.25}
+ .counter b{font-size:1.28em}.counter small{font-size:.95em}
+ .track{margin-top:8px;gap:2px}.track i{height:8px;border-radius:3px}
+ .font-button{font-size:16px;gap:4px;padding:5px 10px;border-radius:13px;min-height:48px}
+ .font-button svg{width:22px}
+ .sms{border-radius:18px;padding:15px 15px 17px;margin-top:15px}
+ .meta{font-size:calc(16px * var(--size));gap:7px}
+ .meta time{gap:8px;font-size:.94em}
+ .meta svg{width:29px;height:29px}
+ .sender{font-size:calc(23px * var(--size));margin:12px 0 5px}
+ .body-text{font-size:calc(21px * var(--size));line-height:1.63}
+ .question{font-size:calc(21px * var(--size));margin:21px 0 15px;gap:7px}
+ .question:before,.question:after{width:15px}
+ .choices{gap:9px}.choice{border-radius:16px;flex-direction:column;gap:5px;font-size:calc(21px * var(--size));min-height:98px;padding:11px 1px 10px}
+ .choice svg{width:38px;height:38px}
+ .hotline{font-size:calc(16px * var(--size));gap:5px;margin-top:22px}
+ .hotline svg{width:21px}
+ .feedback{margin-top:17px}.feedback-title{font-size:calc(21px * var(--size));gap:7px}.feedback-title svg{width:31px;height:31px}
+ .explanation,.tips li{font-size:calc(19px * var(--size))}
+ .scoreline{font-size:calc(19px * var(--size));margin-top:18px;gap:9px}.scoreline svg{width:51px}
+ .summary{font-size:calc(18px * var(--size))}
+ .action{font-size:calc(20px * var(--size));padding:12px 6px;min-height:60px;gap:5px;border-radius:15px}
+ .review-controls,.score-actions{gap:11px;margin-top:18px}
+ .tips h2{font-size:calc(22px * var(--size))}
+ .page-title{font-size:calc(23px * var(--size));margin-top:18px}
+ .lead,.privacy,.error,.remind,.level{font-size:calc(19px * var(--size))}
+ .mode small{font-size:calc(18px * var(--size))}
+ .level{margin-top:13px}
+ .remind{padding:12px 14px}
+ .scenery{height:490px}
+}
+@media(max-width:365px){
+ .wrap{width:calc(100% - 16px)}.board{padding:13px 11px 20px}.sms{padding:13px}
+ .choices{gap:6px}.choice{font-size:calc(19px * var(--size))}
+ .question:before,.question:after{display:none}.font-button{padding:5px 8px}.counter{font-size:calc(16px * var(--size))}
+ .meta time{gap:5px}.context{font-size:15px}.hotline{font-size:16px}
+ .large .review-controls,.large .score-actions{flex-direction:column}
+}
+@media(max-width:310px){
+ .status{flex-wrap:wrap}.progress{min-width:130px}.bear{display:none}h1{font-size:10vw}
+ .choices{flex-direction:column;gap:12px}.choice,.large .choice{flex-direction:row;min-height:63px}
+ .meta,.meta time{flex-wrap:wrap}.board{padding-inline:9px}.scoreline{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<meta property="og:title" content="這則 111 簡訊，是真的嗎？"><meta property="og:description" content="手機打開就能玩的防詐小測驗，免費、不用登入。"><meta property="og:image" content="https://emilyduet.github.io/ai-model-bench/docs/scam.jpg"><meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<div class="scenery" aria-hidden="true">
+<svg viewBox="0 0 1440 650" preserveAspectRatio="xMidYMax slice">
+ <g fill="#fffef3" opacity=".82">
+  <path d="M-45 146q3-31 43-31c9-54 86-60 105-8 20-9 44 2 48 17 20-3 38 4 42 22Z"/>
+  <path d="M1089 183c3-21 24-36 50-32 8-44 67-51 87-10 27-15 57 0 62 23 19-3 35 4 39 19Z"/>
+  <path d="M236 58c4-11 14-17 27-15 7-25 44-26 53 0 16-5 28 3 31 15Z"/>
+ </g>
+ <circle cx="1353" cy="94" r="44" fill="#ffe491"/>
+ <g fill="none" stroke="#73b3ac" stroke-width="4" stroke-linecap="round" opacity=".75"><path d="M166 209q14 0 20 10 4-12 19-15m26-39q9 0 13 7 5-8 12-8m1041 69q10-1 16 7 3-9 14-11"/></g>
+ <path fill="#c2e7d9" d="M0 343Q126 297 272 391T586 371T906 364Q1044 306 1195 345T1440 296V650H0Z"/>
+ <g class="skyline" opacity=".69">
+  <path d="M0 332h51v-45h34v74h15v-55h20v43h62v-26h52v-52h34v99h34v-51h55v145H0Z"/>
+  <path d="M149 372v-58l-6-12h4l-6-17h5l-6-18h6l-6-18h6l-6-18h6l-6-18h6l-6-18h8v-14h4v-12h4v-22h3v22h4v12h4v14h8l-6 18h6l-6 18h6l-6 18h6l-6 18h6l-6 18h5l-6 17h4l-6 12v58Z"/>
+  <path d="M1080 418v-85h67v-56h38v68h24v-26h63v39h18v-84h16v-12h17v12h14v71h20v-34h23v-22h31v58h29v88Z"/>
+ </g>
+ <path fill="#abdccc" d="M0 341Q109 339 239 410T574 447Q839 404 960 438T1241 405Q1362 345 1440 372V650H0Z"/>
+ <path fill="#d3edda" d="M0 429Q134 384 347 477T770 479Q1044 400 1210 462T1440 435V650H0Z"/>
+ <path fill="#eaf6ed" d="M0 494Q144 481 386 531T768 532Q978 484 1171 536T1440 493V650H0Z"/>
+ <g fill="none" stroke="#83c8a9" stroke-width="6" stroke-linecap="round" opacity=".66"><path d="M74 522l-6-12m17 11 6-8m1147 57-5-12m14 11 7-10M277 594l-4-8m13 8 5-9m1101-89 7-12m-17 10-5-10"/></g>
+</svg>
+</div>
+<div class="wrap">
+ <header class="mast">
+  <div>
+   <h1>簡訊<span class="underline">防詐<svg aria-hidden="true" viewBox="0 0 130 20" preserveAspectRatio="none"><path fill="#ffd560" d="M5 8Q66-2 124 4q6 1 4 8L4 19Q-2 15 5 8Z"/></svg></span>小測驗</h1>
+   <p class="context" id="context" hidden>
+    <svg aria-hidden="true" width="21" height="26" viewBox="0 0 22 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="1.8" width="16" height="24.5" rx="3.5"/><path d="M9 5h4M10 23h2"/></svg>
+    您的手機末三碼是 <strong class="mine">528</strong>
+   </p>
+  </div>
+  <svg class="bear" aria-hidden="true" viewBox="0 0 260 192" fill="none" stroke="#173c43" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round">
+   <g stroke="none" fill="#ffc044"><path d="M32 43Q36 64 51 66 35 69 32 87 29 69 13 66 29 63 32 43Z"/><path d="M234 66Q238 80 248 82 237 84 234 97 231 84 220 82 231 80 234 66Z"/></g>
+   <path d="M47 112l-15 4m18 8-11 8M224 39l9-12m1 24 14-5" stroke="#299687" stroke-width="5"/>
+   <path d="M85 170q4-47 53-47t65 47" fill="#244553"/>
+   <g transform="rotate(7 145 91)">
+    <circle cx="91" cy="66" r="24" fill="#294955"/><circle cx="91" cy="66" r="12" fill="#d8a175" stroke-width="3.5"/>
+    <circle cx="191" cy="57" r="24" fill="#294955"/><circle cx="191" cy="57" r="12" fill="#d8a175" stroke-width="3.5"/>
+    <path d="M80 102Q78 47 139 41q59-5 67 48 13 56-54 64-67 8-72-51Z" fill="#2a4c58"/>
+    <path d="M97 141q39 23 88-5l3 11q-8 11-41 20-36-2-54-15Z" fill="#ffbc45"/>
+    <path d="M91 57Q93 24 124 17q-3-12 7-12t10 10q25-3 44 32Z" fill="#ffcd66"/>
+    <path d="M131 17q-13 11-14 31" stroke="#c38432" stroke-width="3" stroke-dasharray="4 6"/>
+    <path d="M85 56q36-19 102-15l11 6q4 7-8 8-47-1-94 15-18 4-19-2-3-6 8-12Z" fill="#ffe3a3"/>
+    <path d="M163 76q6-5 12-2" stroke="#f7e6c2" stroke-width="5"/>
+    <ellipse cx="171" cy="91" rx="5" ry="7.5" fill="#102c36" stroke="none"/><circle cx="172.5" cy="88.5" r="2" fill="white" stroke="none"/>
+    <ellipse cx="182" cy="105" rx="9" ry="5.5" fill="#f99c85" stroke="none"/>
+    <ellipse cx="141" cy="113" rx="25" ry="21" fill="#ffebca" stroke="none"/>
+    <path d="M131 104q1-6 10-6t10 6q-1 5-10 7-9-2-10-7Z" fill="#102f39" stroke="none"/>
+    <path d="M141 109v6m-10 0q5 8 10 0 6 7 11-1" stroke-width="3"/>
+   </g>
+   <path d="M83 121 54 154q-7 8 1 15 8 7 15-2l28-36Z" fill="#db9259"/>
+   <path d="m78 128 11 10" stroke-width="3"/>
+   <circle cx="108" cy="102" r="39" fill="#65cabb"/>
+   <circle cx="108" cy="102" r="31.5" fill="#385e6a" stroke-width="3.3"/>
+   <path d="M89 110q6 1 13 4" stroke="#ec9a8d" stroke-width="7"/><path d="M103 87q6-4 12-1" stroke="#ffeecb" stroke-width="5"/>
+   <ellipse cx="111" cy="101" rx="6.5" ry="8.5" fill="#0b2731" stroke="none"/>
+   <circle cx="113" cy="98" r="2.4" fill="#fff" stroke="none"/>
+   <path d="M87 98q2-8 8-12m27 36 6-6" stroke="#d9f9fa" stroke-width="4"/>
+   <path d="M53 161q-8-10 1-16 1-8 10-7 6-6 13 1 16 10 9 24-3 8-16 9-11 0-17-11Z" fill="#385865"/>
+   <path d="m55 146 6 6m4-13 6 6" stroke-width="3"/>
+   <path d="M181 171q-2-19 16-21 18-4 23 17 2 11-5 14-6 3-11 0-7 5-12 0-10 1-11-10Z" fill="#385865"/>
+   <path d="m192 180-1-8m13 9-1-9" stroke-width="3"/>
+  </svg>
+ </header>
+ <main class="board" id="board">
+  <div class="status">
+   <div class="progress">
+    <div id="counter" class="counter" tabindex="-1"></div>
+    <div class="track" id="track" aria-hidden="true"></div>
+   </div>
+   <button type="button" id="font" class="font-button" aria-pressed="false">
+    <svg aria-hidden="true" width="25" height="25" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5h14v3M10 5v16m-4 0h8m6-11v9m-4.5-4.5h9"/></svg>
+    <span>放大字體</span>
+   </button>
+  </div>
+  <section id="start" aria-labelledby="start-title">
+   <form id="number-form" novalidate>
+    <h2 class="page-title" id="start-title" tabindex="-1"><label for="number">請輸入您手機號碼的末三碼</label></h2>
+    <p class="lead" id="number-help">就是最後三個數字。例如 0912-●●●-528，末三碼就是 528。</p>
+    <div class="number-row">
+     <input id="number" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="○○○" aria-describedby="number-help privacy number-error">
+     <p class="privacy" id="privacy">
+      <svg aria-hidden="true" width="30" height="32" viewBox="0 0 30 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14V9.5a6.5 6.5 0 0 1 13 0V14"/><rect x="4" y="14" width="22" height="15" rx="4" fill="#d1eee5"/><path d="M15 20v3.5"/></svg>
+      <span>號碼只留在這支手機，不會傳出去。</span>
+     </p>
+    </div>
+    <p class="error" id="number-error" role="alert"></p>
+    <div class="score-actions start-actions">
+     <button type="submit" class="action">填好了，下一步</button>
+     <button type="button" class="action secondary" id="use-default">先用 528 玩</button>
+    </div>
+   </form>
+  </section>
+  <section id="mode" aria-labelledby="mode-title" hidden>
+   <h2 class="page-title" id="mode-title" tabindex="-1">您想玩哪一種？</h2>
+   <p class="lead">兩種都有兩關，滿分都是 100 分。</p>
+   <div class="choices mode-choices" role="group" aria-labelledby="mode-title">
+    <button type="button" class="choice mode" data-mode="quick"><span>快速版<small>共 10 題</small></span></button>
+    <button type="button" class="choice mode" data-mode="full"><span>完整版<small>共 30 題</small></span></button>
+   </div>
+   <button type="button" class="return" id="change-number">換別的號碼</button>
+  </section>
+  <section id="lesson" aria-labelledby="lesson-title" hidden>
+   <h2 class="page-title" id="lesson-title" tabindex="-1">第二關：111 是真的嗎？</h2>
+   <p class="lead">111 是政府發簡訊用的號碼。收到時，先看三件事：</p>
+   <div class="tips lesson-list">
+    <ol>
+     <li><span><b>看寄件者</b>：是不是「111」。</span></li>
+     <li><span><b>看開頭</b>：是不是自己的末三碼，有沒有寫機關名稱。例如「<span class="mine">528</span>【幸福市政府】」。</span></li>
+     <li><span><b>看網址結尾</b>：如果有網址，最後面是不是「.gov.tw」。</span></li>
+    </ol>
+   </div>
+   <p class="remind">提醒您：政府的 111 簡訊不會要您回覆。</p>
+   <button type="button" class="action wide" id="start-second">開始第二關</button>
+  </section>
+  <section id="quiz" aria-label="簡訊判斷" hidden>
+   <p class="level" id="level"></p>
+   <article class="sms" id="sms" aria-label="收到的簡訊" dir="ltr">
+    <div class="meta">
+     <svg aria-hidden="true" width="35" height="35" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#239c64"/><path d="M18 7C11 7 6 11.4 6 17c0 3.3 1.8 6.1 5 8l-1.5 4.5L16 27h2c7.1 0 12-4.2 12-10S25 7 18 7Z" fill="#fff"/></svg>
+     訊息
+     <time><span>12 月 23 日</span><span id="time"></span></time>
+    </div>
+    <h2 class="sender" id="sender"></h2>
+    <p class="body-text" id="message"></p>
+   </article>
+   <div id="play">
+    <h2 class="question" id="prompt">這則簡訊，您怎麼看？</h2>
+    <div class="choices" id="choices-1" role="group" aria-labelledby="prompt">
+     <button type="button" class="choice fraud" data-answer="0">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19.6 7.8a5 5 0 0 1 8.8 0L45 37a4.8 4.8 0 0 1-4.3 7H7.3A4.8 4.8 0 0 1 3 37Z" fill="#ef715c" stroke="#962f28" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 17v11" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="36" r="2.8" fill="#fff"/></svg>
+      詐騙
+     </button>
+     <button type="button" class="choice safe" data-answer="1">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20.5" fill="#24a477" stroke="#086149" stroke-width="2.8"/><path d="m13.5 24 7 7.5 14.3-15.2" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/></svg>
+      正常
+     </button>
+     <button type="button" class="choice check" data-answer="2">
+      <svg viewBox="0 0 48 48" aria-hidden="true" stroke="#774804" stroke-linecap="round"><path d="m30 30 12 12" stroke-width="9.5"/><path d="m30 30 12 12" stroke="#f3ac35" stroke-width="4.5"/><circle cx="20" cy="20" r="17" stroke-width="2.8" fill="#ffcd5a"/><circle cx="20" cy="20" r="12.5" fill="#fffbeb" stroke="none"/><path d="M15 16.7c.1-6.2 10.2-6.4 10.2-.6 0 4.2-5.2 3.9-5.2 7.2" stroke-width="3.3" fill="none"/><circle cx="20" cy="28.2" r="1.9" fill="#774804" stroke="none"/></svg>
+      要查證
+     </button>
+    </div>
+    <div class="choices" id="choices-2" role="group" aria-labelledby="prompt" hidden>
+     <button type="button" class="choice safe" data-answer="1">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20.5" fill="#24a477" stroke="#086149" stroke-width="2.8"/><path d="m13.5 24 7 7.5 14.3-15.2" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/></svg>
+      可以相信
+     </button>
+     <button type="button" class="choice fraud" data-answer="0">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19.6 7.8a5 5 0 0 1 8.8 0L45 37a4.8 4.8 0 0 1-4.3 7H7.3A4.8 4.8 0 0 1 3 37Z" fill="#ef715c" stroke="#962f28" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 17v11" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="36" r="2.8" fill="#fff"/></svg>
+      先不要信
+     </button>
+    </div>
+   </div>
+   <div class="feedback" id="feedback" hidden>
+    <div id="verdict" tabindex="-1" aria-live="polite" aria-atomic="true">
+     <h2 class="feedback-title" id="feedback-title"></h2>
+     <p class="chosen" id="chosen"></p>
+     <p class="explanation" id="explanation"></p>
+    </div>
+    <div class="review-controls">
+     <button type="button" class="action secondary" id="prev" hidden>上一則</button>
+     <button type="button" class="action" id="next"><span>下一題</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+    </div>
+    <button type="button" class="return" id="back" hidden>回到成績</button>
+   </div>
+  </section>
+  <section id="results" hidden>
+   <h2 class="scoreline" tabindex="-1" id="score">
+    <svg aria-hidden="true" viewBox="0 0 72 72" fill="#ffcc56" stroke="#815022" stroke-width="3" stroke-linejoin="round"><path d="M20 14H5Q5 37 26 36m26-22h15q0 23-21 22" fill="none"/><path d="M32 43h8v13h9v8H23v-8h9Z"/><path d="M16 8h40q-1 38-20 38T16 8Z"/><path fill="#fff5cc" stroke="none" d="m36 13 3.6 7.3 8 1.2-5.8 5.6 1.4 8-7.2-3.8-7.2 3.8 1.4-8-5.8-5.6 8-1.2Z"/></svg>
+    <span>總分 <strong id="points"></strong> 分</span>
+   </h2>
+   <p class="summary" id="summary"></p>
+   <div class="score-actions">
+    <button type="button" class="action" id="review">複習錯題</button>
+    <button type="button" class="action secondary" id="restart">再玩一次</button>
+   </div>
+   <button type="button" class="action wide share" id="share">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"><path d="M12 15V3m-5 5 5-5 5 5M5 13v7h14v-7"/></svg>
+    傳給家人
+   </button>
+   <p class="summary" id="share-status" role="status"></p>
+   <div class="tips">
+    <h2>記住這 5 句防詐口訣</h2>
+    <ol>
+     <li>看到 111，先對末三碼，再看內容。</li>
+     <li>看清網址結尾，別把「-gov.tw」當成「.gov.tw」。</li>
+     <li>親友換號碼，先打舊電話。</li>
+     <li>驗證碼自己留，誰來問都不給。</li>
+     <li>催著匯款、保證賺錢，先停手，撥 165 查證。</li>
+    </ol>
+   </div>
+  </section>
+ </main>
+ <footer class="hotline">
+  <svg aria-hidden="true" width="24" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3 7 2q1-.2 1.5 1l2 4q.4 1-.4 1.8L8.4 11q1.7 3 5 4.8l2-2q.7-.8 1.7-.4L21 15q1.2.5 1 1.8l-.5 3.3Q20.8 23 16 21.5 4 18 2.1 6q-.3-2.4 1.9-3Z"/></svg>
+  <span>有疑問，請撥 <b>165</b> 反詐騙專線查證</span>
+ </footer>
+</div>
+<script>
+"use strict";
+const levels = [
+  {
+    title:"第一關：分辨詐騙簡訊", prompt:"這則簡訊，您怎麼看？",
+    labels:["詐騙","正常","要查證"], wording:["這是詐騙","這是正常簡訊","這則要查證"]
+  },
+  {
+    title:"第二關：111 是真的嗎？", prompt:"這則 111 簡訊，可以相信嗎？",
+    labels:["先不要信","可以相信"], wording:["這則先不要信","這則可以相信"]
+  }
+];
+// 題目裡的 528 代表玩的人的末三碼，731 代表別人的末三碼，出題時會由 personalize() 換掉。
+const items = [
+  {
+    time:"08:30", sender:"111", answer:1,
+    text:"528【幸福市衛生局】您預約 12/26 上午 10 點接種流感疫苗，請帶健保卡，到幸福市立醫院 1 樓報到。",
+    senderClue:true, clues:["528","請帶健保卡","幸福市立醫院 1 樓報到"],
+    why:"111 簡訊開頭的 528 和您的手機末三碼相符，內容只提醒帶健保卡報到，對照預約紀錄後按時前往就好。"
+  },
+  {
+    time:"09:12", sender:"111", answer:0,
+    text:"【幸福市監理站】您有一筆交通罰鍰 600 元今日到期，逾期加倍並移送強制執行，請立即繳納：https://gov-tw.k7x2q9m.top/pay",
+    senderClue:true, clues:["【幸福市監理站】","逾期加倍","gov-tw.k7x2q9m.top"],
+    why:"雖然顯示 111，開頭卻少了 528，網址還用 gov-tw 掩飾後面的 k7x2q9m.top，別點連結，請自己上監理服務網查罰單。"
+  },
+  {
+    time:"09:40", sender:"+63 917 ●●● ●●21", answer:0,
+    text:"您的包裹因地址不完整，無法配送，將於 24 小時內退回。請更新地址：https://post-tw.r8v3p1z.vip",
+    senderClue:true, clues:["24 小時內退回","post-tw.r8v3p1z.vip"],
+    why:"境外號碼用退件催您補地址，網址前面雖有 post-tw，後面卻是 r8v3p1z.vip，別填資料，請從購物平台查訂單。"
+  },
+  {
+    time:"10:05", sender:"0912-●●●-●●8", answer:1,
+    text:"【好鄰居超商】您的包裹已到幸福門市，請於 12/29 前帶證件取件，已付款，取件免付費。",
+    clues:["幸福門市","12/29","已付款，取件免付費"],
+    why:"門市和取件期限寫得清楚，也說取件免付費，核對自己的訂單後再帶證件去領就好。"
+  },
+  {
+    time:"10:21", sender:"0933-●●●-●●2", answer:0,
+    text:"媽，我手機摔壞了，這是我的新號碼，舊的先不要打。我急著付維修費 3 萬，你先幫我轉一下，我晚上還你。",
+    clues:["新號碼","舊的先不要打","維修費 3 萬","你先幫我轉一下"],
+    why:"自稱孩子卻不讓您打舊號碼，還急著要轉 3 萬，先別匯錢，請打孩子原本的電話或問其他家人。"
+  },
+  {
+    time:"10:48", sender:"111", answer:0,
+    text:"731【幸福市稅務局】您有一筆退稅款 3,200 元待領，今日截止，請盡快撥打 0906-●●●-●●●，由專人協助辦理。",
+    senderClue:true, clues:["731","今日截止","0906-●●●-●●●"],
+    why:"您的手機末三碼是 528，這裡卻寫 731，還催您打私人手機領退稅，請別回撥，自己查稅務局電話詢問。"
+  },
+  {
+    time:"11:15", sender:"0917-●●●-●●5", answer:1,
+    text:"【幸福銀行】您末四碼 1234 的信用卡，12/23 11:14 於幸福百貨消費 NT$1,280。若非本人交易，請撥卡片背面的客服電話。",
+    clues:["末四碼 1234","幸福百貨消費 NT$1,280","卡片背面的客服電話"],
+    why:"這是消費通知，請您用卡背原有的客服電話聯絡銀行，核對金額後若發現不是自己刷的，就立刻打那支電話。"
+  },
+  {
+    time:"11:32", sender:"0905-●●●-●●7", answer:0,
+    text:"【幸福銀行】您的帳戶出現異常登入，已暫停使用。請於 2 小時內重新驗證帳號與密碼，恢復服務：https://happybank-tw.w5n8c2d.com",
+    clues:["2 小時內","重新驗證帳號與密碼","w5n8c2d.com"],
+    why:"網址前面寫著銀行名稱，卻要您到 w5n8c2d.com 輸入密碼，請別點連結，自己開銀行應用程式查看。"
+  },
+  {
+    time:"12:03", sender:"111", answer:1,
+    text:"528【幸福市立圖書館】您借的 3 本書 12/26 到期，可到 https://lib.xfcity.gov.tw 線上續借，或到館辦理。",
+    senderClue:true, clues:["528",".gov.tw","到館辦理"],
+    why:"528 符合您的手機末三碼，網址也以「.gov.tw」結尾，您可以從自己存的圖書館官網續借，或直接到館辦理。"
+  },
+  {
+    time:"12:20", sender:"+852 6●●● ●●47", answer:0,
+    text:"【幸福電信】您有 8,600 點積分將於今日 23:59 到期歸零，請立即兌換藍牙耳機：https://points.h4t9y6b.shop",
+    senderClue:true, clues:["今日 23:59 到期歸零","立即兌換藍牙耳機","h4t9y6b.shop"],
+    why:"境外號碼用點數快歸零催您到 h4t9y6b.shop 換耳機，別點連結，請自己開電信業者的應用程式查點數。"
+  },
+  {
+    time:"13:02", sender:"0921-●●●-●●3", answer:1,
+    text:"【幸福電信】您 12 月帳單 499 元，繳費期限 12/31。請開啟幸福電信 App 查看明細，或到門市繳費。",
+    clues:["12 月帳單 499 元","開啟幸福電信 App","到門市繳費"],
+    why:"帳單列出金額和期限，也沒有附繳費連結，請自己開手機裡原有的電信應用程式核對或到門市繳費。"
+  },
+  {
+    time:"13:25", sender:"111", answer:0,
+    text:"528【幸福市監理站】您的汽車燃料使用費尚未繳納，請於今日完成，以免受罰：https://pay.xfcity-gov.tw",
+    clues:["今日完成，以免受罰","-gov.tw"],
+    why:"就算 111 和 528 都對，網址的「-gov.tw」也把「.gov.tw」前面的點換成了短橫線，別點連結，自己上監理服務網查費用。"
+  },
+  {
+    time:"14:10", sender:"0976-●●●-●●6", answer:2,
+    text:"【幸福銀行】驗證碼 482913，您正在網路刷卡 NT$12,800，5 分鐘內有效。請勿把驗證碼告訴任何人，包括銀行人員。",
+    clues:["您正在網路刷卡 NT$12,800","請勿把驗證碼告訴任何人"],
+    why:"驗證碼通知可能是真的，先想想自己有沒有在刷這筆 12,800 元，若沒有就別輸入、立刻打卡背客服電話，驗證碼誰都不能給。"
+  },
+  {
+    time:"14:33", sender:"0968-●●●-●●1", answer:0,
+    text:"在家就能賺！幫商家按讚、寫評論，日領 3,000 元，免經驗，名額只剩 5 位。意者加 LINE：●●●●●●",
+    clues:["按讚、寫評論，日領 3,000 元","名額只剩 5 位","加 LINE"],
+    why:"說按讚就能日領 3,000 元，又用名額快滿催您加好友，是假打工常用的招數，別加入也別墊錢。"
+  },
+  {
+    time:"15:07", sender:"0988-●●●-●●4", answer:2,
+    text:"我是小美，我換號碼了，之後打這支。跨年那天一樣約 6 點，在捷運站 2 號出口喔！",
+    clues:["我是小美，我換號碼了","之後打這支"],
+    why:"對方說得出約會地點，也沒要錢，但還不能確定是小美，請用原本的電話或舊對話問她本人再改號碼。"
+  },
+  {
+    time:"15:41", sender:"0903-●●●-●●9", answer:0,
+    text:"【幸福電力】您的電費 1,590 元逾期未繳，今日 18:00 前未繳清將停止供電：https://bill.m3q7f5s.cc",
+    clues:["今日 18:00","停止供電","m3q7f5s.cc"],
+    why:"對方拿今天就要停電來嚇您，催您到陌生的 m3q7f5s.cc 付款，別點連結，請打電費單上的電話查詢。"
+  },
+  {
+    time:"16:00", sender:"微笑牙醫", answer:1,
+    text:"提醒您，明天 12/24 下午 2:30 回診洗牙。要改時間，請打掛號單上的電話。",
+    clues:["明天 12/24 下午 2:30","掛號單上的電話"],
+    why:"明天確實是 12 月 24 日，這則只提醒回診，若要改時間，照著自己掛號單上的電話打就好。"
+  },
+  {
+    time:"16:22", sender:"0909-●●●-●●0", answer:0,
+    text:"王老師內部消息：明天開盤這一檔必漲，保證獲利三成。前 50 名免費進群，加 LINE：●●●●●●",
+    clues:["必漲","保證獲利三成","前 50 名免費進群","加 LINE"],
+    why:"沒有人能保證股票明天一定漲、一定賺三成，別加投資群組，也別把錢匯給對方。"
+  },
+  {
+    time:"17:05", sender:"0955-●●●-●●8", answer:0,
+    text:"【幸福影音】您的會員扣款失敗，帳號將於 24 小時後刪除。請更新信用卡資料：https://vip-account.z2j6g8k.net",
+    clues:["24 小時後刪除","更新信用卡資料","z2j6g8k.net"],
+    why:"拿刪除帳號威脅您到陌生的 z2j6g8k.net 填信用卡資料，別填卡號，自己開影音服務的應用程式查扣款。"
+  },
+  {
+    time:"17:48", sender:"0980-●●●-●●6", answer:0,
+    text:"免聯徵、免保人，最高 50 萬當日撥款！先付 3,000 元手續費，馬上審核。加 LINE：●●●●●●",
+    clues:["免聯徵、免保人","先付 3,000 元手續費","加 LINE"],
+    why:"貸款還沒審核就要先付 3,000 元，又叫您加好友，請別付錢，有需要就直接到銀行詢問。"
+  }
+];
+// 第二關：answer 0 是「先不要信」，1 是「可以相信」；missing 用來標出簡訊裡少掉的東西。
+const items111 = [
+  {
+    time:"08:30", sender:"111", answer:1,
+    text:"528【幸福市區公所】您申請的停車證已經核發，請於 12/31 前，帶身分證到 1 樓 3 號櫃檯領取。",
+    senderClue:true, clues:["528","【幸福市區公所】"],
+    why:"111、我的末三碼、機關名稱都有，沒有連結"
+  },
+  {
+    time:"09:05", sender:"111", answer:0,
+    text:"【幸福市立圖書館】您預約的書已經到館，請於 12/30 前到 1 樓櫃檯領取。",
+    clues:[{missing:"少了末三碼", before:"【幸福市立圖書館】"}],
+    why:"開頭沒有我的手機末三碼"
+  },
+  {
+    time:"09:48", sender:"111", answer:1,
+    text:"528【幸福市稅務局】您的房屋稅已完成轉帳扣款，明細可到 https://tax.xfcity.gov.tw 查詢。",
+    senderClue:true, clues:["528","【幸福市稅務局】",".gov.tw"],
+    why:"末三碼對，連結是 .gov.tw 結尾"
+  },
+  {
+    time:"10:20", sender:"111", answer:0,
+    text:"528【幸福市運動局】恭喜您錄取 12/28 親子路跑，確定參加請直接回覆 1。",
+    clues:["請直接回覆 1"],
+    why:"111 簡訊不能回覆，也不會叫你回傳任何內容"
+  },
+  {
+    time:"11:02", sender:"111", answer:0,
+    text:"731【幸福市監理站】您的機車定期檢驗將於 1/15 到期，可到 https://mvo.xfcity.gov.tw 查詢附近的檢驗站。",
+    clues:["731"],
+    why:"末三碼是 731，不是我的 528"
+  },
+  {
+    time:"12:15", sender:"111", answer:0,
+    text:"528【幸福市立體育館】您登記的羽球場已抽中，時段與注意事項請看 https://www.xfcity-sports.org.tw",
+    clues:[".org.tw"],
+    why:"連結不是 .gov.tw 結尾"
+  },
+  {
+    time:"13:30", sender:"111", answer:0,
+    text:"528 您申請的文件已完成，請於 12/31 前，攜帶身分證到 2 樓櫃檯領取。",
+    clues:[{missing:"沒寫機關名稱", before:"您申請的文件"}],
+    why:"沒有寫是哪一個機關"
+  },
+  {
+    time:"14:12", sender:"111", answer:1,
+    text:"528【幸福市環保局】明天 12/24 幸福里的垃圾車，改到晚上 7 點，造成不便請見諒。",
+    senderClue:true, clues:["528","【幸福市環保局】"],
+    why:"末三碼對，有機關名稱，沒有連結"
+  },
+  {
+    time:"15:26", sender:"111", answer:0,
+    text:"528【幸福市政府】您反映的路燈問題已派工，進度可到 https://www.xfcity.gov.tw.case7k2m.top 查詢。",
+    clues:[".top"],
+    why:"網址要看最後面：結尾是 .top，不是 .gov.tw"
+  },
+  {
+    time:"16:40", sender:"111", answer:1,
+    text:"528【幸福市立醫院】您 12/25 上午的看診號碼是 23 號，預估 10:20 看診，請提早 10 分鐘報到。",
+    senderClue:true, clues:["528","【幸福市立醫院】"],
+    why:"末三碼對，有機關名稱，沒有連結"
+  }
+];
+
+const get = id => document.getElementById(id);
+const choiceGroups = [get("choices-1"), get("choices-2")];
+let mine = "528", other = "731";
+let quiz = [], total = 0;
+let answers = [], wrong = [], index = 0, reviewAt = -1;
+
+function showPage(id) {
+  for (const page of ["start","mode","lesson","quiz","results"]) get(page).hidden = page !== id;
+}
+
+function askNumber() {
+  showPage("start");
+  get("context").hidden = true;
+  progress(0, 0, false);
+  get("counter").textContent = "準備開始";
+}
+
+function askMode() {
+  showPage("mode");
+  progress(0, 0, false);
+  get("counter").textContent = "準備開始";
+  goTop("mode-title");
+}
+
+function useNumber(number) {
+  mine = number;
+  other = mine === "731" ? "846" : "731";
+  document.querySelectorAll(".mine").forEach(place => { place.textContent = mine; });
+  get("context").hidden = false;
+  get("number-error").textContent = "";
+  askMode();
+}
+
+function tidyNumber() {
+  const input = get("number");
+  // 全形數字也收；如果輸入整支號碼，只留最後三碼。
+  const digits = input.value.normalize("NFKC").replace(/[^0-9]/g, "").slice(-3);
+  if (input.value !== digits) input.value = digits;
+  return digits;
+}
+
+function personalize(item, level) {
+  const swap = text => text.replace(/528|731/g, number => number === "528" ? mine : other);
+  return {
+    ...item, level, text:swap(item.text), why:swap(item.why),
+    clues:item.clues.map(clue => typeof clue === "string" ? swap(clue) : clue)
+  };
+}
+
+// counts 依答案編號列出要抽幾題；抽完照原本的時間順序排。
+function draw(list, counts, used = []) {
+  const picked = new Set();
+  counts.forEach((count, answer) => {
+    const pool = list.filter(item => item.answer === answer && !used.some(old => old.text === item.text));
+    for (let n = 0; n < count; n++) {
+      picked.add(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    }
+  });
+  return list.filter(item => picked.has(item));
+}
+
+function begin(mode) {
+  const quick = mode === "quick";
+  const first = quick ? draw(items, [4,1,1]) : items;
+  const second = quick ? draw(items111, [2,2], first) : items111;
+  quiz = [...first.map(item => personalize(item, 0)), ...second.map(item => personalize(item, 1))];
+  total = quiz.length;
+  answers = [];
+  wrong = [];
+  index = 0;
+  reviewAt = -1;
+  question();
+}
+
+function lesson() {
+  showPage("lesson");
+  progress(index, total, false);
+  get("counter").textContent = "第一關完成";
+  goTop("lesson-title");
+}
+
+function showLevel(level) {
+  get("level").textContent = levels[level].title;
+  get("prompt").textContent = levels[level].prompt;
+  choiceGroups.forEach((group, n) => { group.hidden = n !== level; });
+}
+
+function progress(current, count, reviewing) {
+  const number = document.createElement("b");
+  number.textContent = current;
+  const rest = document.createElement("small");
+  rest.textContent = " ／ 共 " + count + " 題";
+  get("counter").replaceChildren(reviewing ? "錯題 " : "第 ", number, reviewing ? "" : " 題", rest);
+  const track = get("track");
+  track.replaceChildren();
+  track.classList.toggle("many", count > 20);
+  for (let n = 1; n <= count; n++) {
+    const part = document.createElement("i");
+    if (n <= current) part.className = "lit";
+    track.append(part);
+  }
+}
+
+function showMessage(item, reveal) {
+  get("time").textContent = item.time;
+  const sender = get("sender");
+  const body = get("message");
+  sender.textContent = item.sender;
+  body.textContent = item.text;
+  if (!reveal) return;
+  get("sms").dataset.kind = item.answer;
+  if (item.senderClue) {
+    const mark = document.createElement("mark");
+    mark.textContent = item.sender;
+    sender.replaceChildren(mark);
+  }
+  let start = 0;
+  body.replaceChildren();
+  for (const clue of item.clues) {
+    const missing = typeof clue !== "string";
+    const offset = item.text.indexOf(missing ? clue.before : clue, start);
+    if (offset === -1) continue;
+    const mark = document.createElement("mark");
+    if (missing) mark.className = "gap";
+    mark.textContent = missing ? clue.missing : clue;
+    body.append(item.text.slice(start, offset), mark);
+    start = missing ? offset : offset + clue.length;
+  }
+  body.append(item.text.slice(start));
+}
+
+function showExplanation(reviewing) {
+  const item = quiz[index];
+  const level = levels[item.level];
+  const correct = answers[index] === item.answer;
+  const result = get("feedback-title");
+  const lead = reviewing ? "第 " + (index + 1) + " 題，" : (correct ? "答對了！" : "答錯了，");
+  const icon = choiceGroups[item.level].querySelector('[data-answer="' + item.answer + '"] svg');
+  result.replaceChildren(icon.cloneNode(true), lead + level.wording[item.answer]);
+  get("chosen").hidden = correct;
+  get("chosen").textContent = (reviewing ? "當時選了" : "您選了") + "「" + level.labels[answers[index]] + "」";
+  get("explanation").textContent = item.why;
+  get("play").hidden = true;
+  get("feedback").hidden = false;
+  get("prev").hidden = !reviewing || reviewAt === 0;
+  const lastReview = reviewing && reviewAt === wrong.length - 1;
+  get("back").hidden = !reviewing || lastReview;
+  get("next").querySelector("span").textContent = reviewing
+    ? (lastReview ? "回到成績" : "下一則")
+    : (index === total - 1 ? "看總分" : (quiz[index + 1].level !== item.level ? "進第二關" : "下一題"));
+}
+
+function goTop(target) {
+  if (target) get(target).focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+
+function question() {
+  showPage("quiz");
+  get("feedback").hidden = true;
+  get("play").hidden = false;
+  progress(index + 1, total, false);
+  showLevel(quiz[index].level);
+  showMessage(quiz[index], false);
+  goTop("counter");
+}
+
+function choose(value) {
+  if (reviewAt !== -1 || answers.length !== index || get("quiz").hidden) return;
+  answers.push(value);
+  if (value !== quiz[index].answer) wrong.push(index);
+  showMessage(quiz[index], true);
+  showExplanation(false);
+  get("verdict").focus({preventScroll:true});
+  const bottom = get("next").getBoundingClientRect().bottom;
+  if (bottom + 24 > window.innerHeight) {
+    const top = get("sms").getBoundingClientRect().top;
+    window.scrollBy(0, Math.min(bottom + 24 - window.innerHeight, Math.max(0, top - 10)));
+  }
+}
+
+function finish() {
+  reviewAt = -1;
+  showPage("results");
+  get("share-status").textContent = "";
+  progress(total,total,false);
+  get("counter").textContent = "測驗完成";
+  const correct = total - wrong.length;
+  get("points").textContent = Math.round(100 * correct / total);
+  get("summary").textContent = wrong.length
+    ? "共 " + total + " 題，答對 " + correct + " 題，答錯 " + wrong.length + " 題。"
+    : "太棒了，" + total + " 題全部答對！";
+  get("review").hidden = wrong.length === 0;
+  goTop("score");
+}
+
+function review(position) {
+  if (position < 0 || position >= wrong.length) return;
+  reviewAt = position;
+  index = wrong[position];
+  showPage("quiz");
+  progress(position + 1, wrong.length, true);
+  showLevel(quiz[index].level);
+  showMessage(quiz[index], true);
+  showExplanation(true);
+  goTop("counter");
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (error) {
+    // 舊瀏覽器沒有剪貼簿功能，改用選取文字的方式複製。
+    const box = document.createElement("textarea");
+    box.value = text;
+    box.readOnly = true;
+    box.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px";
+    document.body.append(box);
+    box.focus({preventScroll:true});
+    box.setSelectionRange(0, text.length);
+    let copied = false;
+    try { copied = document.execCommand("copy"); } catch (failure) { copied = false; }
+    box.remove();
+    get("share").focus({preventScroll:true});
+    return copied;
+  }
+}
+
+async function shareQuiz() {
+  const url = location.href;
+  const status = get("share-status");
+  status.textContent = "";
+  if (navigator.share) {
+    try {
+      await navigator.share({title:document.title, text:"我剛玩了簡訊防詐小測驗，你也來試試看，一起學會分辨真假簡訊！", url});
+      return;
+    } catch (error) {
+      // 自己按取消就不用再做什麼；其他原因分享不了，就改成複製網址。
+      if (error.name === "AbortError" || error.name === "InvalidStateError") return;
+    }
+  }
+  status.textContent = await copyText(url)
+    ? "網址已經複製好了！打開 LINE 貼上，就能傳給家人。"
+    : "這個瀏覽器不能自動複製，請自己選取這個網址來複製：" + url;
+}
+
+get("number").addEventListener("input", event => {
+  get("number-error").textContent = "";
+  if (!event.isComposing) tidyNumber();
+});
+get("number").addEventListener("compositionend", tidyNumber);
+get("number-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const number = tidyNumber();
+  if (number.length === 3) {
+    useNumber(number);
+  } else {
+    get("number-error").textContent = "請輸入三個數字。不想填，可以按「先用 528 玩」。";
+    get("number").focus();
+  }
+});
+get("use-default").addEventListener("click", () => {
+  get("number").value = "";
+  useNumber("528");
+});
+get("change-number").addEventListener("click", () => {
+  askNumber();
+  goTop("start-title");
+});
+document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => begin(button.dataset.mode)));
+get("start-second").addEventListener("click", question);
+get("share").addEventListener("click", shareQuiz);
+document.querySelectorAll("[data-answer]").forEach(button => button.addEventListener("click", () => choose(Number(button.dataset.answer))));
+get("next").addEventListener("click", () => {
+  if (get("feedback").hidden || get("quiz").hidden) return;
+  if (reviewAt !== -1) {
+    if (reviewAt + 1 < wrong.length) review(reviewAt + 1);
+    else finish();
+  } else if (index + 1 < total) {
+    index++;
+    if (quiz[index].level !== quiz[index - 1].level) lesson();
+    else question();
+  } else finish();
+});
+get("prev").addEventListener("click", () => review(reviewAt - 1));
+get("back").addEventListener("click", finish);
+get("review").addEventListener("click", () => review(0));
+get("restart").addEventListener("click", askMode);
+get("font").addEventListener("click", () => {
+  const large = document.body.classList.toggle("large");
+  get("font").setAttribute("aria-pressed", String(large));
+  get("font").querySelector("span").textContent = large ? "還原字體" : "放大字體";
+});
+askNumber();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/scam/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/scam/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

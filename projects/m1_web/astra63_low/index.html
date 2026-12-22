@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no,email=no,address=no,date=no,url=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>簡訊停看聽｜防詐小測驗</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5eb;color:#183b39;font:20px/1.6 "Microsoft JhengHei","PingFang TC",sans-serif;overflow-wrap:anywhere}
+main{width:min(100% - 32px,680px);margin:auto;padding:32px 0 44px}
+header,.row,button,.brand{display:flex;align-items:center}
+header,.row{justify-content:space-between;gap:8px}
+.brand{gap:9px;font-weight:800;color:#126659;font-size:18px;letter-spacing:2px}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,6vw,42px);line-height:1.35;letter-spacing:1px;margin-top:5px}
+.art{width:23%;max-width:136px;flex:none}
+.track{display:flex;gap:4px;margin:10px 0 22px}
+.track i{flex:1;height:8px;background:#d8dfd5;border-radius:5px}
+.track .done{background:#197564}.track .now{background:#e69734}
+.count{margin-top:18px;font-weight:bold;font-size:18px}
+.tag{background:#e1ede3;padding:3px 12px;border-radius:20px;color:#215c50;font-size:17px}
+.card{background:white;border:1px solid #d6ded6;border-radius:24px;padding:22px 26px;box-shadow:0 5px 0 #e4e6da;color:#172f32}
+.meta{color:#566866;font-size:18px}.app{display:flex;gap:9px;align-items:center;font-weight:bold}
+.sender{font-size:23px;font-weight:800;margin:12px 0 5px}
+.sms{font-size:23px;line-height:1.65;white-space:pre-wrap}
+h2{font-size:23px;margin:24px 0 12px}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+button{justify-content:center;gap:9px;min-height:68px;border:2px solid transparent;background:#115f54;color:white;border-radius:16px;font:700 22px/1.35 inherit;font-family:inherit;font-size:22px;font-weight:700;cursor:pointer;padding:12px 5px;width:100%}
+button:focus-visible{outline:4px solid #2656a5;outline-offset:3px}
+button:active{transform:translateY(2px)}
+.c0{background:#a9362e}.c2{color:#423008;background:#f7c45c}
+button svg{width:28px;height:28px;flex:none}
+.note{color:#52645d;text-align:center;margin-top:20px;font-size:17px}
+mark{background:#ffe094;color:inherit;border-bottom:2px solid #ad6410}
+.good mark{background:#c5f1db;border-color:#218461}
+.feedback{margin:20px 0 16px;border-left:5px solid #d28c26;padding:14px 18px;background:#fff1d5;border-radius:12px}
+.right{background:#e0f1e7;border-color:#16755a}
+.feedback h2{margin:0 0 6px}
+.score{text-align:center;background:#115f54;color:white;border-radius:22px;padding:22px;margin-top:22px}
+.score b{display:block;font-size:42px;color:#ffdb85}
+ol{padding-left:1.5em;margin:10px 0}li{margin:8px 0}li::marker{font-weight:bold;color:#136754}
+aside{padding:14px;background:#ffedbf;border-radius:14px;text-align:center;font-weight:bold;margin:18px 0}
+.secondary{background:transparent;color:#115f54;border-color:#115f54;margin-top:12px}
+@media(max-width:540px){main{padding-top:18px}.card{padding:16px 18px}.choices{gap:8px}.choices button{flex-direction:column;gap:4px;font-size:21px;padding:10px 1px}.sms,.sender{font-size:21px}.count{margin-top:14px}.track{margin-bottom:16px;gap:3px}h2{margin-top:19px}.brand{font-size:16px}.tag{padding:3px 9px}}
+</style>
+<main>
+<header>
+<!-- EmilyDuet:start -->
+<!--
+  防詐簡訊
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/m1_web/astra63_low/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/m1_web/astra63_low/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "防詐簡訊", "url": "https://emilyduet.github.io/ai-model-bench/projects/m1_web/astra63_low/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+<div><div class="brand"><svg width="22" height="25" viewBox="0 0 24 26" aria-hidden="true"><path fill="#126659" d="M12 1 23 5V12Q22 21 12 25Q2 21 1 12V5Z"/><path d="m6 12 4 4 8-8" fill="none" stroke="white" stroke-width="2.5"/></svg>防詐小測驗</div><h1>簡訊停看聽</h1></div>
+<svg class="art" viewBox="0 0 146 112" aria-hidden="true"><circle cx="76" cy="56" r="51" fill="#f9dda1"/><g stroke="#173f3b" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><g transform="rotate(-10 65 58)"><rect x="19" y="27" width="91" height="64" rx="9" fill="#fffdf5"/><path d="m21 86 40-34 46 34" fill="#c4e3d5"/><path d="M20 32 59 63Q65 68 71 63L109 32" fill="#e1f2e9"/></g><path d="m105 75 24 22" stroke-width="14"/><path d="m105 75 24 22" stroke="#ee9951" stroke-width="7"/><circle cx="89" cy="59" r="26" fill="#48a48a"/><circle cx="89" cy="59" r="20" fill="#fffdf5"/><path d="m80 59 6 6 12-13" stroke="#197461" stroke-width="5" fill="none"/><path d="m114 23 6-10m1 19 12-5M13 53l-8-3" fill="none"/></g></svg></header>
+<section id="quiz" aria-live="polite"></section>
+</main>
+<script>
+const data=[
+ [
+  "08:30",
+  "111",
+  "528【幸福市衛生局】您預約 12/26 上午 10 點接種流感疫苗，請帶健保卡，到幸福市立醫院 1 樓報到。",
+  "正常",
+  "111|528|請帶健保卡",
+  "寄件者是 111，內文開頭的 528 符合手機末三碼，只提醒帶健保卡報到",
+  "照自己的預約紀錄確認時間和地點"
+ ],
+ [
+  "09:12",
+  "111",
+  "【幸福市監理站】您有一筆交通罰鍰 600 元今日到期，逾期加倍並移送強制執行，請立即繳納：https://gov-tw.k7x2q9m.top/pay",
+  "詐騙",
+  "111|gov-tw.k7x2q9m.top|請立即繳納",
+  "雖顯示 111，開頭卻少了 528，網址也用 gov-tw 假扮政府網站，實際結尾是 .top",
+  "別點連結，自己到監理服務網查罰單"
+ ],
+ [
+  "09:40",
+  "+63 917 ●●● ●●21",
+  "您的包裹因地址不完整，無法配送，將於 24 小時內退回。請更新地址：https://post-tw.r8v3p1z.vip",
+  "詐騙",
+  "+63|24 小時內退回|post-tw.r8v3p1z.vip",
+  "境外號碼 +63 用退件催你到陌生的 r8v3p1z.vip 填地址",
+  "別填資料，從購物平台查配送進度"
+ ],
+ [
+  "10:05",
+  "0912-●●●-●●8",
+  "【好鄰居超商】您的包裹已到幸福門市，請於 12/29 前帶證件取件，已付款，取件免付費。",
+  "正常",
+  "幸福門市|已付款，取件免付費",
+  "寫明幸福門市和取件期限，還說取件免付費，沒有要你點連結",
+  "對照訂單後再到門市取件"
+ ],
+ [
+  "10:21",
+  "0933-●●●-●●2",
+  "媽，我手機摔壞了，這是我的新號碼，舊的先不要打。我急著付維修費 3 萬，你先幫我轉一下，我晚上還你。",
+  "詐騙",
+  "舊的先不要打|維修費 3 萬|你先幫我轉一下",
+  "對方說「舊的先不要打」，又急著要你轉 3 萬，刻意阻止你確認身分",
+  "先別匯款，用原本的號碼打給孩子"
+ ],
+ [
+  "10:48",
+  "111",
+  "731【幸福市稅務局】您有一筆退稅款 3,200 元待領，今日截止，請盡快撥打 0906-●●●-●●●，由專人協助辦理。",
+  "詐騙",
+  "731|今日截止|0906-●●●-●●●",
+  "開頭 731 和你的 528 不符，又催你當天打 0906 手機領退稅",
+  "別打簡訊裡的電話，自己查稅務局總機詢問"
+ ],
+ [
+  "11:15",
+  "0917-●●●-●●5",
+  "【幸福銀行】您末四碼 1234 的信用卡，12/23 11:14 於幸福百貨消費 NT$1,280。若非本人交易，請撥卡片背面的客服電話。",
+  "正常",
+  "末四碼 1234|請撥卡片背面的客服電話",
+  "列出卡號末四碼和消費明細，請你打卡背電話，沒有另給陌生號碼",
+  "核對消費，若不是你刷的就打卡背客服"
+ ],
+ [
+  "11:32",
+  "0905-●●●-●●7",
+  "【幸福銀行】您的帳戶出現異常登入，已暫停使用。請於 2 小時內重新驗證帳號與密碼，恢復服務：https://happybank-tw.w5n8c2d.com",
+  "詐騙",
+  "2 小時內|重新驗證帳號與密碼|happybank-tw.w5n8c2d.com",
+  "網址前面雖寫 happybank-tw，實際卻要你到 w5n8c2d.com 輸入帳密",
+  "別輸入密碼，自己開銀行應用程式查看"
+ ],
+ [
+  "12:03",
+  "111",
+  "528【幸福市立圖書館】您借的 3 本書 12/26 到期，可到 https://lib.xfcity.gov.tw 線上續借，或到館辦理。",
+  "正常",
+  "111|528|lib.xfcity.gov.tw|到館辦理",
+  "111 簡訊的 528 對得上，網址以 .gov.tw 結尾，也能到館辦理",
+  "從常用的圖書館網站查借閱紀錄或到館續借"
+ ],
+ [
+  "12:20",
+  "+852 6●●● ●●47",
+  "【幸福電信】您有 8,600 點積分將於今日 23:59 到期歸零，請立即兌換藍牙耳機：https://points.h4t9y6b.shop",
+  "詐騙",
+  "+852|今日 23:59|points.h4t9y6b.shop",
+  "+852 境外號碼用點數歸零催你到陌生的 h4t9y6b.shop 換耳機",
+  "別點連結，從電信公司的應用程式查點數"
+ ],
+ [
+  "13:02",
+  "0921-●●●-●●3",
+  "【幸福電信】您 12 月帳單 499 元，繳費期限 12/31。請開啟幸福電信 App 查看明細，或到門市繳費。",
+  "正常",
+  "開啟幸福電信 App|到門市繳費",
+  "請你自己開啟電信公司的應用程式或到門市，沒有提供繳費連結",
+  "核對帳單金額後再繳費"
+ ],
+ [
+  "13:25",
+  "111",
+  "528【幸福市監理站】您的汽車燃料使用費尚未繳納，請於今日完成，以免受罰：https://pay.xfcity-gov.tw",
+  "詐騙",
+  "今日完成|xfcity-gov.tw",
+  "就算 111 和 528 都對，網址的 -gov.tw 用短橫線冒充了 .gov.tw 的小點",
+  "別點連結，自己到監理服務網查欠費"
+ ],
+ [
+  "14:10",
+  "0976-●●●-●●6",
+  "【幸福銀行】驗證碼 482913，您正在網路刷卡 NT$12,800，5 分鐘內有效。請勿把驗證碼告訴任何人，包含銀行人員。",
+  "要查證",
+  "您正在網路刷卡 NT$12,800|請勿把驗證碼告訴任何人",
+  "簡訊本身像正常通知，但要先確認你是否正在刷這筆 12,800 元",
+  "別把驗證碼給任何人，若沒刷就立刻打卡背客服"
+ ],
+ [
+  "14:33",
+  "0968-●●●-●●1",
+  "在家就能賺！幫商家按讚、寫評論，日領 3,000 元，免經驗，名額只剩 5 位。意者加 LINE：●●●●●●",
+  "詐騙",
+  "按讚、寫評論|日領 3,000 元|名額只剩 5 位",
+  "只要按讚就能日領 3,000 元，還用剩 5 位催你私下聯絡，是常見的假打工手法",
+  "別加好友，也不要先墊錢做任務"
+ ],
+ [
+  "15:07",
+  "0988-●●●-●●4",
+  "我是小美，我換號碼了，之後打這支。跨年那天一樣約 6 點，在捷運站 2 號出口喔！",
+  "要查證",
+  "我是小美，我換號碼了|捷運站 2 號出口",
+  "對方說得出約會地點，也沒要求匯款，但光靠「我是小美」還認不出本人",
+  "用原本的電話或聊天紀錄問小美，確認後再改通訊錄"
+ ],
+ [
+  "15:41",
+  "0903-●●●-●●9",
+  "【幸福電力】您的電費 1,590 元逾期未繳，今日 18:00 前未繳清將停止供電：https://bill.m3q7f5s.cc",
+  "詐騙",
+  "今日 18:00|停止供電|bill.m3q7f5s.cc",
+  "用今天就停電嚇你到陌生的 m3q7f5s.cc 繳費",
+  "別點連結，拿電費單上的電話向電力公司查詢"
+ ],
+ [
+  "16:00",
+  "微笑牙醫",
+  "提醒您，明天 12/24 下午 2:30 回診洗牙。要改時間，請打掛號單上的電話。",
+  "正常",
+  "12/24 下午 2:30|請打掛號單上的電話",
+  "只提醒洗牙時間，改約也請你打自己掛號單上的電話",
+  "對照掛號單，需要改約再打單上的電話"
+ ],
+ [
+  "16:22",
+  "0909-●●●-●●0",
+  "王老師內部消息：明天開盤這一檔必漲，保證獲利三成。前 50 名免費進群，加 LINE：●●●●●●",
+  "詐騙",
+  "必漲|保證獲利三成|免費進群",
+  "沒有人能保證股票必漲，對方用「保證獲利三成」誘你入群",
+  "別進群，也別照對方指示匯款"
+ ],
+ [
+  "17:05",
+  "0955-●●●-●●8",
+  "【幸福影音】您的會員扣款失敗，帳號將於 24 小時後刪除。請更新信用卡資料：https://vip-account.z2j6g8k.net",
+  "詐騙",
+  "24 小時後刪除|更新信用卡資料|vip-account.z2j6g8k.net",
+  "用刪除帳號催你到陌生的 z2j6g8k.net 填信用卡資料",
+  "別填卡號，自己開影音平台查看訂閱狀態"
+ ],
+ [
+  "17:48",
+  "0980-●●●-●●6",
+  "免聯徵、免保人，最高 50 萬當日撥款！先付 3,000 元手續費，馬上審核。加 LINE：●●●●●●",
+  "詐騙",
+  "免聯徵、免保人|先付 3,000 元手續費",
+  "標榜免聯徵，還沒審核就叫你先付 3,000 元，是假貸款常用手法",
+  "別付錢或交證件，直接向銀行洽詢貸款"
+ ]
+];
+const quiz=document.getElementById('quiz'), labels=['詐騙','正常','要查證'];
+const icons=['<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8Z M12 7v6m0 4h.01"/>','<circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/>','<circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6"/>'];
+let pos=0,answers=[],review=false,order=data.map((_,i)=>i);
+function highlight(value,keys){
+return value.split(new RegExp('('+keys.split('|').map(k=>k.replaceAll('.','\\.').replaceAll('+','\\+').replaceAll('$','\\$')).join('|')+')','g')).map((s,i)=>i%2?'<mark>'+s+'</mark>':s).join('')
+}
+function show(){
+const id=order[pos], [time,from,msg,correct,keys,why,act]=data[id],choice=answers[id],ok=choice===correct;
+const paint=s=>choice?highlight(s,keys):s;
+quiz.innerHTML=`<div class="row count"><span>${review?'錯題回顧 ':''}第 ${pos+1} / ${order.length} 題</span><span class="tag">手機末三碼 528</span></div>
+<div class="track">${order.map((_,i)=>'<i class="'+(i<pos||i===pos&&choice?'done':i===pos?'now':'')+'"></i>').join('')}</div>
+<article class="card ${correct==='正常'&&choice?'good':''}">
+<div class="row meta"><span class="app"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="#23955f"/><path fill="white" d="M15 6C2 6 3 20 9 21L7 25 14 22C28 23 29 6 15 6"/></svg>訊息${review?'・原題 '+(id+1):''}</span><time>${time}</time></div>
+<div class="sender">${paint(from)}</div><p class="sms">${paint(msg)}</p></article>`;
+if(!choice){
+quiz.innerHTML+='<h2>你覺得這則簡訊是？</h2><div class="choices">'+labels.map((s,i)=>`<button class="c${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[i]}</svg>${s}</button>`).join('')+'</div><p class="note">選一個答案，就能看到判斷線索。</p>';
+quiz.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{answers[id]=labels[i];show();quiz.querySelector('.feedback').scrollIntoView({block:'nearest'});});
+}else{
+quiz.innerHTML+=`<div class="feedback ${ok?'right':''}"><h2>${ok?'答對了！':review?'再看一次':'答錯了'}　答案是「${correct}」</h2>${ok?'':'<p>你選了「'+choice+'」</p>'}<p>${why}，<strong>${act}。</strong></p></div><button>${pos+1===order.length?(review?'回到成績':'看成績'):review?'下一則錯題':'下一題'}　→</button>`;
+quiz.querySelector('button').onclick=()=>{if(++pos===order.length)finish();else show();window.scrollTo(0,0)};
+}
+}
+function finish(){
+const wrong=data.map((_,i)=>i).filter(i=>answers[i]!==data[i][3]);
+quiz.innerHTML=`<div class="score">測驗完成<b>${100-wrong.length*5} 分</b>共 20 題，答對 ${20-wrong.length} 題${wrong.length?'':'，全部答對！'}</div>
+${wrong.length?'<button style="margin-top:16px" id="review">回顧 '+wrong.length+' 則錯題</button>':''}
+<h2>記住這五句</h2><article class="card"><ol><li>越催越要慢，先別匯款。</li><li>換號借錢，打舊號碼問本人。</li><li>看清網址，繳費自己開官方網站。</li><li>密碼、驗證碼，誰問都不給。</li><li>保證獲利、先付手續費，都別信。</li></ol></article>
+<aside>拿不定主意？撥打 165 反詐騙專線查證。</aside><button class="secondary">再玩一次</button>`;
+if(wrong.length)document.getElementById('review').onclick=()=>{review=true;order=wrong;pos=0;show();window.scrollTo(0,0)};
+quiz.querySelector('.secondary').onclick=()=>{review=false;answers=[];order=data.map((_,i)=>i);pos=0;show();window.scrollTo(0,0)};
+window.scrollTo(0,0)
+}
+show()
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/m1_web/astra63_low/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/m1_web/astra63_low/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

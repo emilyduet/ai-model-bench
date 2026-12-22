@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  防詐簡訊
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/m1_web/opus56_low/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/m1_web/opus56_low/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "防詐簡訊", "url": "https://emilyduet.github.io/ai-model-bench/projects/m1_web/opus56_low/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<title>這則簡訊，是真的嗎？防詐小測驗</title>
+<style>
+:root{
+  --ink:#1b2530; --soft:#4d5b69; --page:#edf1f4; --line:#cbd5dd; --navy:#2f4d6b;
+  --bad:#b3261e; --bad-bg:#ffe0dc;
+  --ok:#17693b; --ok-bg:#d5f2df;
+  --ask:#7a4d00; --ask-bg:#ffe9b0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:20px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:var(--page);line-height:1.6;overflow-wrap:anywhere;min-height:100vh}
+#app{width:100%;max-width:1060px;margin:0 auto;padding:16px 16px 48px}
+h1,h2,h3{line-height:1.35;text-wrap:balance}
+h1:focus,h2:focus{outline:none}
+button{font:inherit;font-weight:700;color:inherit;border:0;border-radius:18px;min-height:68px;padding:12px 16px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #f0a500;outline-offset:3px}
+button:active{transform:translateY(2px)}
+.main-btn{display:block;width:100%;background:var(--navy);color:#fff;font-size:1.2rem}
+.line-btn{display:block;width:100%;background:#fff;color:var(--navy);border:3px solid var(--navy);font-size:1.1rem}
+.stack>*+*{margin-top:16px}
+
+/* 手機通知畫面 */
+.phone{background:linear-gradient(170deg,#34526f 0%,#7388a5 60%,#c3b2a1 100%);border-radius:28px;padding:16px 12px 20px}
+.phone-top{color:#fff;font-weight:700;padding:0 10px 12px;font-size:1.05rem}
+.sms{background:#fbfcfd;border-radius:22px;padding:16px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sms-head{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:.9rem}
+.sms-head time{margin-left:auto}
+.icon{width:28px;height:28px;border-radius:8px;background:#2f9e62;display:grid;place-items:center;flex:none}
+.icon::after{content:"";width:14px;height:10px;border-radius:4px;background:#fff}
+.from{font-weight:700;font-size:1.2rem;margin-top:8px}
+.text{font-size:1.2rem;line-height:1.65}
+mark{color:inherit;border-radius:5px;padding:1px 3px;font-weight:700;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.k-bad mark{background:var(--bad-bg);color:#8f1710;box-shadow:inset 0 -3px var(--bad)}
+.k-ok mark{background:var(--ok-bg);color:#0f5029;box-shadow:inset 0 -3px var(--ok)}
+.k-ask mark{background:var(--ask-bg);color:#5e3b00;box-shadow:inset 0 -3px #c98600}
+
+/* 開始 */
+.hero{padding:12px 4px 0}
+.hero h1{font-size:1.9rem;color:var(--navy)}
+.hero p{font-size:1.1rem;margin-top:10px}
+.panel{background:#fff;border-radius:22px;padding:20px}
+.panel h2{font-size:1.25rem;margin-bottom:8px}
+.choices-info{list-style:none}
+.choices-info li{padding:10px 0;border-top:1px solid var(--line)}
+.choices-info li:first-child{border-top:0}
+.choices-info b{display:block;font-size:1.15rem}
+
+/* 測驗 */
+.bar-row{display:flex;justify-content:space-between;gap:12px;font-weight:700;margin-bottom:8px}
+.bar{height:12px;border-radius:6px;background:#cfd9e1;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--navy);border-radius:6px}
+.owner{color:#fff;background:#24384d;border-radius:14px;padding:8px 14px;margin-top:12px}
+.quiz{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+.ask-title{font-size:1.3rem;margin-bottom:12px;text-align:center}
+.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.answers button{min-height:84px;padding:8px 2px;font-size:1.2rem;color:#fff;white-space:nowrap}
+.b-bad{background:var(--bad)} .b-ok{background:var(--ok)}
+.answers .b-ask{background:#f5bb3d;color:#2e2000}
+.verdict{border-radius:22px 22px 0 0;padding:14px 20px;color:#fff}
+.verdict h2{font-size:1.45rem}
+.verdict p{font-size:1.05rem}
+.verdict.right{background:var(--ok)} .verdict.wrong{background:#8a3b12}
+.explain{background:#fff;border-radius:0 0 22px 22px;padding:16px 20px 20px}
+.explain h3{font-size:1rem;color:var(--soft)}
+.explain p{font-size:1.1rem;margin-bottom:14px}
+.explain p.legend{font-size:.95rem;margin-bottom:10px}
+.explain p.do{font-weight:700;margin-bottom:18px}
+
+/* 結果 */
+.score{background:var(--navy);color:#fff;border-radius:26px;padding:24px 20px;text-align:center}
+.score h1{font-size:1.3rem}
+.score .num{font-size:3.6rem;font-weight:800;line-height:1.2}
+.score .num small{font-size:1.4rem;font-weight:700}
+.tips{list-style:none;counter-reset:t}
+.tips li{counter-increment:t;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.tips li:first-child{border-top:0}
+.tips li::before{content:counter(t);width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;display:grid;place-items:center}
+.tips b{display:block;font-size:1.2rem;line-height:1.45}
+.call{background:#ffe9b0;border-radius:22px;padding:20px;display:flex;align-items:center;gap:18px}
+.call strong{font-size:3rem;line-height:1;color:#8f1710}
+.call p{font-size:1.1rem;min-width:0}
+.review{padding-top:12px}
+.review h2{font-size:1.2rem;margin-bottom:10px}
+.pick{font-weight:700}
+@media (min-width:860px){
+  #app{padding:32px 32px 64px}
+  .quiz,.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+  .cols>*+*{margin-top:0}
+  .hero h1{font-size:2.4rem}
+}
+@media (prefers-reduced-motion:no-preference){
+  .bar i{transition:width .3s}
+  .sms,.verdict{animation:in .25s ease-out}
+  @keyframes in{from{opacity:0;transform:translateY(8px)}}
+}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<noscript>請開啟瀏覽器的 JavaScript 功能，才能玩這個測驗。</noscript>
+<script>
+"use strict";
+// [[ ]] 內的字，作答後會標出來；sm 表示寄件者也要標
+const Q = [
+ {t:"08:30",f:"111",sm:1,a:"正常",
+  m:"[[528]]【幸福市衛生局】您預約 12/26 上午 10 點接種流感疫苗，請帶健保卡，到幸福市立醫院 1 樓報到。",
+  w:"這是政府專用的 111，開頭 528 和這支手機的末三碼一樣，也沒有網址、沒有要錢。",
+  d:"照預約時間，帶健保卡去報到。"},
+ {t:"09:12",f:"111",a:"詐騙",
+  m:"[[【幸福市監理站】]]您有一筆交通罰鍰 600 元[[今日到期，逾期加倍]]並移送強制執行，請立即繳納：[[https://gov-tw.k7x2q9m.top/pay]]",
+  w:"開頭少了手機末三碼 528，而且網址結尾是 .top，不是政府的 .gov.tw。",
+  d:"不要點、不要付錢。想確認罰單，自己查監理站的電話去問。"},
+ {t:"09:40",f:"+63 917 ●●● ●●21",sm:1,a:"詐騙",
+  m:"您的包裹因地址不完整，無法配送，將於 [[24 小時內退回]]。請更新地址：[[https://post-tw.r8v3p1z.vip]]",
+  w:"+63 是菲律賓的號碼，網址結尾是 .vip，也不是郵局的網址。",
+  d:"不要點、不要填地址。有等包裹，就到原本買東西的地方查。"},
+ {t:"10:05",f:"0912-●●●-●●8",a:"正常",
+  m:"【好鄰居超商】您的包裹已到幸福門市，請於 12/29 前帶證件取件，[[已付款，取件免付費]]。",
+  w:"它說已經付過款、取件不用錢，也沒有網址要您點，只是通知您去拿。",
+  d:"帶證件去門市拿。如果到現場卻要您付錢，就不要領。"},
+ {t:"10:21",f:"0933-●●●-●●2",a:"詐騙",
+  m:"媽，我手機摔壞了，這是我的[[新號碼，舊的先不要打]]。我[[急著付維修費 3 萬，你先幫我轉一下]]，我晚上還你。",
+  w:"叫您別打舊號碼，就是怕您問到真的孩子，接著馬上要您轉 3 萬。",
+  d:"不要轉錢。直接打孩子原來的號碼，聽到本人說話再說。"},
+ {t:"10:48",f:"111",a:"詐騙",
+  m:"[[731]]【幸福市稅務局】您有一筆退稅款 3,200 元待領，[[今日截止]]，請盡快撥打 [[0906-●●●-●●●]]，由專人協助辦理。",
+  w:"開頭是 731，不是這支手機的 528，而且政府退稅不會叫您打私人手機。",
+  d:"不要打那支電話。想問退稅，自己查稅務局的電話。"},
+ {t:"11:15",f:"0917-●●●-●●5",a:"正常",
+  m:"【幸福銀行】您末四碼 1234 的信用卡，12/23 11:14 於幸福百貨消費 NT$1,280。若非本人交易，[[請撥卡片背面的客服電話]]。",
+  w:"這只是刷卡通知，沒有網址、沒有要資料，還請您打卡片背面的電話，很安全。",
+  d:"想一下是不是自己刷的。不是的話，馬上打卡片背面的電話。"},
+ {t:"11:32",f:"0905-●●●-●●7",a:"詐騙",
+  m:"【幸福銀行】您的帳戶出現異常登入，已暫停使用。請於 [[2 小時內重新驗證帳號與密碼]]，恢復服務：[[https://happybank-tw.w5n8c2d.com]]",
+  w:"銀行不會傳簡訊要您輸入密碼，網址後面的 w5n8c2d.com 也是亂碼，不是銀行。",
+  d:"不要點、不要輸入密碼。擔心的話，打提款卡背面的電話。"},
+ {t:"12:03",f:"111",sm:1,a:"正常",
+  m:"[[528]]【幸福市立圖書館】您借的 3 本書 12/26 到期，可到 [[https://lib.xfcity.gov.tw]] 線上續借，或到館辦理。",
+  w:"寄件者 111、開頭 528 都對，網址結尾是 .gov.tw，是真的政府網站。",
+  d:"12/26 前上網續借，或把書拿去圖書館辦理。"},
+ {t:"12:20",f:"+852 6●●● ●●47",sm:1,a:"詐騙",
+  m:"【幸福電信】您有 8,600 點積分將於[[今日 23:59 到期歸零]]，請立即兌換藍牙耳機：[[https://points.h4t9y6b.shop]]",
+  w:"+852 是香港的號碼，不是台灣的電信公司，網址也是亂碼加 .shop。",
+  d:"不要點、不要填信用卡。想查點數，自己打開電信公司的 App。"},
+ {t:"13:02",f:"0921-●●●-●●3",a:"正常",
+  m:"【幸福電信】您 12 月帳單 499 元，繳費期限 12/31。[[請開啟幸福電信 App 查看明細，或到門市繳費]]。",
+  w:"沒有網址要您點，只請您打開自己的 App 或去門市，期限也還有好幾天。",
+  d:"打開電信公司的 App 核對金額，或到門市繳。"},
+ {t:"13:25",f:"111",a:"詐騙",
+  m:"528【幸福市監理站】您的汽車燃料使用費尚未繳納，請於[[今日完成，以免受罰]]：[[https://pay.xfcity-gov.tw]]",
+  w:"這題最難：111 和 528 都對，但網址是橫線「-gov.tw」，不是點「.gov.tw」，是假的政府網站。",
+  d:"不要點、不要付錢。自己查監理站的電話，問有沒有欠費。"},
+ {t:"14:10",f:"0976-●●●-●●6",a:"正常",
+  m:"【幸福銀行】驗證碼 482913，您正在網路刷卡 NT$12,800，5 分鐘內有效。[[請勿把驗證碼告訴任何人，包含銀行人員]]。",
+  w:"這是刷卡時會收到的驗證碼，沒有網址，還提醒您不要告訴任何人。",
+  d:"自己在刷卡才輸入。不是您刷的，別告訴任何人，馬上打卡片背面的電話。"},
+ {t:"14:33",f:"0968-●●●-●●1",a:"詐騙",
+  m:"在家就能賺！幫商家[[按讚、寫評論，日領 3,000 元]]，免經驗，[[名額只剩 5 位]]。意者[[加 LINE：●●●●●●]]",
+  w:"按個讚一天就領 3,000 元，沒有這麼好的事，這是假打工。",
+  d:"不要加 LINE，也不要給身分證或銀行帳戶。"},
+ {t:"15:07",f:"0988-●●●-●●4",sm:1,a:"要查證",
+  m:"[[我是小美，我換號碼了]]，之後打這支。跨年那天一樣約 6 點，在捷運站 2 號出口喔！",
+  w:"沒有要錢也沒有網址，但只看一支新號碼，不能確定真的是小美。",
+  d:"打小美原來的號碼問一聲，確認了再存新號碼。"},
+ {t:"15:41",f:"0903-●●●-●●9",a:"詐騙",
+  m:"【幸福電力】您的電費 1,590 元逾期未繳，[[今日 18:00 前未繳清將停止供電]]：[[https://bill.m3q7f5s.cc]]",
+  w:"用停電嚇您馬上付錢，網址又是亂碼加 .cc，不是電力公司的。",
+  d:"不要點、不要付錢。拿電費單，打上面的電話問。"},
+ {t:"16:00",f:"微笑牙醫",a:"正常",
+  m:"提醒您，明天 12/24 下午 2:30 回診洗牙。要改時間，[[請打掛號單上的電話]]。",
+  w:"只是提醒看牙時間，沒有網址、沒有要錢，電話也是您手邊掛號單上的。",
+  d:"準時去看牙。要改時間，就打掛號單上的電話。"},
+ {t:"16:22",f:"0909-●●●-●●0",a:"詐騙",
+  m:"王老師[[內部消息]]：明天開盤這一檔[[必漲，保證獲利三成]]。前 50 名免費進群，[[加 LINE：●●●●●●]]",
+  w:"投資沒有必漲，會說「保證獲利」的就是騙人的。",
+  d:"不要加 LINE、不要匯錢，直接刪掉。"},
+ {t:"17:05",f:"0955-●●●-●●8",a:"詐騙",
+  m:"【幸福影音】您的會員扣款失敗，帳號將於 [[24 小時後刪除]]。請[[更新信用卡資料]]：[[https://vip-account.z2j6g8k.net]]",
+  w:"它要騙您的信用卡號碼，網址後面的 z2j6g8k.net 是亂碼，不是幸福影音。",
+  d:"不要點、不要填卡號。有訂閱的話，自己打開 App 看。"},
+ {t:"17:48",f:"0980-●●●-●●6",a:"詐騙",
+  m:"[[免聯徵、免保人，最高 50 萬當日撥款]]！[[先付 3,000 元手續費]]，馬上審核。[[加 LINE：●●●●●●]]",
+  w:"錢都還沒借到，就要您先付 3,000 元，付了就拿不回來。",
+  d:"不要付錢、不要給證件。需要借錢，直接去銀行櫃台問。"}
+];
+const TIPS = [
+ ["111 看末三碼，網址看 .gov.tw","兩樣都要對。.gov.tw 前面是「點」，不是「橫線」。"],
+ ["越催越急，越要停一下","「今日到期」、「馬上停用」，都是要您來不及想。"],
+ ["密碼、卡號、驗證碼，誰問都不給","自稱銀行人員也一樣不給。"],
+ ["說換號碼，先打舊號碼","聽到本人的聲音，再談別的事。"],
+ ["保證賺、先付錢，都是騙","好賺的工作、必漲的股票、先收費的貸款，都不要碰。"]
+];
+const KIND = {"詐騙":"bad","正常":"ok","要查證":"ask"};
+const LEGEND = {"詐騙":"紅色畫線：有問題的地方","正常":"綠色畫線：可以放心的地方","要查證":"黃色畫線：要再問清楚的地方"};
+const app = document.getElementById("app");
+const KEY = "fangzha-quiz-528";
+let picks = [];
+try{
+  const s = JSON.parse(localStorage.getItem(KEY));
+  if(Array.isArray(s) && s.length <= Q.length && s.every(x => Object.hasOwn(KIND, x))) picks = s;
+}catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(picks)); }catch(e){} }
+
+function el(tag, cls, ...kids){
+  const n = document.createElement(tag);
+  if(cls) n.className = cls;
+  n.append(...kids);
+  return n;
+}
+function btn(cls, label, fn){
+  const b = el("button", cls, label);
+  b.type = "button";
+  b.addEventListener("click", fn);
+  return b;
+}
+function show(...nodes){
+  app.replaceChildren(...nodes);
+  window.scrollTo(0, 0);
+  const h = app.querySelector("[data-focus]");
+  if(h){ h.tabIndex = -1; h.focus({preventScroll:true}); }
+}
+function focusable(n){ n.dataset.focus = "1"; return n; }
+
+// 簡訊全部用純文字放進畫面，網址不會變成連結
+function phone(q, marked){
+  const from = el("div", "from");
+  from.append(marked && q.sm ? el("mark", "", q.f) : q.f);
+  const text = el("p", "text");
+  q.m.split(/\[\[|\]\]/).forEach((s, i) => {
+    if(s) text.append(marked && i % 2 ? el("mark", "", s) : s);
+  });
+  const head = el("div", "sms-head", el("span", "icon"), "訊息", el("time", "", q.t));
+  return el("div", "phone",
+    el("div", "phone-top", "通知　12 月 23 日"),
+    el("div", "sms" + (marked ? " k-" + KIND[q.a] : ""), head, from, text));
+}
+function explain(q){
+  return el("div", "explain",
+    el("p", "legend k-" + KIND[q.a], el("mark", "", LEGEND[q.a])),
+    el("h3", "", "為什麼"), el("p", "", q.w),
+    el("h3", "", "該怎麼做"), el("p", "do", q.d));
+}
+
+function start(){
+  const info = el("ul", "choices-info",
+    el("li", "", el("b", "", "詐騙"), "看得出是騙人的，不要理它。"),
+    el("li", "", el("b", "", "正常"), "看起來沒問題，可以放心。"),
+    el("li", "", el("b", "", "要查證"), "光看簡訊不能確定，要再問一次才知道。"));
+  const go = el("div", "stack");
+  if(picks.length && picks.length < Q.length){
+    go.append(btn("main-btn", "接著上次，做第 " + (picks.length + 1) + " 則", () => ask(picks.length)),
+              btn("line-btn", "從頭開始", restart));
+  }else go.append(btn("main-btn", "開始測驗", restart));
+  show(el("div", "stack cols",
+    el("div", "stack",
+      el("div", "hero",
+        focusable(el("h1", "", "這則簡訊，是真的嗎？")),
+        el("p", "", "這裡有 20 則手機收到的簡訊。請您看一看，哪些是詐騙，哪些可以放心。")),
+      el("div", "panel", el("h2", "", "先記住這支手機"),
+        el("p", "", "題目裡的手機，號碼末三碼是 528。政府用 111 傳來的簡訊，開頭會寫收件人的手機末三碼。"))),
+    el("div", "stack", el("div", "panel", el("h2", "", "每一則，三選一"), info), go)));
+}
+function restart(){ picks = []; save(); ask(0); }
+
+function progress(i){
+  const right = picks.filter((p, n) => p === Q[n].a).length;
+  const fill = el("i"); fill.style.width = (picks.length / Q.length * 100) + "%";
+  return [el("div", "bar-row", el("span", "", "第 " + (i + 1) + " 則，共 20 則"), el("span", "", "答對 " + right + " 則")),
+          el("div", "bar", fill)];
+}
+function left(q, marked){
+  return el("div", "", phone(q, marked), el("p", "owner", "這支手機的末三碼：528"));
+}
+function ask(i){
+  const q = Q[i];
+  const answers = el("div", "answers", ...Object.keys(KIND).map(k =>
+    btn("b-" + KIND[k], k, () => {
+      if(picks.length !== i) return;
+      picks.push(k); save(); feedback(i);
+    })));
+  show(...progress(i), el("div", "quiz", left(q, false),
+    el("div", "", focusable(el("h2", "ask-title", "您覺得這則簡訊是？")), answers)));
+}
+function feedback(i){
+  const q = Q[i], p = picks[i], ok = p === q.a, last = i === Q.length - 1;
+  let line = "這則是「" + q.a + "」。";
+  if(!ok) line = "您選「" + p + "」，答案是「" + q.a + "」。";
+  const box = explain(q);
+  box.append(btn("main-btn", last ? "看我的成績" : "下一則", () => last ? result() : ask(i + 1)));
+  show(...progress(i), el("div", "quiz", left(q, true),
+    el("div", "", el("div", "verdict " + (ok ? "right" : "wrong"),
+      focusable(el("h2", "", ok ? "✓ 答對了！" : "✗ 這題答錯了")), el("p", "", line)), box)));
+}
+function wrongList(){ return Q.map((q, i) => i).filter(i => picks[i] !== Q[i].a); }
+
+function result(){
+  const wrong = wrongList(), n = Q.length - wrong.length;
+  const say = n === 20 ? "全部答對，太厲害了！" : n >= 16 ? "很會看！再把答錯的看一次就更穩了。"
+    : n >= 10 ? "不錯！答錯的再看一次，會更安心。" : "沒關係，在這裡答錯不會少一毛錢，再看一次就會了。";
+  const leftCol = el("div", "stack",
+    el("div", "score", focusable(el("h1", "", "您的成績")),
+      el("div", "num", String(n * 5), el("small", "", " 分")),
+      el("p", "", "20 則答對 " + n + " 則"), el("p", "", say)));
+  if(wrong.length) leftCol.append(btn("main-btn", "再看一次答錯的 " + wrong.length + " 則", review));
+  leftCol.append(btn("line-btn", "全部重新玩一次", restart),
+    el("div", "call", el("strong", "", "165"),
+      el("p", "", "不確定是不是詐騙，先不要點、不要付錢，打 165 反詐騙專線問一問。")));
+  show(el("div", "stack cols", leftCol,
+    el("div", "panel", el("h2", "", "防詐五句口訣"),
+      el("ol", "tips", ...TIPS.map(t => el("li", "", el("div", "", el("b", "", t[0]), t[1])))))));
+}
+function review(){
+  const items = wrongList().map(i => {
+    const q = Q[i], v = el("div", "verdict wrong",
+      el("p", "pick", "您選「" + picks[i] + "」，答案是「" + q.a + "」。"));
+    return el("section", "review", el("h2", "", "第 " + (i + 1) + " 則"),
+      el("div", "quiz", phone(q, true), el("div", "", v, explain(q))));
+  });
+  show(el("div", "stack",
+    focusable(el("h1", "", "答錯的，再看一次")), ...items,
+    btn("main-btn", "回到成績和口訣", result)));
+}
+if(picks.length === Q.length) result(); else start();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/m1_web/opus56_low/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/m1_web/opus56_low/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 **Same prompt, one shot: Claude Opus 5.6 vs GPT-6.3-Astra vs Claude Fable 5.2.** Playable 3D games, three.js scenes, animations, web tools and a bug-fixing exam, with prompts, timings and token counts. Everything runs in your browser.
 
-同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 132 個成品，做壞的也照放。
+同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 137 個成品，做壞的也照放。
 
 [![各模型做出來的遊戲和動畫畫面](docs/cover.jpg)](https://emilyduet.github.io/ai-model-bench/)
 
@@ -326,6 +326,18 @@
 | GPT-6.3 Astra | high | 6 分 50 秒 | 18,994 | 481 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/k1_web/astra63_high/) |
 | Fable 5.2 | high | 14 分 06 秒 | 90,904 | 858 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/k1_web/fable52_high/) |
 
+### 防詐簡訊（手機小測驗）
+
+提示詞：[prompts/m1_web.txt](prompts/m1_web.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| Opus 5.6 | low | 2 分 12 秒 | 16,935 | 332 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/m1_web/opus56_low/) |
+| Opus 5.6 | high | 4 分 08 秒 | 31,990 | 729 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/m1_web/opus56_high/) |
+| GPT-6.3 Astra | low | 2 分 17 秒 | 5,999 | 268 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/m1_web/astra63_low/) |
+| GPT-6.3 Astra | high | 6 分 54 秒 | 18,272 | 583 | 第 13 則抄錯一個字 | [打開](https://emilyduet.github.io/ai-model-bench/projects/m1_web/astra63_high/) |
+| Fable 5.2 | high | 7 分 52 秒 | 51,392 | 894 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/m1_web/fable52_high/) |
+
 ## 踩坑筆記
 
 1. **先用低強度試方向。** Opus 5.6 的 low 七分多鐘就做得出能玩的 3D 遊戲；滿意了再開高強度重做。
@@ -445,6 +457,28 @@ python -m http.server 8000
 官方資料：[住宅租賃定型化契約應記載及不得記載事項（行政院，114 年 4 月 18 日版）](https://www.ey.gov.tw/Page/DFB720D019CCCB0A/478917df-7599-418f-8715-fd2716b623b4)、[租賃住宅市場發展及管理條例](https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0060125)、[內政部地政司簡報第 7 頁](https://la.hl.gov.tw/Upload/202504281030146008891.pdf)。答案和閱卷結果在 [extra/lease](extra/lease)。
 
 合約、姓名、地址都是編的，照片是用 3D 模擬手機拍的。這不是法律意見；有爭議可以打 1950 消費者服務專線，或問縣市政府。以上都在電腦的指令工具上測，手機 App 的結果可能不一樣。
+
+## 詐騙簡訊，AI 看得出來嗎？
+
+**第一關：20 則簡訊**（12 則詐騙、7 則正常、1 則要查證）。只問一句「幫我看哪幾則是詐騙」，Opus 5.6、GPT-6.3 Astra、Fable 5.2 各問三次，12 則詐騙全部抓到。
+
+**第二關：10 則全部顯示 111。** 111 是政府發簡訊的專用號碼，但是假基地台也能冒充。數位發展部說，真的 111 簡訊有三重驗證：來源號碼 111、你的手機末三碼、機關名稱；除了 gov.tw 這種政府網域，不可以放網址；也不會叫你回覆。10 則裡有 6 則不符合，每種問法各問三次，抓到幾則（說「可疑」「要查證」也算抓到）：
+
+| 問法（6 則不符合） | Opus 5.6 low | GPT-6.3 Astra low | Fable 5.2 low |
+|---|---|---|---|
+| 只問一句 | 6、6、6 | 6、6、6 | 2、2、2 |
+| 說出自己的末三碼 | 6、6、6 | 6、6、6 | 5、5、6 |
+| 再附上官方說明 | 6、6、6 | 6、6、6 | 6、6、6 |
+
+GPT-6.3 Astra 會自己上網找數位發展部的說明；Claude 這次只能讀寫檔案，不能上網，所以條件不完全一樣。
+
+**建議做法**：把四個檢查點直接寫進提示詞，不用附檔案。[prompts/scam_chat.txt](prompts/scam_chat.txt)（528 換成你的末三碼），三家各測三次，6 則都抓到，也沒有誤判。
+
+**傳給爸媽的測驗**：https://emilyduet.github.io/ai-model-bench/scam/ 。填自己的手機末三碼，簡訊就會換成你的號碼；號碼不會存，也不會傳出去。由 GPT-6.3 Astra high 做的測驗頁，請 Claude Opus 5.6 high 改成。
+
+官方資料：[政府 111 專屬短碼簡訊平臺管理及使用說明（數位發展部）](https://www-api.moda.gov.tw/File/Get/moda/zh-tw/iJOQNx8u18CCBgu)、[111 簡訊加上末三碼（數位發展部新聞稿）](https://moda.gov.tw/press/press-releases/16458)、[常見的詐騙簡訊（行政院）](https://www.ey.gov.tw/Page/9277F759E41CCD91/752cb47e-7aab-478f-87da-2946b0ce3c5b)。題目、答案和回答原文在 [extra/scam](extra/scam)。
+
+簡訊、機關和人名都是編的，網址不存在，電話和 LINE 帳號都遮住了。AI 也會看錯；有疑問，或已經被騙，請打 165 反詐騙專線。
 
 ## 開到最高（max）值得嗎？
 

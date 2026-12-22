@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  防詐簡訊
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/m1_web/fable52_high/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/m1_web/fable52_high/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "防詐簡訊", "url": "https://emilyduet.github.io/ai-model-bench/projects/m1_web/fable52_high/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no, email=no, address=no, date=no">
+<title>防詐小測驗</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: 20px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: light;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+html.big { font-size: 23px; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  max-width: 100%;
+  overflow-x: hidden;
+  background: linear-gradient(180deg, #dfe7f1 0%, #eef1f5 45%, #f3efe9 100%);
+  background-attachment: fixed;
+  color: #1b2430;
+  font-family: "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", "Heiti TC", system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+h1, h2, h3, p { margin: 0; }
+button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, [tabindex]:focus-visible { outline: 4px solid #ff9800; outline-offset: 3px; }
+[tabindex="-1"]:focus { outline: none; }
+
+.app {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 14px 48px;
+}
+
+/* ---------- 頁首 ---------- */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 2px 12px;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-badge {
+  flex: none;
+  width: 44px; height: 44px;
+  border-radius: 14px;
+  background: #1f4e8c;
+  color: #fff;
+  font-weight: 900;
+  font-size: 1.25rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.brand h1 { font-size: 1.3rem; font-weight: 900; letter-spacing: .04em; white-space: nowrap; }
+.font-btn {
+  flex: none;
+  min-height: 48px;
+  padding: 6px 16px;
+  border: 2px solid #1f4e8c;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f4e8c;
+  font-size: .95rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.font-btn[aria-pressed="true"] { background: #1f4e8c; color: #fff; }
+
+/* ---------- 共用 ---------- */
+.panel {
+  background: #fff;
+  border-radius: 24px;
+  padding: 22px 20px;
+  box-shadow: 0 4px 16px rgba(20, 40, 70, .10);
+  margin-top: 14px;
+}
+.panel:first-child { margin-top: 0; }
+.h-big { font-size: 1.6rem; font-weight: 900; line-height: 1.35; }
+.h-mid { font-size: 1.35rem; font-weight: 900; line-height: 1.35; }
+.lead { font-size: 1.1rem; margin-top: 10px; }
+.note {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #eef3fa;
+  color: #1f3f6b;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.hint { margin-top: 10px; font-size: .95rem; color: #55606e; }
+
+.btn {
+  display: block;
+  width: 100%;
+  min-height: 68px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 20px;
+  font-size: 1.3rem;
+  font-weight: 900;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.btn-main { background: #1f4e8c; color: #fff; box-shadow: 0 4px 0 #14365f; }
+.btn-main:active { transform: translateY(3px); box-shadow: 0 1px 0 #14365f; }
+.btn-line { background: #fff; color: #1f4e8c; border: 3px solid #1f4e8c; }
+.btn-line:disabled { color: #9aa4b1; border-color: #cfd6df; cursor: default; }
+.row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+.tag {
+  display: inline-block;
+  padding: 2px 16px;
+  border-radius: 999px;
+  font-weight: 900;
+  color: #fff;
+  white-space: nowrap;
+}
+.tag-s { background: #c62828; }
+.tag-n { background: #1b7a3d; }
+.tag-c { background: #ffb300; color: #3b2a00; }
+
+/* ---------- 開始畫面 ---------- */
+.howto { list-style: none; margin: 14px 0 0; padding: 0; }
+.howto li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #e3e8ef;
+  font-size: 1.1rem;
+}
+.howto .tag { flex: none; min-width: 5.2em; text-align: center; font-size: 1.1rem; }
+.howto span:last-child { min-width: 0; }
+
+/* ---------- 進度 ---------- */
+.prog { margin: 2px 2px 12px; }
+.prog-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+.prog-row span:last-child { color: #1b7a3d; }
+.prog-bar { height: 12px; margin-top: 6px; border-radius: 999px; background: #cbd5e1; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 999px; background: #1f4e8c; transition: width .3s ease; }
+
+/* ---------- 手機簡訊 ---------- */
+.phone {
+  border-radius: 30px;
+  padding: 14px 12px 18px;
+  background: linear-gradient(180deg, #37536f 0%, #6a80a0 55%, #b4a89d 100%);
+  box-shadow: 0 8px 22px rgba(20, 40, 70, .22);
+}
+.phone-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 2px 8px 10px;
+  color: #fff;
+}
+.phone-date { font-size: 1.1rem; font-weight: 900; }
+.phone-me { font-size: .9rem; font-weight: 700; opacity: .95; }
+.sms {
+  background: rgba(255, 255, 255, .97);
+  border-radius: 24px;
+  padding: 16px 18px 18px;
+  min-width: 0;
+}
+.sms-head { display: flex; align-items: center; gap: 10px; color: #5a6472; font-size: .95rem; }
+.sms-ico {
+  flex: none;
+  position: relative;
+  width: 30px; height: 30px;
+  border-radius: 9px;
+  background: #2fa866;
+}
+.sms-ico::after {
+  content: "";
+  position: absolute;
+  left: 8px; right: 8px; top: 10px; bottom: 10px;
+  border-radius: 5px;
+  background: #fff;
+}
+.sms-time { margin-left: auto; }
+.sms-from {
+  margin-top: 6px;
+  font-size: 1.35rem;
+  font-weight: 900;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.sms-body {
+  margin-top: 2px;
+  font-size: 1.2rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  cursor: text;
+}
+
+/* 標出來的地方 */
+.hl {
+  border-radius: 6px;
+  padding: 1px 3px;
+  font-weight: 800;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.hl.hl-b { background: #ffdcd8; color: #8c1108; box-shadow: inset 0 -3px 0 #d32f2f; }
+.hl.hl-g { background: #d9f3e1; color: #0d5a28; box-shadow: inset 0 -3px 0 #1b7a3d; }
+.hl.hl-w { background: #ffecc2; color: #6b4300; box-shadow: inset 0 -3px 0 #e09600; }
+
+/* ---------- 三個答案按鈕 ---------- */
+.ask { margin-top: 16px; }
+.ask-q { font-size: 1.3rem; font-weight: 900; text-align: center; margin-bottom: 10px; }
+.choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.choice {
+  min-width: 0;
+  min-height: 112px;
+  padding: 12px 4px;
+  border: 0;
+  border-radius: 22px;
+  color: #fff;
+  font-size: clamp(1.05rem, 5.4vw, 1.4rem);
+  font-weight: 900;
+  line-height: 1.2;
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, .22);
+}
+.choice:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0, 0, 0, .22); }
+.c-s { background: #c62828; }
+.c-n { background: #1b7a3d; }
+.c-c { background: #ffb300; color: #3b2a00; }
+.choice-ico {
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.choice-ico svg { width: 28px; height: 28px; display: block; }
+
+/* ---------- 對錯說明 ---------- */
+.fb {
+  margin-top: 16px;
+  padding: 18px 18px 20px;
+  border: 4px solid;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(20, 40, 70, .10);
+  animation: pop .28s ease-out;
+}
+.fb-ok { border-color: #1b7a3d; }
+.fb-no { border-color: #c62828; }
+.fb-title { display: flex; align-items: center; gap: 12px; font-size: 1.6rem; font-weight: 900; line-height: 1.3; }
+.fb-ok .fb-title { color: #14632f; }
+.fb-no .fb-title { color: #b3201b; }
+.fb-mark {
+  flex: none;
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+.fb-ok .fb-mark { background: #1b7a3d; }
+.fb-no .fb-mark { background: #c62828; }
+.fb-mark svg { width: 28px; height: 28px; display: block; }
+.fb-ans { margin-top: 10px; font-size: 1.15rem; font-weight: 700; line-height: 1.9; }
+.legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #f3f5f8;
+  font-size: .95rem;
+  color: #3d4654;
+}
+.legend li { display: flex; align-items: center; gap: 6px; }
+.explain { margin: 14px 0 0; }
+.explain dt { font-size: 1rem; font-weight: 900; color: #1f4e8c; }
+.explain dd { margin: 2px 0 12px; font-size: 1.2rem; line-height: 1.65; }
+.explain dd:last-child { margin-bottom: 0; }
+.explain .do { font-weight: 800; }
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- 成績 ---------- */
+.score { text-align: center; }
+.score-num { margin-top: 6px; font-size: 4rem; font-weight: 900; line-height: 1.15; color: #1f4e8c; }
+.score-num small { font-size: 1.4rem; font-weight: 800; color: #3d4654; }
+.score-say { font-size: 1.2rem; font-weight: 800; margin-top: 4px; }
+.grid20 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.cell {
+  min-width: 0;
+  min-height: 66px;
+  padding: 4px 0;
+  border: 2px solid;
+  border-radius: 14px;
+  font-size: 1.15rem;
+  font-weight: 900;
+  line-height: 1.2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.cell small { font-size: .85rem; font-weight: 800; }
+.cell-ok { border-color: #1b7a3d; color: #14632f; background: #eaf7ee; }
+.cell-no { border-color: #c62828; color: #b3201b; background: #fdecea; }
+
+.tips { list-style: none; margin: 12px 0 0; padding: 0; counter-reset: tip; }
+.tips li {
+  counter-increment: tip;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid #e3e8ef;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+.tips li::before {
+  content: counter(tip);
+  flex: none;
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  background: #1f4e8c;
+  color: #fff;
+  font-weight: 900;
+  font-size: 1.15rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.tips div { min-width: 0; }
+.tips b { display: block; font-size: 1.3rem; font-weight: 900; color: #1f3f6b; }
+
+.hot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 14px;
+  padding: 18px 20px;
+  border: 4px solid #ffb300;
+  border-radius: 24px;
+  background: #fff6dc;
+}
+.hot-num { flex: none; font-size: 3.2rem; font-weight: 900; line-height: 1; color: #b3201b; letter-spacing: .04em; }
+.hot-text { flex: 1 1 12em; min-width: 0; font-size: 1.15rem; font-weight: 700; }
+.hot-text b { display: block; font-size: 1.3rem; font-weight: 900; }
+
+@media (min-width: 700px) {
+  .app { padding-top: 10px; }
+  .phone { padding: 18px 18px 22px; }
+  .panel, .fb { padding-left: 26px; padding-right: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <span class="brand-badge" aria-hidden="true">防</span>
+      <h1>防詐小測驗</h1>
+    </div>
+    <button type="button" id="fontBtn" class="font-btn" aria-pressed="false">字放大</button>
+  </header>
+  <main id="view">
+    <noscript><p class="panel">請先打開瀏覽器的「指令碼」功能，才能玩這個小測驗。</p></noscript>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* 答案代號：s＝詐騙，n＝正常，c＝要查證
+     簡訊文字裡的 {b|…} 是有問題的地方，{g|…} 是可以放心的地方，{w|…} 是要先確認的地方。
+     去掉這些記號後，文字與截圖完全相同。 */
+  var LABEL = { s: '詐騙', n: '正常', c: '要查證' };
+  var ORDER = ['s', 'n', 'c'];
+  var ICON = {
+    s: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>',
+    n: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+
+  var MSGS = [
+    {
+      from: '{g|111}', time: '08:30', ans: 'n',
+      text: '{g|528}【幸福市衛生局】您預約 12/26 上午 10 點接種流感疫苗，請帶健保卡，到幸福市立醫院 1 樓報到。',
+      why: '寄件者是政府專用的 111，開頭 528 和這支手機的末三碼一樣，內容沒有網址、沒有電話，也沒有要錢。',
+      how: '照時間帶健保卡去就好；不記得有預約，就自己查衛生局的電話問一下。'
+    },
+    {
+      from: '111', time: '09:12', ans: 's',
+      text: '【幸福市監理站】您有一筆交通罰鍰 600 元{b|今日到期}，{b|逾期加倍並移送強制執行}，請立即繳納：{b|https://gov-tw.k7x2q9m.top/pay}',
+      why: '網址結尾是「.top」，不是政府的「.gov.tw」，開頭也少了手機末三碼 528，是冒用 111 的假簡訊。',
+      how: '不要點網址；想查有沒有罰單，自己打電話問監理站。'
+    },
+    {
+      from: '{b|+63} 917 ●●● ●●21', time: '09:40', ans: 's',
+      text: '您的包裹因地址不完整，無法配送，將於 {b|24 小時內退回}。請更新地址：{b|https://post-tw.r8v3p1z.vip}',
+      why: '寄件號碼開頭「+63」是國外（菲律賓）的號碼，網址「r8v3p1z.vip」是一串亂碼，不是郵局或貨運公司的網站。',
+      how: '不要點、不要填資料；真的在等包裹，就打寄件店家或貨運公司的電話問。'
+    },
+    {
+      from: '0912-●●●-●●8', time: '10:05', ans: 'n',
+      text: '【好鄰居超商】您的包裹已到幸福門市，請於 12/29 前帶證件取件，{g|已付款，取件免付費}。',
+      why: '沒有網址、沒有要你回電話，還寫明「已付款，取件免付費」，只是通知你去門市拿包裹。',
+      how: '有買東西就帶證件去領；最近沒買東西，不用理它就好。'
+    },
+    {
+      from: '0933-●●●-●●2', time: '10:21', ans: 's',
+      text: '媽，我手機摔壞了，{b|這是我的新號碼，舊的先不要打}。我{b|急著付維修費 3 萬，你先幫我轉一下}，我晚上還你。',
+      why: '陌生號碼自稱是孩子，叫你「舊的先不要打」，又急著要你轉 3 萬，這是假冒家人的老招。',
+      how: '先不要轉帳，馬上打孩子原本的舊號碼確認。'
+    },
+    {
+      from: '111', time: '10:48', ans: 's',
+      text: '{b|731}【幸福市稅務局】您有一筆退稅款 3,200 元待領，{b|今日截止}，請盡快{b|撥打 0906-●●●-●●●}，由專人協助辦理。',
+      why: '開頭「731」不是這支手機的末三碼 528，而且政府退稅不會叫你打「0906」開頭的手機找專人。',
+      how: '不要回撥；想知道有沒有退稅，自己查稅務局的電話打去問。'
+    },
+    {
+      from: '0917-●●●-●●5', time: '11:15', ans: 'n',
+      text: '【幸福銀行】您末四碼 1234 的信用卡，12/23 11:14 於幸福百貨消費 NT$1,280。若非本人交易，{g|請撥卡片背面的客服電話}。',
+      why: '只是刷卡通知，沒有網址，也沒有另外給電話，而是請你打「卡片背面」的客服電話。',
+      how: '是自己刷的就不用理；不是你刷的，拿出卡片打背面的電話。'
+    },
+    {
+      from: '0905-●●●-●●7', time: '11:32', ans: 's',
+      text: '【幸福銀行】您的帳戶出現異常登入，{b|已暫停使用}。請於 {b|2 小時內重新驗證帳號與密碼}，恢復服務：{b|https://happybank-tw.w5n8c2d.com}',
+      why: '銀行不會傳網址叫你輸入「帳號與密碼」，這個網址真正的主人是亂碼「w5n8c2d.com」，不是銀行。',
+      how: '不要點；擔心帳戶，就打存摺或卡片上的銀行客服電話。'
+    },
+    {
+      from: '{g|111}', time: '12:03', ans: 'n',
+      text: '{g|528}【幸福市立圖書館】您借的 3 本書 12/26 到期，可到 {g|https://lib.xfcity.gov.tw} 線上續借，或到館辦理。',
+      why: '寄件者 111、開頭 528 都對，網址結尾是政府專用的「.gov.tw」，也沒有催你或要錢。',
+      how: '要續借可以上圖書館網站，或直接到圖書館辦理。'
+    },
+    {
+      from: '{b|+852} 6●●● ●●47', time: '12:20', ans: 's',
+      text: '【幸福電信】您有 8,600 點積分將於{b|今日 23:59 到期歸零}，請{b|立即兌換}藍牙耳機：{b|https://points.h4t9y6b.shop}',
+      why: '國內電信公司不會用「+852」（香港）的號碼發簡訊，網址「h4t9y6b.shop」是一串亂碼，不是電信公司的網站。',
+      how: '不要點、不要填信用卡；想查點數，到電信門市或打客服電話問。'
+    },
+    {
+      from: '0921-●●●-●●3', time: '13:02', ans: 'n',
+      text: '【幸福電信】您 12 月帳單 499 元，繳費期限 12/31。{g|請開啟幸福電信 App 查看明細，或到門市繳費}。',
+      why: '沒有網址、沒有催你馬上繳，是請你自己打開電信公司的手機程式，或到門市辦理。',
+      how: '自己打開電信公司的手機程式或到門市核對金額，沒問題再繳。'
+    },
+    {
+      from: '111', time: '13:25', ans: 's',
+      text: '528【幸福市監理站】您的汽車燃料使用費尚未繳納，請於{b|今日完成，以免受罰}：{b|https://pay.xfcity-gov.tw}',
+      why: '網址是「xfcity-gov.tw」，「gov」前面是一橫不是一點，不是政府網站；寄件者 111、開頭 528 都對，也可能是冒用的。',
+      how: '不要點；燃料費自己到監理站或超商繳，不確定就打電話問監理站。'
+    },
+    {
+      from: '0976-●●●-●●6', time: '14:10', ans: 'n',
+      text: '【幸福銀行】驗證碼 482913，您正在網路刷卡 NT$12,800，5 分鐘內有效。{g|請勿把驗證碼告訴任何人，包含銀行人員}。',
+      why: '這是銀行發的刷卡驗證碼，沒有網址、沒有電話，還提醒你「請勿把驗證碼告訴任何人」。',
+      how: '自己正在網路刷卡才輸入；沒有在刷卡，誰來要這組號碼都不給，並打卡片背面的電話。'
+    },
+    {
+      from: '0968-●●●-●●1', time: '14:33', ans: 's',
+      text: '在家就能賺！幫商家按讚、寫評論，{b|日領 3,000 元}，免經驗，{b|名額只剩 5 位}。意者{b|加 LINE：●●●●●●}',
+      why: '按讚、寫評論就能「日領 3,000 元」是假打工，加好友之後會叫你先墊錢、先儲值。',
+      how: '不要加好友，直接刪掉。'
+    },
+    {
+      from: '{w|0988-●●●-●●4}', time: '15:07', ans: 'c',
+      text: '我是小美，{w|我換號碼了，之後打這支}。跨年那天一樣約 6 點，在捷運站 2 號出口喔！',
+      why: '沒有要錢、也沒有網址，但光看簡訊分不出「小美」是不是本人，假冒朋友也常先說「我換號碼了」。',
+      how: '先打小美原本的舊號碼問清楚，確認是本人再存新號碼；之後如果開口借錢，就是詐騙。'
+    },
+    {
+      from: '0903-●●●-●●9', time: '15:41', ans: 's',
+      text: '【幸福電力】您的電費 1,590 元逾期未繳，{b|今日 18:00 前未繳清將停止供電}：{b|https://bill.m3q7f5s.cc}',
+      why: '用「今日 18:00 前」不繳就停電來嚇你，網址「m3q7f5s.cc」是一串亂碼，不是電力公司的網站。',
+      how: '不要點；拿出電費單，打上面的客服電話問有沒有欠費。'
+    },
+    {
+      from: '微笑牙醫', time: '16:00', ans: 'n',
+      text: '提醒您，明天 12/24 下午 2:30 回診洗牙。要改時間，{g|請打掛號單上的電話}。',
+      why: '只是回診提醒，沒有網址、沒有要錢，要改時間也是請你打「掛號單上的電話」。',
+      how: '有約診就照時間去；不記得有約，打掛號單上的電話問診所。'
+    },
+    {
+      from: '0909-●●●-●●0', time: '16:22', ans: 's',
+      text: '王老師{b|內部消息}：明天開盤這一檔{b|必漲}，{b|保證獲利三成}。前 50 名免費進群，{b|加 LINE：●●●●●●}',
+      why: '「必漲」「保證獲利三成」是假投資的說法，沒有保證賺的股票，進群之後就會叫你匯錢。',
+      how: '不要加好友、不要進群，直接刪掉。'
+    },
+    {
+      from: '0955-●●●-●●8', time: '17:05', ans: 's',
+      text: '【幸福影音】您的會員扣款失敗，{b|帳號將於 24 小時後刪除}。請{b|更新信用卡資料}：{b|https://vip-account.z2j6g8k.net}',
+      why: '用「24 小時後刪除」催你，網址「z2j6g8k.net」是一串亂碼，目的是騙你填信用卡號。',
+      how: '不要點、不要填卡號；真的有訂，就自己打開那個影音程式看付款狀態。'
+    },
+    {
+      from: '0980-●●●-●●6', time: '17:48', ans: 's',
+      text: '{b|免聯徵、免保人}，最高 50 萬當日撥款！{b|先付 3,000 元手續費}，馬上審核。{b|加 LINE：●●●●●●}',
+      why: '正當的貸款不會在撥款前要你「先付 3,000 元手續費」，錢付了對方就不見了。',
+      how: '不要加好友、不要匯錢；要借錢請親自到銀行櫃台問。'
+    }
+  ];
+
+  var TIPS = [
+    ['網址看尾巴', '政府網站的結尾是「.gov.tw」。多一橫、一串亂碼、結尾怪怪的，都是假的。'],
+    ['連結不要點', '要繳費、查帳單，自己打開官方程式，或打帳單、卡片上的電話。'],
+    ['越急越要慢', '「今日截止」「馬上停用」是在嚇你，先停下來，問過再說。'],
+    ['要錢要碼都不給', '轉帳、密碼、驗證碼、信用卡號，誰來要都不給。'],
+    ['換號借錢打舊號', '自稱家人朋友換號碼，先打原本的號碼確認。保證賺、先付費的都是騙。']
+  ];
+
+  var TOTAL = MSGS.length;
+  var view = document.getElementById('view');
+  var state = { i: 0, answers: [] };
+
+  /* ---------- 小工具 ---------- */
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) { e.className = cls; }
+    if (text !== undefined && text !== null) { e.textContent = text; }
+    return e;
+  }
+  function add(parent) {
+    for (var i = 1; i < arguments.length; i++) {
+      if (arguments[i]) { parent.appendChild(arguments[i]); }
+    }
+    return parent;
+  }
+  function txt(s) { return document.createTextNode(s); }
+  function btn(text, cls, fn) {
+    var b = el('button', cls, text);
+    b.type = 'button';
+    b.addEventListener('click', fn);
+    return b;
+  }
+  function clear() {
+    while (view.firstChild) { view.removeChild(view.firstChild); }
+  }
+  function toTop() {
+    window.scrollTo(0, 0);
+  }
+  function bringIntoView(node) {
+    try {
+      node.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } catch (e) {
+      node.scrollIntoView(false);
+    }
+  }
+  function tag(k) { return el('span', 'tag tag-' + k, LABEL[k]); }
+
+  /* 把帶記號的文字放進節點；show 為真時才把記號畫出來。一律用純文字，網址不會變成連結。 */
+  function fill(node, src, show) {
+    var re = /\{([bgw])\|([^}]*)\}/g;
+    var last = 0;
+    var plain = '';
+    var m;
+    while ((m = re.exec(src)) !== null) {
+      plain += src.slice(last, m.index);
+      if (show) {
+        if (plain) { node.appendChild(txt(plain)); plain = ''; }
+        node.appendChild(el('mark', 'hl hl-' + m[1], m[2]));
+      } else {
+        plain += m[2];
+      }
+      last = re.lastIndex;
+    }
+    plain += src.slice(last);
+    if (plain) { node.appendChild(txt(plain)); }
+    return node;
+  }
+
+  function rightCount() {
+    var n = 0;
+    for (var i = 0; i < TOTAL; i++) {
+      if (state.answers[i] && state.answers[i] === MSGS[i].ans) { n++; }
+    }
+    return n;
+  }
+  function wrongList() {
+    var list = [];
+    for (var i = 0; i < TOTAL; i++) {
+      if (state.answers[i] !== MSGS[i].ans) { list.push(i); }
+    }
+    return list;
+  }
+
+  /* ---------- 手機簡訊的樣子 ---------- */
+  function phone(msg, show) {
+    var p = el('section', 'phone');
+    p.setAttribute('aria-label', '手機收到的簡訊');
+    var bar = el('div', 'phone-bar');
+    add(bar, el('span', 'phone-date', '通知　12 月 23 日'), el('span', 'phone-me', '這支手機末三碼：528'));
+    var card = el('article', 'sms');
+    var head = el('div', 'sms-head');
+    var ico = el('span', 'sms-ico');
+    ico.setAttribute('aria-hidden', 'true');
+    add(head, ico, el('span', 'sms-app', '訊息'), el('span', 'sms-time', msg.time));
+    add(card, head, fill(el('div', 'sms-from'), msg.from, show), fill(el('p', 'sms-body'), msg.text, show));
+    return add(p, bar, card);
+  }
+
+  function progress(leftText, rightText, ratio) {
+    var box = el('div', 'prog');
+    var row = el('div', 'prog-row');
+    add(row, el('span', null, leftText), el('span', null, rightText));
+    add(box, row);
+    if (ratio !== null) {
+      var barBox = el('div', 'prog-bar');
+      var fillBar = el('div', 'prog-fill');
+      fillBar.style.width = Math.round(ratio * 100) + '%';
+      add(barBox, fillBar);
+      add(box, barBox);
+    }
+    return box;
+  }
+
+  /* ---------- 開始畫面 ---------- */
+  function showStart() {
+    clear();
+    var p = el('section', 'panel');
+    add(p, el('h2', 'h-big', '這則簡訊，是真的還是詐騙？'));
+    add(p, el('p', 'lead', '一共 ' + TOTAL + ' 則簡訊，一次看一則。看完以後，按下面三個按鈕的其中一個：'));
+    var ul = el('ul', 'howto');
+    var rows = [
+      ['s', '想騙你的錢或資料。'],
+      ['n', '可以放心，照著做沒問題。'],
+      ['c', '光看簡訊分不出來，要先打電話問清楚。']
+    ];
+    for (var i = 0; i < rows.length; i++) {
+      var li = el('li');
+      add(li, tag(rows[i][0]), el('span', null, rows[i][1]));
+      add(ul, li);
+    }
+    add(p, ul);
+    add(p, el('p', 'note', '小提醒：收到這些簡訊的手機，號碼末三碼是 528。'));
+    add(p, btn('開始測驗', 'btn btn-main', function () {
+      state.i = 0;
+      state.answers = [];
+      showQuiz(false);
+    }));
+    add(view, p);
+    toTop();
+  }
+
+  /* ---------- 出題 ---------- */
+  function showQuiz(justAnswered) {
+    var i = state.i;
+    var msg = MSGS[i];
+    var done = !!state.answers[i];
+    clear();
+    add(view,
+      progress('第 ' + (i + 1) + ' 則／共 ' + TOTAL + ' 則', '答對 ' + rightCount() + ' 則', (i + (done ? 1 : 0)) / TOTAL),
+      phone(msg, done));
+
+    if (!done) {
+      var ask = el('section', 'ask');
+      add(ask, el('h2', 'ask-q', '你覺得這則簡訊是？'));
+      var box = el('div', 'choices');
+      for (var k = 0; k < ORDER.length; k++) {
+        add(box, choiceButton(ORDER[k]));
+      }
+      add(ask, box);
+      add(view, ask);
+      toTop();
+      return;
+    }
+
+    var fb = feedback(i, null);
+    add(view, fb);
+    if (justAnswered) {
+      var title = fb.querySelector('.fb-title');
+      if (title) {
+        title.setAttribute('tabindex', '-1');
+        try { title.focus({ preventScroll: true }); } catch (e) { /* 舊瀏覽器略過 */ }
+      }
+      bringIntoView(fb);
+    } else {
+      toTop();
+    }
+  }
+
+  function choiceButton(k) {
+    var b = el('button', 'choice c-' + k);
+    b.type = 'button';
+    var ico = el('span', 'choice-ico');
+    ico.setAttribute('aria-hidden', 'true');
+    if (ICON[k]) { ico.innerHTML = ICON[k]; } else { ico.textContent = '？'; }
+    add(b, ico, el('span', null, LABEL[k]));
+    b.addEventListener('click', function () {
+      if (state.answers[state.i]) { return; }
+      state.answers[state.i] = k;
+      showQuiz(true);
+    });
+    return b;
+  }
+
+  /* ---------- 對錯說明（測驗中、再看一次都用這個） ---------- */
+  function feedback(i, review) {
+    var msg = MSGS[i];
+    var mine = state.answers[i];
+    var ok = mine === msg.ans;
+    var box = el('section', 'fb ' + (ok ? 'fb-ok' : 'fb-no'));
+
+    var title = el('h2', 'fb-title');
+    var mk = el('span', 'fb-mark');
+    mk.setAttribute('aria-hidden', 'true');
+    mk.innerHTML = ok ? ICON.n : ICON.s;
+    add(title, mk, el('span', null, ok ? '答對了！' : '答錯了'));
+    add(box, title);
+
+    var ans = el('p', 'fb-ans');
+    if (ok) {
+      add(ans, txt('這則是 '), tag(msg.ans));
+    } else {
+      add(ans, txt('你選「' + LABEL[mine] + '」，正確答案是 '), tag(msg.ans));
+    }
+    add(box, ans);
+
+    var src = msg.from + msg.text;
+    var lg = el('ul', 'legend');
+    if (src.indexOf('{b|') >= 0) { add(lg, legendItem('b', '紅色', '有問題的地方')); }
+    if (src.indexOf('{w|') >= 0) { add(lg, legendItem('w', '黃色', '要先確認的地方')); }
+    if (src.indexOf('{g|') >= 0) { add(lg, legendItem('g', '綠色', '可以放心的地方')); }
+    if (lg.firstChild) { add(box, lg); }
+
+    var dl = el('dl', 'explain');
+    add(dl, el('dt', null, '為什麼'), el('dd', null, msg.why), el('dt', null, '怎麼做'), el('dd', 'do', msg.how));
+    add(box, dl);
+
+    if (!review) {
+      if (i < TOTAL - 1) {
+        add(box, btn('下一則', 'btn btn-main', function () {
+          state.i = i + 1;
+          showQuiz(false);
+        }));
+      } else {
+        add(box, btn('看總分', 'btn btn-main', showResult));
+      }
+    } else {
+      if (review.list.length > 1) {
+        var row = el('div', 'row2');
+        var prev = btn('上一則', 'btn btn-line', function () { showReview(review.list, review.pos - 1); });
+        var next = btn('下一則', 'btn btn-line', function () { showReview(review.list, review.pos + 1); });
+        prev.disabled = review.pos === 0;
+        next.disabled = review.pos === review.list.length - 1;
+        add(row, prev, next);
+        add(box, row);
+      }
+      add(box, btn('回到總分', 'btn btn-main', showResult));
+    }
+    return box;
+  }
+
+  function legendItem(kind, name, meaning) {
+    var li = el('li');
+    add(li, el('mark', 'hl hl-' + kind, name), el('span', null, meaning));
+    return li;
+  }
+
+  /* ---------- 總分 ---------- */
+  function comment(n) {
+    if (n === TOTAL) { return '滿分！詐騙集團騙不到你。'; }
+    if (n >= 16) { return '很厲害！把答錯的再看一次就更穩了。'; }
+    if (n >= 10) { return '不錯喔，還有幾招沒看穿，答錯的再看一次吧。'; }
+    return '沒關係，多練幾次就會了，先把答錯的看一次。';
+  }
+
+  function showResult() {
+    clear();
+    var wrong = wrongList();
+    var right = TOTAL - wrong.length;
+
+    var p = el('section', 'panel score');
+    add(p, el('h2', 'h-mid', '你的總分'));
+    var num = el('p', 'score-num');
+    add(num, txt(String(right)), el('small', null, ' ／ ' + TOTAL + ' 則答對'));
+    add(p, num, el('p', 'score-say', comment(right)));
+
+    var grid = el('div', 'grid20');
+    for (var i = 0; i < TOTAL; i++) {
+      add(grid, cellButton(i));
+    }
+    add(p, grid);
+    add(p, el('p', 'hint', '點號碼，可以再看那一則的說明。'));
+    if (wrong.length > 0) {
+      add(p, btn('再看一次答錯的（' + wrong.length + ' 則）', 'btn btn-main', function () {
+        showReview(wrong, 0);
+      }));
+    }
+    add(view, p);
+
+    var t = el('section', 'panel');
+    add(t, el('h2', 'h-mid', '防詐五口訣'));
+    var ol = el('ol', 'tips');
+    for (var j = 0; j < TIPS.length; j++) {
+      var li = el('li');
+      var d = el('div');
+      add(d, el('b', null, TIPS[j][0]), txt(TIPS[j][1]));
+      add(li, d);
+      add(ol, li);
+    }
+    add(t, ol);
+    add(view, t);
+
+    var hot = el('section', 'hot');
+    hot.setAttribute('aria-label', '反詐騙專線');
+    var ht = el('div', 'hot-text');
+    add(ht, el('b', null, '不確定，就打 165'), txt('反詐騙專線可以幫你查證。先不要點、不要轉帳，打 165 問一問，也可以先問家人。'));
+    add(hot, el('div', 'hot-num', '165'), ht);
+    add(view, hot);
+
+    add(view, btn('重新玩一次', 'btn btn-line', function () {
+      state.i = 0;
+      state.answers = [];
+      showQuiz(false);
+    }));
+    toTop();
+  }
+
+  function cellButton(i) {
+    var ok = state.answers[i] === MSGS[i].ans;
+    var b = el('button', 'cell ' + (ok ? 'cell-ok' : 'cell-no'));
+    b.type = 'button';
+    b.setAttribute('aria-label', '第 ' + (i + 1) + ' 則，' + (ok ? '答對' : '答錯') + '，再看一次');
+    add(b, el('span', null, String(i + 1)), el('small', null, ok ? '對' : '錯'));
+    b.addEventListener('click', function () { showReview([i], 0); });
+    return b;
+  }
+
+  /* ---------- 再看一次 ---------- */
+  function showReview(list, pos) {
+    if (pos < 0 || pos >= list.length) { return; }
+    var i = list[pos];
+    clear();
+    var left = list.length > 1 ? '再看一次：' + (pos + 1) + '／' + list.length : '再看一次';
+    add(view,
+      progress(left, '第 ' + (i + 1) + ' 則簡訊', null),
+      phone(MSGS[i], true),
+      feedback(i, { list: list, pos: pos }));
+    toTop();
+  }
+
+  /* ---------- 字體大小 ---------- */
+  var fontBtn = document.getElementById('fontBtn');
+  fontBtn.addEventListener('click', function () {
+    var big = document.documentElement.classList.toggle('big');
+    fontBtn.setAttribute('aria-pressed', big ? 'true' : 'false');
+    fontBtn.textContent = big ? '字縮小' : '字放大';
+  });
+
+  showStart();
+})();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/m1_web/fable52_high/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/m1_web/fable52_high/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>
