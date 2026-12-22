@@ -2,7 +2,7 @@
 
 **Same prompt, one shot: Claude Opus 5.6 vs GPT-6.3-Astra vs Claude Fable 5.2.** Playable 3D games, three.js scenes, animations, web tools and a bug-fixing exam, with prompts, timings and token counts. Everything runs in your browser.
 
-同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 119 個成品，做壞的也照放。
+同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 122 個成品，做壞的也照放。
 
 [![各模型做出來的遊戲和動畫畫面](docs/cover.jpg)](https://emilyduet.github.io/ai-model-bench/)
 
@@ -11,6 +11,8 @@
 📺 影片比較：[YouTube @EmilyDuet](https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ)
 
 🎆 **跨年倒數煙火網頁，12/31 晚上打開放電視**：[https://emilyduet.github.io/ai-model-bench/2027/](https://emilyduet.github.io/ai-model-bench/2027/)（免費，最後 10 秒大樓一節一節亮，點一下放一發煙火；想先看效果打開 [https://emilyduet.github.io/ai-model-bench/2027/?demo=1](https://emilyduet.github.io/ai-model-bench/2027/?demo=1)）
+
+💌 **寄一架紙飛機給家人**：[https://emilyduet.github.io/ai-model-bench/letter/](https://emilyduet.github.io/ai-model-bench/letter/)（打上想說的話，30 秒動畫最後就是你寫的字；免費、不用註冊，字只放在連結裡）
 
 🐉 **一句話，把鯨魚換成金龍**：[https://emilyduet.github.io/ai-model-bench/dragon/](https://emilyduet.github.io/ai-model-bench/dragon/)；**可以存成影片檔的 3D 動畫**：[https://emilyduet.github.io/ai-model-bench/whale/](https://emilyduet.github.io/ai-model-bench/whale/)（按右下角「下載影片」，電腦 Chrome 測過，40 秒 1080p MP4）
 
@@ -293,9 +295,12 @@
 
 | 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
 |---|---|---|---|---|---|---|
+| Opus 5.6 | low | 6 分 39 秒 | 48,530 | 833 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/n1_3d/opus56_low/?demo=1) |
+| Opus 5.6 | high | 11 分 41 秒 | 85,836 | 1,414 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/n1_3d/opus56_high/?demo=1) |
 | GPT-6.3 Astra | low | 1 分 58 秒 | 5,072 | 216 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/n1_3d/astra63_low/?demo=1) |
 | GPT-6.3 Astra | high | 9 分 55 秒 | 25,751 | 1,057 | 零點後沒有煙火 | [打開](https://emilyduet.github.io/ai-model-bench/projects/n1_3d/astra63_high/?demo=1) |
 | GPT-6.3 Astra | high（告訴它沒有煙火後修正） | 25 秒 | 413 | 1,058 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/n1_3d/astra63_high_fix/?demo=1) |
+| Fable 5.2 | high | 27 分 10 秒 | 160,123 | 1,574 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/n1_3d/fable52_high/?demo=1) |
 
 ## 踩坑筆記
 

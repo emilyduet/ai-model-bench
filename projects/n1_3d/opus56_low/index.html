@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  台北跨年煙火
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/n1_3d/opus56_low/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/n1_3d/opus56_low/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "台北跨年煙火", "url": "https://emilyduet.github.io/ai-model-bench/projects/n1_3d/opus56_low/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>台北跨年煙火</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{ --u:min(1vw,1.78vh); }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ width:100%; height:100%; overflow:hidden; background:#04060f; }
+  body{ font-family:"Microsoft JhengHei UI","Microsoft JhengHei","PingFang TC","Noto Sans TC","Noto Sans CJK TC",sans-serif;
+        color:#f6ecd6; user-select:none; -webkit-user-select:none; cursor:pointer; touch-action:manipulation; }
+  body.idle{ cursor:none; }
+  canvas{ position:fixed; inset:0; width:100%; height:100%; display:block; }
+  #hud{ position:fixed; inset:0; pointer-events:none; }
+
+  /* 左右兩半，中間讓給大樓 */
+  .halves{ position:absolute; left:0; right:0; display:grid; grid-template-columns:1fr calc(var(--u)*13) 1fr;
+           opacity:0; transition:opacity .7s; }
+  .halves > :first-child{ grid-column:1; text-align:right; }
+  .halves > :last-child{ grid-column:3; text-align:left; }
+
+  #wait{ top:13vh; text-shadow:0 0 .5em rgba(4,6,20,.9),0 .04em .12em rgba(0,0,0,.7); }
+  body[data-mode=wait] #wait{ opacity:1; }
+  .cap{ font-size:calc(var(--u)*1.75); color:#cfd6ea; white-space:nowrap; }
+  .nums{ white-space:nowrap; line-height:1.15; font-size:calc(var(--u)*3); }
+  .nums b{ font-size:calc(var(--u)*10); font-weight:400; font-variant-numeric:tabular-nums; margin-right:.05em; }
+  .nums b:nth-of-type(2){ margin-left:.16em; }
+
+  #big{ position:absolute; left:35%; top:50%; opacity:0; line-height:1; font-weight:700; font-variant-numeric:tabular-nums;
+        font-size:min(76vh,42vw); color:#fff3cf; transform:translate(-50%,-52%);
+        text-shadow:0 0 .06em rgba(255,190,80,.75),0 0 .3em rgba(255,130,40,.45),0 .02em .06em rgba(0,0,0,.6); }
+  body[data-mode=final] #big{ opacity:1; }
+  #big.pop{ animation:pop 1s cubic-bezier(.16,1,.3,1) both; }
+  @keyframes pop{ 0%{ transform:translate(-50%,-52%) scale(1.35); opacity:0 } 35%{ opacity:1 } 100%{ transform:translate(-50%,-52%) scale(1); opacity:1 } }
+
+  #party{ top:12vh; align-items:center; height:calc(var(--u)*14); }
+  body[data-mode=party] #party{ opacity:1; }
+  body[data-mode=party].live #party{ transition:opacity 1.1s 1.4s; }
+  #party span{ display:inline-block; line-height:1; font-weight:700; white-space:nowrap; color:#ffe7a6;
+        -webkit-text-stroke:.05em #7a1210; paint-order:stroke fill;
+        text-shadow:0 .03em .1em rgba(0,0,0,.85),0 0 .35em rgba(20,4,10,.8); }
+  #y27{ font-size:calc(var(--u)*13.4); }
+  #hny{ font-size:calc(var(--u)*9.4); }
+
+  #hint{ position:absolute; left:0; right:0; bottom:3.2vh; text-align:center; font-size:max(14px,calc(var(--u)*1.35));
+         color:#dfe5f5; text-shadow:0 0 .5em #000,0 0 .2em #000; transition:opacity 1.2s; }
+  #hint.off{ opacity:0; }
+  #note{ position:absolute; left:50%; bottom:12vh; transform:translateX(-50%); max-width:86vw; padding:1em 1.4em; line-height:1.7;
+         background:#141a2e; border:1px solid #55608a; border-radius:10px; font-size:max(15px,calc(var(--u)*1.3)); }
+
+  @media (max-aspect-ratio:115/100){
+    :root{ --u:min(1.9vw,1vh); }
+    .halves{ grid-template-columns:1fr; row-gap:calc(var(--u)*1.5); }
+    .halves > :first-child,.halves > :last-child{ grid-column:1; text-align:center; }
+    #wait{ top:4vh; } #party{ top:5vh; height:auto; }
+    #big{ left:50%; top:24%; font-size:min(36vh,70vw); }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../../vendor/three/build/three.module.js",
+  "three/addons/": "../../../vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body data-mode="">
+<div id="hud">
+  <div id="wait" class="halves">
+    <div>
+      <div class="cap">距離 2027 年 1 月 1 日零點，還有</div>
+      <div class="nums"><b id="d">0</b>天<b id="h">00</b>時</div>
+    </div>
+    <div>
+      <div class="cap" id="now">台灣時間</div>
+      <div class="nums"><b id="m">00</b>分<b id="s">00</b>秒</div>
+    </div>
+  </div>
+  <div id="big"></div>
+  <div id="party" class="halves" aria-label="2027 新年快樂">
+    <div><span id="y27">2027</span></div>
+    <div><span id="hny">新年快樂</span></div>
+  </div>
+  <div id="hint">點一下畫面，就在那裡放一發煙火　·　按 F 鍵全螢幕</div>
+  <div id="note" hidden></div>
+</div>
+
+<script>
+/* ---------- 時鐘：與 3D 畫面分開，就算 3D 開不起來也照樣倒數 ---------- */
+(function(){
+  const $ = id => document.getElementById(id);
+  // 台灣是 UTC+8，2027-01-01 00:00 等於 UTC 2026-12-31 16:00，與電腦時區無關
+  const TARGET = Date.UTC(2026, 11, 31, 16, 0, 0);
+  const demo = new URLSearchParams(location.search).get('demo') === '1';
+  let offset = 0, mode = '', lastBig = '';
+  const pad = n => String(n).padStart(2, '0');
+  const put = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+  const els = { d:$('d'), h:$('h'), m:$('m'), s:$('s'), now:$('now'), big:$('big') };
+
+  const CD = window.CD = {
+    demo, mode:'', live:false, count:99,
+    restartDemo(){ if (demo) offset = TARGET - 15000 - Date.now(); },
+    tick(){
+      const now = Date.now() + offset, rem = TARGET - now;
+      const sec = Math.max(0, Math.ceil(rem / 1000));
+      const next = rem <= 0 ? 'party' : sec <= 10 ? 'final' : 'wait';
+      CD.count = sec;
+      if (next !== mode){
+        CD.live = next === 'party' && mode !== '' && rem > -3000;   // 是否親眼跨過零點
+        document.body.classList.toggle('live', CD.live);
+        mode = CD.mode = next;
+        document.body.dataset.mode = mode;
+      }
+      if (mode === 'wait'){
+        put(els.d, String(Math.floor(sec / 86400)));
+        put(els.h, pad(Math.floor(sec / 3600) % 24));
+        put(els.m, pad(Math.floor(sec / 60) % 60));
+        put(els.s, pad(sec % 60));
+        const t = new Date(now + 8 * 3600e3);
+        put(els.now, '台灣時間 ' + (t.getUTCMonth() + 1) + ' 月 ' + t.getUTCDate() + ' 日 ' + pad(t.getUTCHours()) + ':' + pad(t.getUTCMinutes()));
+      } else if (mode === 'final' && lastBig !== String(sec)){
+        lastBig = String(sec);
+        els.big.textContent = lastBig;
+        els.big.classList.remove('pop'); void els.big.offsetWidth; els.big.classList.add('pop');
+      }
+      if (mode !== 'final' && lastBig){ lastBig = ''; els.big.classList.remove('pop'); }
+    },
+    note(t){ $('note').textContent = t; $('note').hidden = false; }
+  };
+  CD.restartDemo(); CD.tick(); setInterval(CD.tick, 100);
+
+  // 滑鼠靜止就藏起來；提示過一陣子淡出
+  let idle; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 3000); };
+  addEventListener('pointermove', wake); wake();
+  setTimeout(() => $('hint').classList.add('off'), 20000);
+  addEventListener('keydown', e => {
+    if (e.key !== 'f' && e.key !== 'F' || e.ctrlKey || e.metaKey) return;
+    const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    if (p && p.catch) p.catch(() => {});
+  });
+  // 盡量不讓電視電腦自動休眠
+  const lock = () => { try { if (document.visibilityState === 'visible' && navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {} };
+  document.addEventListener('visibilitychange', lock); lock();
+})();
+</script>
+
+<script type="module" onerror="CD.note(location.protocol==='file:'?'瀏覽器不允許直接點兩下檔案來載入 3D 程式。請在這個資料夾啟動本機伺服器，再用 http://localhost 的網址開啟；倒數時間仍然是準的。':'3D 程式載入失敗，請確認 vendor/three 資料夾還在；倒數時間仍然是準的。')">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+
+const CD = window.CD;
+const { sin, cos, PI, random, floor, min, max, sqrt, exp, abs } = Math;
+const TAU = PI * 2;
+const rnd = (a, b) => a + (b - a) * random();
+const pick = a => a[floor(random() * a.length)];
+
+/* ================= 基本設定 ================= */
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+} catch (e) {
+  CD.note('這台電腦的瀏覽器無法顯示 3D 畫面，請開啟硬體加速或換一個瀏覽器；倒數時間仍然是準的。');
+  throw e;
+}
+document.body.prepend(renderer.domElement);
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1.1;
+let pixelRatio = min(window.devicePixelRatio || 1, 1.5);
+
+const FOV = 44, TAN = Math.tan(FOV / 2 * PI / 180);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(FOV, 16 / 9, 2, 4000);
+
+// 共用 uniform：時間、煙火照亮四周的光
+const uTime = { value: 0 };
+const uFlash = { value: new THREE.Color(0, 0, 0) };
+const uScale = { value: 1000 };
+
+const HASH = `
+float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+`;
+
+/* ================= 天空、星星 ================= */
+{
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(1800, 48, 32), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, uniforms: { uFlash },
+    vertexShader: `varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader: `uniform vec3 uFlash; varying vec3 vD; ${HASH}
+      void main(){
+        float h=max(normalize(vD).y,0.);
+        vec3 c=mix(vec3(.012,.018,.052),vec3(.002,.004,.016),smoothstep(0.,.5,h));
+        c+=vec3(.095,.050,.062)*exp(-h*11.);
+        c+=uFlash*.055*exp(-h*3.);
+        c+=(hash(gl_FragCoord.xy*.013)-.5)*.0014;
+        gl_FragColor=vec4(max(c,0.),1.);
+      }`
+  }));
+  sky.renderOrder = -10; sky.frustumCulled = false;
+  scene.add(sky);
+}
+
+/* 靜態光點（星星、路燈、車燈、航空警示燈）共用一種材質 */
+function lightPoints(list, worldSize) {
+  const n = list.length, p = new Float32Array(n * 3), c = new Float32Array(n * 3), q = new Float32Array(n * 3);
+  const col = new THREE.Color();
+  list.forEach((l, i) => {
+    p.set([l.x, l.y, l.z], i * 3);
+    col.set(l.color); const k = l.k || 1;
+    c.set([col.r * k, col.g * k, col.b * k], i * 3);
+    q.set([l.size, l.blink || 0, l.speed || 0], i * 3);
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  g.setAttribute('aCol', new THREE.BufferAttribute(c, 3));
+  g.setAttribute('aPar', new THREE.BufferAttribute(q, 3));
+  const pts = new THREE.Points(g, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime, uScale },
+    vertexShader: `attribute vec3 aCol,aPar; uniform float uTime,uScale; varying vec3 vC;
+      void main(){
+        vec3 p=position;
+        if(aPar.z!=0.) p.x=mod(p.x+aPar.z*uTime+340.,680.)-340.;
+        float b=1.;
+        if(aPar.y>0.) b=.55+.45*sin(uTime*aPar.y+position.x*3.);
+        vC=aCol*b;
+        vec4 mv=modelViewMatrix*vec4(p,1.);
+        gl_Position=projectionMatrix*mv;
+        gl_PointSize=${worldSize ? 'max(aPar.x*uScale/-mv.z,1.5)' : 'aPar.x*uScale/1300.'};
+      }`,
+    fragmentShader: `varying vec3 vC; void main(){ float d=length(gl_PointCoord-.5)*2.; float a=exp(-d*d*4.)-.018; if(a<=0.) discard; gl_FragColor=vec4(vC*a,1.); }`
+  }));
+  pts.frustumCulled = false;
+  return pts;
+}
+{
+  const stars = [];
+  for (let i = 0; i < 900; i++) {
+    const a = rnd(-1.25, 1.25), e = Math.pow(random(), .8) * 1.0 + .1;
+    stars.push({ x: sin(a) * cos(e) * 1700, y: sin(e) * 1700, z: -cos(a) * cos(e) * 1700,
+      color: pick(['#ffffff', '#cfe0ff', '#ffe9cc']), k: rnd(.12, .75), size: rnd(1.8, 4), blink: rnd(.4, 2) });
+  }
+  const s = lightPoints(stars, false); s.renderOrder = -9; scene.add(s);
+}
+
+/* ================= 遠山 ================= */
+function ridge(z, base, amp, seed, near, far) {
+  const N = 220, W = 1300, pos = [], idx = [];
+  for (let i = 0; i <= N; i++) {
+    const x = -W + 2 * W * i / N, t = x * .004 + seed;
+    let y = base + amp * (.5 * sin(t * 1.3) + .28 * sin(t * 2.9 + 1.7) + .14 * sin(t * 6.1 + seed) + .05 * sin(t * 15) + .03 * sin(t * 31));
+    pos.push(x, 0, z, x, max(y, 6), z);
+    if (i < N) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+  scene.add(new THREE.Mesh(g, new THREE.ShaderMaterial({
+    uniforms: { uFlash, uA: { value: new THREE.Color(...near) }, uB: { value: new THREE.Color(...far) } },
+    vertexShader: `varying float vY; void main(){ vY=position.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader: `uniform vec3 uFlash,uA,uB; varying float vY; void main(){ float k=exp(-vY*.03); gl_FragColor=vec4(mix(uA,uB,k)+uFlash*(.012+.03*k),1.); }`
+  })));
+}
+ridge(-900, 98, 62, 2.1, [.012, .015, .036], [.075, .044, .062]);
+ridge(-680, 62, 44, 5.4, [.007, .010, .025], [.060, .036, .050]);
+ridge(-480, 32, 26, 9.2, [.004, .006, .015], [.046, .028, .036]);
+
+/* ================= 城市 ================= */
+let seed = 20270101;
+const sr = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const GROUND = 1.2, BANK = 22;
+{
+  const lights = [], blds = [];
+  for (let z = 9; z > -230; z -= z > -30 ? 12 : 18) {
+    for (let x = -350 + sr() * 8; x < 350;) {
+      const w = 5 + sr() * 7, d = 6 + sr() * 5, back = -z / 230;
+      let h = z > 0 ? 3 + sr() * 7 : 6 + sr() * sr() * 20 + back * 13;
+      if (z < -20 && sr() < .07) h += 10 + sr() * 16;
+      if (abs(x + w / 2) < 34) h *= .62;
+      const cx = x + w / 2;
+      if (!(abs(cx) < 19 && z > -32)) blds.push([cx, h, z - sr() * 4, w, d]);
+      x += w + (sr() < .15 ? 5 : .8 + sr() * 2);
+    }
+  }
+  const box = new THREE.BoxGeometry(1, 1, 1); box.translate(0, .5, 0);
+  const info = new Float32Array(blds.length * 3);
+  const mesh = new THREE.InstancedMesh(box, new THREE.ShaderMaterial({
+    uniforms: { uFlash, uTime },
+    vertexShader: `attribute vec3 aInfo; varying vec3 vL,vN,vI; varying float vDist,vH;
+      void main(){
+        vec3 s=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+        vL=position*s; vN=normal; vI=aInfo; vH=s.y;
+        vec4 mv=modelViewMatrix*instanceMatrix*vec4(position,1.);
+        vDist=-mv.z; gl_Position=projectionMatrix*mv;
+      }`,
+    fragmentShader: `uniform vec3 uFlash; uniform float uTime; varying vec3 vL,vN,vI; varying float vDist,vH; ${HASH}
+      void main(){
+        vec3 base=vec3(.010,.013,.026)*(.6+vI.x*.9);
+        vec3 c=base;
+        if(vN.y<.5){
+          vec2 g=(abs(vN.x)>.5?vL.zy:vL.xy)/vec2(mix(.8,1.35,vI.y),mix(1.05,1.4,vI.x));
+          vec2 id=floor(g), f=fract(g), fw=max(fwidth(g),vec2(1e-4));
+          vec2 m=smoothstep(vec2(.16)-fw*.5,vec2(.16)+fw*.5,f)*(1.-smoothstep(vec2(.80)-fw*.5,vec2(.80)+fw*.5,f));
+          float win=m.x*m.y;
+          float r=hash(id+vI.xy*91.7+vN.xz*13.);
+          float on=step(1.-vI.z,r);
+          float lum=.25+.75*hash(id.yx+vI.yx*37.);
+          float blur=smoothstep(.45,1.1,max(fw.x,fw.y));
+          float e=mix(win*on*lum,.41*vI.z*.62,blur);
+          vec3 tone=mix(vec3(1.,.58,.26),vec3(.62,.80,1.),step(.76,fract(r*7.3+vI.x)));
+          c+=tone*e*.78;
+          c+=vec3(.16,.075,.03)*exp(-vL.y*.42);                       // 街道的光
+          float top=smoothstep(vH-.55,vH-.35,vL.y)*step(.80,vI.x);    // 屋頂燈帶
+          c+=mix(vec3(.1,.55,.75),vec3(.85,.3,.42),step(.5,vI.y))*top*.8;
+          c+=uFlash*(.035+.05*max(vN.z,0.))*(.4+.6*vL.y/vH);
+        } else c+=uFlash*.10;
+        float haze=1.-exp(-max(vDist-170.,0.)*.0042);
+        c=mix(c,vec3(.050,.030,.045)+uFlash*.03,haze*.62);
+        gl_FragColor=vec4(c,1.);
+      }`
+  }), blds.length);
+  const m = new THREE.Matrix4();
+  blds.forEach(([x, h, z, w, d], i) => {
+    m.makeScale(w, h, d).setPosition(x, GROUND, z); mesh.setMatrixAt(i, m);
+    info.set([sr(), sr(), .28 + sr() * .42], i * 3);
+    if (h > 25) lights.push({ x, y: GROUND + h + .8, z, color: '#ff2a1c', k: 1.6, size: 1.5, blink: 2.2 });
+  });
+  box.setAttribute('aInfo', new THREE.InstancedBufferAttribute(info, 3));
+  mesh.frustumCulled = false;
+  scene.add(mesh);
+
+  // 河岸：地面、堤防、路燈、車流
+  const flat = (c) => new THREE.MeshBasicMaterial({ color: new THREE.Color(...c) });
+  const ground = new THREE.Mesh(new THREE.BoxGeometry(2600, GROUND, 960), flat([.010, .010, .016]));
+  ground.position.set(0, GROUND / 2, BANK - 480); scene.add(ground);
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(700, .16, .16), flat([.55, .32, .13]));
+  rail.position.set(0, GROUND + .15, BANK + .05); scene.add(rail);
+  for (let x = -345; x <= 345; x += 7.5) lights.push({ x, y: 3.6, z: BANK - .8, color: '#ffb45e', k: 1.5, size: 2.1 });
+  for (let i = 0; i < 90; i++) {
+    const right = i % 2; // 靠近的車道白燈，遠的車道紅燈
+    lights.push({ x: sr() * 680 - 340, y: 1.9, z: right ? 18.5 : 16.5, color: right ? '#fff0d0' : '#ff3524', k: .9, size: 1.1, speed: (right ? 1 : -1) * (7 + (i % 5) * .8) });
+  }
+  scene.add(lightPoints(lights, true));
+}
+
+/* 兩艘慢慢漂的遊河船 */
+const boats = [[-62, 52, 1], [70, 78, -1]].map(([x, z, dir], bi) => {
+  const g = new THREE.Group();
+  const add = (w, h, d, px, py, c) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(...c) })); b.position.set(px, py, 0); g.add(b); };
+  add(9, .8, 2.2, 0, .5, [.03, .025, .04]);
+  add(6.2, .75, 1.7, -.3, 1.3, [.80, .42, .16]);
+  add(6.8, .2, 2, -.3, 1.8, [.05, .03, .04]);
+  const l = [];
+  for (let i = 0; i <= 12; i++) l.push({ x: -4.4 + i * 8.8 / 12, y: 2.2 + 1.2 * sin(i / 12 * PI), z: 0, color: ['#ffc46b', '#ff6a5a', '#7be0c0'][i % 3], k: 1.3, size: .55 });
+  g.add(lightPoints(l, true)); scene.add(g);
+  return { g, x, z, dir, bi };
+});
+
+/* ================= 竹節大樓 ================= */
+const SEG = 10;
+const tower = new THREE.Group(); tower.position.set(0, GROUND, -5); tower.rotation.y = .32; scene.add(tower);
+
+// 由下往上放樣的圓角方柱
+function loft(profile, n = 56, pw = 3.4) {
+  const pos = [], uv = [], idx = [], y0 = profile[0][0], y1 = profile[profile.length - 1][0];
+  for (const [y, r] of profile) for (let i = 0; i <= n; i++) {
+    const a = i / n * TAU, c = cos(a), s = sin(a), k = r / Math.pow(Math.pow(abs(c), pw) + Math.pow(abs(s), pw), 1 / pw);
+    pos.push(c * k, y, s * k); uv.push(i / n, (y - y0) / (y1 - y0));
+  }
+  const W = n + 1;
+  for (let j = 0; j < profile.length - 1; j++) for (let i = 0; i < n; i++) {
+    const a = j * W + i, b = a + 1, c = a + W, d = c + 1; idx.push(a, c, b, b, c, d);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+// 往外彎的竹葉
+function leaves(angles, r0, y0, len, wid, out, droop = 0) {
+  const pos = [], uv = [], idx = [], n = 12;
+  for (const a of angles) {
+    const b = pos.length / 3, ca = cos(a), sa = sin(a);
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, r = r0 + out * (.35 * t + .65 * t * t), y = y0 + len * t - droop * t * t, w = wid * sin(PI * Math.pow(.12 + .88 * t, .8));
+      pos.push(ca * r - sa * w, y, sa * r + ca * w, ca * r + sa * w, y, sa * r - ca * w); uv.push(0, t, 1, t);
+      if (i < n) { const k = b + i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g;
+}
+const T_VERT = `varying vec2 vUv; varying vec3 vN,vW;
+  void main(){ vUv=uv; vN=normalize(mat3(modelMatrix)*normal); vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
+const T_PARS = `uniform vec3 uFlash,uColor; uniform float uTime,uFill,uIdle,uSeed; varying vec2 vUv; varying vec3 vN,vW; ${HASH}`;
+const F_WALL = `${T_PARS} uniform vec2 uGrid;
+  void main(){
+    vec3 N=normalize(vN),V=normalize(cameraPosition-vW);
+    float rim=pow(1.-abs(dot(N,V)),2.5);
+    vec3 c=vec3(.012,.026,.032)*(.7+.6*max(N.z*.6+N.x*.5,0.))+vec3(.03,.07,.075)*rim;
+    vec2 g=vUv*uGrid, id=floor(g), f=fract(g), fw=max(fwidth(g),vec2(1e-4));
+    vec2 m=smoothstep(vec2(.14)-fw*.5,vec2(.14)+fw*.5,f)*(1.-smoothstep(vec2(.86)-fw*.5,vec2(.86)+fw*.5,f));
+    float win=mix(m.x*m.y,.5,smoothstep(.6,1.2,max(fw.x,fw.y)));
+    float r=hash(id+uSeed*17.3);
+    c+=mix(vec3(1.,.68,.36),vec3(.65,.9,1.),step(.8,r))*win*step(.56,r)*(.2+.5*fract(r*31.))*uIdle;
+    float fill=1.-smoothstep(uFill*1.12-.1,uFill*1.12,vUv.y+.0001);
+    fill*=step(.001,uFill);
+    c+=uColor*fill*(win*(.62+.55*r)+.10+.25*rim);
+    float edge=exp(-vUv.y*9.)+exp(-(1.-vUv.y)*9.);
+    c+=(uColor*fill*.8+vec3(.05,.30,.22)*uIdle*.45)*edge*.6;
+    c+=uFlash*(.05+.10*max(N.z,0.)+.15*rim);
+    gl_FragColor=vec4(c,1.);
+  }`;
+const F_RING = `${T_PARS}
+  void main(){
+    vec3 N=normalize(vN);
+    vec3 c=vec3(.03,.05,.05)+uFlash*.12;
+    float band=smoothstep(.25,.45,vUv.y)*(1.-smoothstep(.6,.8,vUv.y));
+    c+=(uColor*1.7*uFill+vec3(.10,.55,.40)*.75*uIdle)*(band+.12);
+    gl_FragColor=vec4(c,1.);
+  }`;
+const F_LEAF = `${T_PARS}
+  void main(){
+    float mid=1.-abs(vUv.x-.5)*2.;
+    float vein=smoothstep(.75,1.,mid)+(1.-smoothstep(0.,.25,mid));
+    vec3 c=vec3(.02,.05,.045)+uFlash*.10;
+    c+=(uColor*1.05*uFill+vec3(.06,.36,.25)*.6*uIdle)*(.28+.8*vein)*(.35+.65*vUv.y);
+    gl_FragColor=vec4(c,1.);
+  }`;
+
+const segs = [];
+const segUniforms = i => ({ uTime, uFlash, uColor: { value: new THREE.Color() }, uFill: { value: 0 }, uIdle: { value: 1 }, uSeed: { value: i + 1 }, uGrid: { value: new THREE.Vector2(56, 8) } });
+const tMat = (u, f, side = THREE.FrontSide) => new THREE.ShaderMaterial({ uniforms: u, vertexShader: T_VERT, fragmentShader: f, side });
+const corners = [0, 1, 2, 3].map(i => PI / 4 + i * PI / 2);
+{
+  // 基座
+  const u0 = segUniforms(20); u0.uGrid.value.set(64, 4);
+  const base = new THREE.Mesh(loft([[0, 11.5], [2.6, 11.3], [2.7, 10], [5.2, 9.4], [5.3, 7.6], [6, 7.4]], 64, 5), tMat(u0, F_WALL));
+  tower.add(base); segs.base = u0;
+
+  let y = 6;
+  for (let i = 0; i < SEG; i++) {
+    const h = 8 - i * .17, R = 7.3 - i * .27, u = segUniforms(i), prof = [];
+    for (let k = 0; k <= 14; k++) { const v = k / 14, q = 2 * v - 1; prof.push([y + h * v, R * (.86 + .10 * q * q + .05 * v)]); }
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(loft(prof), tMat(u, F_WALL)));
+    // 竹節：凸出的一圈
+    const top = y + h, r1 = R * 1.02;
+    g.add(new THREE.Mesh(loft([[top - .35, r1 * .97], [top - .2, r1 * 1.07], [top + .25, r1 * 1.09], [top + .5, r1 * 1.0], [top + .55, r1 * .8]]), tMat(u, F_RING)));
+    // 每節四角交錯長出小竹葉
+    g.add(new THREE.Mesh(leaves(corners.filter((_, k) => (k + i) % 2 === 0), r1 * 1.12, top - .1, 3.4, .55, 2.3, 1.2), tMat(u, F_LEAF, THREE.DoubleSide)));
+    tower.add(g);
+    segs.push({ u, y: GROUND + y + h * .8, r: R });
+    y = top + .12;
+  }
+  // 頂冠：竹葉包著尖塔
+  const uc = segUniforms(30); uc.uGrid.value.set(28, 5); segs.crown = uc;
+  tower.add(new THREE.Mesh(loft([[y, 3.6], [y + 1.6, 3.1], [y + 1.7, 2.3], [y + 4.2, 1.7], [y + 4.3, .7]], 40), tMat(uc, F_WALL)));
+  tower.add(new THREE.Mesh(leaves([0, 1, 2, 3, 4, 5].map(i => i * TAU / 6), 2.7, y + .2, 6.2, .95, 2.6), tMat(uc, F_LEAF, THREE.DoubleSide)));
+  tower.add(new THREE.Mesh(loft([[y + 4, .55], [y + 8, .34], [y + 11.2, .06]], 12, 2), tMat(uc, F_RING)));
+  segs.top = GROUND + y + 11.2;
+}
+const beacon = lightPoints([{ x: 0, y: segs.top, z: -5, color: '#ff5a3c', k: 2.2, size: 2.6, blink: 2 }], true);
+scene.add(beacon);
+
+/* ================= 河面 ================= */
+const river = new Reflector(new THREE.PlaneGeometry(1500, 300), {
+  textureWidth: 1024, textureHeight: 576, multisample: 0, clipBias: .003,
+  shader: {
+    name: 'River',
+    uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uTime: { value: 0 }, uFlash: { value: new THREE.Color() } },
+    vertexShader: `uniform mat4 textureMatrix; varying vec4 vP; varying vec3 vW;
+      void main(){ vP=textureMatrix*vec4(position,1.); vW=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader: `uniform sampler2D tDiffuse; uniform vec3 color,uFlash; uniform float uTime; varying vec4 vP; varying vec3 vW; ${HASH}
+      float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+        return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
+      void main(){
+        vec3 V=cameraPosition-vW; float d=length(V); V/=d;
+        vec2 p=vW.xz;
+        float a=vn(p*vec2(.10,.34)+vec2(uTime*.22,uTime*.35))-.5;
+        float b=vn(p*vec2(.27,.95)+vec2(-uTime*.4,uTime*.55)+31.)-.5;
+        float c=vn(p*vec2(.8,2.6)+vec2(uTime*.6,-uTime*.8)+73.)-.5;
+        float near=clamp(70./d,.35,1.3), fine=clamp(60./d,0.,1.);
+        vec2 off=vec2(a*.5+b*.7+c*.4*fine, a+b*.8+c*.6*fine)*vec2(.012,.040)*near;
+        vec2 uv=vP.xy/vP.w+off;
+        vec3 s=vec3(0.); float w=0.;
+        for(int i=-3;i<=3;i++){                       // 直向拉長，讓燈光變成一條條倒影
+          float k=float(i), g=exp(-k*k*.16);
+          s+=min(texture2D(tDiffuse,clamp(uv+vec2(c*.002*k,k*.0085*near),.002,.998)).rgb,vec3(4.))*g; w+=g;
+        }
+        s/=w;
+        float F=mix(.42,.92,pow(1.-max(V.y,0.),4.));
+        vec3 o=s*color*F*(1.+.55*(b+c*fine));
+        o+=vec3(.003,.008,.018)+uFlash*.012*(1.+2.*b);
+        gl_FragColor=vec4(max(o,0.),1.);
+      }`
+  }, color: new THREE.Color(.82, .92, 1.0)
+});
+river.rotation.x = -PI / 2; river.position.set(0, 0, BANK + 150); scene.add(river);
+
+/* ================= 煙火粒子（全部在顯示卡上算軌跡） ================= */
+const CAP = 90000, STRIDE = 16;
+const fxData = new Float32Array(CAP * STRIDE);
+for (let i = 0; i < CAP; i++) fxData[i * STRIDE + 3] = -1e6;
+const fxBuf = new THREE.InterleavedBuffer(fxData, STRIDE).setUsage(THREE.DynamicDrawUsage);
+const fxGeo = new THREE.BufferGeometry();
+const ia = (n, o) => new THREE.InterleavedBufferAttribute(fxBuf, n, o);
+fxGeo.setAttribute('position', ia(3, 0)); fxGeo.setAttribute('aBirth', ia(1, 3));
+fxGeo.setAttribute('aVel', ia(4, 4)); fxGeo.setAttribute('aCol', ia(4, 8)); fxGeo.setAttribute('aPar', ia(4, 12));
+const uFx = { value: 0 };
+const fxPts = new THREE.Points(fxGeo, new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uFx, uScale },
+  vertexShader: `attribute float aBirth; attribute vec4 aVel,aCol,aPar; uniform float uFx,uScale; varying vec3 vC;
+    void main(){
+      float age=uFx-aBirth, t=age-aPar.z;
+      if(t<0.||age>aVel.w){ gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=1.; vC=vec3(0.); return; }
+      float k=aPar.x, e=1.-exp(-k*t);
+      vec3 p=position+aVel.xyz*e/k; p.y-=aPar.y*(t/k-e/(k*k));
+      float kind=floor(aPar.w), tr=fract(aPar.w), f=age/aVel.w;
+      float seed=fract(dot(aVel.xyz,vec3(1.31,2.17,3.73)));
+      vec3 col=aCol.rgb;
+      float a=1.-smoothstep(.5,1.,f);
+      if(kind==1.) a*=mix(1.,2.2*step(.55,fract(sin(floor(age*16.+seed*9.)*12.98+seed*78.2)*437.5)),smoothstep(.2,.45,f));
+      if(kind==2.) col=mix(col,vec3(2.2,1.5,.7),smoothstep(.3,.5,f));
+      a*=pow(1.-tr,1.6)*(1.+1.8*exp(-age*6.));
+      vC=col*a;
+      vec4 mv=modelViewMatrix*vec4(p,1.);
+      gl_Position=projectionMatrix*mv;
+      gl_PointSize=clamp(aCol.w*(1.-.55*tr)*uScale/-mv.z,1.3,48.);
+    }`,
+  fragmentShader: `varying vec3 vC; void main(){ float d=length(gl_PointCoord-.5)*2.; float a=exp(-d*d*3.6)-.027; if(a<=0.) discard; gl_FragColor=vec4(vC*a,1.); }`
+}));
+fxPts.frustumCulled = false; fxPts.renderOrder = 10; scene.add(fxPts);
+
+let fxTime = 0, head = 0, written = 0, queue = [];
+// 一顆星 = 頭 + 幾個延遲出現的尾巴點
+function star(x, y, z, vx, vy, vz, col, o) {
+  const n = o.trail || 1, birth = fxTime + (o.delay || 0), g = o.glow || 1.7;
+  for (let j = 0; j < n; j++) {
+    const i = head * STRIDE;
+    fxData[i] = x; fxData[i + 1] = y; fxData[i + 2] = z; fxData[i + 3] = birth;
+    fxData[i + 4] = vx; fxData[i + 5] = vy; fxData[i + 6] = vz; fxData[i + 7] = o.life;
+    fxData[i + 8] = col.r * g; fxData[i + 9] = col.g * g; fxData[i + 10] = col.b * g; fxData[i + 11] = o.size;
+    fxData[i + 12] = o.drag; fxData[i + 13] = o.grav; fxData[i + 14] = j * (o.lag || .03); fxData[i + 15] = (o.kind || 0) + j / n * .96;
+    head = (head + 1) % CAP; written++;
+  }
+}
+let flushed = 0;
+function flush() {
+  if (!written) return;
+  if (written >= CAP) fxBuf.addUpdateRange(0, CAP * STRIDE);
+  else if (flushed + written <= CAP) fxBuf.addUpdateRange(flushed * STRIDE, written * STRIDE);
+  else { fxBuf.addUpdateRange(flushed * STRIDE, (CAP - flushed) * STRIDE); fxBuf.addUpdateRange(0, (flushed + written - CAP) * STRIDE); }
+  fxBuf.needsUpdate = true; flushed = head; written = 0;
+}
+const later = (dt, fn) => queue.push({ t: fxTime + dt, fn });
+
+const hsl = (h, s = 1, l = .55) => new THREE.Color().setHSL(((h % 1) + 1) % 1, s, l);
+const GOLD = new THREE.Color(1, .56, .16), SILVER = new THREE.Color(.8, .88, 1);
+const HUES = [0, .035, .09, .14, .33, .43, .52, .6, .74, .83, .92];
+function flash(c, k) {
+  const f = uFlash.value; f.r = min(f.r + c.r * k, 1.3); f.g = min(f.g + c.g * k, 1.3); f.b = min(f.b + c.b * k, 1.3);
+}
+function sphere(n, fn) {
+  const off = random() * TAU;
+  for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + .5) / n, r = sqrt(1 - y * y), a = i * 2.399963 + off; fn(cos(a) * r, y, sin(a) * r, i); }
+}
+
+/* 平面圖案：回傳一圈座標 */
+const PATTERNS = {
+  heart(n) { const a = []; for (let i = 0; i < n; i++) { const t = i / n * TAU; a.push([sin(t) ** 3 * .95, (13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t)) / 17 + .1]); } return a; },
+  star(n) {
+    const v = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? .42 : 1, t = PI / 2 + i * PI / 5; v.push([cos(t) * r, sin(t) * r]); }
+    const a = []; for (let i = 0; i < n; i++) { const q = i / n * 10, k = floor(q), f = q - k, A = v[k], B = v[(k + 1) % 10]; a.push([A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f]); } return a;
+  },
+  plum(n) { const a = []; for (let i = 0; i < n; i++) { const t = i / n * TAU, r = .55 + .45 * abs(cos(2.5 * t)); a.push([cos(t + PI / 2) * r, sin(t + PI / 2) * r]); if (i % 5 === 0) a.push([cos(t) * .16, sin(t) * .16]); } return a; },
+  spiral(n) { const a = []; for (let i = 0; i < n; i++) { const q = i / n, arm = i % 3, t = q * 4.4 + arm * TAU / 3; a.push([cos(t) * q, sin(t) * q]); } return a; },
+  smile(n) {
+    const a = []; for (let i = 0; i < n * .6; i++) { const t = i / (n * .6) * TAU; a.push([cos(t), sin(t)]); }
+    for (let i = 0; i < n * .24; i++) { const t = PI * (1.17 + .66 * i / (n * .24)); a.push([cos(t) * .6, sin(t) * .6]); }
+    for (const s of [-1, 1]) for (let i = 0; i < 7; i++) a.push([s * .34 + cos(i) * .06, .3 + sin(i) * .1]);
+    return a;
+  }
+};
+const FANCY = ['heart', 'star', 'plum', 'spiral', 'smile'];
+const TYPES = ['peony', 'peony', 'double', 'shift', 'ring', 'saturn', 'willow', 'palm', 'glitter', 'crossette', ...FANCY];
+
+// 在 (x,y,z) 開一朵半徑 R 的煙火；s 是點的大小倍率
+function burst(type, x, y, z, R, s = 1) {
+  const h = pick(HUES), c1 = hsl(h), c2 = hsl(h + pick([.33, .5, .18]));
+  const sz = 1.0 * s;
+  let fc = c1;
+  star(x, y, z, 0, 0, 0, SILVER, { life: .45, size: R * .55, drag: 1, grav: 0, glow: 1.6 });
+  if (PATTERNS[type]) {
+    const ry = rnd(-.35, .35), cr = cos(ry), srr = sin(ry), k = 2.4;
+    const col = type === 'heart' ? hsl(pick([.95, .98, .9])) : type === 'smile' || type === 'star' ? hsl(.13) : type === 'plum' ? hsl(.93, 1, .66) : c1;
+    fc = col;
+    for (const [px, py] of PATTERNS[type](type === 'spiral' ? 110 : 88)) {
+      const v = R * k * .92;
+      star(x, y, z, px * cr * v, py * v, px * srr * v, col, { life: 2.9, size: sz * 1.15, drag: k, grav: .9, trail: 4, lag: .028, glow: 2 });
+    }
+  } else if (type === 'willow') {
+    fc = GOLD;
+    sphere(76, (a, b, c) => { const v = R * 1.15 * rnd(.8, 1); star(x, y, z, a * v, b * v + R * .25, c * v, GOLD, { life: rnd(3.6, 4.6), size: sz * .85, drag: 1.05, grav: R * .36, trail: 16, lag: .055, kind: 1, glow: 1.5 }); });
+  } else if (type === 'palm') {
+    const col = random() < .5 ? GOLD : c1; fc = col;
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * TAU, u = rnd(.25, .8), q = sqrt(1 - u * u), v = R * 1.9;
+      for (let j = 0; j < 3; j++) star(x, y, z, cos(a) * q * v * (1 - j * .04), u * v * (1 - j * .04), sin(a) * q * v, col, { life: 2.8, size: sz * 1.4, drag: 1.5, grav: R * .5, trail: 13, lag: .045, glow: 1.5 });
+    }
+  } else if (type === 'crossette') {
+    const k = 1.7, g = 3, T = .85, e = 1 - exp(-k * T), pts = [];
+    sphere(16, (a, b, c) => {
+      const v = R * k * .85; star(x, y, z, a * v, b * v, c * v, c1, { life: 1.15, size: sz * 1.2, drag: k, grav: g, trail: 10, lag: .035 });
+      pts.push([x + a * v * e / k, y + b * v * e / k - g * (T / k - e / (k * k)), z + c * v * e / k]);
+    });
+    later(T, () => pts.forEach(p => { star(...p, 0, 0, 0, SILVER, { life: .3, size: sz * 4, drag: 1, grav: 0 }); sphere(14, (a, b, c) => { const v = R * .9; star(...p, a * v, b * v, c * v, c2, { life: 1.6, size: sz * .9, drag: 2.6, grav: 3, trail: 4 }); }); }));
+  } else {
+    const ringOf = (n, r, col) => {
+      const tx = rnd(.3, 1.2), tz = rnd(-.6, .6), k = 1.9;
+      for (let i = 0; i < n; i++) {
+        const a = i / n * TAU, px = cos(a), y1 = -sin(a) * sin(tx), z1 = sin(a) * cos(tx), v = r * k;
+        star(x, y, z, (px * cos(tz) - y1 * sin(tz)) * v, (px * sin(tz) + y1 * cos(tz)) * v, z1 * v, col, { life: 2.5, size: sz * 1.1, drag: k, grav: 1.6, trail: 5, lag: .03 });
+      }
+    };
+    const ball = (n, r, col, o) => sphere(n, (a, b, c) => { const v = r * o.drag * rnd(.93, 1); star(x, y, z, a * v, b * v, c * v, col, o); });
+    if (type === 'ring') { ringOf(70, R, c1); ringOf(46, R * .62, c2); }
+    else if (type === 'saturn') { ball(90, R * .6, c1, { life: 2.4, size: sz, drag: 1.8, grav: 1.6, trail: 5 }); ringOf(80, R * 1.05, c2); }
+    else if (type === 'double') { ball(130, R, c1, { life: 2.8, size: sz, drag: 1.7, grav: 2, trail: 7 }); ball(60, R * .5, c2, { life: 2.6, size: sz * 1.1, drag: 1.7, grav: 2, trail: 4 }); }
+    else if (type === 'shift') ball(150, R, c1, { life: 3.2, size: sz, drag: 1.6, grav: 2, trail: 7, lag: .035, kind: 2 });
+    else if (type === 'glitter') { fc = SILVER; ball(190, R, SILVER, { life: 3.6, size: sz * .95, drag: 1.7, grav: 2.4, trail: 3, lag: .05, kind: 1, glow: 1.5 }); }
+    else ball(170, R, c1, { life: 2.9, size: sz, drag: 1.7, grav: 2.2, trail: 8, lag: .032 });
+  }
+  flash(fc, .012 * R / s + .04);
+}
+
+// 從河岸後方升空，到定點才開花
+function launch(x, y, z, R, type) {
+  const T = rnd(.95, 1.35), k = 1.1, x0 = x * .8 + rnd(-6, 6), e = (1 - exp(-k * T)) / k;
+  star(x0, 3, z, (x - x0) / e, (y - 3) / e, 0, GOLD, { life: T, size: .8, drag: k, grav: 0, trail: 14, lag: .022, glow: 1.3 });
+  later(T, () => burst(type, x, y, z, R));
+}
+
+// 大樓第 i 節往外噴；dir: 0 兩側、-1 左、1 右
+function jet(i, col, power = 1, dir = 0) {
+  const s = segs[i], n = dir ? 20 : 34;
+  for (let q = 0; q < n; q++) {
+    const side = dir || (q % 2 ? 1 : -1), a = rnd(-.75, .75);
+    const v = rnd(27, 44) * power, up = rnd(.12, .62), l = 1 / sqrt(1 + up * up);
+    const dx = side * cos(a) * l, dz = sin(a) * l;
+    star(dx * s.r, s.y, -5 + dz * s.r, dx * v, up * v * l, dz * v, q % 5 === 0 ? SILVER : col,
+      { delay: random() * .4, life: rnd(1.5, 2.2), size: 1.0, drag: 1.15, grav: 15, trail: 11, lag: .028, kind: q % 3 === 0 ? 1 : 0, glow: 1.6 });
+  }
+  flash(col, .06);
+}
+let waveNo = 0;
+function towerWave(kind = waveNo++ % 5) {
+  const h = random();
+  for (let i = 0; i < SEG; i++) {
+    const up = i, down = SEG - 1 - i;
+    if (kind === 0) later(up * .2, () => jet(i, hsl(.09 + i * .012)));              // 由下往上，金色
+    else if (kind === 1) later(down * .16, () => jet(i, hsl(h + i * .09)));          // 由上往下，彩虹
+    else if (kind === 2) later((i % 2) * .7, () => jet(i, hsl(h + (i % 2) * .4), 1.1)); // 單雙節交替
+    else if (kind === 3) { later(up * .17, () => jet(i, hsl(h), 1.1, i % 2 ? 1 : -1)); later(1.6 + down * .17, () => jet(i, hsl(h + .45), 1.1, i % 2 ? -1 : 1)); }
+    else later(abs(i - 4.5) * .22, () => jet(i, hsl(h + abs(i - 4.5) * .07), 1.15));   // 從中間往兩頭
+  }
+  later(kind === 2 ? .7 : 1.8, crownJet);
+}
+function crownJet() {
+  for (let q = 0; q < 60; q++) {
+    const a = random() * TAU, r = rnd(0, .42), v = rnd(18, 34);
+    star(0, segs.top, -5, cos(a) * r * v, v, sin(a) * r * v, q % 3 ? GOLD : SILVER, { delay: random() * .5, life: rnd(1.6, 2.4), size: .9, drag: 1.3, grav: 14, trail: 9, lag: .03, kind: 1 });
+  }
+}
+
+/* 用煙火排出「2027 新年快樂」：取樣 DOM 文字的位置，投影回 3D，之後清楚的字就在原地浮現 */
+function textBurst() {
+  const W = innerWidth, H = innerHeight, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d', { willReadFrequently: true }); if (!g) return;
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const id of ['y27', 'hny']) {
+    const el = document.getElementById(id), r = el.getBoundingClientRect(), st = getComputedStyle(el);
+    g.font = `700 ${st.fontSize} ${st.fontFamily}`; g.fillText(el.textContent, r.left + r.width / 2, r.top + r.height / 2);
+  }
+  const data = g.getImageData(0, 0, W, H).data;
+  const collect = st => { const a = []; for (let y = 0; y < H; y += st) for (let x = 0; x < W; x += st) if (data[(y * W + x) * 4 + 3] > 128) a.push([x, y]); return a; };
+  let pts = collect(4);
+  const step = max(3, Math.round(4 * sqrt(pts.length / 2600)));
+  pts = collect(step);
+  const cam = camera.clone(); setPose(cam, 0, uTime.value + 1.6); cam.updateMatrixWorld();
+  const v = new THREE.Vector3(), k = 3.2, oy = segs.top - 8;
+  const pxWorld = 2 * TAN * 167 / H, size = max(.75, step * pxWorld * 1.7);
+  for (const [px, py] of pts) {
+    v.set(px / W * 2 - 1, 1 - py / H * 2, .5).unproject(cam).sub(cam.position);
+    const t = (8 - cam.position.z) / v.z;
+    const X = cam.position.x + v.x * t, Y = cam.position.y + v.y * t;
+    star(0, oy, 8, X * k, (Y - oy) * k, 0, px < W / 2 ? GOLD : hsl(.03 + random() * .05), { delay: .12, life: rnd(3.8, 4.6), size, drag: k, grav: .12, trail: 2, lag: .03, glow: 1.5 });
+  }
+}
+
+/* ================= 節目表 ================= */
+let mode = '', partyT0 = 0, nextShell = 0, nextWave = 0, nextWillow = 0;
+const GRAND = 55;   // 最熱鬧的秒數
+function skyShell(big) {
+  const halfW = min(105, 78 * camera.aspect);
+  const x = rnd(-halfW, halfW), z = rnd(-60, -14), y = rnd(44, 90);
+  launch(x, y, z, big ? rnd(19, 27) : rnd(12, 20), pick(TYPES));
+}
+function startParty() {
+  partyT0 = fxTime; waveNo = 0; nextShell = 1.2; nextWave = 4.2; nextWillow = 14;
+  towerWave(0); waveNo = 1;
+  flash(GOLD, .7);
+  // 一開場天空就有花，不用等升空
+  const w = min(1, camera.aspect / 1.78);
+  [[-80, 66, 0], [80, 70, .12], [-46, 50, .4], [48, 48, .55], [-98, 44, .8], [100, 46, .95]].forEach(([x, y, d], i) =>
+    later(d, () => burst(['peony', 'shift', 'double', 'saturn', 'willow', 'willow'][i], x * w, y, -30, 21)));
+  if (CD.live) later(.05, textBurst);
+}
+function updateParty() {
+  const t = fxTime - partyT0, grand = t < GRAND, climax = t > 40 && grand;
+  if (t > nextShell) {
+    skyShell(random() < .45);
+    if (grand && random() < .3) skyShell(false);
+    nextShell = t + (climax ? rnd(.16, .34) : grand ? rnd(.32, .62) : t < GRAND + 20 ? rnd(.9, 1.7) : rnd(1.6, 3.2));
+  }
+  if (t > nextWave) { towerWave(); nextWave = t + (climax ? 3.2 : grand ? 4.4 : rnd(11, 16)); }
+  if (grand && t > nextWillow) {  // 每隔一陣子一整排金色垂柳
+    const w = min(1, camera.aspect / 1.78);
+    for (let i = 0; i < 5; i++) later(i * .12, () => launch((i - 2) * 46 * w, 74 + (i % 2) * 10, -45, 23, 'willow'));
+    nextWillow = t + 13;
+  }
+}
+
+/* ================= 鏡頭與尺寸 ================= */
+function setPose(cam, shift, t) {
+  const S = cam.aspect < 1.15 ? 0 : .42 * 180 * TAN * cam.aspect * shift, sway = sin(t * .11) * 2.4;
+  cam.position.set(-S + sway, 16 + sin(t * .073) * .8, 175);
+  cam.lookAt(-S + sway * .3, 27.5, -5);
+}
+const target = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4 });
+const composer = new EffectComposer(renderer, target);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(960, 540), .55, .55, .62);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+function resize() {
+  const w = max(innerWidth, 1), h = max(innerHeight, 1);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  renderer.setPixelRatio(pixelRatio); renderer.setSize(w, h, false);
+  composer.setPixelRatio(pixelRatio); composer.setSize(w, h);
+  uScale.value = h * pixelRatio / (2 * TAN);
+}
+addEventListener('resize', resize); resize();
+
+/* ================= 點一下放煙火 ================= */
+addEventListener('pointerdown', e => {
+  document.getElementById('hint').classList.add('off');
+  const v = new THREE.Vector3(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2, .5).unproject(camera).sub(camera.position).normalize();
+  let t = (14 - camera.position.z) / v.z;                                    // 大樓前方的平面
+  if (camera.position.y + v.y * t < 7) t = (7 - camera.position.y) / v.y;    // 點在河面時改放到更靠近的水面上空
+  const p = v.multiplyScalar(t).add(camera.position), s = min(1, (camera.position.z - p.z) / 165);
+  burst(pick(TYPES), p.x, p.y, p.z, 17 * s, s);
+});
+
+/* ================= 主迴圈 ================= */
+const jade = new THREE.Color(.10, .95, .52), gold = new THREE.Color(1, .60, .16);
+let last = performance.now(), frames = 0, shift = 0, slowSum = 0, slowN = 0;
+
+function towerLights(dt, t) {
+  const fast = 1 - exp(-dt * 7), pt = fxTime - partyT0;
+  const idleTo = mode === 'wait' ? 1 : .15;
+  const put = (u, on, col) => { u.uFill.value += (on - u.uFill.value) * fast; if (on === 0 && u.uFill.value < .004) u.uFill.value = 0; u.uIdle.value += (idleTo - u.uIdle.value) * fast; if (col) u.uColor.value.lerp(col, fast); };
+  for (let i = 0; i < SEG; i++) {
+    const u = segs[i].u;
+    if (mode === 'final') { tmp.copy(jade).lerp(gold, i / (SEG - 1)); if (u.uFill.value === 0) u.uColor.value.copy(tmp); put(u, i < 11 - CD.count ? 1 : 0, tmp); }
+    else if (mode === 'party') { tmp.setHSL((pt * .045 + i * .055) % 1, .95, .5).multiplyScalar(.8 + .35 * sin(pt * 2.6 - i * .75)); put(u, 1, tmp); }
+    else put(u, 0);
+  }
+  const on = mode === 'party' ? 1 : 0;
+  tmp.copy(gold); put(segs.crown, on, tmp); put(segs.base, on, tmp);
+}
+const tmp = new THREE.Color();
+
+function frame(now) {
+  const raw = (now - last) / 1000; last = now;
+  const dt = min(max(raw, 0), .1);
+  frames++;
+  if (frames === 3) CD.restartDemo();   // 等第一次編譯完畫面再開始演，才會是完整 15 秒
+  CD.tick();
+
+  fxTime += dt; uTime.value = (uTime.value + dt) % 36000;
+  if (fxTime > 1200) {                  // 掛機很久時把時間歸小，避免精度流失
+    for (let i = 0; i < CAP; i++) { const k = i * STRIDE + 3; fxData[k] = max(fxData[k] - 1000, -1e6); }
+    queue.forEach(q => q.t -= 1000); fxTime -= 1000; partyT0 -= 1000;
+    written = CAP;
+  }
+
+  if (CD.mode !== mode && frames > 3) { mode = CD.mode; if (mode === 'party') startParty(); }
+  if (mode === 'party') updateParty();
+  if (queue.length) {
+    const due = queue.filter(q => q.t <= fxTime);
+    if (due.length) { queue = queue.filter(q => q.t > fxTime); due.forEach(q => q.fn()); }
+  }
+  flush();
+  uFx.value = fxTime;
+
+  uFlash.value.multiplyScalar(exp(-dt * 2.6));
+  towerLights(dt, uTime.value);
+  shift += ((mode === 'final' ? 1 : 0) - shift) * (1 - exp(-dt * 3.2));
+  setPose(camera, shift, uTime.value);
+  for (const b of boats) {
+    b.g.position.set(b.x + sin(uTime.value * .02 + b.bi) * 24, sin(uTime.value * .9 + b.bi * 2) * .08, b.z);
+    b.g.rotation.z = sin(uTime.value * .7 + b.bi) * .012;
+  }
+  river.material.uniforms.uTime.value = uTime.value % 3600;
+  river.material.uniforms.uFlash.value.copy(uFlash.value);
+
+  composer.render();
+
+  // 跟不上就自動降低解析度，維持流暢
+  if (frames > 60 && raw < .25) {
+    slowSum += raw; slowN++;
+    if (slowN === 80) { if (slowSum / slowN > .030 && pixelRatio > .6) { pixelRatio = max(.6, pixelRatio * .8); resize(); } slowSum = slowN = 0; }
+  }
+}
+renderer.setAnimationLoop(frame);
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/n1_3d/opus56_low/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/n1_3d/opus56_low/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>
