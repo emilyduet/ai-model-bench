@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  作業訂正練習機
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/h1_web/astra63_high/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/h1_web/astra63_high/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "作業訂正練習機", "url": "https://emilyduet.github.io/ai-model-bench/projects/h1_web/astra63_high/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff7e5">
+<title>訂正練習機｜四年級數學</title>
+<style>
+:root{--ink:#322a49;--paper:#fffefa;--gold:#ffda58;--violet:#c5afff;--muted:#675d78;--line:3px solid var(--ink);--shade:0 4px 0 var(--ink)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background-color:#fff8e7;background-image:radial-gradient(#eaddc3 1.15px,transparent 1.35px);background-size:19px 19px;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;font-weight:700;line-height:1.5}
+button,input{font:inherit;color:inherit;min-width:0}
+button{cursor:pointer;touch-action:manipulation;border:0;padding:0;background:none;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible{outline:4px solid #7655d6;outline-offset:3px}
+[hidden]{display:none!important}
+svg{display:block;max-width:100%;flex:none;shape-rendering:crispEdges}
+.icon{width:1.5em;height:1.5em;overflow:visible}
+h1,h2,p{margin:0}
+main{width:min(1060px,94%);margin:0 auto;padding:0 2px 38px}
+header,.flex,.heading,.row,.status,.result,.entry,.action,.noteTitle{display:flex;align-items:center}
+header,.heading,.status,.noteTitle{justify-content:space-between}
+header{padding:21px 0 18px}
+h1,h2,.flex,.action,.row{display:flex;align-items:center;gap:10px}
+h1{font-size:clamp(25px,3.1vw,35px);letter-spacing:1.5px;line-height:1.2;font-weight:1000;text-shadow:0 2px #fff,0 4px #fdc68d;-webkit-text-stroke:.6px}
+h1 .pad{width:55px;height:42px;transform:rotate(-7deg);margin-right:3px}
+h1 .icon{width:28px;height:29px}
+h2{font-size:22px;font-weight:900;line-height:1.3;letter-spacing:.5px;-webkit-text-stroke:.3px}
+h2 .icon{width:29px;height:29px}
+.action{justify-content:center;background:var(--paper);border:var(--line);border-radius:13px;font-size:20px;font-weight:900;box-shadow:0 4px var(--ink);min-height:54px;padding:0 20px;transition:transform .12s,box-shadow .12s}
+.action:not(:disabled):active,.level:active{transform:translateY(3px);box-shadow:0 1px var(--ink)}
+#sound{font-size:16px;min-height:43px;gap:8px;padding:0 15px;border-width:2px;box-shadow:0 3px var(--ink);border-radius:12px}
+#sound .icon{width:23px;height:23px}
+#sound[aria-pressed=false] .wave,#sound[aria-pressed=true] .mute{display:none}
+.card{border:var(--line);border-radius:21px;box-shadow:var(--shade);background:var(--paper);overflow:hidden}
+.report,.work{display:grid;grid-template-columns:38% minmax(0,1fr)}
+.scene{min-width:0;isolation:isolate;background:#92ddff;position:relative;overflow:hidden;border-right:var(--line)}
+.land{position:absolute;width:100%;height:auto;bottom:0;left:0;z-index:-1}
+.clouds{position:absolute;width:100%;height:100%;z-index:-2}
+.kitty{position:absolute;width:49%;height:74%;right:2%;bottom:8%;z-index:-1}
+.score{padding:clamp(18px,2.4vw,30px) 0 0 clamp(18px,2.45vw,31px);width:56%}
+.scoreTitle{display:inline-flex;font-size:18px;letter-spacing:2px;align-items:center;gap:7px;font-weight:900}
+.scoreTitle .icon{width:25px;height:25px}
+.points{display:flex;align-items:baseline;gap:9px;font-weight:1000;line-height:1.04;font-size:clamp(24px,2.7vw,32px);text-shadow:2px 3px white}
+.points b{font:1000 clamp(68px,8.7vw,102px)/1.03 "Arial Black",Arial,sans-serif;letter-spacing:-4px;-webkit-text-stroke:2px;text-shadow:0 4px white,3px 4px white}
+.total{display:inline-block;padding:4px 13px;background:#fffef5;border:2px solid;border-radius:10px;font-size:17px;margin-top:12px}
+.notes{padding:17px 25px 18px;min-width:0}
+.noteTitle{justify-content:flex-start;gap:11px;margin-bottom:10px}
+.tag{font-size:14px;background:#ffe1da;color:#903d3f;padding:2px 10px;border-radius:8px}
+#expand{display:none}
+#notes{display:grid;gap:5px}
+.row{font-size:17px;line-height:1.42;gap:12px;min-height:26px}
+.num{flex:0 0 63px;color:#6a4562;font-size:14px;line-height:1.7;text-align:center;background:#ffede6;border-radius:6px;font-weight:900}
+.work{margin-top:25px;gap:22px;grid-template-columns:calc(38% - 11px) minmax(0,1fr);align-items:start}
+nav{min-width:0}
+.heading{padding:1px 3px 11px;gap:5px}
+#progress{font-size:16px;gap:6px}
+#progress .icon{width:24px;height:24px}
+#levels{display:grid;gap:9px}
+.level{display:flex;gap:12px;align-items:center;text-align:left;background:var(--paper);padding:5px 13px;min-height:50px;box-shadow:0 3px var(--ink);border:2px solid var(--ink);border-radius:12px;position:relative;transition:background .14s,transform .14s}
+.level[aria-pressed=true]{background:var(--gold);box-shadow:inset 0 -4px #f5b73e,0 3px var(--ink);border-color:var(--ink)}
+.level[aria-pressed=true]:after{content:"";position:absolute;right:-12px;width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:10px solid var(--ink)}
+.level .tile{display:grid;place-items:center;border-radius:8px;background:var(--tile);width:34px;height:34px;flex:none}
+.tile svg{width:28px;height:28px}
+.name{font-size:18px;font-weight:900}
+.count{font-size:15px;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+.level[aria-pressed=true] .count{color:var(--ink)}
+.level.won .count{color:#146045}
+.tinyStars{display:flex;gap:2px}
+.tinyStars svg{width:15px;height:15px}
+.machine{background:#cbbaff;padding:20px;box-shadow:inset 0 4px #e9deff,inset 0 -6px #ae94ef,var(--shade);min-width:0}
+.status{gap:8px;flex-wrap:wrap;margin:0 1px 16px}
+#origin{font-size:15px;letter-spacing:0;padding:5px 11px;border-radius:9px;color:white;background:var(--ink);-webkit-text-stroke:0}
+#topic{font-size:22px}
+#streak{display:flex;align-items:center;gap:6px;font-size:16px}
+#stars{display:flex;gap:4px}
+#stars svg{width:31px;height:31px}
+.empty{--star:#f2eeff;--edge:#756793;--low:#d9cff0;--glint:white}
+.screen{background-color:#fffeff;background-image:radial-gradient(#ebe5f9 1.2px,transparent 1.4px);background-size:16px 16px;border:var(--line);border-radius:14px;position:relative;display:grid;place-items:center;box-shadow:inset 0 5px #ece7fc;min-height:177px;padding:24px 25px}
+.screen .glow{position:absolute;width:26px;height:26px;top:15px;left:17px;color:#b4a0fa}
+.screen .glow:last-child{left:auto;top:auto;bottom:14px;right:16px;color:#f9ae67;transform:rotate(180deg)}
+#q{text-align:center;max-width:100%;font-size:clamp(30px,3.6vw,46px);line-height:1.42;font-weight:900;font-family:Arial,"PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:.5px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#q.word{font-size:clamp(22px,2.1vw,27px);text-align:left;line-height:1.65;max-width:18em}
+.entry{gap:12px;margin-top:19px}
+.inputWrap{display:flex;align-items:center;flex:1;min-width:0;position:relative}
+#a{background:white;border:var(--line);border-radius:13px;box-shadow:inset 0 3px #ece8f7;width:100%;text-align:center;font-size:25px;height:58px;font-weight:900;padding:4px 10px;caret-color:#7652d8}
+#a::placeholder{font-size:18px;color:#726984;font-weight:700}
+#a:disabled{opacity:1;color:var(--ink);-webkit-text-fill-color:var(--ink);background:#f6f3ff}
+.inputWrap.special #a{padding-right:57px}
+#separator{position:absolute;right:7px;width:44px;height:44px;border-radius:8px;font-size:25px;background:#ece6ff;border:2px solid #8c78bb;line-height:1}
+#check,#again{background:var(--gold);box-shadow:inset 0 -4px #f4b643,0 4px var(--ink)}
+#check{min-width:132px}
+#check .icon{width:23px;height:23px}
+.action:disabled,#check:disabled{color:#665b81;background:#e6defa;border-color:#766790;box-shadow:0 3px #766790}
+.result{gap:13px;justify-content:space-between;margin:20px 0 5px;min-height:74px}
+#msg{font-size:17px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+.bubble{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+.bubble>svg{width:46px;height:42px}
+.bubble[data-kind=hint],.bubble[data-kind=solve],.bubble[data-kind=good]{border:2px solid var(--ink);background:#fff8dc;padding:10px 12px;border-radius:12px}
+.bubble[data-kind=good]{background:#dffbea}
+.bubble[data-kind=solve]{background:#fffdfa}
+.bubble[data-kind=solve] svg,.bubble[data-kind=hint] svg{display:none}
+#next{font-size:18px;min-height:49px;gap:8px;padding:0 15px}
+#next svg{width:19px;height:19px}
+#party{position:fixed;z-index:5;inset:0;background:#261948aa;display:grid;place-items:center;overflow:auto;padding:20px}
+.prize{position:relative;width:min(100%,425px);background:#fff9e7;text-align:center;padding:25px 20px 30px;margin:auto;animation:pop .35s ease-out}
+.prize h2{justify-content:center;font-size:30px}
+.prize p{font-size:18px;margin:12px 0 20px}
+.prize .mascot{width:174px;height:155px;margin:auto}
+.prize .action{margin:auto}
+#party i{pointer-events:none;position:fixed;top:0;width:10px;height:16px;animation:drop 3.4s infinite linear}
+@keyframes drop{from{transform:translateY(-12vh) rotate(0)}to{transform:translateY(105vh) rotate(600deg)}}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+@media(hover:hover){.level:not([aria-pressed=true]):hover{background:#fff0c3}.action:not(:disabled):hover{filter:brightness(1.04);transform:translateY(-1px)}}
+@media(max-width:1000px){
+  .notes{padding:15px 16px}.row{font-size:16px;gap:9px}.num{flex-basis:55px}.level{gap:8px;padding:5px 9px}.tinyStars{display:none}.name{font-size:17px}.count{font-size:14px}
+  .machine{padding:17px}.result{gap:10px}.bubble>svg{width:35px;height:35px}#streak{font-size:15px}#stars svg{width:25px;height:25px}
+  .score{padding-left:18px}.total{padding:3px 9px;font-size:16px}.kitty{width:50%;right:0}
+}
+@media(max-width:780px){
+  main{width:min(94%,610px);padding-bottom:30px}
+  header{padding:15px 0}h1{gap:6px;font-size:27px}h1 .pad{width:43px;height:34px}h1 .icon{width:21px;height:24px}
+  #sound{min-height:42px;font-size:15px;padding:0 11px}
+  .report,.work{grid-template-columns:minmax(0,1fr)}
+  .scene{border-right:0;border-bottom:var(--line);min-height:178px}
+  .land{height:112px;width:100%}.score{padding:12px 0 28px 7%}.scoreTitle{font-size:16px}.scoreTitle svg.icon{width:21px;height:21px}
+  .points{font-size:26px}.points b{font-size:70px}.total{margin-top:7px;background:white;font-size:15px}
+  .kitty{width:45%;height:90%;right:4%;bottom:6%}
+  .notes{padding:0 15px}.noteTitle{min-height:53px;margin:0;justify-content:space-between;gap:5px}
+  h2{font-size:20px;gap:7px}h2 .icon{width:25px;height:25px}
+  .noteTitle .tag{display:none}
+  #expand{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;color:#6946a2;font-size:16px}
+  #expand:after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg);margin:0 4px 5px}
+  #expand[aria-expanded=true]:after{transform:rotate(225deg);margin-bottom:-5px}
+  #notes{padding-bottom:14px;gap:9px}
+  .row{align-items:baseline;line-height:1.5}.num{flex-basis:54px}
+  .work{margin-top:21px;gap:18px}.heading{padding:0 2px 10px}
+  #levels{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 7px}
+  .level{flex-direction:column;text-align:center;gap:1px;line-height:1.35;padding:5px 0;min-height:74px;justify-content:center;border-radius:11px}
+  .level .tile{width:28px;height:26px;background:none}.tile svg{width:26px;height:26px}
+  .level[aria-pressed=true]:after{display:none}
+  .name{font-size:clamp(14px,3.9vw,17px);letter-spacing:-.4px}.count{margin:0;font-size:13px}
+  .machine{padding:14px}.status{margin:0 0 12px}#topic{font-size:19px}#origin{font-size:14px;padding:4px 8px}
+  #streak{font-size:14px;gap:4px}#stars{gap:2px}#stars svg{width:24px;height:24px}
+  .screen{min-height:120px;padding:21px 12px}.screen .glow{width:18px;height:18px;top:9px;left:9px}.screen .glow:last-child{bottom:9px;right:9px}
+  #q{font-size:clamp(24px,7.6vw,39px);letter-spacing:0}#q.word{font-size:21px;line-height:1.5}
+  .entry{margin-top:13px;gap:9px}#a{height:54px;font-size:22px}#a::placeholder{font-size:16px}#check{min-width:0;min-height:51px;padding:0 13px;font-size:19px;gap:6px}
+  .result{margin:14px 0 5px;min-height:56px;flex-wrap:wrap}.bubble{gap:7px}#msg{font-size:16px}#next{font-size:17px;min-height:46px;padding:0 11px}
+  .bubble[data-kind=solve],.bubble[data-kind=hint]{flex-basis:100%}.result:has(.bubble[data-kind=solve]) #next{margin-left:auto}.result:has(.bubble[data-kind=hint]) #next:disabled{display:none}
+}
+@media(max-width:460px){
+  #sound{font-size:0;gap:0;width:44px;padding:0}#sound .icon{width:24px;height:24px}
+  .machine{padding:12px}#stars svg{width:21px;height:21px}.bubble>svg{width:31px;height:31px}
+  .status{gap:5px}#topic{font-size:18px}#streak{font-size:13px}#streakText{display:none}
+  .card{border-radius:17px}.noteTitle h2{font-size:18px}
+}
+@media(max-width:365px){
+  h1{font-size:23px}h1 .pad{width:37px}h1 .icon{display:none}.name{font-size:13px}.count{font-size:12px}
+  .score{padding-left:5%}.kitty{right:1%}.notes{padding:0 10px}.noteTitle h2{font-size:17px}#expand{font-size:14px}
+  #levels{gap:8px 5px}.level{border-radius:9px}.machine{padding:10px}
+  #origin{padding:4px 6px}#stars svg{width:18px;height:18px}#topic{font-size:17px}
+  #check .icon,.bubble>svg{display:none}#check{padding:0 12px}#next{padding:0 8px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}#party i{display:none}}
+.guide{display:none}
+@media(max-width:780px){
+  .guide{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;font-size:clamp(13px,3.6vw,16px);line-height:1.35;color:#694e73;text-align:center}
+  .guide>div{display:flex;gap:2px;margin-bottom:2px}
+  .guide svg{width:16px;height:16px}
+  .kitty{bottom:10%}
+}
+@media(max-width:365px){.guide svg{width:14px;height:14px}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <symbol id="star" viewBox="0 0 18 18">
+    <path fill="var(--edge,#392942)" d="M7 0h4v2h1v3h5v1h1v4h-2v2h-2v2h1v4h-4v-1H7v1H3v-4h1v-2H2v-2H0V6h1V5h5V2h1z"/>
+    <path fill="var(--star,#ffdb35)" d="M8 2h2v2h1v3h5v2h-2v2h-2v3h1v2h-2v-1H7v1H5v-2h1v-3H4V9H2V7h5V4h1z"/>
+    <path fill="var(--low,#ff962d)" d="M14 8h2v1h-2zm-2 1h2v2h-2zm-2 3h2v2h1v2h-2v-1H7v1H5v-2h2v-1h3z"/>
+    <path fill="var(--glint,#fffbd7)" d="M8 4h1v3H8zM4 7h3v1H4z"/>
+  </symbol>
+  <symbol id="spark" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M6 1h3v5h5v3H9v5H6V9H1V6h5zm11 12h2v4h4v2h-4v4h-2v-4h-4v-2h4z"/>
+  </symbol>
+  <symbol id="pad" viewBox="0 0 34 24">
+    <path fill="#322a49" d="M5 1h9v2h6V1h9v2h2v4h1v4h1v4h1v6h-2v2h-7v-2h-2v-2h-2v-2h-8v2h-2v2H9v2H2v-2H0v-6h1v-4h1V7h1V3h2z"/>
+    <path fill="#ff8986" d="M6 3h7v2h8V3h7v2h1v3h1v4h1v4h1v4h-2v1h-4v-2h-2v-2h-2v-2H12v2h-2v2H8v2H4v-1H2v-4h1v-4h1V8h1V5h1z"/>
+    <path fill="#db526e" d="M2 17h2v2h4v-2h2v-2h2v2h-2v2H8v2H4v-1H2zm20-2h2v2h2v2h4v-3h2v4h-2v1h-4v-2h-2v-2h-2z"/>
+    <path fill="#ffd3bb" d="M6 3h7v2H6zM5 5h2v2H5zm16-2h7v2h-7z"/>
+    <path fill="#322a49" d="M8 7h3v3h3v3h-3v3H8v-3H5v-3h3zm8 5h2v2h-2zm5-2h4v4h-4zm4-4h4v4h-4z"/>
+    <path fill="#ffed61" d="M22 11h2v2h-2z"/><path fill="#bdfafc" d="M26 7h2v2h-2z"/>
+  </symbol>
+  <symbol id="cup" viewBox="0 0 20 20">
+    <path fill="#322a49" d="M3 0h14v2h3v7h-2v2h-4v2h-2v2h4v2h1v3H3v-3h1v-2h4v-2H6v-2H2V9H0V2h3zM2 4v4h2V4zm14 0v4h2V4z" fill-rule="evenodd"/>
+    <path fill="#ffbb25" d="M5 2h10v6h-1v2h-2v1H8v-1H6V8H5zm4 9h2v5H9zm-4 6h10v1H5z"/>
+    <path fill="#ffe555" d="M5 2h8v6h-2v2H7V8H5z"/><path fill="#fffbea" d="M6 3h2v4H6z"/>
+  </symbol>
+  <symbol id="book" viewBox="0 0 22 22">
+    <path fill="#322a49" d="M4 0h15v2h2v18h-2v2H4v-2H2v-3H0v-2h2v-4H0V9h2V5H0V3h2V2h2z"/>
+    <path fill="#ff898e" d="M4 2h15v18H4z"/><path fill="#e85878" d="M17 2h2v18h-2zM4 17h13v2H4z"/>
+    <path fill="white" d="M7 5h9v7H7z"/><path fill="#322a49" d="M2 3h4v2H2zm0 6h4v2H2zm0 6h4v2H2zm7-8h5v1H9zm0 2h4v1H9z"/>
+  </symbol>
+  <symbol id="flag" viewBox="0 0 22 22">
+    <path fill="#322a49" d="M3 0h3v2h8v2h7v11h-8v-2H6v6h3v3H0v-3h3z"/>
+    <path fill="#ff766c" d="M6 4h7v2h6v7h-5v-2H6z"/><path fill="#ffbc97" d="M6 4h6v2H6z"/><path fill="#d74967" d="M14 11h5v2h-5z"/>
+  </symbol>
+  <symbol id="cloud" viewBox="0 0 40 16">
+    <path fill="#fffef6" d="M0 12h4V8h6V4h4V0h12v4h4v4h6v4h4v4H0z"/>
+    <path fill="#d9f4ff" d="M0 14h40v2H0z"/>
+  </symbol>
+  <symbol id="flower" viewBox="0 0 9 11">
+    <path fill="#277155" d="M4 5h1v4h2V7h2v3H5v1H4v-1H1V8h3z"/>
+    <path fill="currentColor" d="M3 0h3v2h2v3H6v2H3V5H1V2h2z"/><path fill="#ffb43a" d="M3 2h3v3H3z"/>
+  </symbol>
+  <symbol id="face" viewBox="0 0 48 37">
+    <path fill="#322a49" d="M4 0h6v2h4v2h4v2h12V4h4V2h4V0h6v2h2v16h2v10h-2v3h-3v2h-5v2h-6v2H16v-2h-6v-2H5v-2H2v-3H0V18h2V2h2z"/>
+    <path fill="#fffdfa" d="M5 3h5v2h4v2h4v2h12V7h4V5h4V3h5v16h2v8h-2v2h-3v2h-5v1h-6v2H18v-2h-6v-1H7v-2H5v-2H3v-8h2z"/>
+    <path fill="#ffb34e" d="M30 9V7h4V5h4V3h5v15h-7v-2h-4v-3h-2zM5 3h5v2h4v2h4v4h-3v3h-5v3H5z"/>
+    <path fill="#ff9096" d="M7 6h2v2h3v2h2v1h-4v2H7zm32 0h2v7h-3v-2h-4v-1h2V8h3z"/>
+    <path fill="#ffdec2" d="M5 27h2v2h5v1h6v1h11v-1h6v-1h5v-2h3v2h-3v2h-5v1h-6v2H18v-2h-6v-1H7v-2H5z"/>
+    <path fill="#322a49" d="M12 17h5v7h-5zm19 0h5v7h-5zM21 21h6v2h-2v1h-2v-1h-2zm-2 3h3v1h4v-1h3v2h-2v3h-6v-3h-2z"/>
+    <path fill="white" d="M12 17h2v2h-2zm19 0h2v2h-2z"/>
+    <path fill="#ff8f9a" d="M7 24h6v3H7zm28 0h6v3h-6zm-13 2h4v2h-4z"/>
+  </symbol>
+  <symbol id="cat" viewBox="0 0 84 80">
+    <path fill="#322a49" d="M56 63h7v-6h4v-9h3v-3h8v2h3v5h2v10h-2v5h-3v4h-5v3H57z"/>
+    <path fill="#ffab4a" d="M60 66h6v-6h4v-9h2v-3h5v3h1v3h2v7h-2v5h-3v3h-4v2H60z"/>
+    <path fill="#fffaf2" d="M70 51h2v-3h5v3h1v3h2v3H70z"/><path fill="#e6773c" d="M68 61h9v3h-9z"/>
+    <path fill="#322a49" d="M23 45h34v4h4v5h3v12h3v9h-3v3H46v-2H34v2H17v-3h-3v-8h4v-8h-5v-3H8v-4H5v-9h3v-3h9v3h3v4h3z"/>
+    <path fill="#fffdfa" d="M25 49h30v3h3v5h3v11h3v6H47v-2H32v2H18v-6h3V56h-6v-3h-4v-3H8v-6h8v5h3v2h6z"/>
+    <path fill="#ffac4e" d="M55 53h3v4h3v10h-5v-4h-4v-7h3z"/>
+    <path fill="#322a49" d="M24 46h34v9h-6v3h-6v3h-8v-3h-7v-2h-7zm4 17h3v7h3v3h-6zm19 1h3v8h-3zm-10 3h3v5h-3z"/>
+    <path fill="#fe6277" d="M27 49h28v4h-6v2h-5v3h-5v-3h-7v-2h-5z"/>
+    <path fill="#ff98a2" d="M10 46h4v4h-4zm10 24h4v2h-4zm35 0h4v2h-4z"/>
+    <use href="#face" x="15" y="9" width="53" height="41"/>
+    <use href="#star" x="0" y="12" width="19" height="19"/>
+    <use href="#spark" color="#fffef3" x="66" y="0" width="17" height="17"/>
+  </symbol>
+  <symbol id="checkmark" viewBox="0 0 16 14">
+    <path fill="currentColor" d="M0 5h3v2h2v2h2V7h2V5h2V3h2V1h3v5h-2v2h-2v2h-2v2H8v2H4v-2H2v-2H0z"/>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 16 16">
+    <path fill="currentColor" d="M6 1h4v2h2v2h2v2h2v2h-2v2h-2v2h-2v2H6v-3h2v-2H0V6h8V4H6z"/>
+  </symbol>
+</defs>
+</svg>
+<main>
+<header>
+  <h1><svg class="pad" aria-hidden="true"><use href="#pad"/></svg>訂正練習機<svg class="icon" aria-hidden="true"><use href="#spark" color="#ef9b28"/></svg></h1>
+  <button type="button" id="sound" aria-label="音效" aria-pressed="true" class="action">
+    <svg class="icon" viewBox="0 0 22 20" aria-hidden="true"><path fill="currentColor" d="M0 6h5V4h2V2h2V0h3v20H9v-2H7v-2H5v-2H0z"/>
+    <path class="wave" fill="currentColor" d="M14 6h2v2h1v4h-1v2h-2zm3-4h2v2h2v3h1v6h-1v3h-2v2h-2v-3h2V5h-2z"/>
+    <path class="mute" fill="#d84765" d="M14 6h2v2h3V6h2v3h-2v2h2v3h-2v-2h-3v2h-2v-3h2V9h-2z"/></svg>
+    <span id="soundText">音效開啟</span>
+  </button>
+</header>
+<section class="report card" aria-label="本次練習結果">
+  <div class="scene">
+    <svg class="clouds" viewBox="0 0 200 135" preserveAspectRatio="none" aria-hidden="true">
+      <use href="#cloud" x="112" y="11" width="36" height="15"/>
+      <use href="#cloud" x="171" y="38" width="36" height="15"/>
+      <use href="#cloud" x="-17" y="60" width="38" height="16"/>
+      <use href="#spark" x="86" y="27" width="14" height="14" color="#fff"/>
+      <use href="#spark" x="154" y="18" width="9" height="9" color="#fff"/>
+    </svg>
+    <svg class="land" viewBox="0 0 200 85" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <pattern id="dirt" width="26" height="13" patternUnits="userSpaceOnUse">
+          <rect width="26" height="13" fill="#df955e"/><path fill="#b87550" d="M0 4h5v3H0zm10 6h4v3h-4zm10-9h3v3h-3z"/><path fill="#ffd18a" d="M8 2h6v2H8zm10 6h4v3h-4z"/>
+        </pattern>
+        <pattern id="grass" width="24" height="11" patternUnits="userSpaceOnUse">
+          <path fill="#48944e" d="M0 0h24v6h-4v4h-4V7H8V5H4v3H0z"/><path fill="#8ada51" d="M0 0h24v4h-6v3h-2V4H6V3H2v2H0z"/>
+        </pattern>
+      </defs>
+      <path fill="#68c7c5" d="M0 31h12v5h6v6h6v5h18v-7h6v-4h6v-7h6v-6h7v-6h15v5h6v7h6v6h6v6h6v7h31V37h18v-8h6v-6h7v-8h9V8h15v7h8v60H0z"/>
+      <path fill="#99e4a6" d="M0 40h10v6h7v4h34V39h6v-6h6v-7h5v-6h10v6h-4v8h-5v6h-6v13h92V42h8v-8h6v-8h6v-8h5v-7h8v7h-5v7h-4v9h-4v14h25v26H0z"/>
+      <path fill="#339873" d="M0 48h8v-5h13v4h6v7h14v-4h11v5h12v-6h7v-6h12v-5h11v5h6v6h5v6h40v-9h10v-6h15v6h6v6h8v-7h7v-5h9v31H0z"/>
+      <path fill="#69cc73" d="M0 51h10v-5h9v4h5v7h20v-4h6v5h18v-6h6v-6h11v-5h7v5h6v6h5v6h52V47h13v5h5v6h13V48h7v-5h7v30H0z"/>
+      <use href="#flower" x="8" y="53" width="10" height="12" color="white"/>
+      <use href="#flower" x="45" y="55" width="8" height="10" color="#ff8793"/>
+      <use href="#flower" x="78" y="51" width="11" height="14" color="#fff"/>
+      <use href="#flower" x="89" y="55" width="8" height="10" color="#ff98aa"/>
+      <use href="#flower" x="188" y="53" width="10" height="12" color="#fff"/>
+      <path fill="#30684a" d="M0 64h200v10H0z"/><path fill="#bdff62" d="M0 66h200v4H0z"/>
+      <path fill="url(#dirt)" d="M0 71h200v14H0z"/><path fill="url(#grass)" d="M0 68h200v11H0z"/>
+    </svg>
+    <svg class="kitty" viewBox="0 0 84 80" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><use href="#cat"/></svg>
+    <div class="score">
+      <div class="scoreTitle"><svg class="icon" aria-hidden="true"><use href="#star"/></svg>本次成績</div>
+      <div class="points"><b>65</b>分</div>
+      <div class="total">答對 13 / 20 題</div>
+    </div>
+  </div>
+  <div class="notes">
+    <div class="noteTitle">
+      <h2><svg class="icon" aria-hidden="true"><use href="#book"/></svg>錯題筆記</h2>
+      <span class="tag">共 7 題</span>
+      <button id="expand" aria-expanded="true" aria-controls="notes">收起說明</button>
+    </div>
+    <p id="numbers" hidden style="font-size:16px;padding-bottom:11px">第 2、4、6、7、13、16、18 題</p>
+    <div id="notes">
+      <p class="row"><span class="num">第 2 題</span>百位借給十位後只剩 9，算 9－5 要寫 4。</p>
+      <p class="row"><span class="num">第 4 題</span>6 × 7 ＝ 42，漏了進到十位的 4。</p>
+      <p class="row"><span class="num">第 6 題</span>剩下的 8 還能再分一組 6，最後只剩 2。</p>
+      <p class="row"><span class="num">第 7 題</span>每一份都是 1/8，只加分子，分母還是 8。</p>
+      <p class="row"><span class="num">第 13 題</span>長乘寬是面積，周長要把四條邊加起來。</p>
+      <p class="row"><span class="num">第 16 題</span>7 輛車坐滿，還有 3 人要再搭一輛。</p>
+      <p class="row"><span class="num">第 18 題</span>你只乘了 100，公里換公尺要乘 1000。</p>
+    </div>
+  </div>
+</section>
+<div class="work">
+  <nav aria-label="練習題型">
+    <div class="heading">
+      <h2><svg class="icon" aria-hidden="true"><use href="#flag"/></svg>選擇關卡</h2>
+      <div id="progress" class="flex"><svg class="icon" aria-hidden="true"><use href="#cup"/></svg><span id="done">已過 0 / 7 關</span></div>
+    </div>
+    <div id="levels"></div>
+  </nav>
+  <section class="machine card" aria-labelledby="topic" id="machine">
+    <div class="status">
+      <h2><span id="origin"></span><span id="topic"></span></h2>
+      <div id="streak"><span id="streakText"></span><span id="stars" aria-hidden="true"></span></div>
+    </div>
+    <div class="screen">
+      <svg class="glow" aria-hidden="true"><use href="#spark"/></svg>
+      <div id="q" aria-live="polite"></div>
+      <svg class="glow" aria-hidden="true"><use href="#spark"/></svg>
+    </div>
+    <form id="answerForm" autocomplete="off">
+      <div class="entry">
+        <div class="inputWrap">
+          <input id="a" type="text" inputmode="numeric" enterkeyhint="done" aria-label="你的答案" aria-describedby="q msg" maxlength="40" placeholder="輸入答案" spellcheck="false">
+          <button type="button" id="separator" hidden></button>
+        </div>
+        <button type="submit" class="action" id="check"><svg class="icon" aria-hidden="true"><use href="#checkmark"/></svg>檢查</button>
+      </div>
+    </form>
+    <div class="result">
+      <div class="bubble"><svg viewBox="0 0 48 37" aria-hidden="true"><use href="#face"/></svg><div id="msg" role="status" aria-live="polite"></div></div>
+      <button type="button" id="next" class="action" disabled><span id="nextText">下一題</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    </div>
+  </section>
+</div>
+</main>
+<div id="party" role="dialog" aria-modal="true" aria-labelledby="congrats" hidden>
+  <div class="prize card">
+    <svg class="mascot" viewBox="0 0 84 80" aria-hidden="true"><use href="#cat"/></svg>
+    <h2 id="congrats">七關全部通過！</h2>
+    <p>每一關都連續答對了 3 題，<br>你收集到全部 21 顆星了！</p>
+    <button type="button" id="again" class="action">繼續練習</button>
+  </div>
+</div>
+<script>
+"use strict";
+(() => {
+  const byId = id => document.getElementById(id);
+  const field = byId("a");
+  const check = byId("check");
+  const next = byId("next");
+  const separator = byId("separator");
+  const small = window.matchMedia("(max-width:780px)");
+  const svg = (id, cls="icon") => '<svg aria-hidden="true" class="'+cls+'"><use href="#'+id+'"/></svg>';
+  const topics = [
+    [2, "借位減法", "#ffe7bc", '<path fill="#322a49" d="M1 7h18v7H1z"/><path fill="#ff884f" d="M3 9h14v3H3z"/><path fill="#ffce70" d="M3 9h14v1H3z"/>'],
+    [4, "乘法進位", "#ffdee7", '<path fill="#322a49" d="M3 2h4v2h2v2h2V4h2V2h4v2h2v4h-2v2h-2v1h2v2h2v4h-2v2h-4v-2h-2v-2H9v2H7v2H3v-2H1v-4h2v-2h2v-1H3V8H1V4h2z"/><path fill="#ff7187" d="M4 4h2v2h2v2h4V6h2V4h2v1h1v2h-2v2h-2v3h2v2h2v2h-1v1h-2v-2h-2v-2H8v2H6v2H4v-1H3v-2h2v-2h2V9H5V7H3V5h1z"/>'],
+    [6, "除法餘數", "#d6efff", '<path fill="#322a49" d="M1 7h18v6H1zM7 0h6v6H7zm0 14h6v6H7z"/><path fill="#63bff7" d="M3 9h14v2H3zM9 2h2v2H9zm0 14h2v2H9z"/>'],
+    [7, "分數加法", "#fae5ff", '<path fill="#322a49" d="M6 1h8v2h3v3h2v8h-2v3h-3v2H6v-2H3v-3H1V6h2V3h3z"/><path fill="#bb91fa" d="M6 3h3v6H3V6h2V5h1zm-3 8h6v6H6v-2H5v-1H3zm8 0h6v3h-2v1h-1v2h-3z"/><path fill="#fff" d="M11 3h3v2h1v1h2v3h-6z"/>'],
+    [13, "長方形周長", "#d6f4e9", '<path fill="#322a49" d="M0 3h20v14H0z"/><path fill="#4ecc9e" d="M2 5h16v10H2z"/><path fill="#fff" d="M4 7h12v6H4z"/><path fill="#322a49" d="M0 2h4v4H0zm16 0h4v4h-4zM0 14h4v4H0zm16 0h4v4h-4z"/>'],
+    [16, "搭車問題", "#fff0bd", '<path fill="#322a49" d="M3 2h13v2h2v5h2v7h-3v2h-4v-2H7v2H3v-2H0V4h3z"/><path fill="#ffbe35" d="M2 4h14v7h2v3H2z"/><path fill="#322a49" d="M2 5h14v6H2z"/><path fill="#b4ecff" d="M2 6h3v3H2zm5 0h3v3H7zm5 0h4v3h-4z"/><path fill="#fff" d="M16 12h2v2h-2z"/>'],
+    [18, "長度換算", "#dff4ce", '<path fill="#322a49" d="M8 0h4v2h6v2h2v2h-2v2h-6v2h4v6h-4v4H8v-4H2v-2H0v-2h2v-2h6V8H4V2h4z"/><path fill="#86d264" d="M6 4h11v2H6zM3 12h11v2H3z"/><path fill="#f8b15c" d="M9 8h2v2H9zm0 8h2v4H9z"/>']
+  ];
+  const ids = topics.map(t => t[0]);
+  const names = new Map(topics.map(([n,name]) => [n,name]));
+  const storageKey = "math-practice-4-7-v1";
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
+  const records = {};
+  const buttons = {};
+  for (const [n,name,color,art] of topics) {
+    const old = saved[n] || {};
+    records[n] = {
+      total: Number.isSafeInteger(old.total) && old.total >= 0 ? old.total : 0,
+      run: Number.isInteger(old.run) && old.run >= 0 && old.run <= 3 ? old.run : 0,
+      passed: old.passed === true
+    };
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.n = n;
+    button.className = "level";
+    button.style.setProperty("--tile",color);
+    button.innerHTML = '<span class="tile"><svg viewBox="0 0 20 20" aria-hidden="true">'+art+'</svg></span>'+
+      '<span class="name">'+name+'</span><span class="count"></span><span class="tinyStars" aria-hidden="true"></span>';
+    button.addEventListener("click", () => {
+      newQuestion(n);
+      if (small.matches && byId("machine").getBoundingClientRect().bottom > innerHeight) {
+        byId("machine").scrollIntoView({block:"nearest"});
+      }
+    });
+    byId("levels").appendChild(button);
+    buttons[n] = button;
+  }
+  const guide = document.createElement("div");
+  guide.className = "guide";
+  guide.innerHTML = '<div>'+svg("star")+svg("star")+svg("star")+'</div>連對 3 題<br>就能過關';
+  byId("levels").appendChild(guide);
+
+  function save() {
+    try { localStorage.setItem(storageKey, JSON.stringify(records)); } catch {}
+  }
+  function notes(open) {
+    byId("notes").hidden = !open;
+    byId("numbers").hidden = open;
+    byId("expand").setAttribute("aria-expanded", String(open));
+    byId("expand").textContent = open ? "收起說明" : "看錯在哪裡";
+  }
+  notes(!small.matches);
+  const updateLayout = () => notes(!small.matches);
+  if (small.addEventListener) small.addEventListener("change",updateLayout);
+  else small.addListener(updateLayout);
+  byId("expand").onclick = () => notes(byId("notes").hidden);
+
+  let soundOn = true, audio;
+  function play(tones) {
+    if (!soundOn) return;
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      if (!audio) audio = new Audio();
+      if (audio.state === "suspended") audio.resume().catch(() => {});
+      tones.forEach((hz,i) => {
+        const t = audio.currentTime + i * .105;
+        const osc = audio.createOscillator(), gain = audio.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = hz;
+        gain.gain.setValueAtTime(.0001,t);
+        gain.gain.exponentialRampToValueAtTime(.11,t+.012);
+        gain.gain.exponentialRampToValueAtTime(.0001,t+.18);
+        osc.connect(gain).connect(audio.destination);
+        osc.start(t); osc.stop(t+.2);
+      });
+    } catch {}
+  }
+  byId("sound").onclick = () => {
+    soundOn = !soundOn;
+    byId("sound").setAttribute("aria-pressed",String(soundOn));
+    byId("soundText").textContent = soundOn ? "音效開啟" : "音效關閉";
+    if (soundOn) play([523,784]);
+  };
+
+  // 每一組數字都保留原題要練習的步驟。
+  const rand = (lo,hi) => lo + Math.floor(Math.random()*(hi-lo+1));
+  const make = {
+    2() {
+      const k = rand(4,9), u = rand(1,6);
+      const b = rand(1,k-2), h = rand(2,8), t = rand(2,8), v = rand(u+1,9);
+      const x = 1000*k+u, y = b*1000+h*100+t*10+v;
+      return {
+        q: x+" - "+y+" = ?", a: String(x-y),
+        hint: "個位不夠減，十位和百位又都是 0。從千位借 1，想想百位再借給十位後還剩多少？",
+        steps: "從千位借 1，一路借到個位。\n個位算 "+(10+u)+"－"+v+"＝"+(10+u-v)+"，十位算 9－"+t+"＝"+(9-t)+"。\n百位算 9－"+h+"＝"+(9-h)+"，千位算 "+(k-1)+"－"+b+"＝"+(k-1-b)+"。"
+      };
+    },
+    4() {
+      const h = rand(3,9), u = rand(3,9), m = rand(4,9);
+      const x = 100*h+u, part = u*m, carry = Math.floor(part/10);
+      return {
+        q: x+" × "+m+" = ?", a: String(x*m),
+        hint: "先算個位相乘。十位雖然是 0，還是要把個位進上來的數寫在十位喔！",
+        steps: u+" × "+m+" ＝ "+part+"，個位寫 "+part%10+"，十位進 "+carry+"。\n十位算 0 × "+m+" ＋ "+carry+" ＝ "+carry+"。\n再算 "+(100*h)+" × "+m+" ＝ "+(100*h*m)+"，加上 "+part+" 就是 "+(x*m)+"。"
+      };
+    },
+    6() {
+      const d = rand(4,9), quotient = rand(38,98), r = rand(1,d-1), x = d*quotient+r;
+      return {
+        q: x+" ÷ "+d+" = ?", a: quotient+"…"+r,
+        hint: "餘數一定要比 "+d+" 小。如果還能再分一組，就把商加 1 再看看。",
+        steps: d+" × "+quotient+" ＝ "+(x-r)+"，再多一組就超過 "+x+"。\n"+x+"－"+(x-r)+" ＝ "+r+"，所以商是 "+quotient+"，餘數是 "+r+"。"
+      };
+    },
+    7() {
+      const d = rand(6,12), sum = rand(3,d-1), x = rand(1,sum-1), y = sum-x;
+      return {
+        q: x+"/"+d+" + "+y+"/"+d+" = ?", a: sum+"/"+d,
+        hint: "每一份都一樣大，分母不用變。只要數一數，兩邊合起來共有幾份？",
+        steps: "每一份是 1/"+d+"，把分子加起來，"+x+" ＋ "+y+" ＝ "+sum+"。\n共 "+sum+" 份，分母仍是 "+d+"，所以得到 "+sum+"/"+d+"。"
+      };
+    },
+    13() {
+      const l = rand(11,24), w = rand(4,10);
+      return {
+        q:"長方形長 "+l+" 公分、寬 "+w+" 公分，周長是幾公分？", a:String((l+w)*2),
+        hint:"用手指沿著長方形繞一圈。你走過幾條長、幾條寬？把這些邊的長度加起來。",
+        steps:"一條長加一條寬是 "+l+" ＋ "+w+" ＝ "+(l+w)+" 公分。\n繞一圈有兩組，所以周長是 "+(l+w)+" × 2 ＝ "+((l+w)*2)+" 公分。"
+      };
+    },
+    16() {
+      const seats = rand(4,9), full = rand(5,11), rest = rand(1,seats-1), people = seats*full+rest;
+      return {
+        q: people+" 個人要搭車，每輛車最多坐 "+seats+" 個人，至少需要幾輛車？", a:String(full+1),
+        hint:"先用人數除以每輛車的座位數。車子坐滿後，剩下的人也要有位子坐喔！",
+        steps: people+" ÷ "+seats+" ＝ "+full+"…"+rest+"。\n"+full+" 輛坐滿後還有 "+rest+" 人，所以至少需要 "+full+" ＋ 1 ＝ "+(full+1)+" 輛車。"
+      };
+    },
+    18() {
+      const whole = rand(1,9), digit = rand(1,9), km = whole+"."+digit;
+      return {
+        q: km+" 公里是幾公尺？", a:String(whole*1000+digit*100),
+        hint:"1 公里有 1000 公尺。把公里數乘上 1000，想想小數點要往右移幾位？",
+        steps: whole+" 公里是 "+(whole*1000)+" 公尺，0."+digit+" 公里是 "+(digit*100)+" 公尺。\n"+km+" × 1000 ＝ "+(whole*1000+digit*100)+"，所以是 "+(whole*1000+digit*100)+" 公尺。"
+      };
+    }
+  };
+  const original = {2:"4435",4:"6342",6:"83…2",7:"5/8",13:"46",16:"8",18:"3200"};
+  const history = new Map();
+  let active;
+  function draw(n) {
+    const recent = history.get(n) || [];
+    let p;
+    do {
+      p = make[n]();
+    } while (p.a === original[n] || recent.some(old => old.q === p.q) ||
+             (recent.length && recent[0].a === p.a));
+    recent.unshift(p);
+    recent.length = Math.min(15,recent.length);
+    history.set(n,recent);
+    return p;
+  }
+  function starRow(run) {
+    return [1,2,3].map(i => svg("star",i<=run ? "filled" : "empty")).join("");
+  }
+  const cleared = () => ids.filter(n=>records[n].passed).length;
+  function refresh() {
+    byId("done").textContent = "已過 "+cleared()+" / 7 關";
+    for (const n of ids) {
+      const r = records[n], button = buttons[n];
+      button.setAttribute("aria-pressed",String(n === active.n));
+      button.setAttribute("aria-label","第 "+n+" 題，"+names.get(n)+"，答對 "+r.total+" 題，連對 "+r.run+" 題"+(r.passed?"，已過關":""));
+      button.classList.toggle("won",r.passed);
+      button.querySelector(".count").textContent = (r.passed ? "✓ " : "")+"答對 "+r.total+" 題";
+      button.querySelector(".tinyStars").innerHTML = starRow(r.passed ? 3 : r.run);
+    }
+    const r = records[active.n];
+    byId("streakText").textContent = r.passed ? "已過關" : "連對 "+r.run+" / 3";
+    byId("streak").setAttribute("aria-label", r.passed ? "已過關" : "連續答對 "+r.run+" 題");
+    byId("stars").innerHTML = starRow(r.passed ? 3 : r.run);
+  }
+  function message(kind,text) {
+    byId("msg").parentElement.dataset.kind = kind;
+    byId("msg").textContent = text;
+  }
+  function newQuestion(n) {
+    n = Number(n);
+    if (!ids.includes(n)) throw new RangeError("請選擇本次要訂正的題號。");
+    byId("party").hidden = true;
+    const p = draw(n);
+    active = {...p,n,misses:0,finished:false,advance:n};
+    byId("origin").textContent = "第 "+n+" 題";
+    byId("topic").textContent = names.get(n);
+    byId("q").classList.toggle("word",n >= 13);
+    byId("q").textContent = p.q;
+    field.value = "";
+    field.disabled = check.disabled = false;
+    next.disabled = true;
+    byId("nextText").textContent = "下一題";
+    const mark = n === 6 ? "…" : n === 7 ? "/" : "";
+    separator.hidden = !mark;
+    separator.disabled = false;
+    separator.textContent = mark;
+    separator.setAttribute("aria-label",n === 6 ? "插入餘數符號" : "插入分數線");
+    field.parentElement.classList.toggle("special",!!mark);
+    field.placeholder = n === 6 ? "商…餘數" : n === 7 ? "分子/分母" : "輸入答案";
+    message("ready",n === 6 ? "先打商，按「…」，再打餘數。" : n === 7 ? "用「/」分開分子和分母，約分也可以！" :
+      records[n].passed ? "這關已經過關了，再來挑戰一題吧！" :
+      records[n].run ? "再連對 "+(3-records[n].run)+" 題就能過關了！" : "連續答對 3 題，就能過關！");
+    refresh();
+    return {n,q:p.q,a:p.a};
+  }
+  window.newQuestion = newQuestion;
+  separator.addEventListener("mousedown", e=>e.preventDefault());
+  separator.onclick = () => {
+    if (field.disabled) return;
+    const start = field.selectionStart, end = field.selectionEnd;
+    field.focus();
+    field.setRangeText(separator.textContent,start,end,"end");
+  };
+  function normalize(s) {
+    return s.normalize("NFKC").replace(/\s+/g,"").replace(/\.\.\./g,"…");
+  }
+  function matches(raw,p) {
+    const s = normalize(raw);
+    if (p.n === 7) {
+      const parts = /^(\d+)\/(\d+)$/.exec(s);
+      if (!parts || BigInt(parts[2]) === 0n) return false;
+      const [top,bottom] = p.a.split("/").map(BigInt);
+      return BigInt(parts[1])*bottom === BigInt(parts[2])*top;
+    }
+    if (p.n === 6) {
+      const parts = /^(\d+)…(\d+)$/.exec(s);
+      return !!parts && BigInt(parts[1])+"…"+BigInt(parts[2]) === p.a;
+    }
+    return /^\d+$/.test(s) && BigInt(s) === BigInt(p.a);
+  }
+  function finish() {
+    active.finished = true;
+    check.disabled = field.disabled = separator.disabled = true;
+    next.disabled = false;
+  }
+  byId("answerForm").addEventListener("submit", e => {
+    e.preventDefault();
+    if (active.finished) return;
+    const p = active, r = records[p.n];
+    if (!normalize(field.value)) {
+      message("ready",p.misses ? "提示："+p.hint : "先填上你的答案，再按檢查喔！");
+      field.focus();
+      return;
+    }
+    if (matches(field.value,p)) {
+      finish();
+      r.total++;
+      r.run = Math.min(3,r.run+1);
+      const won = !r.passed && r.run === 3;
+      if (won) r.passed = true;
+      const complete = won && cleared() === ids.length;
+      if (won && !complete) {
+        const i = ids.indexOf(p.n);
+        p.advance = ids.slice(i+1).concat(ids.slice(0,i)).find(n => !records[n].passed);
+        byId("nextText").textContent = "下一關";
+      }
+      message("good",won ? "答對了！連續答對 3 題，這關過關！" :
+        r.passed ? "答對了！這一關越來越熟了！" :
+        r.run === 2 ? "答對了！再答對 1 題就過關！" : "答對了！拿到一顆星，繼續加油！");
+      play(complete ? [523,659,784,1047,784,1047,1319] : won ? [523,659,784,1047] : [659,880]);
+      refresh();
+      save();
+      if (complete) celebrate();
+      else if (small.matches) byId("machine").scrollIntoView({block:"nearest"});
+    } else {
+      r.run = 0;
+      p.misses++;
+      if (p.misses === 1) {
+        message("hint","再試一次！提示："+p.hint);
+        field.focus();
+        field.select();
+      } else {
+        finish();
+        message("solve","正確答案是 "+p.a+"。\n"+p.steps);
+        if (small.matches) byId("machine").scrollIntoView({block:"nearest"});
+      }
+      play([392,330]);
+      save();
+      refresh();
+    }
+  });
+  next.onclick = () => {
+    if (!active.finished) return;
+    newQuestion(active.advance);
+    field.focus({preventScroll:true});
+    if (small.matches) byId("machine").scrollIntoView({block:"nearest"});
+  };
+  function celebrate() {
+    const party = byId("party");
+    if (!party.querySelector("i")) {
+      for (let i=0; i<44; i++) {
+        const bit = document.createElement("i");
+        bit.style.left = rand(1,95)+"%";
+        bit.style.background = ["#ffdf43","#8cf5aa","#ff8192","#c5a4ff","#81dcff"][i%5];
+        bit.style.animationDelay = -Math.random()*3.4+"s";
+        party.prepend(bit);
+      }
+    }
+    party.hidden = false;
+    byId("again").focus();
+  }
+  byId("again").onclick = () => {
+    newQuestion(active.n);
+    field.focus();
+  };
+  byId("party").addEventListener("keydown",e => {
+    if (e.key === "Escape") {
+      byId("party").hidden = true;
+      next.focus();
+    }
+    if (e.key === "Tab") {e.preventDefault();byId("again").focus();}
+  });
+  newQuestion(ids.find(n=>!records[n].passed) || 2);
+})();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/h1_web/astra63_high/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/h1_web/astra63_high/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

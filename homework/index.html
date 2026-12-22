@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  數學錯題練習機（大家都能用）
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/homework/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/homework/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "數學錯題練習機（大家都能用）", "url": "https://emilyduet.github.io/ai-model-bench/homework/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff7e5">
+<link rel="icon" href="data:,">
+<title>數學錯題練習機</title>
+<style>
+:root{--ink:#322a49;--paper:#fffefa;--gold:#ffda58;--violet:#c5afff;--muted:#675d78;--line:3px solid var(--ink);--shade:0 4px 0 var(--ink)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background-color:#fff8e7;background-image:radial-gradient(#eaddc3 1.15px,transparent 1.35px);background-size:19px 19px;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;font-weight:700;line-height:1.5}
+button,input{font:inherit;color:inherit;min-width:0}
+button{cursor:pointer;touch-action:manipulation;border:0;padding:0;background:none;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:4px solid #7655d6;outline-offset:3px}
+[hidden]{display:none!important}
+svg{display:block;max-width:100%;flex:none;shape-rendering:crispEdges}
+.icon{width:1.5em;height:1.5em;overflow:visible}
+h1,h2,h3,p{margin:0}
+main{width:min(1060px,94%);margin:0 auto;padding:0 2px 26px}
+header,.flex,.heading,.status,.result,.entry,.action{display:flex;align-items:center}
+header,.heading,.status{justify-content:space-between}
+header{padding:21px 0 18px}
+h1,h2,.flex,.action{display:flex;align-items:center;gap:10px}
+h1{font-size:clamp(25px,3.1vw,35px);letter-spacing:1.5px;line-height:1.2;font-weight:1000;text-shadow:0 2px #fff,0 4px #fdc68d;-webkit-text-stroke:.6px}
+h1 .pad{width:55px;height:42px;transform:rotate(-7deg);margin-right:3px}
+h1 .icon{width:28px;height:29px}
+h2{font-size:22px;font-weight:900;line-height:1.3;letter-spacing:.5px;-webkit-text-stroke:.3px}
+h2 .icon{width:29px;height:29px}
+.action{justify-content:center;background:var(--paper);border:var(--line);border-radius:13px;font-size:20px;font-weight:900;box-shadow:0 4px var(--ink);min-height:54px;padding:0 20px;transition:transform .12s,box-shadow .12s}
+.action:not(:disabled):active,.level:not(:disabled):active,.weak:active{transform:translateY(3px);box-shadow:0 1px var(--ink)}
+#sound{font-size:16px;min-height:43px;gap:8px;padding:0 15px;border-width:2px;box-shadow:0 3px var(--ink);border-radius:12px}
+#sound .icon{width:23px;height:23px}
+#sound[aria-pressed=false] .wave,#sound[aria-pressed=true] .mute{display:none}
+.card{border:var(--line);border-radius:21px;box-shadow:var(--shade);background:var(--paper);overflow:hidden}
+.report,.work{display:grid;grid-template-columns:38% minmax(0,1fr)}
+.scene{min-width:0;min-height:210px;isolation:isolate;background:#92ddff;position:relative;overflow:hidden;border-right:var(--line)}
+.land{position:absolute;width:100%;height:132px;bottom:0;left:0;z-index:-1}
+.clouds{position:absolute;width:100%;height:100%;z-index:-2}
+.kitty{position:absolute;width:42%;height:80%;right:1.5%;bottom:8%;z-index:-1}
+.say{width:max-content;margin:20px 0 0 12px;padding:8px 10px;background:#fffef5;border:2px solid;border-radius:10px;box-shadow:0 3px var(--ink);font-size:clamp(17px,2.05vw,23px);font-weight:900;line-height:1.45}
+.say span{display:block;white-space:nowrap}
+.setup{padding:17px 25px 18px;min-width:0;display:grid;align-content:center;gap:16px}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 18px}
+.pick+.pick{border-top:2px dashed #e4d8c3;padding-top:16px}
+.pick p{font-size:16px;color:var(--muted);grid-column:1}
+.pick .seg,.pick .action{grid-column:2;grid-row:1 / span 2}
+.seg{display:flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden;box-shadow:0 3px var(--ink);background:var(--paper)}
+.seg button{min-height:46px;padding:0 22px;font-size:18px;font-weight:900;white-space:nowrap}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--gold);box-shadow:inset 0 -4px #f5b73e}
+.seg button:focus-visible{outline-offset:-5px}
+.seg button:disabled{color:#665b81}
+#quiz{font-size:18px;min-height:50px;white-space:nowrap;background:#e9deff;box-shadow:inset 0 -4px #c9b3fb,0 4px var(--ink)}
+.tag{flex:none;font-size:14px;background:#ffe1da;color:#903d3f;padding:1px 9px;border-radius:8px}
+.tag.teach{background:#d6f4e9;color:#146045}
+.work{margin-top:25px;gap:22px;grid-template-columns:calc(38% - 11px) minmax(0,1fr);align-items:start}
+nav{min-width:0}
+.heading{padding:1px 3px 11px;gap:5px}
+#progress{font-size:16px;gap:6px}
+#progress .icon{width:24px;height:24px}
+#levels{display:grid;gap:9px}
+.level{display:flex;gap:12px;align-items:center;text-align:left;background:var(--paper);padding:5px 13px;min-height:50px;box-shadow:0 3px var(--ink);border:2px solid var(--ink);border-radius:12px;position:relative;transition:background .14s,transform .14s}
+.level[aria-pressed=true]{background:var(--gold);box-shadow:inset 0 -4px #f5b73e,0 3px var(--ink);border-color:var(--ink)}
+.level[aria-pressed=true]:after{content:"";position:absolute;right:-12px;width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:10px solid var(--ink)}
+.level:disabled{opacity:.55}
+.tile{display:grid;place-items:center;border-radius:8px;background:var(--tile);width:34px;height:34px;flex:none}
+.tile svg{width:28px;height:28px}
+.name{font-size:18px;font-weight:900;line-height:1.3;word-break:keep-all;overflow-wrap:break-word}
+.count{font-size:15px;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.level[aria-pressed=true] .count{color:var(--ink)}
+.level.won .count{color:#146045}
+.tinyStars{display:flex;gap:2px}
+.tinyStars svg{width:15px;height:15px}
+.machine{background:#cbbaff;padding:20px;box-shadow:inset 0 4px #e9deff,inset 0 -6px #ae94ef,var(--shade);min-width:0}
+.status{gap:8px;flex-wrap:wrap;margin:0 1px 16px}
+#origin{font-size:15px;letter-spacing:0;padding:5px 11px;border-radius:9px;color:white;background:var(--ink);-webkit-text-stroke:0;white-space:nowrap}
+#topic{font-size:22px}
+#streak{display:flex;align-items:center;gap:6px;font-size:16px}
+#stars{display:flex;gap:4px}
+#stars svg{width:31px;height:31px}
+.empty{--star:#f2eeff;--edge:#756793;--low:#d9cff0;--glint:white}
+.screen{background-color:#fffeff;background-image:radial-gradient(#ebe5f9 1.2px,transparent 1.4px);background-size:16px 16px;border:var(--line);border-radius:14px;position:relative;display:grid;place-items:center;box-shadow:inset 0 5px #ece7fc;min-height:177px;padding:24px 25px}
+.screen .glow{position:absolute;width:26px;height:26px;top:15px;left:17px;color:#b4a0fa}
+.screen .glow:last-child{left:auto;top:auto;bottom:14px;right:16px;color:#f9ae67;transform:rotate(180deg)}
+#q{position:relative;z-index:1;text-align:center;max-width:100%;font-size:clamp(30px,3.6vw,46px);line-height:1.42;font-weight:900;font-family:Arial,"PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:.5px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#q.word{font-size:clamp(22px,2.1vw,27px);text-align:left;line-height:1.65;max-width:18em}
+.entry{gap:12px;margin-top:19px}
+.inputWrap{display:flex;align-items:center;flex:1;min-width:0;position:relative}
+#a{background:white;border:var(--line);border-radius:13px;box-shadow:inset 0 3px #ece8f7;width:100%;text-align:center;font-size:25px;height:58px;font-weight:900;padding:4px 10px;caret-color:#7652d8}
+#a::placeholder{font-size:18px;color:#726984;font-weight:700}
+#a:disabled{opacity:1;color:var(--ink);-webkit-text-fill-color:var(--ink);background:#f6f3ff}
+.inputWrap.special #a{padding-right:57px}
+#separator{position:absolute;right:7px;width:44px;height:44px;border-radius:8px;font-size:25px;background:#ece6ff;border:2px solid #8c78bb;line-height:1}
+#check,#again,#retry{background:var(--gold);box-shadow:inset 0 -4px #f4b643,0 4px var(--ink)}
+#check{min-width:132px;white-space:nowrap}
+#check .icon{width:23px;height:23px}
+.action:disabled,#check:disabled{color:#665b81;background:#e6defa;border-color:#766790;box-shadow:0 3px #766790}
+.result{gap:13px;justify-content:space-between;margin:20px 0 5px;min-height:74px}
+#msg{min-width:0;font-size:17px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+.bubble{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+.bubble>svg{width:46px;height:42px}
+.bubble[data-kind=hint],.bubble[data-kind=solve],.bubble[data-kind=good]{border:2px solid var(--ink);background:#fff8dc;padding:10px 12px;border-radius:12px}
+.bubble[data-kind=good]{background:#dffbea}
+.bubble[data-kind=solve]{background:#fffdfa}
+.bubble[data-kind=solve] svg,.bubble[data-kind=hint] svg{display:none}
+#next{font-size:18px;min-height:49px;gap:8px;padding:0 15px;white-space:nowrap}
+#next svg{width:19px;height:19px}
+#quizResult{background:#fffeff;border:var(--line);border-radius:14px;box-shadow:inset 0 5px #ece7fc;padding:24px 20px;text-align:center;margin-bottom:6px}
+#quizResult:focus{outline:0}
+#quizResult>svg{width:78px;height:60px;margin:0 auto 6px}
+.mark{font-size:24px;font-weight:900;line-height:1.3}
+.mark b{font:1000 52px/1.1 "Arial Black",Arial,sans-serif;margin:0 4px}
+#advice{font-size:18px;margin:10px 0 14px}
+#weakList{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px;margin-bottom:22px}
+.weak{display:flex;align-items:center;gap:9px;text-align:left;background:#fff0c3;border:2px solid var(--ink);border-radius:12px;box-shadow:0 3px var(--ink);padding:5px 13px 5px 8px;min-height:48px}
+.quizActions{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 12px}
+.quizActions .action{font-size:18px;min-height:50px}
+.parents{margin-top:27px}
+.parents summary{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 20px;font-size:20px;font-weight:900;cursor:pointer;list-style:none}
+.parents summary::-webkit-details-marker{display:none}
+.parents summary:focus-visible{outline-offset:-7px;border-radius:18px}
+.parents summary .icon{width:27px;height:27px}
+.parents summary:after{content:"";width:9px;height:9px;border:solid #6946a2;border-width:0 3px 3px 0;transform:rotate(45deg);margin:-5px 5px 0 auto}
+.parents[open] summary:after{transform:rotate(225deg);margin-top:6px}
+#tips{list-style:none;margin:0;padding:0 22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 30px}
+#tips li{border-top:2px dashed #e4d8c3;padding:13px 0;min-width:0}
+#tips h3{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:900;margin-bottom:7px}
+#tips p{display:flex;align-items:baseline;gap:9px;font-size:16px;line-height:1.6;margin-top:4px}
+.teacher{font-size:16px;background:#fff3cf;border-top:var(--line);padding:13px 22px}
+footer{margin-top:26px;text-align:center;font-size:14px;color:var(--muted)}
+footer a{color:#5a37a8;display:inline-block;padding:6px 2px}
+#party{position:fixed;z-index:5;inset:0;background:#261948aa;display:grid;place-items:center;overflow:auto;padding:20px}
+.prize{position:relative;width:min(100%,425px);background:#fff9e7;text-align:center;padding:25px 20px 30px;margin:auto;animation:pop .35s ease-out}
+.prize h2{justify-content:center;font-size:30px}
+.prize p{font-size:18px;margin:12px 0 20px}
+.prize .mascot{width:174px;height:155px;margin:auto}
+.prize .action{margin:auto}
+#party i{pointer-events:none;position:fixed;top:0;width:10px;height:16px;animation:drop 3.4s infinite linear}
+@keyframes drop{from{transform:translateY(-12vh) rotate(0)}to{transform:translateY(105vh) rotate(600deg)}}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+@media(hover:hover){.level:not([aria-pressed=true]):not(:disabled):hover{background:#fff0c3}.action:not(:disabled):hover{filter:brightness(1.04);transform:translateY(-1px)}}
+@media(min-width:781px){.machine{position:sticky;top:14px}}
+@media(max-width:1120px){.tinyStars{display:none}}
+@media(max-width:1000px){
+  .setup{padding:15px 16px}.level{gap:8px;padding:5px 9px}.name{font-size:17px}.count{font-size:14px}
+  .machine{padding:17px}.result{gap:10px}.bubble>svg{width:35px;height:35px}#streak{font-size:15px}#stars svg{width:25px;height:25px}
+}
+@media(max-width:780px){
+  main{width:min(94%,610px);padding-bottom:20px}
+  header{padding:11px 0}h1{gap:6px;font-size:27px}h1 .pad{width:43px;height:34px}h1 .icon{width:21px;height:24px}
+  #sound{min-height:42px;font-size:15px;padding:0 11px}
+  .report,.work{grid-template-columns:minmax(0,1fr)}
+  .scene{border-right:0;border-bottom:var(--line);min-height:112px}
+  .land{height:74px}.kitty{height:92%;right:3%;bottom:7%}
+  .say{margin:11px 0 0 4%;padding:6px 10px;font-size:clamp(16px,4.9vw,23px)}
+  h2{font-size:20px;gap:7px}h2 .icon{width:25px;height:25px}
+  .setup{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px 13px}
+  .pick{display:flex;gap:8px}.pick+.pick{border:0;padding:0}
+  .pick p,.pick h2 .icon,.pick+.pick h2{display:none}.pick h2{font-size:16px;white-space:nowrap}
+  .seg button{font-size:16px;min-height:42px;padding:0 13px}
+  #quiz{font-size:17px;min-height:46px;padding:0 13px;gap:7px;border-width:2px}#quiz .icon{width:20px;height:20px}
+  .work{margin-top:18px;gap:17px}.heading{padding:0 2px 8px}
+  .work.busy nav{display:none}
+  #levels{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 6px}
+  .level{flex-direction:column;text-align:center;gap:1px;line-height:1.35;padding:4px 0;min-height:74px;justify-content:center;border-radius:11px}
+  .level .tile{width:28px;height:26px;background:none}.level .tile svg{width:26px;height:26px}
+  .level[aria-pressed=true]:after{display:none}
+  .level .name{max-width:100%;font-size:clamp(14px,3.7vw,17px);line-height:1.22;letter-spacing:-.4px;margin:auto 0}.count{margin:0;font-size:13px}
+  .count .wide{display:none}
+  .machine{padding:14px}.status{margin:0 0 12px}#topic{font-size:19px}#origin{font-size:14px;padding:4px 8px}
+  #streak{font-size:14px;gap:4px}#stars{gap:2px}#stars svg{width:24px;height:24px}
+  .screen{min-height:120px;padding:19px 12px}.screen .glow{width:18px;height:18px;top:9px;left:9px}.screen .glow:last-child{bottom:9px;right:9px}
+  .screen:has(.word) .glow{display:none}
+  #q{font-size:clamp(24px,7.6vw,39px);letter-spacing:0}#q.word{font-size:21px;line-height:1.5}
+  .entry{margin-top:13px;gap:9px}#a{height:54px;font-size:22px}#a::placeholder{font-size:16px}#check{min-width:0;min-height:51px;padding:0 13px;font-size:19px;gap:6px}
+  .result{margin:14px 0 5px;min-height:56px;flex-wrap:wrap}.bubble{gap:7px}#msg{font-size:16px}#next{font-size:17px;min-height:46px;padding:0 11px}
+  .bubble[data-kind=solve],.bubble[data-kind=hint]{flex-basis:100%}.result:has(.bubble[data-kind=solve]) #next{margin-left:auto}.result:has(.bubble[data-kind=hint]) #next:disabled{display:none}
+  #quizResult{padding:18px 12px}
+  .parents{margin-top:22px}.parents summary{font-size:18px;padding:8px 14px}
+  #tips{grid-template-columns:minmax(0,1fr);padding:0 14px}.teacher{padding:12px 14px}
+}
+@media(max-width:460px){
+  #sound{font-size:0;gap:0;width:44px;padding:0}#sound .icon{width:24px;height:24px}
+  .machine{padding:12px}#stars svg{width:21px;height:21px}.bubble>svg{width:31px;height:31px}
+  .status{gap:5px}#topic{font-size:18px}#streak{font-size:13px}#streakText{display:none}
+  .quizzing #streakText{display:inline;font-size:15px}
+  .card{border-radius:17px}
+}
+@media(max-width:365px){
+  h1{font-size:23px}h1 .pad{width:37px}h1 .icon{display:none}.level .name{font-size:12px}.count{font-size:11px}
+  .setup{padding:8px 8px 12px;gap:8px 6px}.pick{gap:6px}.pick h2{font-size:15px}.seg button{font-size:15px;padding:0 9px}
+  #quiz{font-size:15px;padding:0 10px}#quiz .icon{display:none}
+  #levels{gap:8px 4px}.level{border-radius:9px}.machine{padding:10px}
+  #origin{padding:4px 6px}#stars svg{width:18px;height:18px}#topic{font-size:17px}
+  #check .icon,.bubble>svg{display:none}#check{padding:0 12px}#next{padding:0 8px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}#party i{display:none}}
+</style>
+<meta property="og:title" content="數學錯題練習機：哪一種常寫錯，就練哪一種"><meta property="og:description" content="10 種題型、兩種難度、10 題小考。免費、不用登入。"><meta property="og:image" content="https://emilyduet.github.io/ai-model-bench/docs/homework.jpg"><meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <symbol id="star" viewBox="0 0 18 18">
+    <path fill="var(--edge,#392942)" d="M7 0h4v2h1v3h5v1h1v4h-2v2h-2v2h1v4h-4v-1H7v1H3v-4h1v-2H2v-2H0V6h1V5h5V2h1z"/>
+    <path fill="var(--star,#ffdb35)" d="M8 2h2v2h1v3h5v2h-2v2h-2v3h1v2h-2v-1H7v1H5v-2h1v-3H4V9H2V7h5V4h1z"/>
+    <path fill="var(--low,#ff962d)" d="M14 8h2v1h-2zm-2 1h2v2h-2zm-2 3h2v2h1v2h-2v-1H7v1H5v-2h2v-1h3z"/>
+    <path fill="var(--glint,#fffbd7)" d="M8 4h1v3H8zM4 7h3v1H4z"/>
+  </symbol>
+  <symbol id="spark" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M6 1h3v5h5v3H9v5H6V9H1V6h5zm11 12h2v4h4v2h-4v4h-2v-4h-4v-2h4z"/>
+  </symbol>
+  <symbol id="pad" viewBox="0 0 34 24">
+    <path fill="#322a49" d="M5 1h9v2h6V1h9v2h2v4h1v4h1v4h1v6h-2v2h-7v-2h-2v-2h-2v-2h-8v2h-2v2H9v2H2v-2H0v-6h1v-4h1V7h1V3h2z"/>
+    <path fill="#ff8986" d="M6 3h7v2h8V3h7v2h1v3h1v4h1v4h1v4h-2v1h-4v-2h-2v-2h-2v-2H12v2h-2v2H8v2H4v-1H2v-4h1v-4h1V8h1V5h1z"/>
+    <path fill="#db526e" d="M2 17h2v2h4v-2h2v-2h2v2h-2v2H8v2H4v-1H2zm20-2h2v2h2v2h4v-3h2v4h-2v1h-4v-2h-2v-2h-2z"/>
+    <path fill="#ffd3bb" d="M6 3h7v2H6zM5 5h2v2H5zm16-2h7v2h-7z"/>
+    <path fill="#322a49" d="M8 7h3v3h3v3h-3v3H8v-3H5v-3h3zm8 5h2v2h-2zm5-2h4v4h-4zm4-4h4v4h-4z"/>
+    <path fill="#ffed61" d="M22 11h2v2h-2z"/><path fill="#bdfafc" d="M26 7h2v2h-2z"/>
+  </symbol>
+  <symbol id="cup" viewBox="0 0 20 20">
+    <path fill="#322a49" d="M3 0h14v2h3v7h-2v2h-4v2h-2v2h4v2h1v3H3v-3h1v-2h4v-2H6v-2H2V9H0V2h3zM2 4v4h2V4zm14 0v4h2V4z" fill-rule="evenodd"/>
+    <path fill="#ffbb25" d="M5 2h10v6h-1v2h-2v1H8v-1H6V8H5zm4 9h2v5H9zm-4 6h10v1H5z"/>
+    <path fill="#ffe555" d="M5 2h8v6h-2v2H7V8H5z"/><path fill="#fffbea" d="M6 3h2v4H6z"/>
+  </symbol>
+  <symbol id="book" viewBox="0 0 22 22">
+    <path fill="#322a49" d="M4 0h15v2h2v18h-2v2H4v-2H2v-3H0v-2h2v-4H0V9h2V5H0V3h2V2h2z"/>
+    <path fill="#ff898e" d="M4 2h15v18H4z"/><path fill="#e85878" d="M17 2h2v18h-2zM4 17h13v2H4z"/>
+    <path fill="white" d="M7 5h9v7H7z"/><path fill="#322a49" d="M2 3h4v2H2zm0 6h4v2H2zm0 6h4v2H2zm7-8h5v1H9zm0 2h4v1H9z"/>
+  </symbol>
+  <symbol id="flag" viewBox="0 0 22 22">
+    <path fill="#322a49" d="M3 0h3v2h8v2h7v11h-8v-2H6v6h3v3H0v-3h3z"/>
+    <path fill="#ff766c" d="M6 4h7v2h6v7h-5v-2H6z"/><path fill="#ffbc97" d="M6 4h6v2H6z"/><path fill="#d74967" d="M14 11h5v2h-5z"/>
+  </symbol>
+  <symbol id="cloud" viewBox="0 0 40 16">
+    <path fill="#fffef6" d="M0 12h4V8h6V4h4V0h12v4h4v4h6v4h4v4H0z"/>
+    <path fill="#d9f4ff" d="M0 14h40v2H0z"/>
+  </symbol>
+  <symbol id="flower" viewBox="0 0 9 11">
+    <path fill="#277155" d="M4 5h1v4h2V7h2v3H5v1H4v-1H1V8h3z"/>
+    <path fill="currentColor" d="M3 0h3v2h2v3H6v2H3V5H1V2h2z"/><path fill="#ffb43a" d="M3 2h3v3H3z"/>
+  </symbol>
+  <symbol id="face" viewBox="0 0 48 37">
+    <path fill="#322a49" d="M4 0h6v2h4v2h4v2h12V4h4V2h4V0h6v2h2v16h2v10h-2v3h-3v2h-5v2h-6v2H16v-2h-6v-2H5v-2H2v-3H0V18h2V2h2z"/>
+    <path fill="#fffdfa" d="M5 3h5v2h4v2h4v2h12V7h4V5h4V3h5v16h2v8h-2v2h-3v2h-5v1h-6v2H18v-2h-6v-1H7v-2H5v-2H3v-8h2z"/>
+    <path fill="#ffb34e" d="M30 9V7h4V5h4V3h5v15h-7v-2h-4v-3h-2zM5 3h5v2h4v2h4v4h-3v3h-5v3H5z"/>
+    <path fill="#ff9096" d="M7 6h2v2h3v2h2v1h-4v2H7zm32 0h2v7h-3v-2h-4v-1h2V8h3z"/>
+    <path fill="#ffdec2" d="M5 27h2v2h5v1h6v1h11v-1h6v-1h5v-2h3v2h-3v2h-5v1h-6v2H18v-2h-6v-1H7v-2H5z"/>
+    <path fill="#322a49" d="M12 17h5v7h-5zm19 0h5v7h-5zM21 21h6v2h-2v1h-2v-1h-2zm-2 3h3v1h4v-1h3v2h-2v3h-6v-3h-2z"/>
+    <path fill="white" d="M12 17h2v2h-2zm19 0h2v2h-2z"/>
+    <path fill="#ff8f9a" d="M7 24h6v3H7zm28 0h6v3h-6zm-13 2h4v2h-4z"/>
+  </symbol>
+  <symbol id="cat" viewBox="0 0 84 80">
+    <path fill="#322a49" d="M56 63h7v-6h4v-9h3v-3h8v2h3v5h2v10h-2v5h-3v4h-5v3H57z"/>
+    <path fill="#ffab4a" d="M60 66h6v-6h4v-9h2v-3h5v3h1v3h2v7h-2v5h-3v3h-4v2H60z"/>
+    <path fill="#fffaf2" d="M70 51h2v-3h5v3h1v3h2v3H70z"/><path fill="#e6773c" d="M68 61h9v3h-9z"/>
+    <path fill="#322a49" d="M23 45h34v4h4v5h3v12h3v9h-3v3H46v-2H34v2H17v-3h-3v-8h4v-8h-5v-3H8v-4H5v-9h3v-3h9v3h3v4h3z"/>
+    <path fill="#fffdfa" d="M25 49h30v3h3v5h3v11h3v6H47v-2H32v2H18v-6h3V56h-6v-3h-4v-3H8v-6h8v5h3v2h6z"/>
+    <path fill="#ffac4e" d="M55 53h3v4h3v10h-5v-4h-4v-7h3z"/>
+    <path fill="#322a49" d="M24 46h34v9h-6v3h-6v3h-8v-3h-7v-2h-7zm4 17h3v7h3v3h-6zm19 1h3v8h-3zm-10 3h3v5h-3z"/>
+    <path fill="#fe6277" d="M27 49h28v4h-6v2h-5v3h-5v-3h-7v-2h-5z"/>
+    <path fill="#ff98a2" d="M10 46h4v4h-4zm10 24h4v2h-4zm35 0h4v2h-4z"/>
+    <use href="#face" x="15" y="9" width="53" height="41"/>
+    <use href="#star" x="0" y="12" width="19" height="19"/>
+    <use href="#spark" color="#fffef3" x="66" y="0" width="17" height="17"/>
+  </symbol>
+  <symbol id="checkmark" viewBox="0 0 16 14">
+    <path fill="currentColor" d="M0 5h3v2h2v2h2V7h2V5h2V3h2V1h3v5h-2v2h-2v2h-2v2H8v2H4v-2H2v-2H0z"/>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 16 16">
+    <path fill="currentColor" d="M6 1h4v2h2v2h2v2h2v2h-2v2h-2v2h-2v2H6v-3h2v-2H0V6h8V4H6z"/>
+  </symbol>
+</defs>
+</svg>
+<main>
+<header>
+  <h1><svg class="pad" aria-hidden="true"><use href="#pad"/></svg>數學錯題練習機<svg class="icon" aria-hidden="true"><use href="#spark" color="#ef9b28"/></svg></h1>
+  <button type="button" id="sound" aria-label="音效" aria-pressed="true" class="action">
+    <svg class="icon" viewBox="0 0 22 20" aria-hidden="true"><path fill="currentColor" d="M0 6h5V4h2V2h2V0h3v20H9v-2H7v-2H5v-2H0z"/>
+    <path class="wave" fill="currentColor" d="M14 6h2v2h1v4h-1v2h-2zm3-4h2v2h2v3h1v6h-1v3h-2v2h-2v-3h2V5h-2z"/>
+    <path class="mute" fill="#d84765" d="M14 6h2v2h3V6h2v3h-2v2h2v3h-2v-2h-3v2h-2v-3h2V9h-2z"/></svg>
+    <span id="soundText">音效開啟</span>
+  </button>
+</header>
+<section class="report card" aria-label="練習設定">
+  <div class="scene">
+    <svg class="clouds" viewBox="0 0 200 135" preserveAspectRatio="none" aria-hidden="true">
+      <use href="#cloud" x="112" y="11" width="36" height="15"/>
+      <use href="#cloud" x="171" y="38" width="36" height="15"/>
+      <use href="#cloud" x="-17" y="60" width="38" height="16"/>
+      <use href="#spark" x="86" y="27" width="14" height="14" color="#fff"/>
+      <use href="#spark" x="154" y="18" width="9" height="9" color="#fff"/>
+    </svg>
+    <svg class="land" viewBox="0 0 200 85" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <pattern id="dirt" width="26" height="13" patternUnits="userSpaceOnUse">
+          <rect width="26" height="13" fill="#df955e"/><path fill="#b87550" d="M0 4h5v3H0zm10 6h4v3h-4zm10-9h3v3h-3z"/><path fill="#ffd18a" d="M8 2h6v2H8zm10 6h4v3h-4z"/>
+        </pattern>
+        <pattern id="grass" width="24" height="11" patternUnits="userSpaceOnUse">
+          <path fill="#48944e" d="M0 0h24v6h-4v4h-4V7H8V5H4v3H0z"/><path fill="#8ada51" d="M0 0h24v4h-6v3h-2V4H6V3H2v2H0z"/>
+        </pattern>
+      </defs>
+      <path fill="#68c7c5" d="M0 31h12v5h6v6h6v5h18v-7h6v-4h6v-7h6v-6h7v-6h15v5h6v7h6v6h6v6h6v7h31V37h18v-8h6v-6h7v-8h9V8h15v7h8v60H0z"/>
+      <path fill="#99e4a6" d="M0 40h10v6h7v4h34V39h6v-6h6v-7h5v-6h10v6h-4v8h-5v6h-6v13h92V42h8v-8h6v-8h6v-8h5v-7h8v7h-5v7h-4v9h-4v14h25v26H0z"/>
+      <path fill="#339873" d="M0 48h8v-5h13v4h6v7h14v-4h11v5h12v-6h7v-6h12v-5h11v5h6v6h5v6h40v-9h10v-6h15v6h6v6h8v-7h7v-5h9v31H0z"/>
+      <path fill="#69cc73" d="M0 51h10v-5h9v4h5v7h20v-4h6v5h18v-6h6v-6h11v-5h7v5h6v6h5v6h52V47h13v5h5v6h13V48h7v-5h7v30H0z"/>
+      <use href="#flower" x="8" y="53" width="10" height="12" color="white"/>
+      <use href="#flower" x="45" y="55" width="8" height="10" color="#ff8793"/>
+      <use href="#flower" x="78" y="51" width="11" height="14" color="#fff"/>
+      <use href="#flower" x="89" y="55" width="8" height="10" color="#ff98aa"/>
+      <use href="#flower" x="188" y="53" width="10" height="12" color="#fff"/>
+      <path fill="#30684a" d="M0 64h200v10H0z"/><path fill="#bdff62" d="M0 66h200v4H0z"/>
+      <path fill="url(#dirt)" d="M0 71h200v14H0z"/><path fill="url(#grass)" d="M0 68h200v11H0z"/>
+    </svg>
+    <svg class="kitty" viewBox="0 0 84 80" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><use href="#cat"/></svg>
+    <p class="say"><span>哪一種常寫錯，</span><span>就練哪一種</span></p>
+  </div>
+  <div class="setup">
+    <div class="pick">
+      <h2 id="levelTitle"><svg class="icon" aria-hidden="true"><use href="#star"/></svg>難度</h2>
+      <p>「簡單」的數字小一點，可以先從這裡開始。</p>
+      <div class="seg" role="group" aria-labelledby="levelTitle">
+        <button type="button" data-level="easy" aria-pressed="false">簡單</button>
+        <button type="button" data-level="normal" aria-pressed="true">一般</button>
+      </div>
+    </div>
+    <div class="pick">
+      <h2><svg class="icon" aria-hidden="true"><use href="#book"/></svg>考考自己</h2>
+      <p>每一種題型各出一題，看看哪幾種要再練。</p>
+      <button type="button" id="quiz" class="action"><svg class="icon" aria-hidden="true"><use href="#cup"/></svg><span id="quizText">10 題小考</span></button>
+    </div>
+  </div>
+</section>
+<div class="work" id="work">
+  <nav aria-label="練習題型">
+    <div class="heading">
+      <h2><svg class="icon" aria-hidden="true"><use href="#flag"/></svg>選擇關卡</h2>
+      <div id="progress" class="flex"><svg class="icon" aria-hidden="true"><use href="#cup"/></svg><span id="done">已過 0 / 10 關</span></div>
+    </div>
+    <div id="levels"></div>
+  </nav>
+  <section class="machine card" aria-labelledby="topic" id="machine">
+    <div class="status">
+      <h2><span id="origin"></span><span id="topic"></span></h2>
+      <div id="streak"><span id="streakText"></span><span id="stars" aria-hidden="true"></span></div>
+    </div>
+    <div id="board">
+      <div class="screen">
+        <svg class="glow" aria-hidden="true"><use href="#spark"/></svg>
+        <div id="q" aria-live="polite"></div>
+        <svg class="glow" aria-hidden="true"><use href="#spark"/></svg>
+      </div>
+      <form id="answerForm" autocomplete="off">
+        <div class="entry">
+          <div class="inputWrap">
+            <input id="a" type="text" inputmode="numeric" enterkeyhint="done" aria-label="你的答案" aria-describedby="q msg" maxlength="40" placeholder="輸入答案" spellcheck="false">
+            <button type="button" id="separator" hidden></button>
+          </div>
+          <button type="submit" class="action" id="check"><svg class="icon" aria-hidden="true"><use href="#checkmark"/></svg>檢查</button>
+        </div>
+      </form>
+      <div class="result">
+        <div class="bubble"><svg viewBox="0 0 48 37" aria-hidden="true"><use href="#face"/></svg><div id="msg" role="status" aria-live="polite"></div></div>
+        <button type="button" id="next" class="action" disabled><span id="nextText">下一題</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+    </div>
+    <div id="quizResult" tabindex="-1" hidden>
+      <svg viewBox="0 0 48 37" aria-hidden="true"><use href="#face"/></svg>
+      <p class="mark">答對 <b id="quizRight">0</b> / 10 題</p>
+      <p id="advice"></p>
+      <div id="weakList"></div>
+      <div class="quizActions">
+        <button type="button" id="retry" class="action">再考一次</button>
+        <button type="button" id="back" class="action">回去練習</button>
+      </div>
+    </div>
+  </section>
+</div>
+<details class="parents card">
+  <summary><svg class="icon" aria-hidden="true"><use href="#book"/></svg>給家長看的</summary>
+  <ul id="tips"></ul>
+  <p class="teacher">這是練習用的，課本或老師教的方法不一樣，以老師教的為準。</p>
+</details>
+<footer><a href="https://www.youtube.com/@EmilyDuet" target="_blank" rel="noopener noreferrer">EmilyDuet</a>｜免費使用，不用登入，不會存資料</footer>
+</main>
+<div id="party" role="dialog" aria-modal="true" aria-labelledby="congrats" hidden>
+  <div class="prize card">
+    <svg class="mascot" viewBox="0 0 84 80" aria-hidden="true"><use href="#cat"/></svg>
+    <h2 id="congrats">十關全部通過！</h2>
+    <p>每一關都連續答對了 3 題，<br>你收集到全部 30 顆星了！</p>
+    <button type="button" id="again" class="action">繼續練習</button>
+  </div>
+</div>
+<script>
+"use strict";
+(() => {
+  const byId = id => document.getElementById(id);
+  const field = byId("a");
+  const check = byId("check");
+  const next = byId("next");
+  const separator = byId("separator");
+  const machine = byId("machine");
+  const small = window.matchMedia("(max-width:780px)");
+  const svg = (id, cls="icon") => '<svg aria-hidden="true" class="'+cls+'"><use href="#'+id+'"/></svg>';
+
+  // label 裡的「|」是窄畫面可以換行的地方。
+  const topics = [
+    {n:1, label:"借位減法", color:"#ffe7bc",
+      art:'<path fill="#322a49" d="M1 7h18v7H1z"/><path fill="#ff884f" d="M3 9h14v3H3z"/><path fill="#ffce70" d="M3 9h14v1H3z"/>',
+      why:"借位以後前一位已經少 1，孩子常忘了改，中間有 0 的時候更容易亂。",
+      teach:"請孩子每借一次，就把剩下的數字寫在上面，全部寫好再開始減。"},
+    {n:2, label:"乘法進位", color:"#ffdee7",
+      art:'<path fill="#322a49" d="M3 2h4v2h2v2h2V4h2V2h4v2h2v4h-2v2h-2v1h2v2h2v4h-2v2h-4v-2h-2v-2H9v2H7v2H3v-2H1v-4h2v-2h2v-1H3V8H1V4h2z"/><path fill="#ff7187" d="M4 4h2v2h2v2h4V6h2V4h2v1h1v2h-2v2h-2v3h2v2h2v2h-1v1h-2v-2h-2v-2H8v2H6v2H4v-1H3v-2h2v-2h2V9H5V7H3V5h1z"/>',
+      why:"進位的數只記在心裡，算下一位時就忘了加，十位是 0 的時候更容易漏掉。",
+      teach:"請孩子把進位的數小小地寫在左邊那一位上面，乘完馬上加進去。"},
+    {n:3, label:"除法餘數", color:"#d6efff",
+      art:'<path fill="#322a49" d="M1 7h18v6H1zM7 0h6v6H7zm0 14h6v6H7z"/><path fill="#63bff7" d="M3 9h14v2H3zM9 2h2v2H9zm0 14h2v2H9z"/>',
+      why:"商估得太小，餘數比除數還大，卻沒發現還可以再分一組。",
+      teach:"算完先看餘數有沒有比除數小，再用「除數 × 商 ＋ 餘數」驗算一次。"},
+    {n:4, label:"分數加法", note:"（同分母）", color:"#fae5ff",
+      art:'<path fill="#322a49" d="M6 1h8v2h3v3h2v8h-2v3h-3v2H6v-2H3v-3H1V6h2V3h3z"/><path fill="#bb91fa" d="M6 3h3v6H3V6h2V5h1zm-3 8h6v6H6v-2H5v-1H3zm8 0h6v3h-2v1h-1v2h-3z"/><path fill="#fff" d="M11 3h3v2h1v1h2v3h-6z"/>',
+      why:"把分母也一起加起來，忘了每一份的大小沒有變。",
+      teach:"畫一條長條平分成幾份，塗色後數一數共有幾份，就看得出分母不變。"},
+    {n:5, label:"長方形|周長", color:"#d6f4e9",
+      art:'<path fill="#322a49" d="M0 3h20v14H0z"/><path fill="#4ecc9e" d="M2 5h16v10H2z"/><path fill="#fff" d="M4 7h12v6H4z"/><path fill="#322a49" d="M0 2h4v4H0zm16 0h4v4h-4zM0 14h4v4H0zm16 0h4v4h-4z"/>',
+      why:"把周長和面積弄混，或是只加了一條長和一條寬。",
+      teach:"請孩子用手指沿著長方形走一圈，邊走邊把四條邊的長度加起來。"},
+    {n:6, label:"至少|幾輛車", color:"#fff0bd",
+      art:'<path fill="#322a49" d="M3 2h13v2h2v5h2v7h-3v2h-4v-2H7v2H3v-2H0V4h3z"/><path fill="#ffbe35" d="M2 4h14v7h2v3H2z"/><path fill="#322a49" d="M2 5h14v6H2z"/><path fill="#b4ecff" d="M2 6h3v3H2zm5 0h3v3H7zm5 0h4v3h-4z"/><path fill="#fff" d="M16 12h2v2h-2z"/>',
+      why:"除完只寫商，忘了剩下的人也要有車坐。",
+      teach:"畫出每輛車坐了幾個人，再請孩子想一想剩下的人要坐哪裡。"},
+    {n:7, label:"公里|換公尺", color:"#dff4ce",
+      art:'<path fill="#322a49" d="M8 0h4v2h6v2h2v2h-2v2h-6v2h4v6h-4v4H8v-4H2v-2H0v-2h2v-2h6V8H4V2h4z"/><path fill="#86d264" d="M6 4h11v2H6zM3 12h11v2H3z"/><path fill="#f8b15c" d="M9 8h2v2H9zm0 8h2v4H9z"/>',
+      why:"把 1000 記成 100，或是不知道小數的部分也要一起換。",
+      teach:"先記住 1 公里是 1000 公尺，再把整數和小數的部分分開換，最後加起來。"},
+    {n:8, label:"時間計算", color:"#d9ecff",
+      art:'<path fill="#322a49" d="M6 0h8v2h3v3h2v3h1v5h-1v3h-2v2h-3v2H6v-2H3v-2H1v-3H0V8h1V5h2V2h3z"/><path fill="#5aaef0" d="M6 2h8v2h3v3h1v6h-1v3h-3v2H6v-2H3v-3H2V7h1V4h3z"/><path fill="#fff" d="M6 3h8v2h2v2h1v6h-1v2h-2v2H6v-2H4v-2H3V7h1V5h2z"/><path fill="#322a49" d="M9 5h2v5h4v2H9z"/>',
+      why:"把時間當成一般的數來加，忘了滿 60 分就要換成 1 小時。",
+      teach:"時和分分開加，分鐘超過 60 就減掉 60，再把時加 1。"},
+    {n:9, label:"小數加法", color:"#ffe3d1",
+      art:'<path fill="#322a49" d="M1 2h6v1h1v14H7v1H1v-1H0V3h1zM8 13h5v5H8zM13 2h6v16h-6z"/><path fill="#ff9c62" d="M2 4h4v12H2zM15 4h2v12h-2z"/><path fill="#322a49" d="M3 6h2v8H3z"/><path fill="#ffe36b" d="M9 14h3v3H9z"/>',
+      why:"把數字靠右邊對齊，沒有把小數點對齊。",
+      teach:"先把小數點上下對齊，在一位小數的後面補一個 0，再開始加。"},
+    {n:10, label:"帶分數換|假分數", color:"#ffe0ee",
+      art:'<path fill="#322a49" d="M0 4h9v12H0zM11 4h9v12h-9z"/><path fill="#ff83b0" d="M2 6h2v3H2zm3 0h2v3H5zm-3 5h2v3H2zm3 0h2v3H5zM13 6h2v3h-2z"/><path fill="#fff" d="M16 6h2v3h-2zm-3 5h2v3h-2zm3 0h2v3h-2z"/>',
+      why:"直接把整數和分子加起來，忘了每個 1 都要先換成好幾份。",
+      teach:"畫圖把每個 1 切成和分母一樣多的份數，再數一數一共有幾份。"}
+  ];
+  const ids = topics.map(t => t.n);
+  const byNumber = new Map(topics.map(t => [t.n,t]));
+  const nameOf = n => byNumber.get(n).label.replace("|","");
+  const levelNames = {easy:"簡單", normal:"一般"};
+  const tile = t => '<span class="tile" style="--tile:'+t.color+'"><svg viewBox="0 0 20 20" aria-hidden="true">'+t.art+'</svg></span>';
+  const nameTag = t => '<span class="name">'+t.label.replace("|","<wbr>")+'</span>';
+
+  // 過關紀錄只放在這一頁的記憶體裡，重新整理就會清空。
+  const records = {};
+  const buttons = {};
+  for (const t of topics) {
+    records[t.n] = {total:0, run:0, passed:false};
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.n = t.n;
+    button.className = "level";
+    button.innerHTML = tile(t)+nameTag(t)+'<span class="count"></span><span class="tinyStars" aria-hidden="true"></span>';
+    button.addEventListener("click", () => newQuestion(t.n));
+    byId("levels").appendChild(button);
+    buttons[t.n] = button;
+
+    const tip = document.createElement("li");
+    tip.innerHTML = '<h3>'+tile(t)+'<span>'+nameOf(t.n)+(t.note || "")+'</span></h3>'+
+      '<p><span class="tag">為什麼會錯</span><span>'+t.why+'</span></p>'+
+      '<p><span class="tag teach">可以怎麼教</span><span>'+t.teach+'</span></p>';
+    byId("tips").appendChild(tip);
+  }
+
+  let soundOn = true, audio;
+  function play(tones) {
+    if (!soundOn) return;
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      if (!audio) audio = new Audio();
+      if (audio.state === "suspended") audio.resume().catch(() => {});
+      tones.forEach((hz,i) => {
+        const t = audio.currentTime + i * .105;
+        const osc = audio.createOscillator(), gain = audio.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = hz;
+        gain.gain.setValueAtTime(.0001,t);
+        gain.gain.exponentialRampToValueAtTime(.11,t+.012);
+        gain.gain.exponentialRampToValueAtTime(.0001,t+.18);
+        osc.connect(gain).connect(audio.destination);
+        osc.start(t); osc.stop(t+.2);
+      });
+    } catch {}
+  }
+  byId("sound").onclick = () => {
+    soundOn = !soundOn;
+    byId("sound").setAttribute("aria-pressed",String(soundOn));
+    byId("soundText").textContent = soundOn ? "音效開啟" : "音效關閉";
+    if (soundOn) play([523,784]);
+  };
+
+  // 出題：答案一律由題目的數字算出來。小數用整數計算，避免誤差。
+  const rand = (lo,hi) => lo + Math.floor(Math.random()*(hi-lo+1));
+  const two = v => String(v).padStart(2,"0");
+  const tenths = v => Math.floor(v/10)+"."+v%10;
+  const hundredths = v => Math.floor(v/100)+"."+two(v%100);
+  const make = {
+    1(easy) {
+      if (easy) {
+        const k = rand(3,9), u = rand(1,8), b = rand(1,k-2), v = rand(u+1,9);
+        const x = 10*k+u, y = 10*b+v;
+        return {
+          q: x+" - "+y+" = ?", a: String(x-y),
+          hint: "個位不夠減，要從十位借 1。借走以後，十位還剩多少？",
+          steps: "從十位借 1，個位算 "+(10+u)+"－"+v+"＝"+(10+u-v)+"。\n十位借走後剩 "+(k-1)+"，再算 "+(k-1)+"－"+b+"＝"+(k-1-b)+"。"
+        };
+      }
+      const k = rand(4,9), u = rand(1,6);
+      const b = rand(1,k-2), h = rand(2,8), t = rand(2,8), v = rand(u+1,9);
+      const x = 1000*k+u, y = b*1000+h*100+t*10+v;
+      return {
+        q: x+" - "+y+" = ?", a: String(x-y),
+        hint: "個位不夠減，十位和百位又都是 0。從千位借 1，想想百位再借給十位後還剩多少？",
+        steps: "從千位借 1，一路借到個位。\n個位算 "+(10+u)+"－"+v+"＝"+(10+u-v)+"，十位算 9－"+t+"＝"+(9-t)+"。\n百位算 9－"+h+"＝"+(9-h)+"，千位算 "+(k-1)+"－"+b+"＝"+(k-1-b)+"。"
+      };
+    },
+    2(easy) {
+      if (easy) {
+        const m = rand(2,5), u = rand(Math.ceil(10/m),9), t = rand(1,4);
+        const x = 10*t+u, part = u*m, carry = Math.floor(part/10);
+        return {
+          q: x+" × "+m+" = ?", a: String(x*m),
+          hint: "先算個位相乘，滿十就要進到十位。算十位的時候，記得加上進上來的數喔！",
+          steps: u+" × "+m+" ＝ "+part+"，個位寫 "+part%10+"，十位進 "+carry+"。\n十位算 "+t+" × "+m+" ＋ "+carry+" ＝ "+(t*m+carry)+"，合起來就是 "+(x*m)+"。"
+        };
+      }
+      const h = rand(3,9), u = rand(3,9), m = rand(4,9);
+      const x = 100*h+u, part = u*m, carry = Math.floor(part/10);
+      return {
+        q: x+" × "+m+" = ?", a: String(x*m),
+        hint: "先算個位相乘。十位雖然是 0，還是要把個位進上來的數寫在十位喔！",
+        steps: u+" × "+m+" ＝ "+part+"，個位寫 "+part%10+"，十位進 "+carry+"。\n十位算 0 × "+m+" ＋ "+carry+" ＝ "+carry+"。\n再算 "+(100*h)+" × "+m+" ＝ "+(100*h*m)+"，加上 "+part+" 就是 "+(x*m)+"。"
+      };
+    },
+    3(easy) {
+      const d = easy ? rand(3,6) : rand(4,9), quotient = easy ? rand(3,12) : rand(38,98);
+      const r = rand(1,d-1), x = d*quotient+r;
+      return {
+        q: x+" ÷ "+d+" = ?", a: quotient+"…"+r,
+        hint: "餘數一定要比 "+d+" 小。如果還能再分一組，就把商加 1 再看看。",
+        steps: d+" × "+quotient+" ＝ "+(x-r)+"，再多一組就超過 "+x+"。\n"+x+"－"+(x-r)+" ＝ "+r+"，所以商是 "+quotient+"，餘數是 "+r+"。"
+      };
+    },
+    4(easy) {
+      const d = easy ? rand(4,7) : rand(6,12), sum = rand(easy ? 2 : 3,d-1), x = rand(1,sum-1), y = sum-x;
+      return {
+        q: x+"/"+d+" + "+y+"/"+d+" = ?", a: sum+"/"+d,
+        hint: "每一份都一樣大，分母不用變。只要數一數，兩邊合起來共有幾份？",
+        steps: "每一份是 1/"+d+"，把分子加起來，"+x+" ＋ "+y+" ＝ "+sum+"。\n共 "+sum+" 份，分母仍是 "+d+"，所以得到 "+sum+"/"+d+"。"
+      };
+    },
+    5(easy) {
+      const l = easy ? rand(4,10) : rand(11,24), w = easy ? rand(2,l-1) : rand(4,10);
+      return {
+        q: "長方形長 "+l+" 公分、寬 "+w+" 公分，周長是幾公分？", a: String((l+w)*2),
+        hint: "用手指沿著長方形繞一圈。你走過幾條長、幾條寬？把這些邊的長度加起來。",
+        steps: "一條長加一條寬是 "+l+" ＋ "+w+" ＝ "+(l+w)+" 公分。\n繞一圈有兩組，所以周長是 "+(l+w)+" × 2 ＝ "+((l+w)*2)+" 公分。"
+      };
+    },
+    6(easy) {
+      const seats = easy ? rand(3,6) : rand(4,9), full = easy ? rand(2,5) : rand(5,11);
+      const rest = rand(1,seats-1), people = seats*full+rest;
+      return {
+        q: people+" 個人要搭車，每輛車最多坐 "+seats+" 個人，至少需要幾輛車？", a: String(full+1),
+        hint: "先用人數除以每輛車的座位數。車子坐滿後，剩下的人也要有位子坐喔！",
+        steps: people+" ÷ "+seats+" ＝ "+full+"…"+rest+"。\n"+full+" 輛坐滿後還有 "+rest+" 人，所以至少需要 "+full+" ＋ 1 ＝ "+(full+1)+" 輛車。"
+      };
+    },
+    7(easy) {
+      const whole = easy ? rand(2,5) : rand(1,9), digit = easy ? rand(0,5) : rand(1,9);
+      const km = digit ? whole+"."+digit : String(whole), m = whole*1000+digit*100;
+      return {
+        q: km+" 公里是幾公尺？", a: String(m),
+        hint: digit ? "1 公里有 1000 公尺。把公里數乘上 1000，想想小數點要往右移幾位？" :
+          "1 公里有 1000 公尺。有幾公里，就有幾個 1000 公尺喔！",
+        steps: (digit ? whole+" 公里是 "+(whole*1000)+" 公尺，0."+digit+" 公里是 "+(digit*100)+" 公尺。\n" : "")+
+          km+" × 1000 ＝ "+m+"，所以是 "+m+" 公尺。"
+      };
+    },
+    8(easy) {
+      const morning = rand(0,1) === 1, half = morning ? "上午" : "下午";
+      const hours = easy ? 0 : rand(1,3);
+      // 結束時間上午最晚 11 時多、下午最晚 9 時多，不會跨過 12 時。
+      const h = morning ? rand(easy ? 7 : 6,10-hours) : rand(1,8-hours);
+      let m, more;
+      if (easy) {
+        const part = rand(4,11);
+        m = part*5;
+        more = rand(13-part,11)*5;
+      } else {
+        m = rand(15,58);
+        more = rand(61-m,59);
+      }
+      const sum = m+more, endH = h+hours+1, endM = sum-60;
+      return {
+        q: "從"+half+" "+h+" 時 "+m+" 分開始，過 "+(hours ? hours+" 小時 " : "")+more+" 分鐘結束。結束時是"+half+"幾時幾分？",
+        a: endH+":"+two(endM), half, endH, endM,
+        hint: "時和分要分開算。分鐘加起來超過 60 分了，滿 60 分就要換成 1 小時喔！",
+        steps: "先算分："+m+" ＋ "+more+" ＝ "+sum+"，滿 60 分換成 1 小時，剩 "+endM+" 分。\n再算時："+h+(hours ? " ＋ "+hours : "")+" ＋ 1 ＝ "+endH+"，所以是"+half+" "+endH+" 時 "+endM+" 分。"
+      };
+    },
+    9(easy) {
+      const x = easy ? rand(1,9) : rand(1,9)*10+rand(1,9);
+      const y = easy ? rand(1,9)*10+rand(1,9) : rand(1,9)*100+rand(0,9)*10+rand(1,9);
+      const sum = hundredths(x*10+y);
+      return {
+        q: tenths(x)+" + "+hundredths(y)+" = ?", a: sum,
+        hint: "先把小數點對齊，再從最右邊開始加。"+tenths(x)+" 的後面可以補一個 0，變成兩位小數喔！",
+        steps: "把小數點對齊，"+tenths(x)+" 可以看成 "+hundredths(x*10)+"。\n"+hundredths(x*10)+" ＋ "+hundredths(y)+" ＝ "+sum+"。"
+      };
+    },
+    10(easy) {
+      const whole = easy ? rand(1,3) : rand(2,6), d = easy ? rand(2,5) : rand(4,9), top = rand(1,d-1);
+      const sum = whole*d+top;
+      return {
+        q: "把 "+whole+"又"+top+"/"+d+" 換成假分數", a: sum+"/"+d,
+        hint: "每個 1 都可以切成 "+d+" 份。先算整數的部分一共有幾份，再加上原來分子的份數。",
+        steps: "每個 1 是 "+d+" 份，"+whole+" × "+d+" ＝ "+(whole*d)+" 份。\n再加上 "+top+" 份，共 "+sum+" 份，分母仍是 "+d+"，所以得到 "+sum+"/"+d+"。"
+      };
+    }
+  };
+
+  const wordy = new Set([5,6,7,8,10]);
+  const slash = {mark:"/", label:"插入分數線", place:"分子/分母"};
+  const formats = {
+    3: {mark:"…", label:"插入餘數符號", place:"商…餘數", tip:"先打商，按「…」，再打餘數。"},
+    4: {...slash, tip:"用「/」分開分子和分母，約分也可以！"},
+    5: {place:"只填數字"},
+    6: {place:"只填數字"},
+    7: {place:"只填數字"},
+    8: {mark:":", label:"插入時和分中間的冒號", place:"幾時:幾分", tip:"先打幾時，按「:」，再打幾分。"},
+    9: {mode:"decimal"},
+    10: {...slash, tip:"先打分子，按「/」，再打分母。"}
+  };
+
+  const history = new Map();
+  let level = "normal";     // 目前選的難度
+  let mode = "practice";    // practice 練習、quiz 小考中、result 小考成績
+  let topic = 1;            // 最近練習的題型
+  let active, quiz = null, started = false;
+
+  function draw(n,lv) {
+    const key = n+lv, recent = history.get(key) || [];
+    let p;
+    do {
+      p = make[n](lv === "easy");
+    } while (recent.some(old => old.q === p.q) || (recent.length && recent[0].a === p.a));
+    recent.unshift(p);
+    recent.length = Math.min(10,recent.length);
+    history.set(key,recent);
+    return {...p,n,level:lv};
+  }
+  function starRow(run) {
+    return [1,2,3].map(i => svg("star",i<=run ? "filled" : "empty")).join("");
+  }
+  const cleared = () => ids.filter(n=>records[n].passed).length;
+  const levelButtons = [...document.querySelectorAll("[data-level]")];
+  function refresh() {
+    const busy = mode === "quiz";
+    byId("done").textContent = "已過 "+cleared()+" / "+ids.length+" 關";
+    for (const n of ids) {
+      const r = records[n], button = buttons[n];
+      button.disabled = busy;
+      button.setAttribute("aria-pressed",String(mode === "practice" && n === active.n));
+      button.setAttribute("aria-label",nameOf(n)+"，答對 "+r.total+" 題，連對 "+r.run+" 題"+(r.passed?"，已過關":""));
+      button.classList.toggle("won",r.passed);
+      button.querySelector(".count").innerHTML = r.passed ?
+        '✓ <span class="wide">答對 </span>'+r.total+' 題' : '<span class="wide">答</span>對 '+r.total+' 題';
+      button.querySelector(".tinyStars").innerHTML = starRow(r.passed ? 3 : r.run);
+    }
+    for (const button of levelButtons) {
+      button.disabled = busy;
+      button.setAttribute("aria-pressed",String(button.dataset.level === level));
+    }
+    byId("quizText").textContent = busy ? "離開小考" : "10 題小考";
+    byId("work").classList.toggle("busy",busy);
+    machine.classList.toggle("quizzing",mode !== "practice");
+    byId("board").hidden = mode === "result";
+    byId("quizResult").hidden = mode !== "result";
+    byId("stars").hidden = mode !== "practice";
+    if (mode === "practice") {
+      const r = records[active.n];
+      byId("origin").textContent = levelNames[active.level];
+      byId("topic").textContent = nameOf(active.n);
+      byId("streakText").textContent = r.passed ? "已過關" : "連對 "+r.run+" / 3";
+      byId("streak").setAttribute("aria-label", r.passed ? "已過關" : "連續答對 "+r.run+" 題");
+      byId("stars").innerHTML = starRow(r.passed ? 3 : r.run);
+    } else {
+      byId("origin").textContent = "小考";
+      byId("topic").textContent = busy ? (quiz.i+1)+" / "+quiz.items.length : "成績";
+      byId("streakText").textContent = busy ? "答對 "+quiz.right+" 題" : "";
+      byId("streak").removeAttribute("aria-label");
+    }
+  }
+  function message(kind,text) {
+    byId("msg").parentElement.dataset.kind = kind;
+    byId("msg").textContent = text;
+  }
+  // 手機上把整台練習機捲進畫面，題目、輸入格和檢查按鈕才會一起看得到。
+  function reveal() {
+    if (!started || !small.matches) return;
+    const box = machine.getBoundingClientRect();
+    if (box.top < 0 || box.bottom > innerHeight) machine.scrollIntoView({block:"nearest"});
+  }
+  function show(p,tip) {
+    const f = formats[p.n] || {};
+    byId("party").hidden = true;
+    active = {...p,misses:0,finished:false,advance:p.n};
+    byId("q").classList.toggle("word",wordy.has(p.n));
+    byId("q").textContent = p.q;
+    field.value = "";
+    field.disabled = check.disabled = false;
+    field.inputMode = f.mode || "numeric";
+    field.placeholder = f.place || "輸入答案";
+    next.disabled = true;
+    byId("nextText").textContent = "下一題";
+    separator.hidden = !f.mark;
+    separator.disabled = false;
+    separator.textContent = f.mark || "";
+    separator.setAttribute("aria-label",f.label || "");
+    field.parentElement.classList.toggle("special",!!f.mark);
+    message("ready",tip(f.tip));
+    refresh();
+    reveal();
+  }
+  function newQuestion(n,lv=level) {
+    n = Number(n);
+    if (!ids.includes(n)) throw new RangeError("題型代號要是 1 到 10。");
+    if (lv !== "easy" && lv !== "normal") throw new RangeError("難度要是 easy 或 normal。");
+    if (quiz && !quiz.done) quiz = null;
+    mode = "practice";
+    topic = n;
+    const p = draw(n,lv), r = records[n];
+    show(p, format => format ||
+      (r.passed ? "這關已經過關了，再來挑戰一題吧！" :
+       r.run ? "再連對 "+(3-r.run)+" 題就能過關了！" : "連續答對 3 題，就能過關！"));
+    return {n,q:p.q,a:p.a};
+  }
+  window.newQuestion = newQuestion;
+
+  for (const button of levelButtons) {
+    button.onclick = () => {
+      if (level === button.dataset.level) return;
+      level = button.dataset.level;
+      if (mode === "practice") newQuestion(active.n);
+      else refresh();
+    };
+  }
+
+  // 小考
+  function startQuiz() {
+    const order = ids.slice();
+    for (let i=order.length-1; i>0; i--) {
+      const j = rand(0,i);
+      [order[i],order[j]] = [order[j],order[i]];
+    }
+    quiz = {i:0, right:0, done:false, wrong:[], items:order.map(n => draw(n,level))};
+    mode = "quiz";
+    showQuizItem();
+    return quizState();
+  }
+  function showQuizItem() {
+    show(quiz.items[quiz.i], format => (format ? format+"\n" : "")+"每題只能答一次，想好再按檢查！");
+  }
+  function quizState() {
+    if (!quiz) return {i:0, total:ids.length, right:0, done:false, q:"", a:""};
+    const p = quiz.items[quiz.i];
+    return {i:quiz.i, total:quiz.items.length, right:quiz.right, done:quiz.done, q:p.q, a:p.a};
+  }
+  function answerQuiz(p) {
+    const good = matches(field.value,p), last = quiz.i === quiz.items.length-1;
+    finish();
+    if (good) quiz.right++;
+    else quiz.wrong.push(p.n);
+    if (last) {
+      quiz.done = true;
+      byId("nextText").textContent = "看結果";
+    }
+    message(good ? "good" : "solve", good ? "答對了！" : "這題沒答對，正確答案是 "+p.a+"。");
+    play(good ? [659,880] : [392,330]);
+    refresh();
+    reveal();
+  }
+  function showResult() {
+    mode = "result";
+    const weak = quiz.wrong.slice().sort((x,y) => x-y);
+    byId("quizRight").textContent = quiz.right;
+    byId("advice").textContent = weak.length ? "這 "+weak.length+" 種要再練，按一下就能去練：" : "全部答對，每一種都學會了！";
+    byId("weakList").textContent = "";
+    byId("weakList").hidden = !weak.length;
+    for (const n of weak) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "weak";
+      button.dataset.n = n;
+      button.innerHTML = tile(byNumber.get(n))+nameTag(byNumber.get(n));
+      button.onclick = () => newQuestion(n);
+      byId("weakList").appendChild(button);
+    }
+    refresh();
+    byId("quizResult").focus({preventScroll:true});
+    reveal();
+    play(weak.length ? [523,659,784] : [523,659,784,1047,784,1047,1319]);
+  }
+  window.startQuiz = startQuiz;
+  window.quizState = quizState;
+  byId("quiz").onclick = () => {
+    if (mode === "quiz") newQuestion(topic);
+    else startQuiz();
+  };
+  byId("retry").onclick = () => startQuiz();
+  byId("back").onclick = () => newQuestion(topic);
+
+  separator.addEventListener("mousedown", e=>e.preventDefault());
+  separator.onclick = () => {
+    if (field.disabled) return;
+    const start = field.selectionStart, end = field.selectionEnd;
+    field.focus();
+    field.setRangeText(separator.textContent,start,end,"end");
+  };
+
+  // 對答案：先把全形、空白和各種刪節號整理成同一種寫法。
+  function normalize(s) {
+    return s.replace(/[︰∶]/g,":").normalize("NFKC").replace(/\s+/g,"").replace(/。/g,".")
+      .replace(/\.{2,}|⋯+|[·・]{2,}/g,"…").replace(/⁄/g,"/");
+  }
+  function plainNumber(s) {
+    if (/^\d{1,3}(,\d{3})+$/.test(s)) s = s.replace(/,/g,"");
+    if (!/^(\d+(\.\d*)?|\.\d+)$/.test(s)) return null;
+    const [whole,rest=""] = s.split(".");
+    return (whole.replace(/^0+/,"") || "0")+"."+rest.replace(/0+$/,"");
+  }
+  function matches(raw,p) {
+    const s = normalize(raw);
+    if (p.n === 3) {
+      const parts = /^(\d+)(?:…|…?[餘余]數?…?)(\d+)$/.exec(s);
+      return !!parts && BigInt(parts[1])+"…"+BigInt(parts[2]) === p.a;
+    }
+    if (p.n === 4 || p.n === 10) {
+      const line = /^(\d+)\/(\d+)$/.exec(s), spoken = /^(\d+)分之(\d+)$/.exec(s);
+      if (!line && !spoken) return false;
+      const top = BigInt(line ? line[1] : spoken[2]), bottom = BigInt(line ? line[2] : spoken[1]);
+      if (bottom === 0n) return false;
+      const [goodTop,goodBottom] = p.a.split("/").map(BigInt);
+      return top*goodBottom === bottom*goodTop;
+    }
+    if (p.n === 8) {
+      const parts = /^(上午|早上|下午|晚上)?(\d{1,2})[:時點](\d{1,2})分?$/.exec(s);
+      if (!parts) return false;
+      const afternoon = p.half === "下午", h = Number(parts[2]);
+      if (parts[1] && /下午|晚上/.test(parts[1]) !== afternoon) return false;
+      return Number(parts[3]) === p.endM && (h === p.endH || (afternoon && h === p.endH+12));
+    }
+    // 孩子把單位也寫上去（42 公分、8 輛、3200 公尺），單位跟題目問的一樣就算對。
+    const asked = /幾\s*(公分|公尺|輛)/.exec(p.q), unit = asked && (asked[1] === "輛" ? /輛車?$/ : new RegExp(asked[1]+"$"));
+    const value = plainNumber(unit ? s.replace(unit,"") : s);
+    return value !== null && value === plainNumber(p.a);
+  }
+  function finish() {
+    active.finished = true;
+    check.disabled = field.disabled = separator.disabled = true;
+    next.disabled = false;
+  }
+  byId("answerForm").addEventListener("submit", e => {
+    e.preventDefault();
+    if (active.finished) return;
+    const p = active;
+    if (!normalize(field.value)) {
+      if (p.misses) message("hint","提示："+p.hint);
+      else message("ready","先填上你的答案，再按檢查喔！");
+      field.focus();
+      return;
+    }
+    if (mode === "quiz") {
+      answerQuiz(p);
+      return;
+    }
+    const r = records[p.n];
+    if (matches(field.value,p)) {
+      finish();
+      r.total++;
+      r.run = Math.min(3,r.run+1);
+      const won = !r.passed && r.run === 3;
+      if (won) r.passed = true;
+      const complete = won && cleared() === ids.length;
+      if (won && !complete) {
+        const i = ids.indexOf(p.n);
+        p.advance = ids.slice(i+1).concat(ids.slice(0,i)).find(n => !records[n].passed);
+        byId("nextText").textContent = "下一關";
+      }
+      message("good",won ? "答對了！連續答對 3 題，這關過關！" :
+        r.passed ? "答對了！這一關越來越熟了！" :
+        r.run === 2 ? "答對了！再答對 1 題就過關！" : "答對了！拿到一顆星，繼續加油！");
+      play(complete ? [523,659,784,1047,784,1047,1319] : won ? [523,659,784,1047] : [659,880]);
+      refresh();
+      if (complete) celebrate();
+      else reveal();
+    } else {
+      r.run = 0;
+      p.misses++;
+      if (p.misses === 1) {
+        message("hint","再試一次！提示："+p.hint);
+        field.focus();
+        field.select();
+      } else {
+        finish();
+        message("solve","正確答案是 "+p.a+"。\n"+p.steps);
+        reveal();
+      }
+      play([392,330]);
+      refresh();
+    }
+  });
+  next.onclick = () => {
+    if (!active.finished) return;
+    if (mode === "quiz") {
+      if (quiz.done) {
+        showResult();
+        return;
+      }
+      quiz.i++;
+      showQuizItem();
+    } else {
+      newQuestion(active.advance);
+    }
+    field.focus({preventScroll:true});
+    reveal();
+  };
+  function celebrate() {
+    const party = byId("party");
+    if (!party.querySelector("i")) {
+      for (let i=0; i<44; i++) {
+        const bit = document.createElement("i");
+        bit.style.left = rand(1,95)+"%";
+        bit.style.background = ["#ffdf43","#8cf5aa","#ff8192","#c5a4ff","#81dcff"][i%5];
+        bit.style.animationDelay = -Math.random()*3.4+"s";
+        party.prepend(bit);
+      }
+    }
+    party.hidden = false;
+    byId("again").focus();
+  }
+  byId("again").onclick = () => {
+    newQuestion(active.n);
+    field.focus();
+  };
+  byId("party").addEventListener("keydown",e => {
+    if (e.key === "Escape") {
+      byId("party").hidden = true;
+      next.focus();
+    }
+    if (e.key === "Tab") {e.preventDefault();byId("again").focus();}
+  });
+  newQuestion(1);
+  started = true;
+})();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/homework/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/homework/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

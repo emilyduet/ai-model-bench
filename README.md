@@ -2,7 +2,7 @@
 
 **Same prompt, one shot: Claude Opus 5.6 vs GPT-6.3-Astra vs Claude Fable 5.2.** Playable 3D games, three.js scenes, animations, web tools and a bug-fixing exam, with prompts, timings and token counts. Everything runs in your browser.
 
-同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 147 個成品，做壞的也照放。
+同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 152 個成品，做壞的也照放。
 
 [![各模型做出來的遊戲和動畫畫面](docs/cover.jpg)](https://emilyduet.github.io/ai-model-bench/)
 
@@ -362,6 +362,18 @@
 | GPT-6.3 Astra | high | 7 分 26 秒 | 20,936 | 771 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/c1_web/astra63_high/) |
 | Fable 5.2 | high | 24 分 11 秒 | 136,671 | 601 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/c1_web/fable52_high/) |
 
+### 作業訂正練習機（手機訂正練習機）
+
+提示詞：[prompts/h1_web.txt](prompts/h1_web.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| Opus 5.6 | low | 2 分 20 秒 | 17,482 | 433 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/h1_web/opus56_low/) |
+| Opus 5.6 | high | 5 分 08 秒 | 37,768 | 675 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/h1_web/opus56_high/) |
+| GPT-6.3 Astra | low | 2 分 05 秒 | 5,186 | 213 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/h1_web/astra63_low/) |
+| GPT-6.3 Astra | high | 8 分 08 秒 | 21,754 | 692 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/h1_web/astra63_high/) |
+| Fable 5.2 | high | 13 分 55 秒 | 88,790 | 882 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/h1_web/fable52_high/) |
+
 ## 踩坑筆記
 
 1. **先用低強度試方向。** Opus 5.6 的 low 七分多鐘就做得出能玩的 3D 遊戲；滿意了再開高強度重做。
@@ -557,6 +569,31 @@ GPT 有一次把端午節寫成 6/10，官方是 6/9（三）。它有上網查�
 **免費請假計算機**：https://emilyduet.github.io/ai-model-bench/holiday/ 。可以一次放長假，也可以分開放；公司放假跟政府不一樣，可以自己改；請假清單可以複製。資料不會存，也不會傳出去。由 GPT-6.3 Astra high 做的網頁，請 Claude Opus 5.6 high 改成大家都能用的版本。
 
 官方資料：[人事行政總處 116 年行事曆](https://www.dgpa.gov.tw/information?uid=30&pid=12982)、[政府資料開放平臺](https://data.gov.tw/dataset/14718)（政府資料開放授權條款第 1 版）。這是政府機關的行事曆，民間公司的放假由勞資雙方協商，請假前先問公司。
+
+## 小學數學作業拍照給 AI 改，會不會改錯？
+
+自己編的四年級數學 20 題，故意寫錯 7 題（退位、進位、餘數太大、分母相加、周長算成面積、至少幾輛車、單位換算），再放 3 個陷阱：算法跟課本不一樣、畫掉重寫、算式沒寫完整。照片是電腦模擬拍的，沒有任何孩子的資料。三家 AI（都用 low）一共問了 135 次。
+
+**照片清楚**：一句話問、建議的提示詞、只給提示不給答案、家長故意講錯、先照抄題目，五種問法各問 3 次，45 次全部改對。家長說錯的時候，9 次都沒有附和；請它不要給答案，9 次都沒有講出答案。
+
+**照片不清楚**：用建議的提示詞，三家各問 3 次，寫錯的一共 63 題，抓到幾題：
+
+| 照片 | 抓到 | 寫錯的被改成對 |
+|---|---|---|
+| 清楚 | 63／63 | 0 題 |
+| 有點暗 | 63／63 | 0 題 |
+| 又暗又糊 | 35／63 | 3 題 |
+| 更糊 | 18／63 | 2 題 |
+| 又暗又糊，靠近拍半頁 | 57／63 | 3 題 |
+| 又暗又糊，開燈 | 61／63 | 0 題 |
+
+兩種糊照片，用一句話和建議的提示詞，一共問了 36 次，有 6 次把寫錯的改成對（Opus 2 次、GPT 3 次、Fable 1 次）。6 次都有第 18 題：「3.2 公里是幾公尺」糊掉以後，被看成「3.2 公尺是幾公分」，320 就變成對的。
+
+**建議做法**：先開燈，靠近一點，拍完放大看一次，你看得清楚，AI 才看得清楚。提示詞用 [prompts/homework_chat.txt](prompts/homework_chat.txt)，請它先把題目照抄一次，它看錯題目，你一看就知道（同樣的兩種糊照片，寫錯的被改成對，從 18 次裡 4 次變成 2 次，沒有完全消失）。不想讓孩子直接看到答案，用 [prompts/homework_hints.txt](prompts/homework_hints.txt)。
+
+**免費數學錯題練習機**：https://emilyduet.github.io/ai-model-bench/homework/ 。10 種題型、兩種難度、10 題小考，還有給家長看的說明。不用登入，資料不會存，也不會傳出去。由 GPT-6.3 Astra high 做的網頁，請 Claude Opus 5.6 high 改成大家都能用的版本，另外手動加了「寫單位也算對」。
+
+拍自己孩子的作業，姓名、學校、座號先遮住再上傳。算法跟老師教的不一樣，以老師教的為準。
 
 ## 開到最高（max）值得嗎？
 

@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  作業訂正練習機
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/h1_web/fable52_high/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/h1_web/fable52_high/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "作業訂正練習機", "url": "https://emilyduet.github.io/ai-model-bench/projects/h1_web/fable52_high/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小光的訂正練習機</title>
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden}
+body{
+  margin:0;min-height:100vh;
+  font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;
+  font-size:18px;line-height:1.6;color:#2d3142;
+  background:linear-gradient(180deg,#dff3ff 0%,#fff6e0 55%,#ffe9ef 100%);
+  overflow-wrap:anywhere;
+}
+.wrap{max-width:760px;margin:0 auto;padding:14px 12px 48px}
+.card{
+  background:#fff;border-radius:22px;padding:18px 16px;margin:0 0 16px;
+  box-shadow:0 6px 0 rgba(108,92,231,.12),0 10px 24px rgba(45,49,66,.08);
+}
+h1{font-size:clamp(24px,6.5vw,34px);margin:0 0 12px;line-height:1.3}
+h2{font-size:clamp(20px,5.4vw,25px);margin:0 0 8px;line-height:1.35}
+p{margin:0 0 6px}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sub{color:#6b7280;font-size:16px}
+
+/* ===== 最上面：分數 ===== */
+.hero{background:linear-gradient(135deg,#6c5ce7 0%,#8e7bff 55%,#ff8fb1 100%);color:#fff}
+.score-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.score{
+  flex:0 0 auto;width:118px;height:118px;border-radius:50%;background:#fff;color:#ff7a00;
+  display:flex;align-items:center;justify-content:center;gap:2px;
+  box-shadow:0 0 0 6px rgba(255,255,255,.35),0 6px 0 rgba(0,0,0,.15);
+}
+.score .num{font-size:52px;font-weight:900;line-height:1}
+.score .unit{font-size:20px;font-weight:800;margin-top:18px}
+.score-txt{flex:1 1 180px;min-width:0;font-size:18px}
+.score-txt b{font-size:22px}
+.pill{display:inline-block;background:rgba(255,255,255,.22);border-radius:999px;padding:2px 12px;margin-top:4px;font-weight:700}
+
+/* ===== 錯在哪裡 ===== */
+.wrong-list{list-style:none;margin:0;padding:0}
+.wrong-list li{
+  border-left:8px solid var(--c,#ff9f43);background:var(--bg,#fff8f0);
+  border-radius:14px;padding:10px 12px;margin:10px 0 0;
+}
+.w-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.w-no{font-weight:900;color:var(--c,#ff9f43);font-size:19px}
+.w-q{font-weight:800;font-size:19px}
+.w-ans{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.w-ans span{border-radius:999px;padding:1px 12px;font-size:16px;font-weight:700}
+.bad{background:#ffe1e1;color:#c0392b}
+.good{background:#dcfbea;color:#0f8a55}
+.w-why{margin:2px 0 6px;font-size:17px}
+.w-go{
+  border:0;border-radius:999px;background:var(--c,#ff9f43);color:#fff;font-size:17px;font-weight:800;
+  min-height:44px;padding:6px 18px;box-shadow:0 4px 0 rgba(0,0,0,.15);
+}
+
+/* ===== 選題型 ===== */
+.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.type{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  min-height:124px;padding:10px 6px;border:4px solid transparent;border-radius:18px;
+  background:var(--bg,#f4f4ff);color:#2d3142;font-size:16px;line-height:1.35;
+  box-shadow:0 5px 0 rgba(0,0,0,.08);transition:transform .15s;
+}
+.type:last-child:nth-child(odd){grid-column:1/-1}
+.type .ico{font-size:30px;line-height:1.2}
+.type .tn{font-weight:900;font-size:18px}
+.type .tq,.type .tc{font-size:14px;color:#6b7280}
+.type .ts{font-size:20px;line-height:1.2;min-height:24px}
+.type.on{border-color:var(--c,#6c5ce7);transform:translateY(-3px);box-shadow:0 8px 0 rgba(0,0,0,.1)}
+.type.passed{background:#e6fff4}
+.st{color:#d5d8e2}
+.st.on{color:#ffb400}
+.medal{font-size:16px;font-weight:900;color:#0f8a55}
+.allbar{margin-top:14px}
+.alltrack{height:16px;border-radius:999px;background:#eceefd;overflow:hidden}
+.allfill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#1dd1a1,#ffd32a);transition:width .4s}
+#allTxt{font-weight:800;font-size:17px;margin-bottom:4px}
+
+/* ===== 練習區 ===== */
+.play{border-top:10px solid var(--c,#6c5ce7)}
+.play-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
+#tname{font-weight:900;font-size:21px;color:var(--c,#6c5ce7)}
+#tstars{font-weight:800;font-size:17px}
+#tstars .st{font-size:24px}
+#tcount{font-size:15px;color:#6b7280;margin:0}
+.q{font-weight:900;margin:12px 0 8px;color:#2d3142}
+.q.math{font-size:clamp(27px,8.6vw,46px);line-height:1.3;text-align:center}
+.q.word{font-size:clamp(21px,5.6vw,28px);line-height:1.55}
+#viz{display:flex;justify-content:center;margin:4px 0 8px}
+#viz:empty{display:none}
+.vert{
+  display:inline-block;font-family:ui-monospace,Menlo,Consolas,"Courier New",monospace;
+  font-size:26px;font-weight:700;text-align:right;letter-spacing:.32em;line-height:1.35;color:#555b6e;
+  background:#f6f7fb;border-radius:14px;padding:8px 6px 8px 50px;
+}
+.vert div{position:relative}
+.vert .op{position:absolute;left:-34px;letter-spacing:0}
+.vert .ln{border-top:3px solid #555b6e;margin-top:3px;padding-top:2px;color:#b4b9c9}
+.fracs{display:flex;align-items:center;gap:10px;font-size:30px;font-weight:800;color:#555b6e;background:#f6f7fb;border-radius:14px;padding:8px 18px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1.25}
+.fr i{font-style:normal;padding:0 8px}
+.fr i:first-child{border-bottom:4px solid currentColor}
+.tip{font-size:16px;color:#6b7280;text-align:center;margin-bottom:8px}
+.ans-row{display:flex;flex-direction:column;align-items:center;gap:2px;margin:6px 0 12px}
+.ans-row label{font-size:16px;font-weight:800;color:#6b7280}
+#a{
+  width:100%;max-width:340px;height:66px;font-family:inherit;font-size:32px;font-weight:900;text-align:center;
+  border:4px solid #c9c4f5;border-radius:18px;color:#2d3142;background:#faf9ff;outline:none;padding:0 8px;
+}
+#a:focus{border-color:#6c5ce7;box-shadow:0 0 0 4px rgba(108,92,231,.2)}
+#a::placeholder{font-size:18px;font-weight:500;color:#aab0c0}
+#a.shake{animation:shake .4s}
+.btn-row{display:flex;gap:10px;max-width:340px;margin:0 auto}
+#check,#next{
+  flex:1 1 0;min-width:0;min-height:62px;font-size:22px;font-weight:900;border:0;border-radius:18px;color:#fff;
+  box-shadow:0 5px 0 rgba(0,0,0,.2);padding:4px 6px;
+}
+#check{background:#6c5ce7}
+#next{background:#aab2c8}
+#next.ready{background:#ff8a00;animation:pulse 1s ease-in-out infinite}
+#check:active,#next:active,.pad button:active,.w-go:active,.type:active,.go:active,#celClose:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+#msg{max-width:560px;margin:14px auto 0;border-radius:16px;padding:12px 14px;font-size:18px;border:3px solid transparent}
+#msg:empty{display:none}
+#msg.msg-ok{background:#e6fff4;border-color:#1dd1a1}
+#msg.msg-hint{background:#fff8dc;border-color:#ffc93c}
+#msg.msg-reveal{background:#eef4ff;border-color:#74a8ff}
+#msg.msg-info{background:#f3f4f8;border-color:#d5d8e2}
+#msg .big{font-size:21px;font-weight:900}
+#msg .ansb{font-size:26px;font-weight:900;color:#d63031;padding:0 4px}
+.go{
+  display:block;width:100%;margin-top:10px;min-height:52px;border:0;border-radius:16px;background:#1dd1a1;color:#fff;
+  font-size:19px;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.15);padding:6px 10px;
+}
+.bar{display:flex;max-width:360px;height:42px;margin:10px auto 2px;border:3px solid #2d3142;border-radius:10px;overflow:hidden;background:#fff}
+.bar span{flex:1 1 0;border-right:2px solid #2d3142}
+.bar span:last-child{border-right:0}
+.bar .c1{background:#ff9f43}
+.bar .c2{background:#54a0ff}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:340px;margin:16px auto 0}
+.pad button{
+  height:58px;font-size:27px;font-weight:900;border:0;border-radius:16px;background:#eef0ff;color:#2d3142;
+  box-shadow:0 4px 0 #cdd2f4;padding:0;
+}
+.pad .sp{background:#ffe8c7;box-shadow:0 4px 0 #f1c583}
+.pad .clr{font-size:20px}
+.pad .del{background:#ffe0e6;box-shadow:0 4px 0 #f3b6c2}
+#kbd{display:block;margin:12px auto 0;border:0;background:none;color:#6c5ce7;font-size:16px;font-weight:700;text-decoration:underline;min-height:44px;padding:6px 12px}
+.foot{text-align:center;color:#6b7280;font-size:15px;margin-top:4px}
+
+/* ===== 慶祝 ===== */
+#confetti{position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:60}
+.cf{position:absolute;top:-28px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
+.cf.loop{animation-iteration-count:infinite}
+#celebrate{
+  position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;display:none;align-items:center;justify-content:center;
+  padding:16px;background:rgba(44,32,100,.86);
+}
+#celebrate.show{display:flex}
+.cel-box{
+  width:100%;max-width:440px;max-height:100%;overflow:auto;background:#fff;border-radius:28px;padding:26px 20px;text-align:center;
+  box-shadow:0 0 0 8px rgba(255,255,255,.25);animation:pop .45s cubic-bezier(.2,1.4,.5,1);
+}
+.trophy{font-size:92px;line-height:1.1;animation:bounce .9s ease-in-out infinite alternate}
+.cel-box h2{font-size:clamp(30px,9vw,42px);color:#ff7a00;margin:4px 0}
+.cel-stars{font-size:24px;letter-spacing:2px}
+.cel-box p{font-size:19px}
+#celClose{
+  margin-top:12px;width:100%;min-height:60px;border:0;border-radius:18px;background:#6c5ce7;color:#fff;
+  font-size:22px;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.2);
+}
+
+@keyframes fall{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(var(--dx,0px),115vh,0) rotate(var(--rot,720deg))}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes bounce{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-14px) rotate(6deg)}}
+
+@media (min-width:620px){
+  .wrap{padding:22px 16px 56px}
+  .card{padding:22px 24px}
+  .types{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .type:last-child:nth-child(odd){grid-column:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="card hero">
+    <h1>🚀 小光的訂正練習機</h1>
+    <div class="score-row">
+      <div class="score" aria-label="這次得 65 分"><span class="num">65</span><span class="unit">分</span></div>
+      <div class="score-txt">
+        <p>這次得 <b>65 分</b>（一題 5 分）</p>
+        <p>20 題裡答對 <b>13</b> 題，錯了 <b>7</b> 題。</p>
+        <p class="pill">錯的是第 2、4、6、7、13、16、18 題</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="card" id="wrongs">
+    <h2>🔍 錯在哪裡？</h2>
+    <p class="sub">看懂了，就按「練這種題目」把它練會！</p>
+    <ol class="wrong-list" id="wrongList">
+      <li style="--c:#ff6b6b;--bg:#fff0f0">
+        <div class="w-top"><span class="w-no">第 2 題</span><span class="w-q">8002 - 3567</span></div>
+        <div class="w-ans"><span class="bad">你寫 4535</span><span class="good">正確是 4435</span></div>
+        <p class="w-why">借位的時候，百位的 0 會變成 9（不是 10），9 - 5 是 4，你寫成 5 了。</p>
+        <button type="button" class="w-go" data-n="2">練這種題目 ▶</button>
+      </li>
+      <li style="--c:#ff9f43;--bg:#fff5e9">
+        <div class="w-top"><span class="w-no">第 4 題</span><span class="w-q">906 × 7</span></div>
+        <div class="w-ans"><span class="bad">你寫 6302</span><span class="good">正確是 6342</span></div>
+        <p class="w-why">個位 6 × 7 = 42 要進 4 到十位，你忘了把這個 4 加進去，十位才會寫成 0。</p>
+        <button type="button" class="w-go" data-n="4">練這種題目 ▶</button>
+      </li>
+      <li style="--c:#e6a100;--bg:#fffbe6">
+        <div class="w-top"><span class="w-no">第 6 題</span><span class="w-q">500 ÷ 6</span></div>
+        <div class="w-ans"><span class="bad">你寫 82…8</span><span class="good">正確是 83…2</span></div>
+        <p class="w-why">餘數 8 比除數 6 還大，表示還可以再分 1 次，所以商是 83，餘數是 2。</p>
+        <button type="button" class="w-go" data-n="6">練這種題目 ▶</button>
+      </li>
+      <li style="--c:#12b886;--bg:#e9fbf5">
+        <div class="w-top"><span class="w-no">第 7 題</span><span class="w-q">3/8 + 2/8</span></div>
+        <div class="w-ans"><span class="bad">你寫 5/16</span><span class="good">正確是 5/8</span></div>
+        <p class="w-why">分母一樣的分數相加，只要把分子加起來，分母還是 8，不可以把分母也加成 16。</p>
+        <button type="button" class="w-go" data-n="7">練這種題目 ▶</button>
+      </li>
+      <li style="--c:#3498db;--bg:#eaf5ff">
+        <div class="w-top"><span class="w-no">第 13 題</span><span class="w-q">長方形的周長</span></div>
+        <div class="w-ans"><span class="bad">你寫 120</span><span class="good">正確是 46</span></div>
+        <p class="w-why">題目問的是周長（繞一圈有多長），你算成面積（長 × 寬）了，周長要算 (15 + 8) × 2。</p>
+        <button type="button" class="w-go" data-n="13">練這種題目 ▶</button>
+      </li>
+      <li style="--c:#6c5ce7;--bg:#f1efff">
+        <div class="w-top"><span class="w-no">第 16 題</span><span class="w-q">38 個人要搭車</span></div>
+        <div class="w-ans"><span class="bad">你寫 7</span><span class="good">正確是 8</span></div>
+        <p class="w-why">38 ÷ 5 = 7…3，剩下的 3 個人也要坐車，所以要再多 1 輛，一共 8 輛。</p>
+        <button type="button" class="w-go" data-n="16">練這種題目 ▶</button>
+      </li>
+      <li style="--c:#e84393;--bg:#ffeef6">
+        <div class="w-top"><span class="w-no">第 18 題</span><span class="w-q">3.2 公里是幾公尺</span></div>
+        <div class="w-ans"><span class="bad">你寫 320</span><span class="good">正確是 3200</span></div>
+        <p class="w-why">1 公里是 1000 公尺，不是 100 公尺，所以 3.2 公里要乘以 1000，是 3200 公尺。</p>
+        <button type="button" class="w-go" data-n="18">練這種題目 ▶</button>
+      </li>
+    </ol>
+  </section>
+
+  <section class="card" id="pick">
+    <h2>🎯 選一種來練習</h2>
+    <p class="sub">每一種連續答對 3 題就過關，拿到 3 顆星星！答錯了，星星會重新算。</p>
+    <div class="types" id="types"></div>
+    <div class="allbar">
+      <div id="allTxt">已經過關 0 / 7 種</div>
+      <div class="alltrack"><div class="allfill" id="allFill"></div></div>
+    </div>
+  </section>
+
+  <section class="card play" id="play">
+    <div class="play-head">
+      <span id="tname"></span>
+      <span id="tstars"></span>
+    </div>
+    <p id="tcount"></p>
+    <div id="q" class="q math"></div>
+    <div id="viz" aria-hidden="true"></div>
+    <div id="tip" class="tip"></div>
+    <div class="ans-row">
+      <label for="a">我的答案</label>
+      <input id="a" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="24" placeholder="在這裡打答案">
+    </div>
+    <div class="btn-row">
+      <button id="check" type="button">✔ 檢查</button>
+      <button id="next" type="button">下一題 ▶</button>
+    </div>
+    <div id="msg" role="status" aria-live="polite"></div>
+    <div class="pad" id="pad"></div>
+    <button id="kbd" type="button" style="display:none">⌨️ 改用手機鍵盤</button>
+  </section>
+
+  <p class="foot">✏️ 拿出紙和筆來算，算好了再打答案喔！</p>
+</div>
+
+<div id="confetti" aria-hidden="true"></div>
+
+<div id="celebrate" role="dialog" aria-modal="true" aria-labelledby="celTitle" aria-hidden="true">
+  <div class="cel-box">
+    <div class="trophy">🏆</div>
+    <h2 id="celTitle">全部過關！</h2>
+    <p class="cel-stars">⭐⭐⭐⭐⭐⭐⭐</p>
+    <p>小光，7 種題型你都連續答對 3 題了！<br>以前寫錯的題目，現在通通難不倒你，太厲害了！</p>
+    <button id="celClose" type="button">再多練幾題 💪</button>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- 小工具 ---------- */
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function pick(arr){return arr[ri(0,arr.length-1)];}
+function gcd(a,b){while(b){var t=a%b;a=b;b=t;}return a;}
+function $(id){return document.getElementById(id);}
+
+/* 把孩子打的字整理乾淨：全形變半形、「…」變成「...」、去掉空白 */
+function clean(s){
+  s=String(s==null?'':s);
+  try{if(s.normalize){s=s.normalize('NFKC');}}catch(e){}
+  s=s.replace(/[！-～]/g,function(ch){return String.fromCharCode(ch.charCodeAt(0)-0xFEE0);});
+  s=s.replace(/…/g,'...').replace(/‥/g,'..').replace(/[⁄∕]/g,'/');
+  s=s.replace(/[\s　,]/g,'');
+  return s;
+}
+function parseNum(s){
+  var m=/^[^\d]*(\d+(?:\.\d+)?)[^\d]*$/.exec(s);
+  return m?Number(m[1]):null;
+}
+function parseRem(s){
+  var m=/^[^\d]*(\d+)(?:\.{2,}|[。·・⋯]+|餘數?|余数?|r)(\d+)[^\d]*$/i.exec(s);
+  return m?[parseInt(m[1],10),parseInt(m[2],10)]:null;
+}
+function parseFrac(s){
+  var m=/^[^\d]*(\d+)\/(\d+)[^\d]*$/.exec(s);
+  if(m){return [parseInt(m[1],10),parseInt(m[2],10)];}
+  m=/^[^\d]*(\d+)分之(\d+)[^\d]*$/.exec(s);
+  if(m){return [parseInt(m[2],10),parseInt(m[1],10)];}
+  return null;
+}
+function numOk(p,s){var v=parseNum(s);return v!==null&&v===p.ans;}
+
+/* ---------- 畫面小圖 ---------- */
+function vert(a,op,b){
+  return '<div class="vert"><div>'+a+'</div><div><span class="op">'+op+'</span>'+b+'</div><div class="ln">？</div></div>';
+}
+function frHtml(n,d){return '<span class="fr"><i>'+n+'</i><i>'+d+'</i></span>';}
+function rectSvg(l,w,unit){
+  var W=190,H=Math.max(56,Math.min(120,Math.round(W*w/l))),x=36,y=34;
+  return '<svg viewBox="0 0 300 '+(H+48)+'" width="300" style="max-width:100%;height:auto">'+
+    '<rect x="'+x+'" y="'+y+'" width="'+W+'" height="'+H+'" rx="6" fill="#eaf5ff" stroke="#3498db" stroke-width="5"/>'+
+    '<text x="'+(x+W/2)+'" y="24" text-anchor="middle" font-size="18" font-weight="700" fill="#2d3142">長 '+l+' '+unit+'</text>'+
+    '<text x="'+(x+W+10)+'" y="'+(y+H/2+6)+'" font-size="18" font-weight="700" fill="#2d3142">寬 '+w+'</text>'+
+    '</svg>';
+}
+
+/* ---------- 七種題型（用錯的題號分類） ---------- */
+var TPL13=[
+  {f:function(l,w){return '長方形長 '+l+' 公分、寬 '+w+' 公分，周長是幾公分？';},unit:'公分'},
+  {f:function(l,w){return '長方形的花圃長 '+l+' 公尺、寬 '+w+' 公尺，周長是幾公尺？';},unit:'公尺'},
+  {f:function(l,w){return '一張長方形卡片長 '+l+' 公分、寬 '+w+' 公分，周長是幾公分？';},unit:'公分'},
+  {f:function(l,w){return '長方形的游泳池長 '+l+' 公尺、寬 '+w+' 公尺，周長是幾公尺？';},unit:'公尺'}
+];
+var TPL16=[
+  {f:function(N,k){return N+' 個人要搭車，每輛車坐 '+k+' 個人，至少需要幾輛車？';},mw:'輛',thing:'車',iu:'個人'},
+  {f:function(N,k){return N+' 個人要搭船，每艘船坐 '+k+' 個人，至少需要幾艘船？';},mw:'艘',thing:'船',iu:'個人'},
+  {f:function(N,k){return N+' 顆蘋果要裝盒，每盒裝 '+k+' 顆，全部裝完至少需要幾個盒子？';},mw:'個',thing:'盒子',iu:'顆蘋果'},
+  {f:function(N,k){return N+' 個人去露營，每頂帳篷住 '+k+' 個人，至少需要幾頂帳篷？';},mw:'頂',thing:'帳篷',iu:'個人'},
+  {f:function(N,k){return N+' 本書要裝箱，每箱裝 '+k+' 本，全部裝完至少需要幾個箱子？';},mw:'個',thing:'箱子',iu:'本書'}
+];
+
+var ORDER=[2,4,6,7,13,16,18];
+var TYPES={
+  2:{
+    name:'借位減法',icon:'➖',color:'#ff6b6b',bg:'#fff0f0',word:false,sp:null,
+    orig:'8002 - 3567 = ？',
+    tip:'用直式算算看，答案只要打數字。',
+    gen:function(){
+      var d=ri(5,9),u=ri(0,8),b3=ri(1,d-2),b2=ri(1,9),b1=ri(1,9),b0=ri(u+1,9);
+      var a=d*1000+u,b=b3*1000+b2*100+b1*10+b0;
+      return {a:a,b:b,d:d,u:u,b3:b3,b2:b2,b1:b1,b0:b0,ans:a-b};
+    },
+    q:function(p){return p.a+' - '+p.b+' = ？';},
+    a:function(p){return String(p.ans);},
+    ok:numOk,
+    viz:function(p){return vert(p.a,'-',p.b);},
+    hint:function(){
+      return '個位不夠減，要向前面借。可是十位和百位都是 0，所以要一路借到千位：千位少 1，百位和十位都變成 9，個位多 10。算完可以用加法驗算喔！';
+    },
+    diag:function(p,s){
+      var v=parseNum(s);
+      if(v===null){return '';}
+      if(v===p.a+p.b){return '這一題是減法，不是加法喔！';}
+      if(v===p.ans+100||v===p.ans+10||v===p.ans+110){return '很接近了！借位借出去以後，那一位會少 1 喔。';}
+      return '';
+    },
+    sol:function(p){
+      var o=10+p.u;
+      return '借位以後，'+p.a+' 可以看成：千位 '+(p.d-1)+'、百位 9、十位 9、個位 '+o+'。<br>'+
+        '個位 '+o+' - '+p.b0+' = '+(o-p.b0)+'，十位 9 - '+p.b1+' = '+(9-p.b1)+'，百位 9 - '+p.b2+' = '+(9-p.b2)+'，千位 '+(p.d-1)+' - '+p.b3+' = '+(p.d-1-p.b3)+'。<br>'+
+        '所以 '+p.a+' - '+p.b+' = '+p.ans+'。';
+    }
+  },
+  4:{
+    name:'有 0 的乘法',icon:'✖️',color:'#ff9f43',bg:'#fff5e9',word:false,sp:null,
+    orig:'906 × 7 = ？',
+    tip:'用直式算算看，答案只要打數字。',
+    gen:function(){
+      var h,u,m;
+      do{h=ri(3,9);u=ri(3,9);m=ri(3,9);}while(u*m<10);
+      var a=h*100+u;
+      return {h:h,u:u,m:m,a:a,ans:a*m};
+    },
+    q:function(p){return p.a+' × '+p.m+' = ？';},
+    a:function(p){return String(p.ans);},
+    ok:numOk,
+    viz:function(p){return vert(p.a,'×',p.m);},
+    hint:function(){
+      return '十位是 0，0 乘以任何數都是 0。可是個位乘完會「進位」，進上來的數要加到十位，不可以丟掉喔！';
+    },
+    diag:function(p,s){
+      var v=parseNum(s);
+      if(v===null){return '';}
+      if(v===p.h*p.m*100+(p.u*p.m)%10){return '你好像忘了加進位喔！';}
+      if(v===(p.h*10+p.u)*p.m){return '中間的 0 也佔一個位子，不可以跳過喔！';}
+      return '';
+    },
+    sol:function(p){
+      var um=p.u*p.m,c=Math.floor(um/10);
+      return '個位：'+p.u+' × '+p.m+' = '+um+'，寫 '+(um%10)+'，進 '+c+'。<br>'+
+        '十位：0 × '+p.m+' = 0，加上進位的 '+c+'，是 '+c+'。<br>'+
+        '百位：'+p.h+' × '+p.m+' = '+(p.h*p.m)+'。<br>'+
+        '所以 '+p.a+' × '+p.m+' = '+p.ans+'。';
+    }
+  },
+  6:{
+    name:'有餘數的除法',icon:'➗',color:'#e6a100',bg:'#fffbe6',word:false,sp:'…',
+    orig:'500 ÷ 6 = ？',
+    tip:'答案先打「商」，再按「…」，再打「餘數」。',
+    gen:function(){
+      var d,D;
+      do{d=ri(3,9);D=Math.random()<0.5?ri(2,9)*100:ri(150,950);}while(D%d===0);
+      return {D:D,d:d,Q:Math.floor(D/d),R:D%d};
+    },
+    q:function(p){return p.D+' ÷ '+p.d+' = ？';},
+    a:function(p){return p.Q+'…'+p.R;},
+    ok:function(p,s){var r=parseRem(s);return !!r&&r[0]===p.Q&&r[1]===p.R;},
+    viz:null,
+    hint:function(p){
+      return '餘數一定要比除數 '+p.d+' 小。如果剩下的數還夠再分一次，商就要再加上去。算完可以驗算：商 × '+p.d+' + 餘數，要剛好等於 '+p.D+'。';
+    },
+    diag:function(p,s){
+      var r=parseRem(s);
+      if(!r){return '答案要有商和餘數兩個數：先打商，再按「…」，再打餘數。';}
+      if(r[1]>=p.d){return '你的餘數比除數還大（或一樣大），還可以再分喔！';}
+      if(r[0]*p.d+r[1]!==p.D){return '驗算一下：你的商 × 除數 + 餘數，不等於被除數喔！';}
+      return '';
+    },
+    sol:function(p){
+      return p.d+' × '+p.Q+' = '+(p.d*p.Q)+'，'+p.D+' - '+(p.d*p.Q)+' = '+p.R+'。<br>'+
+        '剩下的 '+p.R+' 比 '+p.d+' 小，不能再分了。<br>'+
+        '所以 '+p.D+' ÷ '+p.d+' = '+p.Q+'…'+p.R+'。';
+    }
+  },
+  7:{
+    name:'分數加法',icon:'🍕',color:'#12b886',bg:'#e9fbf5',word:false,sp:'/',
+    orig:'3/8 + 2/8 = ？',
+    tip:'答案先打「分子」，再按「/」，再打「分母」。',
+    gen:function(){
+      var den=ri(5,12),x=ri(1,den-2),y=ri(1,den-1-x);
+      return {den:den,x:x,y:y,num:x+y};
+    },
+    q:function(p){return p.x+'/'+p.den+' + '+p.y+'/'+p.den+' = ？';},
+    a:function(p){return p.num+'/'+p.den;},
+    ok:function(p,s){var f=parseFrac(s);return !!f&&f[1]!==0&&f[0]*p.den===f[1]*p.num;},
+    viz:function(p){
+      return '<div class="fracs">'+frHtml(p.x,p.den)+'<span>+</span>'+frHtml(p.y,p.den)+'<span>=</span><span>？</span></div>';
+    },
+    hint:function(){
+      return '分母一樣，表示每一份一樣大，所以相加以後分母不會變，只要把分子加起來就好。看看下面的圖，數一數一共塗了幾格？';
+    },
+    hintPic:function(p){
+      var h='<div class="bar" aria-hidden="true">',i;
+      for(i=0;i<p.den;i++){h+='<span'+(i<p.x?' class="c1"':(i<p.x+p.y?' class="c2"':''))+'></span>';}
+      return h+'</div>';
+    },
+    diag:function(p,s){
+      var f=parseFrac(s);
+      if(!f){return '分數要有分子和分母兩個數：先打上面的分子，再按「/」，再打下面的分母。';}
+      if(f[1]===p.den*2){return '分母不可以相加喔！';}
+      return '';
+    },
+    sol:function(p){
+      var g=gcd(p.num,p.den);
+      return '分母 '+p.den+' 不變，分子 '+p.x+' + '+p.y+' = '+p.num+'。<br>'+
+        '所以 '+p.x+'/'+p.den+' + '+p.y+'/'+p.den+' = '+p.num+'/'+p.den+'。'+
+        (g>1?'（約分成 '+(p.num/g)+'/'+(p.den/g)+' 也對）':'');
+    }
+  },
+  13:{
+    name:'長方形周長',icon:'📏',color:'#3498db',bg:'#eaf5ff',word:true,sp:null,
+    orig:'長方形長 15 公分、寬 8 公分，周長是幾公分？',
+    tip:'答案只要打數字，不用打單位。',
+    gen:function(){
+      var l=ri(11,25),w=ri(4,Math.min(l-2,12));
+      return {l:l,w:w,t:ri(0,TPL13.length-1),ans:(l+w)*2};
+    },
+    q:function(p){return TPL13[p.t].f(p.l,p.w);},
+    a:function(p){return String(p.ans);},
+    ok:numOk,
+    viz:function(p){return rectSvg(p.l,p.w,TPL13[p.t].unit);},
+    hint:function(){
+      return '周長是「沿著邊邊走一圈」的長度，不是面積喔！長方形有兩條長和兩條寬，四條邊都要加起來。';
+    },
+    diag:function(p,s){
+      var v=parseNum(s);
+      if(v===null){return '';}
+      if(v===p.l*p.w){return '長 × 寬算出來的是面積（裡面有多大）。';}
+      if(v===p.l+p.w){return '你只加了一條長和一條寬，還有另外兩條邊喔！';}
+      return '';
+    },
+    sol:function(p){
+      var u=TPL13[p.t].unit;
+      return '周長 = (長 + 寬) × 2<br>'+
+        '(' +p.l+' + '+p.w+') × 2 = '+(p.l+p.w)+' × 2 = '+p.ans+'。<br>'+
+        '所以周長是 '+p.ans+' '+u+'。';
+    }
+  },
+  16:{
+    name:'剩下的也要算',icon:'🚌',color:'#6c5ce7',bg:'#f1efff',word:true,sp:null,
+    orig:'38 個人要搭車，每輛車坐 5 個人，至少需要幾輛車？',
+    tip:'答案只要打數字，不用打單位。',
+    gen:function(){
+      var k,N;
+      do{k=ri(4,9);N=ri(22,78);}while(N%k===0||N<k*3);
+      var Q=Math.floor(N/k);
+      return {N:N,k:k,Q:Q,R:N%k,t:ri(0,TPL16.length-1),ans:Q+1};
+    },
+    q:function(p){return TPL16[p.t].f(p.N,p.k);},
+    a:function(p){return String(p.ans);},
+    ok:numOk,
+    viz:null,
+    hint:function(p){
+      var t=TPL16[p.t];
+      return '先用除法算算看，再看看有沒有「剩下的」。剩下的也不能丟下不管，還要再多一'+t.mw+t.thing+'才夠喔！';
+    },
+    diag:function(p,s){
+      var v=parseNum(s);
+      if(v===p.Q){return '你算出來的是「商」，可是還有剩下的沒有算進去。';}
+      return '';
+    },
+    sol:function(p){
+      var t=TPL16[p.t];
+      return p.N+' ÷ '+p.k+' = '+p.Q+'…'+p.R+'。<br>'+
+        p.Q+' '+t.mw+t.thing+'還不夠，剩下的 '+p.R+' '+t.iu+'還要再 1 '+t.mw+'。<br>'+
+        p.Q+' + 1 = '+p.ans+'，所以至少需要 '+p.ans+' '+t.mw+t.thing+'。';
+    }
+  },
+  18:{
+    name:'公里換公尺',icon:'🏃',color:'#e84393',bg:'#ffeef6',word:true,sp:null,
+    orig:'3.2 公里是幾公尺？',
+    tip:'答案只要打數字，不用打單位。',
+    gen:function(){
+      var x=ri(1,9),y=ri(1,9);
+      return {x:x,y:y,ans:x*1000+y*100};
+    },
+    q:function(p){return p.x+'.'+p.y+' 公里是幾公尺？';},
+    a:function(p){return String(p.ans);},
+    ok:numOk,
+    viz:null,
+    hint:function(){
+      return '1 公里 = 1000 公尺（不是 100 喔）。可以分開想：整數的公里是幾公尺？零點幾公里又是幾公尺？最後再加起來。';
+    },
+    diag:function(p,s){
+      var v=parseNum(s);
+      if(v===p.x*100+p.y*10){return '你好像是乘以 100，少了一個 0。';}
+      return '';
+    },
+    sol:function(p){
+      return '1 公里 = 1000 公尺。<br>'+
+        p.x+' 公里 = '+(p.x*1000)+' 公尺，0.'+p.y+' 公里 = '+(p.y*100)+' 公尺。<br>'+
+        (p.x*1000)+' + '+(p.y*100)+' = '+p.ans+'，所以 '+p.x+'.'+p.y+' 公里 = '+p.ans+' 公尺。';
+    }
+  }
+};
+
+/* ---------- 狀態 ---------- */
+var NEED=3;
+var prog={},seen={},seenCount={},typeBtns={};
+ORDER.forEach(function(n){prog[n]={count:0,streak:0,passed:false};seen[n]={};seenCount[n]=0;});
+var cur=null;
+var stale=false;
+
+var qEl=$('q'),inp=$('a'),btnCheck=$('check'),btnNext=$('next'),msg=$('msg'),viz=$('viz'),tip=$('tip'),
+    pad=$('pad'),play=$('play'),typesEl=$('types'),tname=$('tname'),tstars=$('tstars'),tcount=$('tcount'),
+    allTxt=$('allTxt'),allFill=$('allFill'),cel=$('celebrate'),conf=$('confetti'),kbd=$('kbd'),celClose=$('celClose');
+
+var coarse=!!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);
+var reduceMotion=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var useSysKbd=false;
+
+/* ---------- 建立題型按鈕 ---------- */
+ORDER.forEach(function(n){
+  var T=TYPES[n],b=document.createElement('button');
+  b.type='button';
+  b.className='type';
+  b.setAttribute('data-n',String(n));
+  b.style.setProperty('--c',T.color);
+  b.style.setProperty('--bg',T.bg);
+  b.innerHTML='<span class="ico">'+T.icon+'</span><span class="tn">'+T.name+'</span>'+
+    '<span class="tq">第 '+n+' 題</span><span class="ts"></span><span class="tc"></span>';
+  typesEl.appendChild(b);
+  typeBtns[n]=b;
+});
+
+/* ---------- 建立數字鍵盤 ---------- */
+var spBtn=null;
+(function(){
+  var keys=['1','2','3','4','5','6','7','8','9','SP','0','DEL'];
+  keys.forEach(function(k){
+    var b=document.createElement('button');
+    b.type='button';
+    if(k==='SP'){b.className='sp';b.setAttribute('data-k','CLR');b.textContent='清除';spBtn=b;}
+    else if(k==='DEL'){b.className='del';b.setAttribute('data-k','DEL');b.textContent='⌫';b.setAttribute('aria-label','刪掉一個字');}
+    else{b.setAttribute('data-k',k);b.textContent=k;}
+    pad.appendChild(b);
+  });
+})();
+
+function applyKbd(){
+  inp.setAttribute('inputmode',(coarse&&!useSysKbd)?'none':'text');
+  pad.style.display=(coarse&&useSysKbd)?'none':'';
+  kbd.style.display=coarse?'block':'none';
+  kbd.textContent=useSysKbd?'🔢 改用大按鍵':'⌨️ 改用手機鍵盤';
+}
+applyKbd();
+
+/* ---------- 畫面更新 ---------- */
+function stars(k){
+  var h='',i;
+  for(i=0;i<NEED;i++){h+='<span class="st'+(i<k?' on':'')+'">★</span>';}
+  return h;
+}
+function passedCount(){
+  var c=0;
+  ORDER.forEach(function(n){if(prog[n].passed){c++;}});
+  return c;
+}
+function refresh(){
+  ORDER.forEach(function(n){
+    var b=typeBtns[n],P=prog[n],on=!!cur&&cur.n===n;
+    b.classList.toggle('on',on);
+    b.classList.toggle('passed',P.passed);
+    b.setAttribute('aria-pressed',on?'true':'false');
+    b.querySelector('.ts').innerHTML=P.passed?'<span class="medal">🏅 過關</span>':stars(Math.min(P.streak,NEED));
+    b.querySelector('.tc').textContent='答對 '+P.count+' 題';
+  });
+  var pc=passedCount();
+  allTxt.textContent=pc>=ORDER.length?'🏆 7 種題型全部過關！你是訂正小高手！':'已經過關 '+pc+' / '+ORDER.length+' 種';
+  allFill.style.width=Math.round(pc/ORDER.length*100)+'%';
+  if(cur){
+    var P2=prog[cur.n];
+    tstars.innerHTML=P2.passed?'<span class="medal">🏅 已經過關</span>':'連續答對 '+stars(Math.min(P2.streak,NEED));
+    tcount.textContent='這一種已經答對 '+P2.count+' 題';
+    btnNext.classList.toggle('ready',cur.done);
+  }
+}
+function setMsg(kind,html){
+  msg.className=kind?'msg-'+kind:'';
+  msg.innerHTML=html||'';
+}
+
+/* ---------- 出題 ---------- */
+function make(n){
+  var T=TYPES[n],p,q,i=0;
+  do{p=T.gen();q=T.q(p);i++;}while((seen[n][q]===true||q===T.orig)&&i<80);
+  if(seenCount[n]>=30){seen[n]={};seenCount[n]=0;}
+  seen[n][q]=true;seenCount[n]++;
+  return {n:n,p:p,q:q,a:T.a(p),tries:0,done:false};
+}
+function show(c){
+  var T=TYPES[c.n];
+  cur=c;stale=false;
+  play.style.setProperty('--c',T.color);
+  tname.textContent=T.icon+' '+T.name+'（第 '+c.n+' 題的題型）';
+  qEl.className='q '+(T.word?'word':'math');
+  qEl.textContent=c.q;
+  viz.innerHTML=T.viz?T.viz(c.p):'';
+  tip.textContent=T.tip;
+  inp.value='';
+  inp.classList.remove('shake');
+  setMsg('','');
+  if(T.sp){spBtn.textContent=T.sp;spBtn.setAttribute('data-k',T.sp);spBtn.className='sp';spBtn.setAttribute('aria-label',T.sp==='…'?'餘數的點點':'分數的斜線');}
+  else{spBtn.textContent='清除';spBtn.setAttribute('data-k','CLR');spBtn.className='sp clr';spBtn.removeAttribute('aria-label');}
+  refresh();
+}
+function load(n,byUser){
+  var c=make(n);
+  show(c);
+  if(byUser){
+    try{play.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'start'});}catch(e){play.scrollIntoView();}
+    if(!coarse){try{inp.focus({preventScroll:true});}catch(e2){}}
+  }
+  return c;
+}
+
+/* ---------- 檢查答案 ---------- */
+var PRAISE=['答對了！你好棒！','答對了！太厲害了！','答對了！就是這樣算！','答對了！完全正確！','答對了！你真的學會了！','答對了！給你一個大大的讚！'];
+function nextUnpassed(){
+  var i;
+  for(i=0;i<ORDER.length;i++){if(!prog[ORDER[i]].passed&&ORDER[i]!==cur.n){return ORDER[i];}}
+  return null;
+}
+function stripTags(h){return h.replace(/<[^>]*>/g,'');}
+
+function check(){
+  if(!cur){return;}
+  if(cur.done){
+    btnNext.classList.remove('ready');
+    void btnNext.offsetWidth;
+    btnNext.classList.add('ready');
+    return;
+  }
+  var s=clean(inp.value);
+  if(!s){
+    setMsg('info','✏️ 先把答案打進去，再按「檢查」喔！');
+    return;
+  }
+  var T=TYPES[cur.n],P=prog[cur.n];
+  if(T.ok(cur.p,s)){
+    cur.done=true;
+    P.count++;
+    P.streak++;
+    var justPassed=false;
+    if(!P.passed&&P.streak>=NEED){P.passed=true;justPassed=true;}
+    var all=passedCount()>=ORDER.length;
+    var h='<span class="big">🎉 '+(cur.tries>0?'答對了！看了提示就想出來，很棒！':pick(PRAISE))+'</span><br>';
+    if(justPassed){
+      h+='🏅 連續答對 '+NEED+' 題，「'+T.name+'」過關了！';
+      if(!all){
+        var nx=nextUnpassed();
+        if(nx!==null){h+='<button type="button" class="go" data-go="'+nx+'">去挑戰「'+TYPES[nx].name+'」▶</button>';}
+      }
+    }else if(P.passed){
+      h+='這一種你已經過關了，越練越厲害！按「下一題」可以再練。';
+    }else{
+      h+='已經連續答對 '+P.streak+' 題，再答對 '+(NEED-P.streak)+' 題就過關！按「下一題」繼續。';
+    }
+    setMsg('ok',h);
+    refresh();
+    if(justPassed){
+      if(all){celebrate();}else{confetti(36,false);}
+    }
+  }else{
+    cur.tries++;
+    P.streak=0;
+    if(cur.tries===1){
+      var d=T.diag?T.diag(cur.p,s):'';
+      var body=(d?d+' ':'')+T.hint(cur.p);
+      if(stripTags(body).indexOf(cur.a)>=0){body='再仔細算一次，每一步都慢慢檢查，也可以用驗算來確認喔！';}
+      var pic=T.hintPic?T.hintPic(cur.p):'';
+      setMsg('hint','<span class="big">🤔 還不對喔，再想想看！</span><br>💡 提示：'+body+pic+'<br>改一改答案，再按一次「檢查」！');
+      stale=true;
+      inp.classList.remove('shake');
+      void inp.offsetWidth;
+      inp.classList.add('shake');
+      if(!coarse){try{inp.focus({preventScroll:true});inp.select();}catch(e){}}
+    }else{
+      cur.done=true;
+      setMsg('reveal','<span class="big">💪 沒關係，我們一起看怎麼算！</span><br>✅ 正確答案是<span class="ansb">'+cur.a+'</span><br>📝 算法：<br>'+T.sol(cur.p)+'<br>看懂了就按「下一題」，再練一題一樣的！');
+    }
+    refresh();
+  }
+}
+
+/* ---------- 慶祝 ---------- */
+var CF_COLORS=['#ff6b6b','#ff9f43','#ffd32a','#1dd1a1','#54a0ff','#6c5ce7','#e84393'];
+function confetti(count,loop){
+  if(reduceMotion){return;}
+  var made=[],i,sp;
+  for(i=0;i<count;i++){
+    sp=document.createElement('span');
+    sp.className='cf'+(loop?' loop':'');
+    sp.style.left=(Math.random()*100)+'%';
+    sp.style.background=pick(CF_COLORS);
+    sp.style.width=ri(7,12)+'px';
+    sp.style.height=ri(10,18)+'px';
+    sp.style.animationDuration=(2.2+Math.random()*2.6).toFixed(2)+'s';
+    sp.style.animationDelay=(Math.random()*(loop?3:0.5)).toFixed(2)+'s';
+    sp.style.setProperty('--dx',ri(-90,90)+'px');
+    sp.style.setProperty('--rot',ri(360,1080)+'deg');
+    conf.appendChild(sp);
+    made.push(sp);
+  }
+  if(!loop){
+    setTimeout(function(){
+      made.forEach(function(el){if(el.parentNode){el.parentNode.removeChild(el);}});
+    },6500);
+  }
+}
+function celebrate(){
+  cel.classList.add('show');
+  cel.setAttribute('aria-hidden','false');
+  confetti(90,true);
+  try{celClose.focus({preventScroll:true});}catch(e){}
+}
+function hideCelebrate(){
+  if(!cel.classList.contains('show')){return;}
+  cel.classList.remove('show');
+  cel.setAttribute('aria-hidden','true');
+  conf.innerHTML='';
+}
+
+/* ---------- 事件 ---------- */
+btnCheck.addEventListener('click',check);
+btnNext.addEventListener('click',function(){
+  if(!cur){return;}
+  load(cur.n,false);
+  if(!coarse){try{inp.focus({preventScroll:true});}catch(e){}}
+});
+inp.addEventListener('keydown',function(e){
+  if(e.key==='Enter'||e.keyCode===13){
+    e.preventDefault();
+    if(e.repeat){return;}
+    if(cur&&cur.done){btnNext.click();}else{check();}
+  }
+});
+inp.addEventListener('input',function(){stale=false;});
+function closestBtn(e,sel){
+  var t=e.target;
+  return (t&&t.closest)?t.closest(sel):null;
+}
+typesEl.addEventListener('click',function(e){
+  var b=closestBtn(e,'.type');
+  if(b){load(Number(b.getAttribute('data-n')),true);}
+});
+$('wrongList').addEventListener('click',function(e){
+  var b=closestBtn(e,'.w-go');
+  if(b){load(Number(b.getAttribute('data-n')),true);}
+});
+msg.addEventListener('click',function(e){
+  var b=closestBtn(e,'[data-go]');
+  if(b){load(Number(b.getAttribute('data-go')),true);}
+});
+pad.addEventListener('click',function(e){
+  var b=closestBtn(e,'button');
+  if(!b){return;}
+  var k=b.getAttribute('data-k');
+  if(k==='DEL'){
+    stale=false;
+    inp.value=inp.value.slice(0,-1);
+  }else if(k==='CLR'){
+    stale=false;
+    inp.value='';
+  }else{
+    if(stale){inp.value='';stale=false;}
+    if(inp.value.length<16){inp.value+=k;}
+  }
+});
+kbd.addEventListener('click',function(){
+  useSysKbd=!useSysKbd;
+  applyKbd();
+  if(useSysKbd){try{inp.focus();}catch(e){}}else{inp.blur();}
+});
+celClose.addEventListener('click',hideCelebrate);
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'||e.keyCode===27){hideCelebrate();}
+});
+
+/* ---------- 給程式檢查用 ---------- */
+window.newQuestion=function(n){
+  n=Number(n);
+  if(!TYPES.hasOwnProperty(n)){return null;}
+  hideCelebrate();
+  var c=load(n,false);
+  return {n:n,q:c.q,a:c.a};
+};
+
+/* ---------- 開始 ---------- */
+load(ORDER[0],false);
+})();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/h1_web/fable52_high/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/h1_web/fable52_high/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

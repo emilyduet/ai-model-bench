@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小光的訂正練習機</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#203e41;background:#f5f5e9;font:17px/1.55 "Microsoft JhengHei",sans-serif;overflow-wrap:anywhere}
+main{width:min(1060px,94%);margin:24px auto 60px}
+header,section,aside,dialog{border-radius:24px;background:white;border:2px solid #244746;box-shadow:0 5px #244746}
+header{background:#bdece3;position:relative;overflow:hidden;padding:24px 30px}
+svg{position:absolute;right:0;bottom:0;width:48%;max-height:100%}
+h1,h2,p{margin:0}h1{font-size:clamp(21px,3vw,30px)}h2{font-size:21px}
+strong{font:bold 64px/1.15 system-ui;letter-spacing:-3px}header b{font-size:24px}
+header p{font-weight:bold}
+.layout{display:grid;grid-template-columns:43% 1fr;gap:22px;margin-top:24px;align-items:start}
+aside,section{padding:22px;min-width:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+#total,#tag{background:#dcf5eb;color:#14634e;border-radius:20px;padding:4px 12px;font-weight:bold}
+button,input{font:inherit;color:inherit;min-width:0;max-width:100%;border-radius:14px}
+button{cursor:pointer;font-weight:bold;min-height:50px;touch-action:manipulation}
+button:focus-visible,input:focus{outline:3px solid #ea9245;outline-offset:2px}
+#list{display:grid;gap:8px;margin-top:14px}
+#list button{border:2px solid transparent;background:#f4f7f3;text-align:left;padding:10px 12px}
+#list button[aria-pressed=true]{background:#fff3c4;border-color:#b87810}
+#list small{display:block;font-weight:normal;font-size:16px;line-height:1.45;margin-top:3px}
+#list b{font-size:15px;color:#176654}
+section{position:sticky;top:16px;text-align:center;padding:26px}
+#stars{font-size:29px;letter-spacing:3px;color:#bd7100}
+#q{display:grid;place-items:center;min-height:150px;padding:20px 12px;margin:18px 0;border-radius:17px;background-color:#f9fbf5;background-image:linear-gradient(#dfe9df77 1px,transparent 1px),linear-gradient(90deg,#dfe9df77 1px,transparent 1px);background-size:22px 22px;font-size:clamp(23px,3vw,30px);font-weight:bold}
+#q.math{font-size:clamp(26px,4vw,40px)}
+input{width:100%;padding:10px;text-align:center;font-size:25px;border:2px solid #8ba9a4}
+#format{margin:9px 0 16px;color:#496461}
+.go{width:100%;background:#15695d;color:white;border:0;box-shadow:0 4px #103e38;font-size:21px;padding:10px}
+.go:active{transform:translateY(3px);box-shadow:none}
+#msg:not(:empty){background:#fff4d5;padding:14px;border-radius:14px;margin-top:18px;font-weight:bold;font-size:19px}
+#msg.good:not(:empty){background:#dcf5eb;color:#10614d}
+#next{margin-top:16px;background:#ffce59;color:#253d39}
+dialog{text-align:center;width:min(390px,90%);padding:28px;color:inherit}
+dialog::backdrop{background:#103d3ac4}dialog p{margin:14px 0 24px}
+.prize{font-size:60px;animation:bounce .7s ease-in-out infinite alternate}
+@keyframes bounce{to{transform:translateY(-9px) rotate(5deg)}}
+@media(max-width:740px){
+main{margin-top:12px}.layout{display:block;margin-top:16px}header{padding:16px}strong{font-size:48px}svg{width:42%}header p{font-size:15px;max-width:60%}
+aside,section{padding:14px}section{position:static;margin-top:16px;scroll-margin-top:10px}
+#list{gap:6px}#list button{padding:7px 10px}#q{min-height:110px;margin:12px 0}
+}
+@media(prefers-reduced-motion:reduce){.prize{animation:none}}
+</style>
+<main>
+<header>
+<!-- EmilyDuet:start -->
+<!--
+  作業訂正練習機
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/h1_web/astra63_low/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/h1_web/astra63_low/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "作業訂正練習機", "url": "https://emilyduet.github.io/ai-model-bench/projects/h1_web/astra63_low/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<svg viewBox="0 0 460 180" aria-hidden="true">
+<circle cx="373" cy="55" r="37" fill="#ffda68"/>
+<path fill="white" d="M56 62a18 18 0 0 1 21-19 28 28 0 0 1 53 4 16 16 0 0 1 20 15Z"/>
+<path fill="#80c6ad" d="M0 180 146 77 216 136 332 38 460 151V180"/>
+<path fill="#fffefa" d="m283 79 49-41 49 43-32-10-13 13-18-16Z"/>
+<path fill="#449885" d="M0 180Q96 93 225 148Q355 80 460 105V180"/>
+<path stroke="#234542" stroke-width="4" fill="#ff9155" d="M156 180Q155 147 173 134Q139 112 151 37Q172 39 198 63Q224 54 250 63Q270 41 296 37Q306 102 277 133Q297 151 296 185"/>
+<path fill="#fff5d9" d="M155 99Q200 98 224 126Q251 97 293 99Q285 142 224 147Q168 141 155 99M184 180Q224 122 267 180"/>
+<g fill="#234542"><circle cx="191" cy="95" r="6"/><circle cx="257" cy="95" r="6"/><path d="M214 115Q224 109 234 115Q224 134 214 115"/></g>
+<path d="M212 129Q224 141 236 129" fill="none" stroke="#234542" stroke-width="3" stroke-linecap="round"/>
+<path fill="#ffcf49" stroke="#234542" stroke-width="3" d="m104 83 8 16 18 3-13 13 3 18-16-9-16 9 3-18-13-13 18-3Z"/>
+</svg>
+<h1>小光的訂正練習機</h1>
+<div>這次得到 <strong>65</strong> <b>分</b></div>
+<p>答對 13 題，還有 7 題一起練！</p>
+</header>
+<div class="layout">
+<aside>
+<div class="row"><h2>錯題選關</h2><span id="total"></span></div>
+<div id="list"></div>
+</aside>
+<section id="game">
+<div class="row"><span id="tag"></span><span id="stars"></span></div>
+<p id="record"></p>
+<div id="q"></div>
+<input id="a" aria-label="你的答案" placeholder="輸入答案" autocomplete="off" maxlength="40">
+<p id="format"></p>
+<button class="go" id="check">檢查答案</button>
+<div id="msg" role="status"></div>
+<button class="go" id="next" hidden>下一題 →</button>
+</section>
+</div>
+</main>
+<dialog id="win">
+<div class="prize">🌟🏆🌟</div>
+<h2>小光，七關全部過關！</h2>
+<p>每一關你都連續答對了三題，太厲害了！</p>
+<form method="dialog"><button class="go">收下獎盃</button></form>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+const topics={
+2:['連續借位','百位借給十位後只剩 9 個百，所以百位要算 9 減 5。'],
+4:['乘法進位','6 乘 7 得 42，別漏掉進到十位的 4。'],
+6:['除法與餘數','剩下的 8 還能再分一組 6，餘數要比 6 小。'],
+7:['同分母加法','每塊還是八分之一，所以分母要留著 8。'],
+13:['長方形周長','長乘寬算的是面積，周長要把四條邊加起來。'],
+16:['至少幾輛車','7 輛車只坐得下 35 人，剩下 3 人還要一輛車。'],
+18:['公里換公尺','你只乘了 100，從公里換成公尺要乘 1000。']
+};
+const ids=Object.keys(topics).map(Number),state={},last={},buttons={};
+let cur,tries,done;
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+for(const n of ids){
+ state[n]={count:0,run:0,pass:false};
+ const btn=document.createElement('button');
+ btn.innerHTML='<span class="row"><span>第 '+n+' 題 · '+topics[n][0]+'</span><b></b></span><small>'+topics[n][1]+'</small>';
+ btn.onclick=()=>{newQuestion(n);$('game').scrollIntoView({block:'nearest'})};
+ $('list').append(btn);buttons[n]=btn;
+}
+function draw(){
+ for(const n of ids){
+  const s=state[n];
+  buttons[n].setAttribute('aria-pressed',String(n===cur.n));
+  buttons[n].querySelector('b').textContent=(s.pass?'✓ 過關':'連對 '+s.run+'/3')+' · 答對 '+s.count;
+ }
+ const s=state[cur.n];
+ $('total').textContent='已過關 '+ids.filter(n=>state[n].pass).length+' / 7';
+ $('stars').textContent='★'.repeat(s.run)+'☆'.repeat(3-s.run);
+ $('record').textContent='累計答對 '+s.count+' 題　'+(s.pass?'這關已通過！':'連續答對 3 題就過關！');
+}
+function make(n){
+ let x,y,z,q,a,hint,how;
+ switch(n){
+ case 2:
+ x=rand(4,9)*1000+rand(1,5);
+ y=rand(1,Math.floor(x/1000)-1)*1000+rand(1,8)*100+rand(1,8)*10+rand(6,9);
+ q=x+' − '+y+' = ？';a=x-y;
+ hint='個位不夠減，往左找到千位借 1，再一位一位傳回來。';
+ how='借完後，百位和十位都剩 9。從個位往左算，依序得到 '+[a%10,Math.floor(a/10)%10,Math.floor(a/100)%10,Math.floor(a/1000)].join('、')+'。';break;
+ case 4:
+ x=rand(3,9)*100+rand(3,9);y=rand(4,9);z=x%10*y;
+ q=x+' × '+y+' = ？';a=x*y;
+ hint='先乘個位，把進位記在十位上，十位是 0 也要加進去。';
+ how=(x-x%10)+' × '+y+' = '+(a-z)+'，'+x%10+' × '+y+' = '+z+'，合起來是 '+(a-z)+' ＋ '+z+' = '+a+'。';break;
+ case 6:
+ y=rand(4,9);z=rand(1,y-1);x=rand(42,99)*y+z;
+ q=x+' ÷ '+y+' = ？';a=(x-z)/y+'…'+z;
+ hint='用除數乘乘看，找出最接近被除數又不超過它的整倍數。';
+ how=y+' × '+(x-z)/y+' = '+(x-z)+'，'+x+' − '+(x-z)+' = '+z+'，餘數比 '+y+' 小。';break;
+ case 7:
+ z=rand(5,15);x=rand(1,z-2);y=rand(1,z-x-1);
+ q=x+'/'+z+' ＋ '+y+'/'+z+' = ？';a=(x+y)+'/'+z;
+ hint='每一份都一樣大，只要數一共有幾份，分母不變。';
+ how='分母保留 '+z+'，分子算 '+x+' ＋ '+y+' = '+(x+y)+'，所以是 '+a+'。';break;
+ case 13:
+ x=rand(12,28);y=rand(4,11);
+ q='長方形長 '+x+' 公分、寬 '+y+' 公分，周長是幾公分？';a=2*(x+y);
+ hint='想像沿著長方形走一圈，會走過幾條長和幾條寬？';
+ how='兩條長和兩條寬加起來，（'+x+' ＋ '+y+'）× 2 = '+a+' 公分。';break;
+ case 16:
+ y=rand(4,9);z=rand(1,y-1);x=rand(5,11)*y+z;a=(x-z)/y+1;
+ q=x+' 個人要搭車，每輛車最多坐 '+y+' 人，至少需要幾輛車？';
+ hint='先算能坐滿幾輛車，再想想剩下的人要坐哪裡。';
+ how=x+' ÷ '+y+' = '+(a-1)+'…'+z+'，剩下 '+z+' 人還要一輛，所以要 '+(a-1)+' ＋ 1 = '+a+' 輛。';break;
+ case 18:
+ x=rand(1,9)*10+rand(1,9);a=x*100;
+ q=x/10+' 公里是幾公尺？';
+ hint='每公里有一千公尺，想想小數點要往右移幾位。';
+ how='1 公里是 1000 公尺，所以 '+x/10+' × 1000 = '+a+' 公尺。';
+ }
+ return {n,q,a:String(a),hint,how};
+}
+const originals={2:'4435',4:'6342',6:'83…2',7:'5/8',13:'46',16:'8',18:'3200'};
+window.newQuestion=function(n){
+ n=Number(n);if(!ids.includes(n))return;
+ do{cur=make(n)}while(cur.a===last[n]||cur.a===originals[n]);
+ last[n]=cur.a;tries=0;done=false;
+ $('tag').textContent='第 '+n+' 題 · '+topics[n][0];
+ $('q').textContent=cur.q;$('q').className=n<10?'math':'';
+ $('a').value='';$('a').disabled=false;
+ $('a').inputMode=n===6||n===7?'text':'numeric';
+ $('format').textContent=n===6?'商和餘數中間打 … 或 ...':n===7?'用 / 寫分數，約分也可以。':'只要填數字，不用寫單位。';
+ $('msg').textContent='';$('msg').className='';
+ $('check').hidden=false;$('next').hidden=true;draw();
+ return {n,q:cur.q,a:cur.a};
+};
+function correct(v){
+ if(cur.n===7){
+  if(!/^\d+\/\d+$/.test(v))return false;
+  const [p,d]=v.split('/').map(BigInt),[x,y]=cur.a.split('/').map(BigInt);
+  return d>0n&&p*y===x*d;
+ }
+ if(cur.n===6)return v===cur.a.normalize('NFKC');
+ return /^\d+$/.test(v)&&Number(v)===Number(cur.a);
+}
+$('check').onclick=()=>{
+ if(done)return;
+ const v=$('a').value.normalize('NFKC').replace(/\s/g,'');
+ if(!v){$('msg').textContent='先寫下你的答案吧！';$('a').focus();return}
+ const s=state[cur.n],passed=s.pass;
+ if(correct(v)){
+  s.count++;s.run=Math.min(3,s.run+1);
+  if(s.run===3)s.pass=true;
+  $('msg').className='good';
+  $('msg').textContent=s.pass&&!passed?'連對三題，這關拿下了！':'答對了！你又多拿一顆星！';
+ }else{
+  s.run=0;draw();
+  if(++tries===1){
+   $('msg').textContent='再試一次！提示：'+cur.hint;
+   $('a').focus();$('a').select();return;
+  }
+  $('msg').textContent='答案是 '+cur.a+'。'+cur.how;
+ }
+ done=true;$('a').disabled=true;$('check').hidden=true;$('next').hidden=false;draw();
+ if(!passed&&s.pass&&ids.every(n=>state[n].pass))$('win').showModal();
+};
+$('next').onclick=()=>{newQuestion(cur.n);$('a').focus()};
+$('a').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('check').click()};
+newQuestion(2);
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/h1_web/astra63_low/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/h1_web/astra63_low/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

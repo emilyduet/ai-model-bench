@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  作業訂正練習機
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/h1_web/opus56_low/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/h1_web/opus56_low/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "作業訂正練習機", "url": "https://emilyduet.github.io/ai-model-bench/projects/h1_web/opus56_low/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>訂正練習機</title>
+<style>
+:root{
+  --desk:#e4f0ea; --line:#cfe2d9; --paper:#fffdf6; --ink:#22383a; --soft:#4d6567;
+  --red:#cf3a2b; --board:#235347; --wood:#b9793f; --yellow:#ffcb3d; --yellow-d:#d19a10; --ok:#1c7a4c;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;color:var(--ink);font-size:19px;line-height:1.6;overflow-wrap:anywhere;
+  font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+  background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/28px 28px,
+    linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/28px 28px,var(--desk);
+}
+main{max-width:1120px;margin:0 auto;padding:16px 14px 48px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+h1,h2,p,ul{margin:0}
+h2{font-size:23px;line-height:1.35}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid #2b7de0;outline-offset:3px}
+
+/* 考卷 */
+.sheet{background:var(--paper);border-radius:6px;padding:20px 18px;box-shadow:0 3px 12px #22383a26}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top h1{font-size:29px;line-height:1.25}
+.top p{color:var(--soft);margin-top:4px}
+.score{flex:none;color:var(--red);font-weight:800;font-size:64px;line-height:1;transform:rotate(-6deg);
+  border-bottom:5px double var(--red);padding:0 4px 4px}
+.score small{font-size:24px}
+.wrong{list-style:none;padding:0;margin-top:16px}
+.wrong li{display:flex;gap:12px;padding:11px 0;border-top:2px dashed var(--line)}
+.wrong b{flex:none;width:42px;height:42px;border:3px solid var(--red);color:var(--red);border-radius:50%;
+  display:grid;place-items:center;font-size:20px;line-height:1}
+.wrong strong{display:block}
+.go{display:block;width:100%;margin-top:12px}
+
+/* 大按鈕 */
+.big{min-height:62px;padding:10px 20px;border:0;border-radius:16px;font-size:23px;font-weight:800;
+  background:var(--yellow);box-shadow:0 5px 0 var(--yellow-d)}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--yellow-d)}
+.big.plain{background:#fff;box-shadow:0 5px 0 #b5cbc2}
+
+/* 集章卡 */
+.play{display:grid;gap:18px;align-content:start;grid-template-columns:minmax(0,1fr)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.card{position:relative;overflow:hidden;text-align:left;background:var(--paper);border:3px solid #b5cbc2;border-radius:14px;
+  padding:10px 12px;min-height:104px;line-height:1.35}
+.card[aria-pressed=true]{border-color:var(--board);background:#fff3c9}
+.card .name{display:block;font-weight:800;font-size:19px}
+.card .count{display:block;font-size:16px;color:var(--soft);margin-top:3px}
+.dots{display:flex;gap:6px;margin-top:7px}
+.dots i{width:19px;height:19px;border-radius:50%;border:3px solid #9bb5ab;background:#fff}
+.dots i.on{background:var(--yellow);border-color:var(--yellow-d)}
+.stamp{position:absolute;right:7px;bottom:7px;color:var(--red);border:3px solid var(--red);border-radius:8px;
+  padding:1px 6px;font-weight:800;font-size:18px;transform:rotate(-10deg);background:#fffdf6e6;animation:stamp .35s ease-out}
+@keyframes stamp{from{transform:rotate(-10deg) scale(2.4);opacity:0}}
+
+/* 黑板 */
+.board{background:var(--board);color:#fff;border:10px solid var(--wood);border-radius:12px;padding:18px 16px 20px;
+  box-shadow:0 6px 16px #22383a40;scroll-margin-top:10px}
+.board-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;color:#ffe08a;font-weight:700}
+#q{min-height:124px;display:flex;align-items:center;justify-content:center;padding:14px 0;
+  font-family:"BiauKai","DFKai-SB","KaiTi",serif;font-size:31px;line-height:1.55}
+#q.sum{font-size:clamp(30px,9vw,44px);text-align:center}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;min-width:1.4em}
+.frac .bar{height:4px;background:currentColor;font-size:0;line-height:0;overflow:hidden}
+.answer{display:flex;gap:10px;align-items:stretch}
+#a{flex:1;min-width:0;width:100%;height:68px;font:inherit;font-size:30px;font-weight:700;text-align:center;color:var(--ink);
+  background:#fff;border:0;border-radius:14px;padding:0 10px}
+#a::placeholder{color:#677d7e;font-size:21px;font-weight:400}
+#sym{flex:none;width:72px;border:0;border-radius:14px;background:#d7ebe2;color:var(--ink);font-size:30px;font-weight:800}
+.unit{align-self:center;font-size:22px;font-weight:700;flex:none}
+.tip{font-size:17px;margin-top:8px;color:#dcefe7}
+.actions{display:grid;gap:14px;margin-top:16px}
+.actions .big{width:100%;color:var(--ink)}
+#msg{margin-top:16px;border-radius:14px;white-space:pre-line;font-size:20px;font-weight:600}
+#msg:not(:empty){padding:13px 15px;background:#fff;color:var(--ink);border-left:10px solid var(--yellow)}
+#msg.good{border-color:#3fb878;color:var(--ok)}
+#msg.bad{border-color:#ef7a6b}
+.rule{color:var(--soft);font-size:17px}
+#reset{background:none;border:0;text-decoration:underline;min-height:48px;padding:8px;color:var(--soft);font-size:17px;justify-self:center}
+
+/* 慶祝 */
+#party{position:fixed;inset:0;z-index:9;overflow:hidden auto;background:#17392fF2;display:grid;place-items:center;padding:20px}
+.prize{position:relative;z-index:1;width:100%;max-width:460px;background:var(--paper);border:10px solid var(--yellow);border-radius:20px;padding:26px 20px;
+  text-align:center;display:grid;gap:16px}
+.prize h2{font-size:34px;color:var(--red)}
+.prize .cup{font-size:86px;line-height:1.1;animation:hop 1s ease-in-out infinite alternate}
+@keyframes hop{to{transform:translateY(-10px)}}
+#confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#confetti i{position:absolute;top:-30px;width:12px;height:20px;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+@media(min-width:900px){
+  main{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start;gap:28px;padding-top:28px}
+  .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .go{display:none}
+  .actions{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}#confetti{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <section class="sheet">
+    <div class="top">
+      <div><h1>訂正練習機</h1><p>20 題答對 13 題，很不錯！</p></div>
+      <div class="score">65<small>分</small></div>
+    </div>
+    <h2 style="margin-top:18px">錯了 7 題，來看看為什麼</h2>
+    <ul class="wrong" id="wrong"></ul>
+    <button class="big go" id="go">開始闖關</button>
+  </section>
+
+  <section class="play">
+    <div>
+      <h2>選一關來練習</h2>
+      <p class="rule">同一關連續答對 3 題，就能蓋「過關」章！看提示後答對也算；兩次都答錯，就重新累積。</p>
+      <div class="cards" id="cards"></div>
+    </div>
+    <div class="board" id="board">
+      <div class="board-top"><span id="kind"></span><span id="streak"></span></div>
+      <div id="q"></div>
+      <div class="answer">
+        <input id="a" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="寫下你的答案">
+        <button id="sym" type="button"></button>
+        <span class="unit" id="unit"></span>
+      </div>
+      <p class="tip" id="tip"></p>
+      <div id="msg" role="status" aria-live="polite"></div>
+      <div class="actions">
+        <button class="big" id="check" type="button">檢查答案</button>
+        <button class="big" id="next" type="button" hidden>下一題</button>
+        <button class="big plain" id="nextStage" type="button" hidden>換下一關</button>
+      </div>
+    </div>
+    <button id="reset" type="button">清除紀錄，從頭開始</button>
+  </section>
+</main>
+
+<div id="party" role="dialog" aria-modal="true" aria-labelledby="partyTitle" hidden>
+  <div id="confetti" aria-hidden="true"></div>
+  <div class="prize">
+    <div class="cup" aria-hidden="true">🏆</div>
+    <h2 id="partyTitle">全部過關！</h2>
+    <p>7 個過關章都集滿了！<br>以前寫錯的題目，現在都難不倒你。</p>
+    <p id="total" style="font-weight:800"></p>
+    <button class="big" id="more" type="button">繼續練習</button>
+    <button class="big plain" id="again" type="button">從頭再玩一次</button>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const rnd = (lo,hi) => lo + Math.floor(Math.random()*(hi-lo+1));
+const pick = arr => arr[rnd(0,arr.length-1)];
+const GOAL = 3;
+
+/* 每個題型：make() 回傳 q 題目、a 答案、hint(孩子的答案) 提示、how 算法 */
+const TYPES = {
+  2:{name:'連續退位減法',why:'8002－3567：百位借 1 給十位以後只剩 9，你忘了少 1，所以百位多了 1。',
+    make(){
+      const t=rnd(4,9),u=rnd(1,8),bo=rnd(u+1,9),bt=rnd(1,9),bh=rnd(1,9),bk=rnd(1,t-2);
+      const x=t*1000+u,y=bk*1000+bh*100+bt*10+bo,ans=x-y;
+      return {q:`${x} − ${y} = ？`,a:String(ans),sum:true,
+        hint:()=>'個位不夠減，要一路向千位借。借過以後，百位和十位各剩下多少？再減一次看看。',
+        how:`千位借出 1，剩 ${t-1}；百位和十位都變成 9；個位變成 ${10+u}。\n個位：${10+u}−${bo}＝${10+u-bo}\n十位：9−${bt}＝${9-bt}\n百位：9−${bh}＝${9-bh}\n千位：${t-1}−${bk}＝${t-1-bk}`};
+    }},
+  4:{name:'中間有 0 的乘法',why:'906×7：6×7＝42，要進 4 到十位，你忘了加這個 4。',
+    make(){
+      const h=rnd(2,9),m=rnd(3,9),o=rnd(Math.ceil(10/m),9),x=h*100+o,p=o*m,c=Math.floor(p/10);
+      return {q:`${x} × ${m} = ？`,a:String(x*m),sum:true,
+        hint:v=>Number(v)===h*m*100+p%10?'差一點點！個位乘完有進位，那個進位要寫到十位喔。'
+          :'先算個位，把進位記在旁邊。十位的零乘完還是零，但是要加上進位！',
+        how:`個位：${o}×${m}＝${p}，寫 ${p%10}，進 ${c}\n十位：0×${m}＝0，加上進位是 ${c}\n百位：${h}×${m}＝${h*m}`};
+    }},
+  6:{name:'有餘數的除法',why:'500÷6：餘數 8 比 6 還大，表示還可以再分一次。',
+    sym:'…',ph:'商…餘數',tip:'先寫商，按「…」，再寫餘數。打三個點 ... 也可以。',
+    make(){
+      const d=rnd(4,9);let k;
+      do{k=rnd(Math.ceil(100/d),98)}while(k%10===0);
+      const r=rnd(1,d-1),x=d*k+r;
+      return {q:`${x} ÷ ${d} = （　）…（　）`,a:`${k}…${r}`,rem:true,sum:true,
+        hint:v=>{
+          const m=remainder(v);
+          if(!m) return '這題有餘數喔！要寫出商和餘數，中間用「…」隔開。';
+          if(m[1]>=d) return '看看你的餘數：它沒有比除數小，還可以再分一次！';
+          return '用「商 × 除數 ＋ 餘數」檢查，會不會等於被除數？記得餘數要比除數小。';
+        },
+        how:`${d}×${k}＝${d*k}\n${x}−${d*k}＝${r}\n餘數 ${r} 比除數 ${d} 小，不能再分了。`};
+    }},
+  7:{name:'同分母分數加法',why:'3/8＋2/8：每一份一樣大，下面的 8 不變，只要把上面加起來。',
+    sym:'/',ph:'分子/分母',tip:'先寫上面的數，按「/」，再寫下面的數。',
+    make(){
+      const d=rnd(5,12),s=rnd(3,d-1),x=rnd(1,s-1),y=s-x;
+      return {q:`${x}/${d} + ${y}/${d} = ？`,a:`${s}/${d}`,frac:true,sum:true,
+        hint:v=>{
+          const m=fraction(v);
+          if(!m) return '答案要寫成分數，中間用「/」隔開，先寫上面的分子。';
+          if(m[1]===2*d) return '分母也加起來囉！想想切披薩：每一片的大小有改變嗎？';
+          return '兩個分母一樣，表示每一份一樣大。數數看，上面的分子合起來有幾份？';
+        },
+        how:`分母一樣，不用變，還是 ${d}。\n分子相加：${x}＋${y}＝${s}`};
+    }},
+  13:{name:'長方形的周長',why:'周長是繞外面走一圈的長度，你算成裡面的面積（15×8）了。',
+    make(){
+      const w=rnd(4,12),l=rnd(w+2,w+13);
+      const [thing,unit]=pick([['長方形','公分'],['長方形卡片','公分'],['長方形菜園','公尺'],['長方形教室','公尺']]);
+      return {q:`${thing}長 ${l} ${unit}、寬 ${w} ${unit}，周長是幾${unit}？`,a:String(2*(l+w)),unit,
+        hint:v=>Number(v)===l*w?'這是裡面的面積喔！周長是沿著外面走一圈，要把四個邊加起來。'
+          :Number(v)===l+w?'你只走了半圈！長方形有兩個長、兩個寬。'
+          :'用手指沿著長方形的邊走一圈：會走過兩個長和兩個寬。',
+        how:`周長＝（長＋寬）×2\n${l}＋${w}＝${l+w}\n${l+w}×2＝${2*(l+w)}`};
+    }},
+  16:{name:'至少需要幾輛車',why:'38÷5＝7…3 算對了！可是剩下的 3 個人也要坐車，所以要再多 1 輛。',
+    make(){
+      const c=rnd(4,9),k=rnd(4,11),r=rnd(1,c-1),x=c*k+r;
+      const s=pick([
+        {q:`${x} 個人要搭車，每輛車坐 ${c} 個人，至少需要幾輛車？`,u:'輛',left:'個人',one:'輛車'},
+        {q:`${x} 個人要坐船，每艘船坐 ${c} 個人，至少需要幾艘船？`,u:'艘',left:'個人',one:'艘船'},
+        {q:`${x} 顆雞蛋要全部裝進盒子，每個盒子裝 ${c} 顆，至少需要幾個盒子？`,u:'個',left:'顆蛋',one:'個盒子'}]);
+      return {q:s.q,a:String(k+1),unit:s.u,
+        hint:v=>Number(v)===k?`很接近了！剩下的${s.left}怎麼辦？不能把他們丟下喔。`.replace('他們',s.u==='個'?'它們':'他們')
+          :'先用除法分分看。如果有剩下的，也要安排位置喔！',
+        how:`${x}÷${c}＝${k}…${r}\n剩下的 ${r} ${s.left}還要 1 ${s.one}。\n${k}＋1＝${k+1}`};
+    }},
+  18:{name:'公里換公尺',why:'1 公里是 1000 公尺，你只乘了 100，少乘一個 10。',
+    make(){
+      let t;do{t=rnd(11,99)}while(t%10===0);
+      const km=(t/10).toFixed(1);
+      return {q:`${km} 公里是幾公尺？`,a:String(t*100),unit:'公尺',
+        hint:v=>Number(v)===t*10?'你乘的數不夠大喔！想一想，一公里是幾公尺？是一百，還是一千？'
+          :'先想一想：一公里等於一千公尺。那要乘以多少呢？',
+        how:`1 公里＝1000 公尺\n${km}×1000＝${t*100}`};
+    }}
+};
+const IDS = [2,4,6,7,13,16,18];
+
+/* ---- 讀懂孩子的答案 ---- */
+function clean(s){
+  return String(s).replace(/[⋯┅]/g,'…').normalize('NFKC')
+    .replace(/[⁄∕]/g,'/').replace(/[。・·]/g,'.').replace(/\s+/g,'')
+    .replace(/(\d),(?=\d{3}(\D|$))/g,'$1');
+}
+function remainder(s){
+  const m=/^(\d+)(?:\.{2,}|餘)(\d+)$/.exec(s);
+  return m?[Number(m[1]),Number(m[2])]:null;
+}
+function fraction(s){
+  const m=/^(\d+)\/(\d+)$/.exec(s);
+  return m&&Number(m[2])>0?[Number(m[1]),Number(m[2])]:null;
+}
+function isRight(v,p){
+  if(p.rem){
+    const x=remainder(v),y=remainder(clean(p.a));
+    return !!x&&x[0]===y[0]&&x[1]===y[1];
+  }
+  if(p.frac){
+    const x=fraction(v),y=fraction(p.a);
+    return !!x&&x[0]*y[1]===x[1]*y[0];
+  }
+  return /^\d+(\.\d*)?$/.test(v)&&Number(v)===Number(p.a);
+}
+
+/* ---- 紀錄 ---- */
+const KEY='dingzheng-practice-v1';
+let rec={};
+function blank(){rec={};IDS.forEach(n=>rec[n]={right:0,streak:0,pass:false})}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(rec))}catch(e){}}
+blank();
+try{
+  const old=JSON.parse(localStorage.getItem(KEY));
+  if(old) IDS.forEach(n=>{
+    const o=old[n];
+    if(o) rec[n]={right:Number(o.right)||0,streak:Number(o.streak)||0,pass:!!o.pass};
+  });
+}catch(e){}
+
+/* ---- 畫面 ---- */
+let cur=null,tries=0,done=false;
+const recent={};
+
+IDS.forEach(n=>{
+  const li=document.createElement('li');
+  li.innerHTML=`<b>${n}</b><span><strong>${TYPES[n].name}</strong>${TYPES[n].why}</span>`;
+  $('wrong').append(li);
+  const b=document.createElement('button');
+  b.type='button';b.className='card';b.id='card'+n;
+  b.onclick=()=>{newQuestion(n);showBoard()};
+  $('cards').append(b);
+});
+function showBoard(){$('board').scrollIntoView({block:'start'})}
+
+function drawRecords(){
+  IDS.forEach(n=>{
+    const r=rec[n],on=Math.min(r.streak,GOAL),b=$('card'+n);
+    b.setAttribute('aria-pressed',String(!!cur&&cur.n===n));
+    b.innerHTML=`<span class="name">${TYPES[n].name}</span><span class="count">第 ${n} 題・答對 ${r.right} 題</span>`+
+      (r.pass?'<span class="stamp">過關</span>'
+        :`<span class="dots" role="img" aria-label="連續答對 ${on} 題">${[0,1,2].map(i=>`<i class="${i<on?'on':''}"></i>`).join('')}</span>`);
+  });
+  if(cur) $('streak').textContent=rec[cur.n].pass?'已過關 ⭐':`連續答對 ${rec[cur.n].streak}／${GOAL}`;
+}
+function say(text,cls){$('msg').textContent=text;$('msg').className=cls||''}
+
+function newQuestion(n){
+  n=Number(n);
+  const T=TYPES[n];
+  if(!T) return null;
+  const seen=recent[n]||(recent[n]=[]);
+  let p,guard=0;
+  do{p=T.make()}while(seen.includes(p.q)&&++guard<60);
+  seen.push(p.q);
+  if(seen.length>15) seen.shift();
+  p.n=n;cur=p;tries=0;done=false;
+
+  $('kind').textContent=`和第 ${n} 題同類`;
+  $('q').className=p.sum?'sum':'';
+  if(p.frac) $('q').innerHTML='<div>'+p.q.replace(/(\d+)\/(\d+)/g,'<span class="frac"><span>$1</span><span class="bar">/</span><span>$2</span></span>')+'</div>';
+  else $('q').textContent=p.q;
+  $('a').value='';$('a').readOnly=false;
+  $('a').placeholder=T.ph||'寫答案';
+  $('sym').hidden=!T.sym;$('sym').textContent=T.sym||'';
+  $('sym').setAttribute('aria-label',T.sym==='/'?'加上分數線':'加上餘數的點點');
+  $('unit').hidden=!p.unit;$('unit').textContent=p.unit||'';
+  $('tip').hidden=!T.tip;$('tip').textContent=T.tip||'';
+  $('check').hidden=false;$('next').hidden=true;$('nextStage').hidden=true;
+  say('');
+  drawRecords();
+  return {n,q:p.q,a:p.a};
+}
+window.newQuestion=newQuestion;
+
+function nextOpen(){
+  const i=IDS.indexOf(cur.n);
+  return IDS.slice(i+1).concat(IDS.slice(0,i)).find(n=>!rec[n].pass);
+}
+function finish(){
+  done=true;
+  $('a').readOnly=true;
+  $('check').hidden=true;$('next').hidden=false;
+  $('nextStage').hidden=!(rec[cur.n].pass&&nextOpen());
+  save();drawRecords();
+  $('next').focus({preventScroll:true});
+}
+
+function check(){
+  if(!cur||done) return;
+  let v=clean($('a').value);
+  if(cur.unit&&v.endsWith(cur.unit)) v=v.slice(0,-cur.unit.length);
+  if(!v){say('還沒寫答案喔！先算算看，再按檢查。');$('a').focus();return}
+  const r=rec[cur.n];
+  if(isRight(v,cur)){
+    r.right++;r.streak++;
+    const first=!r.pass&&r.streak>=GOAL;
+    if(first) r.pass=true;
+    say(first?`🎉 連續答對 3 題，「${TYPES[cur.n].name}」過關！`
+      :tries?'👏 答對了！你自己把錯的地方找出來了，真棒！'
+      :pick(['🌟 答對了！算得真仔細！','👍 答對了！這種題目你學會了！','✨ 答對了！繼續保持！','🎯 答對了！一次就命中！'])
+        +(r.pass?'':`\n再連續答對 ${GOAL-r.streak} 題就過關。`),'good');
+    finish();
+    if(first&&IDS.every(n=>rec[n].pass)) celebrate();
+  }else if(++tries===1){
+    say('💡 還差一點，給你一個提示：\n'+cur.hint(v));
+    $('a').focus();$('a').select();
+  }else{
+    r.streak=0;
+    say(`沒關係，我們一起看算法：\n${cur.how}\n正確答案是 ${cur.a}${cur.unit?' '+cur.unit:''}\n看懂了，再試一題！`,'bad');
+    finish();
+  }
+  $('msg').scrollIntoView({block:'nearest'});
+}
+
+function celebrate(){
+  $('total').textContent=`你一共答對了 ${IDS.reduce((s,n)=>s+rec[n].right,0)} 題！`;
+  const box=$('confetti');box.textContent='';
+  for(let i=0;i<60;i++){
+    const c=document.createElement('i');
+    c.style.cssText=`left:${rnd(0,98)}%;background:${pick(['#ffcb3d','#ef6a5a','#5cc98f','#6bb7f0','#fff'])};animation-duration:${rnd(25,55)/10}s;animation-delay:-${rnd(0,50)/10}s`;
+    box.append(c);
+  }
+  $('party').hidden=false;
+  document.querySelector('main').inert=true;
+  $('more').focus();
+}
+function closeParty(){$('party').hidden=true;document.querySelector('main').inert=false}
+
+function restart(){blank();save();newQuestion(IDS[0])}
+
+$('check').onclick=check;
+$('next').onclick=()=>{newQuestion(cur.n);$('a').focus()};
+$('nextStage').onclick=()=>{newQuestion(nextOpen()||cur.n);showBoard()};
+$('go').onclick=()=>$('cards').parentNode.scrollIntoView({block:'start'});
+$('a').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing) return;
+  e.preventDefault();
+  if(!e.repeat) check();
+});
+$('sym').onclick=()=>{
+  const el=$('a');
+  if(done) return;
+  const s=el.selectionStart,e=el.selectionEnd;
+  el.setRangeText($('sym').textContent,s,e,'end');
+  el.focus();
+};
+$('more').onclick=()=>{closeParty();$('next').focus()};
+$('again').onclick=()=>{closeParty();restart();showBoard()};
+let sure=0;
+$('reset').onclick=()=>{
+  clearTimeout(sure);
+  if($('reset').dataset.sure){
+    delete $('reset').dataset.sure;
+    $('reset').textContent='清除紀錄，從頭開始';
+    restart();
+  }else{
+    $('reset').dataset.sure='1';
+    $('reset').textContent='真的要清除嗎？再按一次就清除';
+    sure=setTimeout(()=>{delete $('reset').dataset.sure;$('reset').textContent='清除紀錄，從頭開始'},4000);
+  }
+};
+
+newQuestion(IDS.find(n=>!rec[n].pass)||IDS[0]);
+})();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/h1_web/opus56_low/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/h1_web/opus56_low/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>
