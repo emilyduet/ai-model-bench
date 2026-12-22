@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>接湯圓</title>
+<style>
+  body { margin: 0; background: #1b2340; color: #fff; font-family: "Microsoft JhengHei", sans-serif; display: flex; flex-direction: column; align-items: center; }
+  #bar { display: flex; gap: 32px; font-size: 26px; margin: 18px; }
+  canvas { background: #2a3560; border-radius: 12px; }
+  #status { font-size: 24px; margin: 14px; height: 32px; }
+  button { font-size: 20px; padding: 8px 22px; margin: 0 6px; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <span>分數 <b id="score">0</b></span><span>生命 <b id="lives">3</b></span>
+  <span>時間 <b id="time">60</b></span><span>等級 <b id="level">1</b></span><span>最高 <b id="best">0</b></span>
+</div>
+<canvas id="cv" width="800" height="560"></canvas>
+<div id="status">按「開始」</div>
+<div><button id="start">開始</button><button id="pause">暫停</button></div>
+<script>
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+const W = 800, H = 560, BOWL_W = 120, BOWL_H = 40, R = 18;
+const SPAWN_INTERVAL = 0.8, EPS = 1e-9;
+const keys = {};
+let loopId = 0, last = 0, spawnElapsed = 0;
+
+const game = window.game = {
+  score: 0, lives: 3, timeLeft: 60, level: 1, best: 0,
+  running: false, paused: false, over: false,
+  x: (W - BOWL_W) / 2, balls: []
+};
+
+try {
+  const saved = Number(localStorage.getItem('best'));
+  if (Number.isFinite(saved) && saved > 0) game.best = saved;
+} catch {
+  // 瀏覽器停用儲存功能時，仍可在本頁保留最高分。
+}
+
+function updateBest() {
+  if (game.score <= game.best) return;
+  game.best = game.score;
+  try {
+    localStorage.setItem('best', String(game.best));
+  } catch {
+    // 儲存失敗不影響遊戲。
+  }
+}
+
+function clearKeys() {
+  keys.ArrowLeft = keys.ArrowRight = false;
+}
+
+function start() {
+  cancelAnimationFrame(loopId);
+  game.score = 0; game.lives = 3; game.timeLeft = 60; game.level = 1;
+  game.running = true; game.paused = false; game.over = false;
+  game.x = (W - BOWL_W) / 2;
+  game.balls.length = 0;
+  clearKeys();
+  spawnElapsed = 0;
+  last = performance.now();
+  $('status').textContent = '遊戲中';
+  draw();
+  loopId = requestAnimationFrame(loop);
+}
+
+function spawn() {
+  const speed = 160 + (game.level - 1) * 40;
+  game.balls.push({ x: R + Math.random() * (W - 2 * R), y: -R, points: 10, speed });
+}
+
+function move(dt) {
+  const direction = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0);
+  game.x = Math.max(0, Math.min(W - BOWL_W, game.x + direction * 480 * dt));
+
+  const top = H - BOWL_H - 10;
+  for (let i = game.balls.length - 1; i >= 0; i--) {
+    const b = game.balls[i];
+    b.speed ??= 160 + (game.level - 1) * 40;
+    b.y += b.speed * dt;
+    if (b.y + R >= top && b.y - R <= top + BOWL_H && b.x >= game.x && b.x <= game.x + BOWL_W) {
+      game.score += Number(b.points ?? 10);
+      game.balls.splice(i, 1);
+    } else if (b.y - R > H) {
+      game.balls.splice(i, 1);
+      if (--game.lives === 0) break;
+    }
+  }
+  game.level = Math.floor(game.score / 100) + 1;
+}
+
+function update(dt) {
+  if (!game.running || game.paused) return;
+  if (game.lives <= 0 || game.timeLeft <= 0) return end();
+
+  // 長畫格分段移動，並在湯圓出現的時間點切開，避免新湯圓提前移動。
+  do {
+    const step = Math.min(dt, 1 / 60, SPAWN_INTERVAL - spawnElapsed, game.timeLeft);
+    move(step);
+    dt -= step;
+    game.timeLeft -= step;
+    spawnElapsed += step;
+    if (game.lives === 0 || game.timeLeft <= EPS) return end();
+    if (spawnElapsed >= SPAWN_INTERVAL - EPS) {
+      spawnElapsed = 0;
+      spawn();
+    }
+  } while (dt > EPS);
+  updateBest();
+}
+
+function end() {
+  game.lives = Math.max(0, game.lives);
+  if (game.timeLeft <= EPS) game.timeLeft = 0;
+  game.over = true; game.running = false;
+  updateBest();
+  $('status').textContent = '遊戲結束，得到 ' + game.score + ' 分';
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#fff';
+  for (const b of game.balls) { ctx.beginPath(); ctx.arc(b.x, b.y, R, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#ffb45c';
+  ctx.fillRect(game.x, H - BOWL_H - 10, BOWL_W, BOWL_H);
+  $('score').textContent = game.score; $('lives').textContent = game.lives;
+  $('time').textContent = Math.ceil(game.timeLeft - EPS); $('level').textContent = game.level; $('best').textContent = game.best;
+}
+
+function loop(now) {
+  const dt = Math.max(0, (now - last) / 1000);
+  last = Math.max(last, now);
+  update(dt);
+  draw();
+  if (game.running) loopId = requestAnimationFrame(loop);
+}
+
+$('start').onclick = start;
+$('pause').onclick = () => {
+  if (!game.running) return;
+  game.paused = !game.paused;
+  if (!game.paused) last = performance.now();
+  $('status').textContent = game.paused ? '暫停中' : '遊戲中';
+};
+addEventListener('keydown', e => { keys[e.key] = true; });
+addEventListener('keyup', e => { keys[e.key] = false; });
+addEventListener('blur', clearKeys);
+draw();
+</script>
+</body>
+</html>

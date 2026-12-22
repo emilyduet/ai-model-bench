@@ -1,6 +1,6 @@
 # AI 模型同題實測：我花 token，你少踩坑
 
-同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷，把做出來的遊戲、3D 影片和動畫全部放在這裡。目前收錄 31 個成品，持續增加。
+同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷，把做出來的遊戲、3D 影片和動畫全部放在這裡。目前收錄 37 個成品，持續增加。
 
 ▶ **線上直接玩：https://emilyduet.github.io/ai-model-bench/**
 
@@ -80,6 +80,40 @@
 | Opus 5.6 | medium | 5 分 24 秒 | 39,528 | 690 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a2_2d/opus56_medium/) |
 | GPT-6.3 Astra | high | 9 分 15 秒 | 23,399 | 877 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a2_2d/astra63_high/) |
 | GPT-6.3 Astra | max | 20 分 27 秒 | 48,853 | 1,397 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a2_2d/astra63_max/) |
+
+### 水晶球裡的小鎮（3D 聖誕動畫 30 秒）
+
+提示詞：[prompts/x1_3d.txt](prompts/x1_3d.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| GPT-6.3 Astra | high | 12 分 37 秒 | 30,362 | 1,218 | 打開是空白，程式有錯 | [打開](https://emilyduet.github.io/ai-model-bench/projects/x1_3d/astra63_high/) |
+| GPT-6.3 Astra | high（貼回錯誤訊息後修正） | 0 分 31 秒 | 384 | 1,218 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/x1_3d/astra63_high_fix/) |
+
+### 太陽系導覽（3D 互動教材）
+
+提示詞：[prompts/s1_3d.txt](prompts/s1_3d.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| GPT-6.3 Astra | high | 10 分 03 秒 | 24,400 | 858 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/s1_3d/astra63_high/?demo=1) |
+
+### 巷口早餐（一頁式店家網站）
+
+提示詞：[prompts/w1_web.txt](prompts/w1_web.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| GPT-6.3 Astra | high | 10 分 32 秒 | 27,029 | 900 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/w1_web/astra63_high/) |
+
+### 抓蟲考試：接湯圓（修 12 個錯）
+
+提示詞：[prompts/b1_fix.txt](prompts/b1_fix.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| GPT-6.3 Astra | high | 1 分 18 秒 | 3,164 | 155 | 修好 12/12 題 | [打開](https://emilyduet.github.io/ai-model-bench/projects/b1_fix/astra63_high/) |
+| GPT-6.3 Astra | max | 2 分 16 秒 | 5,992 | 151 | 修好 12/12 題 | [打開](https://emilyduet.github.io/ai-model-bench/projects/b1_fix/astra63_max/) |
 
 ## 踩坑筆記
 
