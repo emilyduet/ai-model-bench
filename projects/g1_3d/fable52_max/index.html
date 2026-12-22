@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  霓虹峽谷
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/g1_3d/fable52_max/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/g1_3d/fable52_max/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "霓虹峽谷", "url": "https://emilyduet.github.io/ai-model-bench/projects/g1_3d/fable52_max/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>霓虹峽谷</title>
+<style>
+  :root {
+    --cyan: #3df2ff;
+    --pink: #ff3dc8;
+    --amber: #ffc24a;
+    --ink: #05030f;
+    --font: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Heiti TC", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden; background: var(--ink);
+    font-family: var(--font); color: #eafcff; user-select: none; -webkit-user-select: none;
+  }
+  canvas#c { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  .hidden { display: none !important; }
+
+  #vignette {
+    position: fixed; inset: 0; pointer-events: none; z-index: 2;
+    background:
+      radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 52%, rgba(3,0,14,0.62) 100%),
+      linear-gradient(180deg, rgba(4,0,18,0.35) 0%, rgba(0,0,0,0) 16%, rgba(0,0,0,0) 84%, rgba(4,0,18,0.45) 100%);
+  }
+  #boostFx {
+    position: fixed; inset: 0; pointer-events: none; z-index: 2; opacity: 0;
+    background: radial-gradient(ellipse at 50% 52%, rgba(0,0,0,0) 38%, rgba(61,242,255,0.10) 70%, rgba(255,61,200,0.26) 100%);
+    transition: opacity .18s linear;
+  }
+  #flash { position: fixed; inset: 0; pointer-events: none; z-index: 3; opacity: 0; background: #fff; }
+
+  /* ---------- HUD ---------- */
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+  .panel { position: absolute; padding: 1.3vh 1.5vw; }
+  .panel::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(135deg, rgba(10,6,34,0.72), rgba(10,6,34,0.30));
+    border: 1px solid rgba(61,242,255,0.35);
+    box-shadow: 0 0 18px rgba(61,242,255,0.18), inset 0 0 18px rgba(255,61,200,0.08);
+    clip-path: polygon(0 0, calc(100% - 1.4vh) 0, 100% 1.4vh, 100% 100%, 1.4vh 100%, 0 calc(100% - 1.4vh));
+  }
+  .lbl { font-size: 1.75vh; letter-spacing: .45em; color: var(--cyan); opacity: .9; text-shadow: 0 0 8px rgba(61,242,255,.8); }
+  .tl { left: 2.2vw; top: 3vh; min-width: 17vw; }
+  .tr { right: 2.2vw; top: 3vh; text-align: right; }
+  .tc { left: 50%; top: 3vh; transform: translateX(-50%); display: flex; gap: 2.6vw; align-items: baseline; }
+  .bc { left: 50%; bottom: 4vh; transform: translateX(-50%); width: 36vw; }
+  .big {
+    font-size: 6.2vh; font-weight: 900; line-height: 1.1; letter-spacing: .04em;
+    font-variant-numeric: tabular-nums; color: #fff;
+    text-shadow: 0 0 10px rgba(61,242,255,.9), 0 0 28px rgba(61,242,255,.55);
+  }
+  .sub { font-size: 1.7vh; color: #b9a8ff; letter-spacing: .2em; }
+  .sub span { color: var(--amber); font-variant-numeric: tabular-nums; }
+  .mid {
+    font-size: 3.4vh; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 10px rgba(255,61,200,.9), 0 0 24px rgba(255,61,200,.5);
+    display: inline-block; min-width: 2.2em; text-align: right;
+  }
+  .unit { font-size: 1.5vh; color: #b9a8ff; letter-spacing: .15em; }
+  .row { white-space: nowrap; }
+  #lives { display: flex; gap: .9vw; justify-content: flex-end; margin-top: 1vh; }
+  #lives i {
+    display: block; width: 4.4vh; height: 4.4vh;
+    background: linear-gradient(180deg, #fff 0%, var(--cyan) 45%, #2a6bff 100%);
+    clip-path: polygon(50% 0, 64% 46%, 100% 78%, 62% 74%, 58% 100%, 42% 100%, 38% 74%, 0 78%, 36% 46%);
+    filter: drop-shadow(0 0 6px rgba(61,242,255,.95));
+    transition: opacity .3s, transform .3s, filter .3s;
+  }
+  #lives i.lost { opacity: .16; transform: scale(.78); filter: grayscale(1); }
+  .ebar-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .8vh; }
+  #boostHint { font-size: 1.6vh; color: #b9a8ff; letter-spacing: .22em; }
+  #boostHint.on { color: var(--amber); text-shadow: 0 0 10px rgba(255,194,74,.9); }
+  #ebar {
+    height: 1.9vh; border: 1px solid rgba(61,242,255,.6); background: rgba(5,3,20,.7);
+    transform: skewX(-18deg); overflow: hidden; box-shadow: 0 0 14px rgba(61,242,255,.25);
+  }
+  #efill {
+    height: 100%; width: 50%;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,.0) 0 1.1vw, rgba(5,3,20,.55) 1.1vw 1.25vw),
+                linear-gradient(90deg, #2a6bff, var(--cyan) 55%, #fff);
+    box-shadow: 0 0 16px rgba(61,242,255,.9);
+    transition: width .08s linear;
+  }
+  #efill.low { background: linear-gradient(90deg, #ff2a5f, var(--pink)); box-shadow: 0 0 16px rgba(255,61,200,.9); }
+  #efill.boost { background: linear-gradient(90deg, #ff7a2a, var(--amber) 60%, #fff); box-shadow: 0 0 20px rgba(255,194,74,1); }
+  #combo {
+    position: absolute; left: 2.4vw; top: 21vh; font-size: 2.6vh; font-weight: 800; letter-spacing: .2em;
+    color: var(--amber); text-shadow: 0 0 12px rgba(255,194,74,.9);
+  }
+  #banner {
+    position: absolute; left: 0; right: 0; top: 24vh; text-align: center;
+    font-size: 5.4vh; font-weight: 900; letter-spacing: .5em; text-indent: .5em; color: #fff; opacity: 0;
+    text-shadow: 0 0 14px var(--pink), 0 0 40px var(--pink);
+  }
+  #banner.show { animation: bannerIn 1.5s ease-out forwards; }
+  #banner.warn { text-shadow: 0 0 14px #ff3030, 0 0 44px #ff3030; }
+  #banner.good { text-shadow: 0 0 14px var(--cyan), 0 0 44px var(--cyan); }
+  @keyframes bannerIn {
+    0% { opacity: 0; transform: scale(1.6); letter-spacing: 1.2em; }
+    14% { opacity: 1; transform: scale(1); letter-spacing: .5em; }
+    72% { opacity: 1; }
+    100% { opacity: 0; transform: scale(.96) translateY(-2vh); }
+  }
+  #demoTag {
+    position: absolute; left: 50%; bottom: 13.5vh; transform: translateX(-50%);
+    font-size: 1.9vh; letter-spacing: .4em; color: var(--amber); padding: .6vh 1.4vw;
+    border: 1px solid rgba(255,194,74,.55); background: rgba(20,10,4,.5);
+    text-shadow: 0 0 10px rgba(255,194,74,.8); animation: breathe 2.4s ease-in-out infinite;
+  }
+  @keyframes breathe { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+
+  /* ---------- 開始 / 結束畫面 ---------- */
+  .screen {
+    position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 45%, rgba(8,4,30,.30) 0%, rgba(4,2,16,.78) 75%);
+    backdrop-filter: blur(2px);
+  }
+  .title-wrap { text-align: center; width: min(92vw, 150vh); }
+  .kicker { font-size: 2.3vh; letter-spacing: 1.1em; text-indent: 1.1em; color: var(--cyan); text-shadow: 0 0 12px rgba(61,242,255,.9); }
+  .title {
+    font-size: 19vh; font-weight: 900; line-height: 1.15; letter-spacing: .14em; text-indent: .14em; color: #fff;
+    text-shadow: 0 0 8px #fff, 0 0 22px var(--pink), 0 0 60px var(--pink), 0 0 120px rgba(255,61,200,.6);
+    animation: neon 3.2s ease-in-out infinite;
+  }
+  .title.small { font-size: 13vh; text-shadow: 0 0 8px #fff, 0 0 22px #ff4040, 0 0 60px #ff4040, 0 0 120px rgba(255,64,64,.6); animation: none; }
+  @keyframes neon {
+    0%, 100% { text-shadow: 0 0 8px #fff, 0 0 22px var(--pink), 0 0 60px var(--pink), 0 0 120px rgba(255,61,200,.6); }
+    50% { text-shadow: 0 0 8px #fff, 0 0 26px var(--cyan), 0 0 70px var(--cyan), 0 0 140px rgba(61,242,255,.6); }
+  }
+  .rule { height: 2px; width: 62%; margin: 1.2vh auto 3.2vh; background: linear-gradient(90deg, transparent, var(--cyan), var(--pink), transparent); box-shadow: 0 0 14px var(--cyan); }
+  .howto { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 1.6vh 2vw; width: 78%; margin: 0 auto 4.4vh; text-align: left; }
+  .howto li { padding: 1.3vh 1.3vw; border-left: 3px solid var(--cyan); background: linear-gradient(90deg, rgba(61,242,255,.12), rgba(61,242,255,0)); }
+  .howto b { display: block; font-size: 2.7vh; color: #fff; letter-spacing: .12em; text-shadow: 0 0 10px rgba(61,242,255,.8); }
+  .howto span { display: block; font-size: 1.95vh; color: #c9bcff; letter-spacing: .08em; margin-top: .3vh; }
+  .btn {
+    pointer-events: auto; cursor: pointer; font-family: var(--font); font-size: 3vh; font-weight: 800; letter-spacing: .32em; text-indent: .32em;
+    color: #fff; padding: 1.7vh 3.4vw; background: rgba(255,61,200,.14); border: 2px solid var(--pink);
+    box-shadow: 0 0 22px rgba(255,61,200,.6), inset 0 0 22px rgba(255,61,200,.25); text-shadow: 0 0 12px var(--pink);
+    animation: breathe 1.8s ease-in-out infinite;
+  }
+  .btn:hover { background: rgba(255,61,200,.32); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4vw; width: 84%; margin: 2.4vh auto 4.6vh; }
+  .stats div { padding: 1.6vh 1vw; border: 1px solid rgba(61,242,255,.4); background: rgba(8,5,30,.6); box-shadow: 0 0 16px rgba(61,242,255,.15); }
+  .stats span { display: block; font-size: 1.9vh; letter-spacing: .35em; text-indent: .35em; color: var(--cyan); }
+  .stats b { display: block; font-size: 5vh; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 14px rgba(61,242,255,.8); }
+  #newBest { font-size: 2.6vh; letter-spacing: .5em; color: var(--amber); text-shadow: 0 0 12px rgba(255,194,74,.9); margin-top: 1vh; }
+  #err {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 20; max-width: 70vw;
+    padding: 3vh 3vw; background: rgba(20,0,10,.92); border: 1px solid #ff4060; color: #ffd0d8; font-size: 2.2vh; line-height: 1.7;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../../vendor/three/build/three.module.js",
+    "three/addons/": "../../../vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vignette"></div>
+<div id="boostFx"></div>
+<div id="flash"></div>
+
+<div id="hud" class="hidden">
+  <div class="panel tl">
+    <div class="lbl">分數</div>
+    <div id="score" class="big">0</div>
+    <div class="sub">最高紀錄 <span id="best">0</span></div>
+  </div>
+  <div class="panel tc">
+    <div class="row"><span class="lbl">難度</span> <span id="level" class="mid">1</span></div>
+    <div class="row"><span class="lbl">速度</span> <span id="speed" class="mid">0</span> <span class="unit">公里／時</span></div>
+  </div>
+  <div class="panel tr">
+    <div class="lbl">生命</div>
+    <div id="lives"><i></i><i></i><i></i></div>
+  </div>
+  <div class="panel bc">
+    <div class="ebar-head"><span class="lbl">能量</span><span id="boostHint">按住空白鍵加速</span></div>
+    <div id="ebar"><div id="efill"></div></div>
+  </div>
+  <div id="combo" class="hidden"></div>
+  <div id="banner"></div>
+  <div id="demoTag" class="hidden">自動展示模式・由程式自動駕駛</div>
+</div>
+
+<div id="start" class="screen">
+  <div class="title-wrap">
+    <div class="kicker">夜航・極速・閃避</div>
+    <h1 class="title">霓虹峽谷</h1>
+    <div class="rule"></div>
+    <ul class="howto">
+      <li><b>方向鍵／WASD</b><span>上下左右移動飛船</span></li>
+      <li><b>空白鍵</b><span>消耗能量短暫加速，加速中得分加倍</span></li>
+      <li><b>岩柱・岩橋・雷射門</b><span>全部閃開！你只有三條命</span></li>
+      <li><b>發光能量球</b><span>收集可得分、補充能量、累積連擊</span></li>
+    </ul>
+    <button id="startBtn" class="btn">按 Enter 或空白鍵開始</button>
+  </div>
+</div>
+
+<div id="over" class="screen hidden">
+  <div class="title-wrap">
+    <div class="kicker">飛船已墜毀</div>
+    <h1 class="title small">任務結束</h1>
+    <div id="newBest" class="hidden">★ 刷新最高紀錄 ★</div>
+    <div class="stats">
+      <div><span>最終分數</span><b id="finalScore">0</b></div>
+      <div><span>最高紀錄</span><b id="finalBest">0</b></div>
+      <div><span>飛行距離</span><b id="finalDist">0</b></div>
+      <div><span>能量球</span><b id="finalOrbs">0</b></div>
+    </div>
+    <button id="retryBtn" class="btn">按 Enter 或空白鍵重新開始</button>
+  </div>
+</div>
+
+<div id="err" class="hidden"></div>
+
+<script type="module">
+import * as THREE from 'three';
+
+// =====================================================================
+//  霓虹峽谷 — 單檔 3D 飛行遊戲（three.js r187）
+// =====================================================================
+const DEMO = new URLSearchParams(location.search).get('demo') === '1';
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
+const smooth = (t) => t * t * (3 - 2 * t);
+const TAU = Math.PI * 2;
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+let rand = mulberry32(DEMO ? 20261222 : ((Math.random() * 1e9) | 0)); // 關卡用亂數
+const vrand = mulberry32(977);                                         // 場景造型用亂數
+const rr = (a, b) => a + (b - a) * rand();
+const vr = (a, b) => a + (b - a) * vrand();
+
+function fatal(msg) { const e = $('err'); e.textContent = msg; e.classList.remove('hidden'); }
+
+// ---------- 空間常數 ----------
+const XL = 9.5, YL = 5.0;              // 飛船可活動範圍（半寬、半高）
+const SHIP_HX = 0.95, SHIP_HY = 0.42;  // 飛船碰撞盒（半寬、半高）
+const FLOOR_Y = -10.5;
+const LOOP = 540;                      // 峽谷地形循環長度
+const SPAWN_AHEAD = 430;               // 障礙生成距離
+const BIG = 1e6;
+
+// ---------- Renderer / Scene / Camera ----------
+const canvas = $('c');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+} catch (e) {
+  fatal('無法啟動 WebGL：請確認瀏覽器已開啟硬體加速後重新整理頁面。');
+  throw e;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+renderer.setSize(window.innerWidth, window.innerHeight, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+renderer.setClearColor(0x05030f, 1);
+
+const scene = new THREE.Scene();
+const FOG_COLOR = new THREE.Color(0x1d0b3c);
+const FOG_DENSITY = 0.0042;
+scene.fog = new THREE.FogExp2(FOG_COLOR.getHex(), FOG_DENSITY);
+
+const BASE_FOV = 72;
+const camera = new THREE.PerspectiveCamera(BASE_FOV, window.innerWidth / window.innerHeight, 0.1, 2600);
+camera.position.set(0, 2.6, 11.5);
+scene.add(camera);
+
+// ---------- 共用 uniform ----------
+const U = {
+  time: { value: 0 },
+  bend: { value: new THREE.Vector2(0, 0) },   // 峽谷彎曲（視角空間拋物線偏移）
+  fogColor: { value: FOG_COLOR },
+  fogDensity: { value: FOG_DENSITY },
+  pulse: { value: 0 },                        // 霓虹呼吸 0..1
+  scroll: { value: 0 },                       // 已飛行距離
+  boost: { value: 0 },
+  pxScale: { value: 1 },                      // 粒子像素縮放
+};
+
+// 讓內建材質跟著峽谷彎曲
+// dissolve = true：障礙物快撞上鏡頭時以網點方式溶解，避免穿過鏡頭時整個畫面被擋住
+const DISSOLVE_GLSL = `
+{
+  float dk = max((-vObsView.z - 6.5) / 3.0, (length(vObsView.xy - vec2(0.0, -0.8)) - 3.0) / 3.0);
+  if (dk < 1.0) {
+    float dth = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    if (dk < dth) discard;
+  }
+}
+`;
+function bendable(mat, dissolve) {
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uBend = U.bend;
+    const MAIN = 'void main() {';
+    const canDissolve = !!dissolve && shader.vertexShader.includes(MAIN) && shader.fragmentShader.includes(MAIN);
+    let vs = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform vec2 uBend;')
+      .replace('#include <project_vertex>',
+        '#include <project_vertex>\n{ float bz = min(mvPosition.z, 0.0); mvPosition.xy += uBend * bz * bz; gl_Position = projectionMatrix * mvPosition; }' +
+        (canDissolve ? '\nvObsView = mvPosition.xyz;' : ''));
+    if (canDissolve) {
+      vs = vs.replace(MAIN, 'varying vec3 vObsView;\n' + MAIN);
+      shader.fragmentShader = shader.fragmentShader.replace(MAIN, 'varying vec3 vObsView;\n' + MAIN + DISSOLVE_GLSL);
+    }
+    shader.vertexShader = vs;
+  };
+  mat.customProgramCacheKey = () => (dissolve ? 'neon-bend-dissolve' : 'neon-bend');
+  return mat;
+}
+const BEND_GLSL = 'float bz = min(mv.z, 0.0); mv.xy += uBend * bz * bz;';
+const FOG_FN_GLSL = 'float fogF(float d){ return exp(-uFogDensity * uFogDensity * d * d); }';
+const hdr = (hex, k) => new THREE.Color(hex).multiplyScalar(k);
+
+// ---------- 燈光 ----------
+scene.add(new THREE.HemisphereLight(0x7466ff, 0x250a40, 2.6));
+const moonLight = new THREE.DirectionalLight(0x9fb6ff, 3.2);
+moonLight.position.set(-0.45, 1.0, 0.4);
+scene.add(moonLight);
+const rimLight = new THREE.DirectionalLight(0xff4fd8, 2.6);
+rimLight.position.set(0.7, 0.2, -1.0);
+scene.add(rimLight);
+const shipLight = new THREE.PointLight(0x58e6ff, 170, 80, 1.6);
+scene.add(shipLight);
+const blastLight = new THREE.PointLight(0xffa040, 0, 140, 1.5);
+scene.add(blastLight);
+
+// ---------- 程式產生的貼圖 ----------
+function makeRockTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#dcdcdc'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 1500; i++) {
+    const v = (120 + vrand() * 135) | 0;
+    g.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',' + (0.10 + vrand() * 0.25).toFixed(3) + ')';
+    g.fillRect(vrand() * 256, vrand() * 256, 2 + vrand() * 18, 1 + vrand() * 5);
+  }
+  for (let i = 0; i < 70; i++) {
+    g.strokeStyle = 'rgba(30,30,50,' + (0.25 + vrand() * 0.45).toFixed(3) + ')';
+    g.lineWidth = 0.6 + vrand() * 1.3;
+    g.beginPath();
+    let x = vrand() * 256, y = vrand() * 256;
+    g.moveTo(x, y);
+    for (let k = 0; k < 5; k++) { x += (vrand() - 0.5) * 52; y += (vrand() - 0.3) * 34; g.lineTo(x, y); }
+    g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+function makeStrataTex() {
+  const W = 1024, H = 512;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  const cols = ['#19e6ff', '#ff2fd0', '#8a5cff', '#19e6ff', '#ffb53a', '#ff2fd0', '#19e6ff'];
+  const rows = [0.13, 0.24, 0.34, 0.45, 0.56, 0.68, 0.81];
+  rows.forEach((v, i) => {
+    const y = Math.round((1 - v) * H) + 0.5;
+    const col = cols[i % cols.length];
+    g.shadowColor = col; g.shadowBlur = 12; g.strokeStyle = col;
+    g.lineWidth = (i % 2) ? 2.2 : 3.6;
+    let x = 0;
+    while (x < W) {
+      const len = 50 + vrand() * 240;
+      const gap = vrand() < 0.4 ? 18 + vrand() * 110 : 0;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(Math.min(W, x + len), y); g.stroke();
+      x += len + gap;
+    }
+  });
+  g.shadowBlur = 8;
+  for (let i = 0; i < 120; i++) {
+    const col = cols[(vrand() * cols.length) | 0];
+    g.shadowColor = col; g.fillStyle = col;
+    g.globalAlpha = 0.45 + vrand() * 0.55;
+    g.fillRect(vrand() * W, (0.1 + vrand() * 0.78) * H, 3 + vrand() * 12, 2 + vrand() * 2.5);
+  }
+  g.globalAlpha = 1;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  return t;
+}
+const rockTex = makeRockTex();
+const strataTex = makeStrataTex();
+
+// ---------- 天空：漸層、極光、霓虹條紋月亮、星星 ----------
+const skyGroup = new THREE.Group();
+scene.add(skyGroup);
+{
+  const skyMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
+    uniforms: { uTime: U.time, uPulse: U.pulse, uFog: U.fogColor },
+    vertexShader: `
+      varying vec3 vDir;
+      void main() {
+        vDir = position;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uPulse;
+      uniform vec3 uFog;
+      varying vec3 vDir;
+      void main() {
+        vec3 d = normalize(vDir);
+        float h = d.y;
+        vec3 zen = vec3(0.004, 0.006, 0.030);
+        vec3 col = mix(uFog, zen, smoothstep(-0.02, 0.55, h));
+        float ahead = clamp(-d.z, 0.0, 1.0);
+        col += vec3(0.55, 0.08, 0.60) * exp(-abs(h) * 7.0) * (0.22 + 0.55 * ahead) * (0.8 + 0.25 * uPulse);
+        float au = smoothstep(0.12, 0.5, h) * (1.0 - smoothstep(0.55, 0.98, h));
+        float band = sin(d.x * 5.0 + uTime * 0.12 + sin(d.z * 3.0 + uTime * 0.07) * 1.6);
+        band = pow(max(band, 0.0), 3.0);
+        col += vec3(0.05, 0.75, 0.60) * band * au * 0.16;
+        vec3 m = normalize(vec3(0.0, 0.215, -1.0));
+        vec3 rt = normalize(cross(m, vec3(0.0, 1.0, 0.0)));
+        vec3 up = cross(rt, m);
+        float md = dot(d, m);
+        if (md > 0.0) {
+          float mx = dot(d, rt);
+          float my = dot(d, up);
+          float r = length(vec2(mx, my));
+          float R = 0.135;
+          float disc = 1.0 - smoothstep(R - 0.004, R, r);
+          float yy = clamp((my / R) * 0.5 + 0.5, 0.0, 1.0);
+          float s = fract(pow(1.0 - yy, 1.5) * 8.0 + uTime * 0.03);
+          float gapW = 0.6 * (1.0 - smoothstep(0.0, 0.62, yy));
+          disc *= 1.0 - step(s, gapW);
+          vec3 moonCol = mix(vec3(1.25, 0.22, 0.85), vec3(0.50, 1.05, 1.20), smoothstep(0.1, 0.95, yy));
+          col = mix(col, moonCol * (0.92 + 0.12 * uPulse), disc);
+          col += vec3(0.42, 0.20, 0.85) * exp(-max(r - R, 0.0) * 10.0) * 0.30;
+        }
+        gl_FragColor = vec4(col, 1.0);
+      }`,
+  });
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(1500, 40, 20), skyMat);
+  dome.renderOrder = -10; dome.frustumCulled = false;
+  skyGroup.add(dome);
+
+  const N = 1500, pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const a = vrand() * TAU, y = Math.pow(vrand(), 0.75) * 0.94 + 0.04, r = Math.sqrt(1 - y * y);
+    pos[i * 3] = Math.cos(a) * r * 1400; pos[i * 3 + 1] = y * 1400; pos[i * 3 + 2] = Math.sin(a) * r * 1400;
+    const b = 0.3 + Math.pow(vrand(), 3) * 1.7, tint = vrand();
+    col[i * 3] = b * (0.75 + 0.25 * tint); col[i * 3 + 1] = b * (0.8 + 0.1 * tint); col[i * 3 + 2] = b * (1.0 - 0.15 * tint);
+  }
+  const sg = new THREE.BufferGeometry();
+  sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  sg.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const stars = new THREE.Points(sg, new THREE.PointsMaterial({ size: 2.1, sizeAttenuation: false, vertexColors: true, fog: false, depthWrite: false }));
+  stars.renderOrder = -9; stars.frustumCulled = false;
+  skyGroup.add(stars);
+}
+
+// ---------- 峽谷岩壁（沿 z 週期循環的程序化地形） ----------
+const SEG_Z = 108, SEG_V = 16, SEG_LEN = LOOP / SEG_Z;
+const PROFILE = [
+  [0.00, 6.0, -10.7], [0.10, 12.6, -10.3], [0.22, 14.6, -6.0], [0.38, 15.2, 1.0],
+  [0.52, 17.0, 8.0], [0.66, 16.2, 15.0], [0.80, 20.0, 24.0], [0.90, 27.0, 31.0], [1.00, 62.0, 35.0],
+];
+const _p2 = { x: 0, y: 0 }, _o2 = { x: 0, y: 0 };
+function profileAt(v, out) {
+  for (let i = 1; i < PROFILE.length; i++) {
+    if (v <= PROFILE[i][0] || i === PROFILE.length - 1) {
+      const a = PROFILE[i - 1], b = PROFILE[i], t = clamp((v - a[0]) / (b[0] - a[0]), 0, 1);
+      out.x = lerp(a[1], b[1], t); out.y = lerp(a[2], b[2], t);
+      return out;
+    }
+  }
+  return out;
+}
+function wallOffset(side, zi, v, out) {
+  const p = zi / SEG_Z * TAU, ph = side > 0 ? 0.0 : 2.1;
+  const amp = smooth(clamp(v / 0.2, 0, 1)) * (1 + v * 1.6);
+  out.x = (Math.sin(p * 2 + v * 5 + ph) * 1.3 + Math.sin(p * 5 + v * 9 + ph * 2) * 0.8 + Math.sin(p * 11 + v * 3 + ph) * 0.45) * amp;
+  out.y = Math.sin(p * 3 + v * 7 + ph) * 0.8 * amp;
+  return out;
+}
+function wallPoint(side, zi, v, out) {
+  const pr = profileAt(v, _p2), wo = wallOffset(side, zi, v, _o2);
+  let x = pr.x + wo.x;
+  if (v > 0.09) x = Math.max(x, 12.2);
+  out.set(side * x, pr.y + wo.y, -zi * SEG_LEN);
+  return out;
+}
+function buildWall(side) {
+  const nz = SEG_Z + 1, nv = SEG_V + 1;
+  const pos = new Float32Array(nz * nv * 3), col = new Float32Array(nz * nv * 3), uv = new Float32Array(nz * nv * 2);
+  const jit = [];
+  for (let i = 0; i < SEG_Z; i++) {
+    const row = [];
+    for (let j = 0; j < nv; j++) row.push([vr(-1, 1), vr(-1, 1), vr(-1, 1), vrand()]);
+    jit.push(row);
+  }
+  const tmp = new THREE.Vector3();
+  let k = 0;
+  for (let i = 0; i < nz; i++) {
+    for (let j = 0; j < nv; j++, k++) {
+      const v = j / SEG_V, J = jit[i % SEG_Z][j];
+      wallPoint(side, i, v, tmp);
+      const ja = (j === 0) ? 0 : 0.9 * Math.min(1, v * 6);
+      pos[k * 3] = tmp.x + side * J[0] * ja;
+      pos[k * 3 + 1] = tmp.y + J[1] * ja * 0.8;
+      pos[k * 3 + 2] = tmp.z + ((i === 0 || i === SEG_Z) ? 0 : J[2] * 1.4);
+      const n = J[3];
+      col[k * 3] = 0.10 + 0.09 * n + v * 0.06;
+      col[k * 3 + 1] = 0.06 + 0.05 * n;
+      col[k * 3 + 2] = 0.32 + 0.24 * n + v * 0.10;
+      uv[k * 2] = i / SEG_Z * 6; uv[k * 2 + 1] = v;
+    }
+  }
+  const idx = [];
+  for (let i = 0; i < SEG_Z; i++) {
+    for (let j = 0; j < SEG_V; j++) {
+      const a = i * nv + j, b = (i + 1) * nv + j, c = a + 1, d = b + 1;
+      if (side > 0) idx.push(a, c, b, b, c, d); else idx.push(a, b, c, b, d, c);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+rockTex.repeat.set(3, 3);
+const wallMat = bendable(new THREE.MeshStandardMaterial({
+  vertexColors: true, flatShading: true, roughness: 0.9, metalness: 0.08, map: rockTex,
+  emissive: 0xffffff, emissiveMap: strataTex, emissiveIntensity: 1.6, side: THREE.DoubleSide,
+}));
+const rockMat = bendable(new THREE.MeshStandardMaterial({
+  color: 0x6a5aa8, flatShading: true, roughness: 0.85, metalness: 0.1, map: rockTex,
+}), true);
+
+function makeRailMat(hex, k) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uBend: U.bend, uTime: U.time, uScroll: U.scroll, uFogColor: U.fogColor, uFogDensity: U.fogDensity,
+      uPulse: U.pulse, uColor: { value: hdr(hex, k) },
+    },
+    vertexShader: `
+      uniform vec2 uBend;
+      uniform float uScroll;
+      varying float vS;
+      varying float vDepth;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vS = uScroll - wp.z;
+        vec4 mv = viewMatrix * wp;
+        ${BEND_GLSL}
+        vDepth = -mv.z;
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uPulse;
+      uniform vec3 uColor;
+      uniform vec3 uFogColor;
+      uniform float uFogDensity;
+      varying float vS;
+      varying float vDepth;
+      ${FOG_FN_GLSL}
+      void main() {
+        float run = pow(0.5 + 0.5 * sin(vS * 0.04479679 - uTime * 5.0), 10.0);
+        float dash = step(0.12, fract(vS / 9.0));
+        vec3 col = uColor * (0.35 + 0.45 * uPulse + 2.2 * run) * (0.3 + 0.7 * dash);
+        gl_FragColor = vec4(mix(uFogColor, col, fogF(vDepth)), 1.0);
+      }`,
+  });
+}
+
+const crystalGeo = new THREE.OctahedronGeometry(1, 0);
+const crystalMats = [hdr(0x19e6ff, 2.2), hdr(0xff2fd0, 2.8), hdr(0xffb53a, 2.0)].map((c) => {
+  const m = bendable(new THREE.MeshBasicMaterial({ color: c.clone() }));
+  m.userData.base = c;
+  return m;
+});
+const archMat = bendable(new THREE.MeshBasicMaterial({ color: hdr(0x8a5cff, 2.2) }));
+archMat.userData.base = hdr(0x8a5cff, 2.2);
+
+const canyon = [];
+{
+  const wallGeoR = buildWall(1), wallGeoL = buildWall(-1);
+  const railGeo = new THREE.BoxGeometry(0.2, 0.2, LOOP, 1, 1, SEG_Z);
+  const railMatA = makeRailMat(0x19e6ff, 2.0), railMatB = makeRailMat(0xff2fd0, 2.4);
+  const archGeo = new THREE.TorusGeometry(13.9, 0.18, 6, 6);
+  // 水晶的位置只算一次，兩份地形共用，循環銜接時才不會跳動
+  const dummy = new THREE.Object3D(), p = new THREE.Vector3(), dir = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+  const crystalSets = crystalMats.map(() => {
+    const list = [];
+    for (let i = 0; i < 28; i++) {
+      const side = vrand() < 0.5 ? -1 : 1, zi = vrand() * SEG_Z, v = 0.13 + vrand() * 0.52;
+      wallPoint(side, zi, v, p);
+      dir.set(-side * (0.5 + vrand()), 0.3 + vrand() * 0.9, (vrand() - 0.5) * 1.2).normalize();
+      let len = 1.6 + vrand() * 3.2;
+      len = Math.min(len, Math.max(0.8, (Math.abs(p.x) - 11.3) / Math.max(0.2, Math.abs(dir.x))));
+      const rad = 0.3 + vrand() * 0.5;
+      dummy.position.copy(p);
+      dummy.quaternion.setFromUnitVectors(Y, dir);
+      dummy.scale.set(rad, len, rad);
+      dummy.updateMatrix();
+      list.push(dummy.matrix.clone());
+    }
+    return list;
+  });
+  for (let c = 0; c < 2; c++) {
+    const grp = new THREE.Group();
+    const wr = new THREE.Mesh(wallGeoR, wallMat), wl = new THREE.Mesh(wallGeoL, wallMat);
+    wr.frustumCulled = wl.frustumCulled = false;
+    grp.add(wr, wl);
+    [[-11.4, 0.85, railMatA], [11.4, 0.85, railMatA], [-3.2, 0.22, railMatB], [3.2, 0.22, railMatB]].forEach(([x, dy, mat]) => {
+      const r = new THREE.Mesh(railGeo, mat);
+      r.position.set(x, FLOOR_Y + dy, -LOOP / 2);
+      r.frustumCulled = false;
+      grp.add(r);
+    });
+    crystalSets.forEach((list, ci) => {
+      const im = new THREE.InstancedMesh(crystalGeo, crystalMats[ci], list.length);
+      list.forEach((mtx, i) => im.setMatrixAt(i, mtx));
+      im.instanceMatrix.needsUpdate = true;
+      im.frustumCulled = false;
+      grp.add(im);
+    });
+    [-90, -270, -450].forEach((z) => {
+      const a = new THREE.Mesh(archGeo, archMat);
+      a.position.set(0, 1.5, z); a.rotation.z = Math.PI / 6; a.scale.set(1, 0.95, 1);
+      a.frustumCulled = false;
+      grp.add(a);
+    });
+    scene.add(grp);
+    canyon.push(grp);
+  }
+}
+function updateCanyon(s0) {
+  const m = ((s0 % LOOP) + LOOP) % LOOP;
+  canyon[0].position.z = 60 + m;
+  canyon[1].position.z = 60 + m - LOOP;
+}
+
+// ---------- 地面霓虹光格 ----------
+const floorMat = new THREE.ShaderMaterial({
+  uniforms: {
+    uBend: U.bend, uTime: U.time, uScroll: U.scroll, uFogColor: U.fogColor, uFogDensity: U.fogDensity,
+    uPulse: U.pulse, uBoost: U.boost,
+  },
+  vertexShader: `
+    uniform vec2 uBend;
+    uniform float uScroll;
+    varying vec2 vG;
+    varying float vDepth;
+    void main() {
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      vG = vec2(wp.x, uScroll - wp.z);
+      vec4 mv = viewMatrix * wp;
+      ${BEND_GLSL}
+      vDepth = -mv.z;
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: `
+    uniform float uTime;
+    uniform float uPulse;
+    uniform float uBoost;
+    uniform vec3 uFogColor;
+    uniform float uFogDensity;
+    varying vec2 vG;
+    varying float vDepth;
+    ${FOG_FN_GLSL}
+    float gridLine(vec2 p, float cell, float w) {
+      vec2 g = p / cell;
+      vec2 fw = max(fwidth(g), vec2(0.00001));
+      vec2 a = abs(fract(g - 0.5) - 0.5) / (fw * 1.7);
+      float line = 1.0 - min(min(a.x, a.y), 1.0);
+      return line * clamp(w / max(fw.x, fw.y), 0.0, 1.0);
+    }
+    void main() {
+      float l1 = gridLine(vG, 6.0, 0.035);
+      float l2 = gridLine(vG, 1.5, 0.02) * 0.16;
+      float wave = pow(0.5 + 0.5 * sin(vG.y * 0.05003277 - uTime * 3.2), 6.0);
+      float center = exp(-abs(vG.x) * 0.16);
+      vec3 base = vec3(0.012, 0.006, 0.040) + vec3(0.10, 0.01, 0.16) * center * (0.5 + 0.5 * uPulse);
+      vec3 cy = vec3(0.10, 0.95, 1.20);
+      vec3 mg = vec3(1.20, 0.15, 0.90);
+      vec3 lineCol = mix(cy, mg, clamp(wave + uBoost * 0.5, 0.0, 1.0));
+      vec3 col = base + lineCol * (l1 * (0.55 + 0.5 * uPulse + 1.6 * wave) + l2);
+      gl_FragColor = vec4(mix(uFogColor, col, fogF(vDepth)), 1.0);
+    }`,
+});
+{
+  const fg = new THREE.PlaneGeometry(150, 680, 10, 68);
+  fg.rotateX(-Math.PI / 2);
+  const floor = new THREE.Mesh(fg, floorMat);
+  floor.position.set(0, FLOOR_Y, -280);
+  floor.frustumCulled = false;
+  scene.add(floor);
+}
+
+// ---------- 飛船（全部用幾何體拼出來） ----------
+const ship = new THREE.Group();
+ship.rotation.order = 'YXZ';
+scene.add(ship);
+const flames = [];
+{
+  const hullMat = new THREE.MeshStandardMaterial({ color: 0x9aa6e0, metalness: 0.45, roughness: 0.38, flatShading: true, emissive: 0x101844, emissiveIntensity: 0.7 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x34385e, metalness: 0.6, roughness: 0.4, flatShading: true });
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0x0b1c30, metalness: 0.9, roughness: 0.15, emissive: 0x19e6ff, emissiveIntensity: 1.1 });
+  const neonCy = new THREE.LineBasicMaterial({ color: hdr(0x3df2ff, 2.4) });
+  const neonPk = new THREE.LineBasicMaterial({ color: hdr(0xff3dc8, 2.8) });
+  const nozzleMat = new THREE.MeshBasicMaterial({ color: hdr(0xffa050, 3.0) });
+  const tipMat = new THREE.MeshBasicMaterial({ color: hdr(0x3df2ff, 3.0) });
+  const flameMat = new THREE.MeshBasicMaterial({
+    color: hdr(0x58d8ff, 1.8), transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending,
+    depthWrite: false, side: THREE.DoubleSide, fog: false,
+  });
+  const flameCoreMat = new THREE.MeshBasicMaterial({
+    color: hdr(0xffffff, 2.2), transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending,
+    depthWrite: false, side: THREE.DoubleSide, fog: false,
+  });
+
+  const bodyGeo = new THREE.ConeGeometry(0.46, 3.3, 6);
+  bodyGeo.rotateX(-Math.PI / 2); bodyGeo.scale(1, 0.5, 1); bodyGeo.translate(0, 0, -0.2);
+  ship.add(new THREE.Mesh(bodyGeo, hullMat));
+  ship.add(new THREE.LineSegments(new THREE.EdgesGeometry(bodyGeo, 20), neonCy));
+
+  const wingGeo = (sign) => {
+    const sh = new THREE.Shape();
+    sh.moveTo(sign * 0.25, -0.6); sh.lineTo(sign * 1.55, 0.85); sh.lineTo(sign * 1.55, 1.3); sh.lineTo(sign * 0.25, 1.05);
+    sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.09, bevelEnabled: false });
+    g.rotateX(Math.PI / 2);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + 0.03 - Math.abs(p.getX(i)) * 0.11);
+    p.needsUpdate = true;
+    g.computeVertexNormals();
+    return g;
+  };
+  const finGeo = (sign) => {
+    const sh = new THREE.Shape();
+    sh.moveTo(0.55, 0); sh.lineTo(1.35, 0); sh.lineTo(1.52, 0.56); sh.lineTo(1.2, 0.56);
+    sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.06, bevelEnabled: false });
+    g.rotateY(-Math.PI / 2);
+    g.rotateZ(-sign * 0.38);
+    g.translate(sign * 0.36 + 0.03, 0.06, 0);
+    return g;
+  };
+  [-1, 1].forEach((sign) => {
+    const wg = wingGeo(sign);
+    ship.add(new THREE.Mesh(wg, hullMat));
+    ship.add(new THREE.LineSegments(new THREE.EdgesGeometry(wg, 20), neonPk));
+    const fg = finGeo(sign);
+    ship.add(new THREE.Mesh(fg, darkMat));
+    ship.add(new THREE.LineSegments(new THREE.EdgesGeometry(fg, 20), neonCy));
+
+    const eg = new THREE.CylinderGeometry(0.24, 0.17, 0.85, 10);
+    eg.rotateX(Math.PI / 2);
+    const eng = new THREE.Mesh(eg, darkMat);
+    eng.position.set(sign * 0.46, -0.04, 1.1);
+    ship.add(eng);
+    const nz = new THREE.Mesh(new THREE.CircleGeometry(0.21, 14), nozzleMat);
+    nz.position.set(sign * 0.46, -0.04, 1.53);
+    ship.add(nz);
+
+    const fGeo = new THREE.ConeGeometry(0.2, 1, 12, 1, true);
+    fGeo.rotateX(Math.PI / 2); fGeo.translate(0, 0, 0.5);
+    const fl = new THREE.Mesh(fGeo, flameMat);
+    fl.position.set(sign * 0.46, -0.04, 1.52);
+    const core = new THREE.Mesh(fGeo, flameCoreMat);
+    core.scale.set(0.45, 0.45, 0.6);
+    fl.add(core);
+    ship.add(fl);
+    flames.push(fl);
+
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), tipMat);
+    tip.position.set(sign * 1.55, -0.16, 1.1);
+    ship.add(tip);
+  });
+  const cockpit = new THREE.Mesh(new THREE.SphereGeometry(0.27, 14, 10), glassMat);
+  cockpit.scale.set(0.85, 0.62, 2.3);
+  cockpit.position.set(0, 0.16, -0.45);
+  ship.add(cockpit);
+}
+
+// ---------- 光軌（機翼與引擎拖出的光帶） ----------
+const trailMat = new THREE.MeshBasicMaterial({
+  vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false,
+  side: THREE.DoubleSide, fog: false,
+});
+const _tv = new THREE.Vector3(), _tr = new THREE.Vector3();
+class Trail {
+  constructor(hex, gain, width, n, ox, oy, oz, life) {
+    this.n = n; this.width = width; this.life = life;
+    this.off = new THREE.Vector3(ox, oy, oz);
+    this.col = hdr(hex, gain);
+    this.px = new Float32Array(n); this.py = new Float32Array(n);
+    this.rx = new Float32Array(n); this.ry = new Float32Array(n);
+    this.t = new Float32Array(n);
+    this.count = 0; this.z0 = 0;
+    this.pos = new Float32Array(n * 6); this.cols = new Float32Array(n * 6);
+    const idx = [];
+    for (let i = 0; i < n - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(this.cols, 3));
+    g.setIndex(idx);
+    this.geo = g;
+    this.mesh = new THREE.Mesh(g, trailMat);
+    this.mesh.frustumCulled = false;
+    scene.add(this.mesh);
+  }
+  reset() { this.count = 0; }
+  update(now, trailSpeed, gain) {
+    const n = this.n;
+    this.px.copyWithin(1, 0, n - 1); this.py.copyWithin(1, 0, n - 1);
+    this.rx.copyWithin(1, 0, n - 1); this.ry.copyWithin(1, 0, n - 1);
+    this.t.copyWithin(1, 0, n - 1);
+    _tv.copy(this.off).applyMatrix4(ship.matrixWorld);
+    _tr.set(1, 0, 0).transformDirection(ship.matrixWorld);
+    this.px[0] = _tv.x; this.py[0] = _tv.y; this.z0 = _tv.z;
+    this.rx[0] = _tr.x; this.ry[0] = _tr.y; this.t[0] = now;
+    this.count = Math.min(this.count + 1, n);
+    const pos = this.pos, cols = this.cols, c = this.col;
+    for (let i = 0; i < n; i++) {
+      const j = Math.min(i, this.count - 1);
+      const age = now - this.t[j];
+      const k = clamp(1 - age / this.life, 0, 1);
+      const w = this.width * (0.2 + 0.8 * k);
+      const z = this.z0 + age * trailSpeed;
+      const o = i * 6;
+      pos[o] = this.px[j] - this.rx[j] * w; pos[o + 1] = this.py[j] - this.ry[j] * w; pos[o + 2] = z;
+      pos[o + 3] = this.px[j] + this.rx[j] * w; pos[o + 4] = this.py[j] + this.ry[j] * w; pos[o + 5] = z;
+      const b = k * k * gain;
+      cols[o] = cols[o + 3] = c.r * b; cols[o + 1] = cols[o + 4] = c.g * b; cols[o + 2] = cols[o + 5] = c.b * b;
+    }
+    this.geo.attributes.position.needsUpdate = true;
+    this.geo.attributes.color.needsUpdate = true;
+  }
+}
+const trails = [
+  new Trail(0x3df2ff, 1.5, 0.06, 44, -1.55, -0.16, 1.15, 0.5),
+  new Trail(0x3df2ff, 1.5, 0.06, 44, 1.55, -0.16, 1.15, 0.5),
+  new Trail(0xff5ad0, 1.1, 0.17, 36, -0.46, -0.04, 1.7, 0.34),
+  new Trail(0xff5ad0, 1.1, 0.17, 36, 0.46, -0.04, 1.7, 0.34),
+];
+
+// ---------- 障礙物造型與物件池：岩柱、岩橋、雷射門 ----------
+const ringMat = bendable(new THREE.MeshBasicMaterial({ color: hdr(0xff5a1e, 2.6) }), true);
+ringMat.userData.base = hdr(0xff5a1e, 2.6);
+function rockColumnGeo(k, axisX) {
+  const g = new THREE.CylinderGeometry(axisX ? 1 : 0.84, axisX ? 1 : 1.1, axisX ? 36 : 46, 7, axisX ? 12 : 14, true);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x);
+    const f = 1 + 0.10 * Math.sin(y * 0.9 + a * 2 + k) + 0.06 * Math.sin(y * 2.3 + a * 3 + k * 2);
+    p.setXYZ(i, x * f, y, z * f);
+  }
+  if (axisX) g.rotateZ(Math.PI / 2);
+  g.computeVertexNormals();
+  return g;
+}
+const pillarPool = [], beamPool = [], gatePool = [];
+{
+  const pillarGeos = [rockColumnGeo(0.3, false), rockColumnGeo(2.1, false), rockColumnGeo(4.4, false)];
+  const pRingGeo = new THREE.TorusGeometry(1.4, 0.07, 6, 18);
+  pRingGeo.rotateX(Math.PI / 2);
+  for (let i = 0; i < 36; i++) {
+    const grp = new THREE.Group();
+    grp.add(new THREE.Mesh(pillarGeos[i % 3], rockMat));
+    [-15.7, -11.5, -7.1].forEach((y) => { const r = new THREE.Mesh(pRingGeo, ringMat); r.position.y = y; grp.add(r); });
+    grp.visible = false;
+    scene.add(grp);
+    pillarPool.push({ grp, used: false, kind: 'pillar' });
+  }
+  const beamGeo = rockColumnGeo(1.3, true);
+  const bRingGeo = new THREE.TorusGeometry(1.4, 0.07, 6, 18);
+  bRingGeo.rotateY(Math.PI / 2);
+  for (let i = 0; i < 12; i++) {
+    const grp = new THREE.Group();
+    grp.add(new THREE.Mesh(beamGeo, rockMat));
+    [-7.2, -2.4, 2.4, 7.2].forEach((x) => { const r = new THREE.Mesh(bRingGeo, ringMat); r.position.x = x; grp.add(r); });
+    grp.visible = false;
+    scene.add(grp);
+    beamPool.push({ grp, used: false, kind: 'beam' });
+  }
+  const makeGateMat = () => new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: {
+      uBend: U.bend, uTime: U.time, uFogDensity: U.fogDensity,
+      uHole: { value: new THREE.Vector4(0, 0, 3, 2) }, uOn: { value: 1 },
+    },
+    vertexShader: `
+      uniform vec2 uBend;
+      varying vec2 vP;
+      varying float vDepth;
+      varying vec3 vObsView;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vP = wp.xy;
+        vec4 mv = viewMatrix * wp;
+        ${BEND_GLSL}
+        vDepth = -mv.z;
+        vObsView = mv.xyz;
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uOn;
+      uniform float uFogDensity;
+      uniform vec4 uHole;
+      varying vec2 vP;
+      varying float vDepth;
+      varying vec3 vObsView;
+      ${FOG_FN_GLSL}
+      void main() {
+        ${DISSOLVE_GLSL}
+        vec2 q = abs(vP - uHole.xy) - uHole.zw;
+        float d = max(q.x, q.y);
+        if (d < 0.0) discard;
+        float beams = pow(1.0 - abs(fract(vP.y * 0.8 + 0.5) - 0.5) * 2.0, 10.0);
+        float vbeams = pow(1.0 - abs(fract(vP.x * 0.4 + 0.5) - 0.5) * 2.0, 14.0) * 0.5;
+        float flick = 0.8 + 0.2 * sin(uTime * 37.0 + vP.y * 3.0);
+        float haze = 0.10 + 0.05 * sin(vP.y * 6.0 - uTime * 9.0);
+        vec3 laser = vec3(1.7, 0.10, 0.14) * (beams * 1.5 + vbeams + haze) * flick;
+        laser += vec3(1.0, 0.75, 0.70) * pow(beams, 4.0) * 0.9;
+        vec3 rim = vec3(0.25, 1.6, 0.95) * exp(-d * 2.6) * (0.9 + 0.3 * sin(uTime * 6.0));
+        float topFade = 1.0 - smoothstep(7.0, 10.8, vP.y);
+        vec3 col = (laser * topFade + rim) * uOn * fogF(vDepth);
+        gl_FragColor = vec4(col, 1.0);
+      }`,
+  });
+  const gateGeo = new THREE.PlaneGeometry(31, 23);
+  const postGeo = new THREE.BoxGeometry(0.3, 23, 0.3);
+  const postMat = bendable(new THREE.MeshBasicMaterial({ color: hdr(0xff2a2a, 2.4) }), true);
+  for (let i = 0; i < 12; i++) {
+    const grp = new THREE.Group();
+    const mat = makeGateMat();
+    const curtain = new THREE.Mesh(gateGeo, mat);
+    curtain.position.y = -0.5;
+    grp.add(curtain);
+    [-11.9, 11.9].forEach((x) => { const p = new THREE.Mesh(postGeo, postMat); p.position.set(x, -0.5, 0); grp.add(p); });
+    grp.visible = false;
+    scene.add(grp);
+    gatePool.push({ grp, mat, used: false, kind: 'gate' });
+  }
+}
+function takePart(pool) {
+  for (let i = 0; i < pool.length; i++) {
+    const o = pool[i];
+    if (!o.used) { o.used = true; o.grp.visible = true; return o; }
+  }
+  return null;
+}
+function releasePart(o) { o.used = false; o.grp.visible = false; }
+
+// ---------- 能量球 ----------
+const ORB_N = 96;
+const orbX = new Float32Array(ORB_N), orbY = new Float32Array(ORB_N), orbS = new Float64Array(ORB_N);
+const orbOn = new Uint8Array(ORB_N), orbPh = new Float32Array(ORB_N);
+const orbCore = new THREE.InstancedMesh(
+  new THREE.IcosahedronGeometry(0.5, 1),
+  bendable(new THREE.MeshBasicMaterial({ color: hdr(0xffe27a, 2.3) })),
+  ORB_N,
+);
+orbCore.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+orbCore.frustumCulled = false;
+scene.add(orbCore);
+// 光暈：每顆球一個可變大小的光點（材質與特效粒子共用，稍後建立）
+const orbHaloPos = new Float32Array(ORB_N * 3), orbHaloCol = new Float32Array(ORB_N * 3), orbHaloSize = new Float32Array(ORB_N);
+const orbHaloGeo = new THREE.BufferGeometry();
+orbHaloGeo.setAttribute('position', new THREE.BufferAttribute(orbHaloPos, 3));
+orbHaloGeo.setAttribute('aColor', new THREE.BufferAttribute(orbHaloCol, 3));
+orbHaloGeo.setAttribute('aSize', new THREE.BufferAttribute(orbHaloSize, 1));
+const _om = new THREE.Matrix4();
+function clearOrbs() { orbOn.fill(0); }
+function addOrb(x, y, s) {
+  for (let i = 0; i < ORB_N; i++) {
+    if (!orbOn[i]) {
+      orbOn[i] = 1; orbX[i] = clamp(x, -XL, XL); orbY[i] = clamp(y, -YL, YL); orbS[i] = s; orbPh[i] = rand() * TAU;
+      return i;
+    }
+  }
+  return -1;
+}
+function drawOrbs(s0, t) {
+  for (let i = 0; i < ORB_N; i++) {
+    const o = i * 3;
+    if (orbOn[i]) {
+      const z = -(orbS[i] - s0);
+      const f = z > 0 ? clamp(1 - z / 6, 0, 1) : 1;            // 飛過飛船後逐漸消散，不會糊到鏡頭上
+      const pulse = Math.sin(t * 5 + orbPh[i]);
+      const sc = (1 + 0.16 * pulse) * f;
+      const y = orbY[i] + 0.12 * Math.sin(t * 2.6 + orbPh[i]);
+      _om.makeScale(sc, sc, sc); _om.setPosition(orbX[i], y, z);
+      orbHaloPos[o] = orbX[i]; orbHaloPos[o + 1] = y; orbHaloPos[o + 2] = z;
+      orbHaloCol[o] = 1.05 * f; orbHaloCol[o + 1] = 0.62 * f; orbHaloCol[o + 2] = 0.16 * f;
+      orbHaloSize[i] = (3.7 + 0.5 * pulse) * f;
+    } else {
+      _om.makeScale(0, 0, 0); _om.setPosition(0, -999, 0);
+      orbHaloPos[o] = 0; orbHaloPos[o + 1] = -9999; orbHaloPos[o + 2] = 0;
+      orbHaloCol[o] = orbHaloCol[o + 1] = orbHaloCol[o + 2] = 0;
+      orbHaloSize[i] = 0;
+    }
+    orbCore.setMatrixAt(i, _om);
+  }
+  orbCore.instanceMatrix.needsUpdate = true;
+  orbHaloGeo.attributes.position.needsUpdate = true;
+  orbHaloGeo.attributes.aColor.needsUpdate = true;
+  orbHaloGeo.attributes.aSize.needsUpdate = true;
+}
+
+// ---------- 特效粒子（爆炸火花、噴射尾焰、能量球碎光） ----------
+const FX_N = 1500;
+const fxPos = new Float32Array(FX_N * 3), fxCol = new Float32Array(FX_N * 3), fxSize = new Float32Array(FX_N);
+const fxVel = new Float32Array(FX_N * 3), fxBase = new Float32Array(FX_N * 3);
+const fxLife = new Float32Array(FX_N), fxMax = new Float32Array(FX_N), fxSz0 = new Float32Array(FX_N);
+const fxDrag = new Float32Array(FX_N), fxGrav = new Float32Array(FX_N), fxWorld = new Uint8Array(FX_N);
+let fxCursor = 0;
+for (let i = 0; i < FX_N; i++) fxPos[i * 3 + 1] = -9999;
+const fxGeo = new THREE.BufferGeometry();
+fxGeo.setAttribute('position', new THREE.BufferAttribute(fxPos, 3));
+fxGeo.setAttribute('aColor', new THREE.BufferAttribute(fxCol, 3));
+fxGeo.setAttribute('aSize', new THREE.BufferAttribute(fxSize, 1));
+const fxMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  uniforms: { uBend: U.bend, uPx: U.pxScale, uFogDensity: U.fogDensity },
+  vertexShader: `
+    attribute vec3 aColor;
+    attribute float aSize;
+    uniform vec2 uBend;
+    uniform float uPx;
+    uniform float uFogDensity;
+    varying vec3 vColor;
+    ${FOG_FN_GLSL}
+    void main() {
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      ${BEND_GLSL}
+      gl_Position = projectionMatrix * mv;
+      gl_PointSize = min(aSize * uPx / max(-mv.z, 0.5), 420.0);
+      vColor = aColor * fogF(-mv.z) * smoothstep(1.0, 4.0, -mv.z);   // 太靠近鏡頭時淡出
+    }`,
+  fragmentShader: `
+    varying vec3 vColor;
+    void main() {
+      float d = length(gl_PointCoord - 0.5);
+      float a = 1.0 - smoothstep(0.0, 0.5, d);
+      gl_FragColor = vec4(vColor * a * a, 1.0);
+    }`,
+});
+const fxPoints = new THREE.Points(fxGeo, fxMat);
+fxPoints.frustumCulled = false;
+fxPoints.renderOrder = 5;
+scene.add(fxPoints);
+const orbHalo = new THREE.Points(orbHaloGeo, fxMat);
+orbHalo.frustumCulled = false;
+orbHalo.renderOrder = 4;
+scene.add(orbHalo);
+
+function fxSpawn(x, y, z, vx, vy, vz, r, g, b, size, life, drag, grav, world) {
+  const i = fxCursor; fxCursor = (fxCursor + 1) % FX_N;
+  const o = i * 3;
+  fxPos[o] = x; fxPos[o + 1] = y; fxPos[o + 2] = z;
+  fxVel[o] = vx; fxVel[o + 1] = vy; fxVel[o + 2] = vz;
+  fxBase[o] = r; fxBase[o + 1] = g; fxBase[o + 2] = b;
+  fxSz0[i] = size; fxLife[i] = life; fxMax[i] = life; fxDrag[i] = drag; fxGrav[i] = grav; fxWorld[i] = world ? 1 : 0;
+}
+function fxUpdate(dt, worldDz) {
+  for (let i = 0; i < FX_N; i++) {
+    if (fxLife[i] <= 0) continue;
+    const o = i * 3;
+    fxLife[i] -= dt;
+    if (fxLife[i] <= 0) {
+      fxSize[i] = 0; fxPos[o + 1] = -9999; fxCol[o] = fxCol[o + 1] = fxCol[o + 2] = 0;
+      continue;
+    }
+    const dk = Math.exp(-fxDrag[i] * dt);
+    fxVel[o] *= dk; fxVel[o + 1] = fxVel[o + 1] * dk - fxGrav[i] * dt; fxVel[o + 2] *= dk;
+    fxPos[o] += fxVel[o] * dt; fxPos[o + 1] += fxVel[o + 1] * dt; fxPos[o + 2] += fxVel[o + 2] * dt;
+    if (fxWorld[i]) fxPos[o + 2] += worldDz;
+    const k = fxLife[i] / fxMax[i];
+    const f = k * (2 - k);
+    fxCol[o] = fxBase[o] * f; fxCol[o + 1] = fxBase[o + 1] * f; fxCol[o + 2] = fxBase[o + 2] * f;
+    fxSize[i] = fxSz0[i] * (0.35 + 0.65 * k);
+  }
+  fxGeo.attributes.position.needsUpdate = true;
+  fxGeo.attributes.aColor.needsUpdate = true;
+  fxGeo.attributes.aSize.needsUpdate = true;
+}
+
+// 衝擊波光環
+const shocks = [];
+{
+  const sg = new THREE.RingGeometry(0.8, 1.0, 56);
+  for (let i = 0; i < 4; i++) {
+    const m = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({
+      color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+      side: THREE.DoubleSide, fog: false,
+    }));
+    m.visible = false; m.renderOrder = 6;
+    scene.add(m);
+    shocks.push({ mesh: m, t: 0, dur: 0.6, max: 16, on: false, col: new THREE.Color(1, 1, 1), vz: 0 });
+  }
+}
+function shockwave(x, y, z, max, dur, r, g, b) {
+  let s = shocks.find((q) => !q.on) || shocks[0];
+  s.on = true; s.t = 0; s.dur = dur; s.max = max; s.col.setRGB(r, g, b);
+  s.mesh.position.set(x, y, z); s.mesh.visible = true; s.mesh.rotation.set(0, 0, Math.random() * TAU);
+}
+function updateShocks(dt, worldDz) {
+  for (const s of shocks) {
+    if (!s.on) continue;
+    s.t += dt;
+    const k = s.t / s.dur;
+    if (k >= 1) { s.on = false; s.mesh.visible = false; continue; }
+    const e = 1 - Math.pow(1 - k, 3);
+    const sc = 0.6 + e * s.max;
+    s.mesh.scale.set(sc, sc, sc);
+    s.mesh.position.z += worldDz * 0.25;
+    s.mesh.material.color.copy(s.col).multiplyScalar((1 - k) * (1 - k));
+  }
+}
+
+let shake = 0, flashV = 0, blastV = 0;
+const flashEl = $('flash');
+function explode(x, y, z, big) {
+  const n = big ? 300 : 170, sp0 = big ? 30 : 21;
+  for (let i = 0; i < n; i++) {
+    const u = Math.random() * 2 - 1, a = Math.random() * TAU, r = Math.sqrt(1 - u * u);
+    const sp = sp0 * (0.15 + 0.85 * Math.pow(Math.random(), 0.7));
+    const h = Math.random();
+    let cr, cg, cb;
+    if (h < 0.3) { cr = 3.0; cg = 2.6; cb = 1.8; } else if (h < 0.7) { cr = 3.0; cg = 1.1; cb = 0.25; } else { cr = 2.6; cg = 0.3; cb = 1.6; }
+    fxSpawn(x, y, z, r * Math.cos(a) * sp, u * sp + 2, r * Math.sin(a) * sp * 0.7 + 5,
+      cr, cg, cb, 0.35 + Math.random() * 0.9, 0.45 + Math.random() * 0.9, 2.4, 7, 0);
+  }
+  for (let i = 0; i < (big ? 26 : 14); i++) {
+    fxSpawn(x + (Math.random() - 0.5) * 3, y + (Math.random() - 0.5) * 3, z + (Math.random() - 0.5) * 2,
+      (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8 + 2, Math.random() * 6,
+      0.85, 0.28, 0.10, 5 + Math.random() * 6, 0.45 + Math.random() * 0.6, 1.2, 0, 0);
+  }
+  fxSpawn(x, y, z, 0, 0, 0, 3.2, 2.6, 1.9, big ? 26 : 17, 0.26, 0, 0, 0);
+  shockwave(x, y, z, big ? 24 : 15, big ? 0.8 : 0.6, 3.0, 1.5, 0.6);
+  shockwave(x, y, z + 0.5, big ? 13 : 8, big ? 0.55 : 0.42, 1.6, 0.5, 2.4);
+  blastLight.position.set(x, y, z + 1);
+  blastV = big ? 1.4 : 1.0;
+  shake = Math.max(shake, big ? 1.0 : 0.8);
+  flashV = big ? 0.85 : 0.6;
+  flashEl.style.background = big ? '#ffe9d0' : '#ffc890';
+}
+function sparkle(x, y, z, n, r, g, b) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * TAU, sp = 3 + Math.random() * 9;
+    fxSpawn(x, y, z, Math.cos(a) * sp, Math.sin(a) * sp, 4 + Math.random() * 14,
+      r, g, b, 0.22 + Math.random() * 0.4, 0.25 + Math.random() * 0.35, 3, 0, 0);
+  }
+}
+function debris(x, z, y0, y1, n) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * TAU, sp = 4 + Math.random() * 14;
+    fxSpawn(x + (Math.random() - 0.5) * 2, lerp(y0, y1, Math.random()), z,
+      Math.cos(a) * sp, Math.random() * 10 - 3, Math.sin(a) * sp * 0.5 + 8,
+      2.6, 0.7 + Math.random() * 0.8, 0.2, 0.3 + Math.random() * 0.7, 0.5 + Math.random() * 0.8, 1.6, 9, 1);
+  }
+}
+
+// ---------- 速度線與漂浮光塵 ----------
+const STREAK_N = 260;
+const stX = new Float32Array(STREAK_N), stY = new Float32Array(STREAK_N), stZ = new Float32Array(STREAK_N), stC = new Uint8Array(STREAK_N);
+const stPos = new Float32Array(STREAK_N * 6), stCol = new Float32Array(STREAK_N * 6);
+const STREAK_COLS = [[0.35, 1.5, 1.9], [1.9, 0.35, 1.4], [1.3, 1.3, 1.9], [0.6, 0.5, 2.0]];
+function respawnStreak(i, anywhere) {
+  stX[i] = (Math.random() * 2 - 1) * 12.5;
+  stY[i] = -9.8 + Math.pow(Math.random(), 0.8) * 30;
+  stZ[i] = anywhere ? 20 - Math.random() * 350 : -330 - Math.random() * 50;
+  stC[i] = (Math.random() * STREAK_COLS.length) | 0;
+}
+for (let i = 0; i < STREAK_N; i++) respawnStreak(i, true);
+const stGeo = new THREE.BufferGeometry();
+stGeo.setAttribute('position', new THREE.BufferAttribute(stPos, 3));
+stGeo.setAttribute('color', new THREE.BufferAttribute(stCol, 3));
+const streaks = new THREE.LineSegments(stGeo, bendable(new THREE.LineBasicMaterial({
+  vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false,
+})));
+streaks.frustumCulled = false;
+scene.add(streaks);
+function updateStreaks(dz, speed, boost) {
+  const len = 1.2 + speed * 0.06 * (1 + boost * 1.3);
+  for (let i = 0; i < STREAK_N; i++) {
+    stZ[i] += dz * 1.12;
+    if (stZ[i] > 24) respawnStreak(i, false);
+    const o = i * 6, c = STREAK_COLS[stC[i]];
+    const b = clamp(1 + stZ[i] / 340, 0, 1) * (0.35 + 0.4 * boost + Math.min(0.45, speed * 0.004));
+    stPos[o] = stX[i]; stPos[o + 1] = stY[i]; stPos[o + 2] = stZ[i];
+    stPos[o + 3] = stX[i]; stPos[o + 4] = stY[i]; stPos[o + 5] = stZ[i] - len;
+    stCol[o] = c[0] * b; stCol[o + 1] = c[1] * b; stCol[o + 2] = c[2] * b;
+    stCol[o + 3] = 0; stCol[o + 4] = 0; stCol[o + 5] = 0;
+  }
+  stGeo.attributes.position.needsUpdate = true;
+  stGeo.attributes.color.needsUpdate = true;
+}
+
+const DUST_N = 520;
+const dustPos = new Float32Array(DUST_N * 3);
+for (let i = 0; i < DUST_N; i++) {
+  dustPos[i * 3] = (Math.random() * 2 - 1) * 12.5;
+  dustPos[i * 3 + 1] = -9.8 + Math.random() * 26;
+  dustPos[i * 3 + 2] = 20 - Math.random() * 330;
+}
+const dustCol = new Float32Array(DUST_N * 3), dustSize = new Float32Array(DUST_N);
+for (let i = 0; i < DUST_N; i++) {
+  const b = 0.35 + Math.random() * 0.75, warm = Math.random() < 0.25;
+  dustCol[i * 3] = (warm ? 1.0 : 0.35) * b;
+  dustCol[i * 3 + 1] = (warm ? 0.35 : 0.75) * b;
+  dustCol[i * 3 + 2] = (warm ? 0.9 : 1.0) * b;
+  dustSize[i] = 0.16 + Math.random() * 0.3;
+}
+const dustGeo = new THREE.BufferGeometry();
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+dustGeo.setAttribute('aColor', new THREE.BufferAttribute(dustCol, 3));
+dustGeo.setAttribute('aSize', new THREE.BufferAttribute(dustSize, 1));
+const dust = new THREE.Points(dustGeo, fxMat);
+dust.frustumCulled = false;
+scene.add(dust);
+function updateDust(dz) {
+  for (let i = 0; i < DUST_N; i++) {
+    const o = i * 3;
+    dustPos[o + 2] += dz;
+    if (dustPos[o + 2] > 22) {
+      dustPos[o] = (Math.random() * 2 - 1) * 12.5;
+      dustPos[o + 1] = -9.8 + Math.random() * 26;
+      dustPos[o + 2] -= 330;
+    }
+  }
+  dustGeo.attributes.position.needsUpdate = true;
+}
+
+// =====================================================================
+//  遊戲狀態
+// =====================================================================
+const game = {
+  state: 'title',            // title | play | dying | over
+  t: 0,                      // 遊戲時間（會受撞擊慢動作影響）
+  dist: 0,                   // 累積飛行距離（整個程式期間只增不減，場景循環用）
+  startDist: 0,
+  speed: 45, baseSpeed: 45, level: 1,
+  score: 0, best: 0, lives: 3, energy: 60, boostAmt: 0, boostLock: false,
+  invuln: 0, slowmo: 0, combo: 0, orbCount: 0,
+  x: 0, y: 0, vx: 0, vy: 0,
+  rowIndex: 0, safeX: 0, safeY: 0, prevRowS: 0, nextRowS: 0, lastKind: '',
+  dyingT: 0, overT: 0,
+};
+try { game.best = parseInt(localStorage.getItem('neonCanyonBest') || '0', 10) || 0; } catch (e) { game.best = 0; }
+
+const MAX_LAT_X = 21, MAX_LAT_Y = 15;      // 橫向／縱向最高移動速度
+const BOOST_MUL = 1.65;
+const levelSpeed = (L) => 58 + (L - 1) * 7;
+
+// ---------- HUD ----------
+const el = {
+  hud: $('hud'), start: $('start'), over: $('over'), score: $('score'), best: $('best'), level: $('level'),
+  speed: $('speed'), lives: $('lives').children, efill: $('efill'), hint: $('boostHint'), combo: $('combo'),
+  banner: $('banner'), demoTag: $('demoTag'), boostFx: $('boostFx'),
+  finalScore: $('finalScore'), finalBest: $('finalBest'), finalDist: $('finalDist'), finalOrbs: $('finalOrbs'), newBest: $('newBest'),
+};
+const fmt = (n) => Math.floor(n).toLocaleString('en-US');
+function banner(text, cls) {
+  el.banner.textContent = text;
+  el.banner.className = cls || '';
+  void el.banner.offsetWidth;
+  el.banner.classList.add('show');
+}
+const hudCache = { score: -1, level: -1, speed: -1, lives: -1, energy: -1, combo: -1, best: -1, boost: null };
+function updateHUD() {
+  const sc = Math.floor(game.score);
+  if (sc !== hudCache.score) { hudCache.score = sc; el.score.textContent = fmt(sc); }
+  const bs = Math.max(game.best, sc);
+  if (bs !== hudCache.best) { hudCache.best = bs; el.best.textContent = fmt(bs); }
+  if (game.level !== hudCache.level) { hudCache.level = game.level; el.level.textContent = String(game.level); }
+  const sp = Math.round(game.speed * 9);
+  if (sp !== hudCache.speed) { hudCache.speed = sp; el.speed.textContent = String(sp); }
+  if (game.lives !== hudCache.lives) {
+    hudCache.lives = game.lives;
+    for (let i = 0; i < el.lives.length; i++) el.lives[i].classList.toggle('lost', i >= game.lives);
+  }
+  const en = Math.round(game.energy * 2) / 2;
+  const boosting = game.boostAmt > 0.3;
+  if (en !== hudCache.energy || boosting !== hudCache.boost) {
+    hudCache.energy = en; hudCache.boost = boosting;
+    el.efill.style.width = en + '%';
+    el.efill.className = boosting ? 'boost' : (en < 15 ? 'low' : '');
+    el.hint.textContent = boosting ? '加速中・得分加倍' : (en < 15 ? '能量不足' : '按住空白鍵加速');
+    el.hint.className = boosting ? 'on' : '';
+  }
+  if (game.combo !== hudCache.combo) {
+    hudCache.combo = game.combo;
+    if (game.combo >= 2) { el.combo.textContent = '連擊 ×' + game.combo; el.combo.classList.remove('hidden'); }
+    else el.combo.classList.add('hidden');
+  }
+}
+
+// ---------- 輸入 ----------
+const keys = Object.create(null);
+const input = { x: 0, y: 0, boost: false };
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+  keys[e.code] = true;
+  if (e.repeat || DEMO) return;
+  if (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') {
+    if (game.state === 'title') startGame();
+    else if (game.state === 'over' && game.overT > 0.7) startGame();
+  }
+});
+window.addEventListener('keyup', (e) => {
+  keys[e.code] = false;
+  if (e.code === 'Space') game.boostLock = false;
+});
+window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+$('startBtn').addEventListener('click', () => { if (game.state === 'title') startGame(); });
+$('retryBtn').addEventListener('click', () => { if (game.state === 'over') startGame(); });
+function readKeys() {
+  input.x = ((keys.ArrowRight || keys.KeyD) ? 1 : 0) - ((keys.ArrowLeft || keys.KeyA) ? 1 : 0);
+  input.y = ((keys.ArrowUp || keys.KeyW) ? 1 : 0) - ((keys.ArrowDown || keys.KeyS) ? 1 : 0);
+  input.boost = !!keys.Space && !game.boostLock;
+}
+
+// =====================================================================
+//  關卡：每一「排」障礙以若干個被擋住的矩形（峽谷橫切面）表示
+// =====================================================================
+const rows = [];
+function gateRects(row, t) {
+  const g = row.gate, R = row.rects;
+  const cx = g.bx + g.ax * Math.sin(g.w * t + g.ph);
+  const cy = g.by + g.ay * Math.sin(g.w * 0.83 * t + g.ph * 1.7);
+  g.cx = cx; g.cy = cy;
+  R[0].x0 = -BIG; R[0].x1 = cx - g.hw; R[0].y0 = -BIG; R[0].y1 = BIG;
+  R[1].x0 = cx + g.hw; R[1].x1 = BIG; R[1].y0 = -BIG; R[1].y1 = BIG;
+  R[2].x0 = -BIG; R[2].x1 = BIG; R[2].y0 = -BIG; R[2].y1 = cy - g.hh;
+  R[3].x0 = -BIG; R[3].x1 = BIG; R[3].y0 = cy + g.hh; R[3].y1 = BIG;
+  return R;
+}
+function rowRects(row, t) { return row.gate ? gateRects(row, t) : row.rects; }
+function blockedAt(rects, x, y, mx, my) {
+  const hx = SHIP_HX + mx, hy = SHIP_HY + my;
+  for (let i = 0; i < rects.length; i++) {
+    const r = rects[i];
+    if (x + hx > r.x0 && x - hx < r.x1 && y + hy > r.y0 && y - hy < r.y1) return true;
+  }
+  return false;
+}
+function clearRows() {
+  for (const row of rows) for (const p of row.parts) releasePart(p);
+  rows.length = 0;
+  clearOrbs();
+}
+
+const OPENING = ['p1', 'p2', 'gateWin', 'beam', 'p3', 'gateV', 'p2', 'gateH'];
+function pickKind(L, idx) {
+  if (idx < OPENING.length) return OPENING[idx];
+  const w = [['p1', 2.0], ['p2', 3.0], ['p3', L >= 2 ? 2.3 : 0.8], ['beam', 2.5], ['gateWin', 2.7], ['gateH', 1.7], ['gateV', 1.7]];
+  let tot = 0;
+  for (const e of w) tot += e[1];
+  let r = rand() * tot, kind = w[w.length - 1][0];
+  for (const e of w) { r -= e[1]; if (r <= 0) { kind = e[0]; break; } }
+  if (kind === game.lastKind && rand() < 0.65) kind = (kind === 'p2') ? 'gateWin' : 'p2';
+  return kind;
+}
+// 先「規劃」一排障礙（只算數值、不動用物件池），之後才檢查玩家是否來得及閃
+function planRow(kind, L, maxDX, maxDY) {
+  const P = { kind, pillars: null, beam: null, gate: null, sx: 0, sy: 0, ampX: 0, ampY: 0 };
+  const driftX = Math.min(3.5, maxDX * 0.6), driftY = Math.min(2.2, maxDY * 0.6);
+  P.sx = clamp(game.safeX + rr(-driftX, driftX), -7.5, 7.5);
+  P.sy = clamp(game.safeY + rr(-driftY, driftY), -3.6, 3.6);
+  if (kind === 'p1') {
+    const r = rr(1.4, 2.1), x = clamp(game.safeX + rr(-2.6, 2.6), -7.2, 7.2);   // 岩柱擋在航線附近
+    P.pillars = [[x, r]];
+    const leftW = (x - r) + XL, rightW = XL - (x + r);
+    let side = rand() < leftW / (leftW + rightW) ? -1 : 1;
+    if ((side < 0 ? leftW : rightW) < 3.4) side = -side;
+    P.sx = clamp(x + side * (r + 2.4), -XL + 0.9, XL - 0.9);
+  } else if (kind === 'p2') {
+    const gw = Math.max(2.3, 3.5 - L * 0.11), gx = clamp(game.safeX + rr(-1, 1) * Math.min(6, maxDX), -5.2, 5.2);
+    const r1 = rr(1.3, 1.9), r2 = rr(1.3, 1.9);
+    P.pillars = [[gx - gw - r1, r1], [gx + gw + r2, r2]];
+    P.sx = gx;
+  } else if (kind === 'p3') {
+    const list = [[-6.6 + rr(-0.3, 0.3), rr(1.0, 1.25)], [rr(-0.3, 0.3), rr(1.0, 1.25)], [6.6 + rr(-0.3, 0.3), rr(1.0, 1.25)]];
+    const pick = rand() < 0.5 ? 0 : 1;
+    P.pillars = list;
+    P.sx = ((list[pick][0] + list[pick][1]) + (list[pick + 1][0] - list[pick + 1][1])) / 2;
+  } else if (kind === 'beam') {
+    const mode = rand();
+    let py, h;
+    if (mode < 0.38) { h = rr(2.2, 2.9); py = (YL + 0.6) - h; }
+    else if (mode < 0.76) { h = rr(2.2, 2.9); py = -(YL + 0.6) + h; }
+    else { h = rr(1.0, 1.3); py = rr(-0.7, 0.7); }
+    P.beam = { py, h };
+    const below = (py - h - SHIP_HY) + YL, above = YL - (py + h + SHIP_HY);
+    let goAbove = above > below;
+    if (Math.min(above, below) > 1.7 && rand() < 0.5) goAbove = !goAbove;
+    const lo = goAbove ? (py + h + SHIP_HY) : -YL, hi = goAbove ? YL : (py - h - SHIP_HY);
+    P.sy = (hi - lo > 2.0) ? clamp(P.sy, lo + 0.85, hi - 0.85) : (lo + hi) / 2;
+  } else {
+    // 雷射門：開口位置以上一個安全點為中心取樣，範圍不超過來得及移動的距離
+    const canMove = L >= 4 && rand() < 0.45;
+    let hw, hh, bx, by, ax = 0, ay = 0;
+    if (kind === 'gateWin') {
+      hw = Math.max(2.5, 3.6 - L * 0.1); hh = Math.max(1.5, 2.15 - L * 0.06);
+      if (canMove) ax = rr(1.2, 2.2);
+      const limX = XL - hw - ax - 0.2, limY = YL - hh + 0.2;
+      bx = clamp(game.safeX + rr(-1, 1) * Math.max(0.6, Math.min(8, maxDX - ax - game.safeAmpX)), -limX, limX);
+      by = clamp(game.safeY + rr(-1, 1) * Math.max(0.5, Math.min(5, maxDY - game.safeAmpY)), -limY, limY);
+      P.sx = bx; P.sy = by;
+    } else if (kind === 'gateH') {
+      hw = 60; hh = Math.max(1.35, 1.95 - L * 0.05);
+      if (canMove) ay = rr(0.8, 1.5);
+      const limY = YL - hh - ay + 0.2;
+      bx = 0;
+      by = clamp(game.safeY + rr(-1, 1) * Math.max(0.5, Math.min(5, maxDY - ay - game.safeAmpY)), -limY, limY);
+      P.sy = by;
+    } else {
+      hh = 60; hw = Math.max(2.1, 3.0 - L * 0.08);
+      if (canMove) ax = rr(1.2, 2.4);
+      const limX = XL - hw - ax - 0.2;
+      by = 0;
+      bx = clamp(game.safeX + rr(-1, 1) * Math.max(0.6, Math.min(8, maxDX - ax - game.safeAmpX)), -limX, limX);
+      P.sx = bx;
+    }
+    P.gate = { part: null, bx, by, hw, hh, ax, ay, w: rr(0.9, 1.4), ph: rand() * TAU, cx: bx, cy: by };
+    P.ampX = ax; P.ampY = ay;
+  }
+  return P;
+}
+function spawnRow() {
+  const L = game.level, idx = game.rowIndex++, s = game.nextRowS;
+  const row = { s, depth: 1.5, kind: 'pillars', rects: [], parts: [], resolved: false, dead: false, gate: null, bonus: 50, sx: 0, sy: 0 };
+  const kind = pickKind(L, idx);
+  game.lastKind = kind;
+
+  // 依兩排之間的飛行時間限制「安全路線」的位移量，保證每一排都來得及閃過
+  const Tgap = (s - game.prevRowS) / levelSpeed(L);
+  const maxDX = Math.max(1.5, (Tgap - 0.45) * MAX_LAT_X * 0.85);
+  const maxDY = Math.max(1.2, (Tgap - 0.45) * MAX_LAT_Y * 0.85);
+  let P = null;
+  for (let attempt = 0; attempt < 14; attempt++) {
+    const c = planRow(kind, L, maxDX, maxDY);
+    if (Math.abs(c.sx - game.safeX) + c.ampX + game.safeAmpX <= maxDX &&
+        Math.abs(c.sy - game.safeY) + c.ampY + game.safeAmpY <= maxDY) { P = c; break; }
+  }
+  if (!P) {
+    const px = game.safeX > 0 ? game.safeX - 5.6 : game.safeX + 5.6;
+    P = { kind: 'p1', pillars: [[px, 1.6]], beam: null, gate: null, sx: game.safeX, sy: game.safeY, ampX: 0, ampY: 0 };
+  }
+  const sx = P.sx, sy = P.sy;
+  row.sx = sx; row.sy = sy;
+
+  if (P.pillars) {
+    const list = P.pillars;
+    let maxR = 1;
+    for (const [x, r] of list) {
+      const part = takePart(pillarPool);
+      if (!part) continue;
+      part.grp.position.set(x, 11.5, 0);
+      part.grp.scale.set(r, 1, r);
+      part.grp.rotation.set(0, rand() * TAU, 0);
+      row.parts.push(part);
+      row.rects.push({ x0: x - r * 1.05, x1: x + r * 1.05, y0: -BIG, y1: BIG });
+      maxR = Math.max(maxR, r);
+    }
+    row.depth = maxR * 1.05;
+  } else if (P.beam) {
+    const py = P.beam.py, h = P.beam.h;
+    const part = takePart(beamPool);
+    if (part) {
+      part.grp.position.set(0, py, 0);
+      part.grp.scale.set(1, h, h);
+      part.grp.rotation.set(rand() * TAU, 0, 0);
+      row.parts.push(part);
+      row.rects.push({ x0: -BIG, x1: BIG, y0: py - h, y1: py + h });
+    }
+    row.depth = h * 1.05; row.kind = 'beam';
+  } else if (P.gate) {
+    const part = takePart(gatePool);
+    if (part) {
+      const g = P.gate;
+      g.part = part;
+      row.gate = g;
+      for (let i = 0; i < 4; i++) row.rects.push({ x0: 0, x1: 0, y0: 0, y1: 0 });
+      gateRects(row, game.t);
+      part.grp.position.set(0, 0, 0);
+      part.mat.uniforms.uOn.value = 1;
+      part.mat.uniforms.uHole.value.set(g.bx, g.by, g.hw, g.hh);
+      row.parts.push(part);
+    }
+    row.depth = 0.35; row.kind = 'gate'; row.bonus = 100;
+  }
+
+  // 能量球：沿「上一個安全點 → 這一排的安全點」排成引導光串
+  const prevS = game.prevRowS, gap = s - prevS;
+  if (rand() < 0.88) {
+    const n = 5, wob = rr(0.6, 1.8) * (rand() < 0.5 ? -1 : 1), wobX = rand() < 0.5;
+    for (let i = 0; i < n; i++) {
+      const f = 0.22 + 0.66 * (i / (n - 1)), e = smooth(f);
+      let ox = lerp(game.safeX, sx, e), oy = lerp(game.safeY, sy, e);
+      const wv = Math.sin(f * Math.PI) * wob;
+      if (wobX) ox += wv; else oy += wv;
+      addOrb(ox, oy, prevS + gap * f);
+    }
+    if (!row.gate || (row.gate.ax === 0 && row.gate.ay === 0)) addOrb(sx, sy, s);
+  }
+  game.safeX = sx; game.safeY = sy; game.safeAmpX = P.ampX; game.safeAmpY = P.ampY; game.prevRowS = s;
+  rows.push(row);
+  const T = Math.max(0.74, 1.15 - L * 0.035);
+  game.nextRowS = s + clamp(levelSpeed(L) * T, 56, 125) * rr(0.96, 1.22);
+}
+
+function destroyRow(row) {
+  row.dead = true; row.resolved = true;
+  const z = -(row.s - game.dist);
+  for (const p of row.parts) {
+    if (p.kind === 'pillar') { debris(p.grp.position.x, z, -9, 9, 70); p.grp.visible = false; }
+    else if (p.kind === 'beam') {
+      for (let i = 0; i < 5; i++) debris(-8 + i * 4, z, p.grp.position.y - 1.5, p.grp.position.y + 1.5, 22);
+      p.grp.visible = false;
+    }
+  }
+}
+
+// =====================================================================
+//  遊戲流程
+// =====================================================================
+function startGame() {
+  clearRows();
+  if (DEMO) demoReset();
+  game.state = 'play'; game.t = 0; game.startDist = game.dist;
+  game.level = 1; game.baseSpeed = 42; game.speed = 42;
+  game.score = 0; game.lives = 3; game.energy = 60; game.boostAmt = 0; game.boostLock = !!keys.Space;
+  game.invuln = 0; game.slowmo = 0; game.combo = 0; game.orbCount = 0;
+  game.rowIndex = 0; game.safeX = 0; game.safeY = 0; game.safeAmpX = 0; game.safeAmpY = 0;
+  game.prevRowS = game.dist + 60; game.nextRowS = game.dist + 150; game.lastKind = '';
+  game.dyingT = 0; game.overT = 0;
+  ship.visible = true;
+  for (const tr of trails) tr.reset();
+  el.start.classList.add('hidden');
+  el.over.classList.add('hidden');
+  el.hud.classList.remove('hidden');
+  el.demoTag.classList.toggle('hidden', !DEMO);
+  banner(DEMO ? '自動展示' : '出發！', 'good');
+}
+function endGame() {
+  game.state = 'over'; game.overT = 0;
+  const sc = Math.floor(game.score), isBest = sc > game.best;
+  if (isBest) {
+    game.best = sc;
+    try { localStorage.setItem('neonCanyonBest', String(sc)); } catch (e) { /* 無法儲存就算了 */ }
+  }
+  el.finalScore.textContent = fmt(sc);
+  el.finalBest.textContent = fmt(game.best);
+  el.finalDist.textContent = fmt(game.dist - game.startDist) + ' 公尺';
+  el.finalOrbs.textContent = fmt(game.orbCount) + ' 顆';
+  el.newBest.classList.toggle('hidden', !isBest);
+  $('retryBtn').textContent = DEMO ? '展示模式：即將自動重新開始' : '按 Enter 或空白鍵重新開始';
+  el.over.classList.remove('hidden');
+}
+function collectOrb(i) {
+  orbOn[i] = 0;
+  game.combo++; game.orbCount++;
+  game.score += (50 + 10 * Math.min(game.combo, 20)) * (1 + game.boostAmt);
+  game.energy = Math.min(100, game.energy + 2.5);
+  sparkle(orbX[i], orbY[i], 0, 14, 2.6, 1.9, 0.6);
+  orbFlash = 1;
+}
+let orbFlash = 0;
+function onHit(row) {
+  destroyRow(row);
+  if (game.invuln > 0) return;
+  if (DEMO && game.lives <= 1 && demo.clock < demo.guardUntil) {   // 展示模式：最後一條命先用護盾撐住
+    game.invuln = 1.2; shake = Math.max(shake, 0.45);
+    sparkle(game.x, game.y, 0, 40, 0.6, 2.4, 2.8);
+    shockwave(game.x, game.y, 0, 7, 0.4, 0.5, 2.0, 2.6);
+    banner('緊急護盾', 'good');
+    return;
+  }
+  game.lives--; game.combo = 0;
+  explode(game.x, game.y, 0, game.lives <= 0);
+  game.vx *= 0.3; game.vy *= 0.3;
+  if (DEMO && demo.crashing) { demo.crashing = false; demo.crashIdx++; }
+  if (game.lives <= 0) {
+    game.state = 'dying'; game.dyingT = 0; ship.visible = false;
+    banner('飛船墜毀', 'warn');
+  } else {
+    game.invuln = 2.4; game.slowmo = 0.5; game.boostAmt = 0;
+    banner('撞擊！剩下 ' + game.lives + ' 條命', 'warn');
+  }
+}
+function stepShip(dt) {
+  game.vx = damp(game.vx, input.x * MAX_LAT_X, 9, dt);
+  game.vy = damp(game.vy, input.y * MAX_LAT_Y, 9, dt);
+  game.x += game.vx * dt; game.y += game.vy * dt;
+  if (game.x > XL) { game.x = XL; if (game.vx > 0) game.vx = 0; }
+  if (game.x < -XL) { game.x = -XL; if (game.vx < 0) game.vx = 0; }
+  if (game.y > YL) { game.y = YL; if (game.vy > 0) game.vy = 0; }
+  if (game.y < -YL) { game.y = -YL; if (game.vy < 0) game.vy = 0; }
+}
+function stepOrbs(dt, live) {
+  for (let i = 0; i < ORB_N; i++) {
+    if (!orbOn[i]) continue;
+    const z = game.dist - orbS[i];                 // >0：已經在飛船後方
+    if (z > 6.5) { orbOn[i] = 0; if (live) game.combo = 0; continue; }
+    if (!live || z < -16 || z > 2.2) continue;
+    const dx = game.x - orbX[i], dy = game.y - orbY[i], d2 = dx * dx + dy * dy;
+    if (z > -1.9 && d2 < 3.8) { collectOrb(i); continue; }
+    if (d2 < 12) {                                 // 靠近時被飛船吸過來
+      const k = 1 - Math.exp(-(z > -6 ? 9 : 4) * dt);
+      orbX[i] += dx * k; orbY[i] += dy * k;
+    }
+  }
+}
+function stepRows(live) {
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    if (row.resolved) continue;
+    const z = game.dist - row.s;                   // 0：與飛船同一平面
+    if (z < -(row.depth + 1.7)) break;
+    if (live) {
+      const rects = rowRects(row, game.t);
+      if (rects.length && blockedAt(rects, game.x, game.y, 0, 0)) {
+        onHit(row);
+        if (game.state !== 'play') return;
+        continue;
+      }
+    }
+    if (z > row.depth + 1.4) {
+      row.resolved = true;
+      if (live) game.score += row.bonus * (1 + game.boostAmt);
+    }
+  }
+  while (rows.length && game.dist - rows[0].s > 30) {
+    const r = rows.shift();
+    for (const p of r.parts) releasePart(p);
+  }
+}
+// 一個模擬小步：回傳這一步世界往後捲動的距離
+function stepPlay(h) {
+  let ts = 1;
+  if (game.slowmo > 0) { game.slowmo = Math.max(0, game.slowmo - h); ts = lerp(1, 0.3, clamp(game.slowmo / 0.4, 0, 1)); }
+  const dt = h * ts;
+  game.t += dt;
+  if (DEMO) demoThink(h); else readKeys();
+
+  const L = Math.min(12, 1 + Math.floor(game.t / 11));
+  if (L > game.level) { game.level = L; banner('難度 ' + L + '・速度提升', 'good'); }
+  game.baseSpeed = damp(game.baseSpeed, levelSpeed(game.level), 0.9, dt);
+
+  const boosting = input.boost && game.energy > 0.5 && (game.boostAmt > 0.05 || game.energy >= 12);
+  if (boosting) game.energy = Math.max(0, game.energy - 40 * dt);
+  else game.energy = Math.min(100, game.energy + 1.5 * dt);
+  game.boostAmt = damp(game.boostAmt, boosting ? 1 : 0, boosting ? 6 : 4, dt);
+  game.speed = game.baseSpeed * (1 + (BOOST_MUL - 1) * game.boostAmt);
+
+  stepShip(dt);
+  const dz = game.speed * dt;
+  game.dist += dz;
+  game.score += dz * 0.5 * (1 + game.boostAmt);
+  if (game.invuln > 0) game.invuln -= dt;
+
+  while (game.nextRowS - game.dist < SPAWN_AHEAD) spawnRow();
+  stepRows(true);
+  if (game.state === 'play') stepOrbs(dt, true);
+  return dz;
+}
+function stepIdle(h) {
+  game.t += h;
+  let target = 46;
+  if (game.state === 'dying') {
+    target = 14; game.dyingT += h;
+    if (game.dyingT > 1.9) endGame();
+  } else if (game.state === 'over') {
+    target = 22; game.overT += h;
+    if (DEMO && game.overT > 5) { startGame(); return 0; }
+  } else {
+    // 開始畫面：飛船自己悠悠地左右擺盪
+    const tt = performance.now() / 1000;
+    input.x = clamp((Math.sin(tt * 0.55) * 4.2 - game.x) * 0.4, -0.55, 0.55);
+    input.y = clamp((Math.sin(tt * 0.8 + 1.0) * 1.4 - game.y) * 0.5, -0.5, 0.5);
+    stepShip(h);
+  }
+  game.baseSpeed = damp(game.baseSpeed, target, 1.4, h);
+  game.boostAmt = damp(game.boostAmt, 0, 5, h);
+  game.speed = game.baseSpeed;
+  const dz = game.speed * h;
+  game.dist += dz;
+  stepRows(false);
+  stepOrbs(h, false);
+  return dz;
+}
+
+// =====================================================================
+//  自動展示（?demo=1）：由程式自己駕駛
+// =====================================================================
+const demo = { run: 0, t0: 0, clock: 0, crashTimes: [11, 26, 74], crashIdx: 0, crashing: false, guardUntil: 62, boostOn: false, thinkT: 0, tx: 0, ty: 0 };
+const GX = [], GY = [];
+for (let i = 0; i <= 38; i++) GX.push(-XL + i * 0.5);
+for (let i = 0; i <= 20; i++) GY.push(-YL + i * 0.5);
+const GN = GX.length * GY.length + 1;
+const F1x = new Float32Array(GN), F1y = new Float32Array(GN), F1ok = new Uint8Array(GN);
+const F2x = new Float32Array(GN), F2y = new Float32Array(GN);
+const reachX = (d) => (d < 0.25 ? 0 : 0.26 + d / MAX_LAT_X);
+const reachY = (d) => (d < 0.2 ? 0 : 0.26 + d / MAX_LAT_Y);
+const reachT = (dx, dy) => Math.max(reachX(Math.abs(dx)), reachY(Math.abs(dy)));
+function demoReset() {
+  demo.run++;
+  rand = mulberry32(20261222 + demo.run * 7919);
+  demo.t0 = performance.now();
+  demo.clock = 0; demo.crashIdx = 0; demo.crashing = false; demo.boostOn = false; demo.thinkT = 0;
+  demo.tx = game.x; demo.ty = game.y;
+}
+function feasible(rects, mx, my, outX, outY) {
+  let n = 0;
+  for (let i = 0; i < GX.length; i++) {
+    for (let j = 0; j < GY.length; j++) {
+      if (!blockedAt(rects, GX[i], GY[j], mx, my)) { outX[n] = GX[i]; outY[n] = GY[j]; n++; }
+    }
+  }
+  return n;
+}
+function demoPlan() {
+  const sp = Math.max(20, game.speed);
+  let r1 = null, r2 = null;
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    if (r.resolved || r.dead || !r.rects.length) continue;
+    if (!r1) r1 = r; else { r2 = r; break; }
+  }
+  const t1 = r1 ? Math.max(0, (r1.s - game.dist - r1.depth - 1.7) / sp) : 99;
+  let tx = game.x, ty = game.y;
+
+  // 依時間表故意撞一次，讓人看到爆炸（保留至少一條命撐到展示後段）
+  if (!demo.crashing && demo.crashIdx < demo.crashTimes.length && demo.clock >= demo.crashTimes[demo.crashIdx] &&
+      game.invuln <= 0 && (game.lives >= 2 || demo.clock >= demo.guardUntil)) demo.crashing = true;
+
+  if (demo.crashing) {
+    demo.boostOn = false;
+    if (r1) {
+      const rects = rowRects(r1, game.t + t1);
+      let best = 1e9;
+      for (let i = 0; i < GX.length; i++) {
+        for (let j = 0; j < GY.length; j++) {
+          if (!blockedAt(rects, GX[i], GY[j], -SHIP_HX - 0.35, -SHIP_HY - 0.25)) continue;
+          const c = reachT(GX[i] - game.x, GY[j] - game.y);
+          if (c < best) { best = c; tx = GX[i]; ty = GY[j]; }
+        }
+      }
+    }
+    demo.tx = tx; demo.ty = ty;
+    return;
+  }
+
+  // 找最近、而且趕得上的能量球
+  let orbI = -1, orbD = 1e9;
+  for (let i = 0; i < ORB_N; i++) {
+    if (!orbOn[i]) continue;
+    const dz = orbS[i] - game.dist;
+    if (dz < 0.5 || dz > 80 || dz >= orbD) continue;
+    if (reachT(orbX[i] - game.x, orbY[i] - game.y) - 0.3 > dz / sp) continue;
+    orbI = i; orbD = dz;
+  }
+  const hasOrb = orbI >= 0, ox = hasOrb ? orbX[orbI] : 0, oy = hasOrb ? orbY[orbI] : 0;
+
+  let safeNow = true, curOk = true;
+  if (r1) {
+    const rects1 = rowRects(r1, game.t + t1);
+    let n2 = 0, gap12 = 99;
+    if (r2) {
+      const t2 = Math.max(0, (r2.s - game.dist - r2.depth - 1.7) / sp);
+      n2 = feasible(rowRects(r2, game.t + t2), 0.38, 0.3, F2x, F2y);
+      gap12 = t2 - t1;
+    }
+    let n1 = feasible(rects1, 0.38, 0.3, F1x, F1y);
+    if (n1 === 0) n1 = feasible(rects1, 0.12, 0.1, F1x, F1y);
+    safeNow = !blockedAt(rects1, game.x, game.y, 0.3, 0.22);
+    if (safeNow) { F1x[n1] = game.x; F1y[n1] = game.y; n1++; }     // 目前位置本身也是候選點
+    const lim12 = gap12 - 0.12;
+    for (let k = 0; k < n1; k++) {
+      let ok = n2 === 0 ? 1 : 0;
+      for (let m = 0; m < n2 && !ok; m++) {
+        if (reachT(F2x[m] - F1x[k], F2y[m] - F1y[k]) <= lim12) ok = 1;
+      }
+      F1ok[k] = ok;
+    }
+    curOk = safeNow && F1ok[n1 - 1] === 1;
+
+    let goOrb = false;
+    if (hasOrb) {
+      const tOrb = orbD / sp;
+      if (tOrb < t1) {
+        const lim = (t1 - tOrb) - 0.15;
+        for (let k = 0; k < n1 && !goOrb; k++) {
+          if (F1ok[k] && reachT(F1x[k] - ox, F1y[k] - oy) <= lim) goOrb = true;
+        }
+      }
+    }
+    if (goOrb) { tx = ox; ty = oy; }
+    else {
+      let best = 1e9;
+      for (let k = 0; k < n1; k++) {
+        const gx = F1x[k], gy = F1y[k];
+        const reach = reachT(gx - game.x, gy - game.y);
+        let cost = reach * 0.6;
+        if (reach > t1 - 0.05) cost += 100 + reach * 20;
+        if (!F1ok[k]) cost += 30;
+        if (hasOrb) cost += 0.10 * Math.hypot(gx - ox, gy - oy);
+        cost += 0.07 * Math.hypot(gx - r1.sx, gy - r1.sy);
+        if (blockedAt(rects1, gx, gy, 0.95, 0.65)) cost += 0.3;
+        if (cost < best) { best = cost; tx = gx; ty = gy; }
+      }
+    }
+  } else if (hasOrb) { tx = ox; ty = oy; }
+
+  // 加速：路線安全、能量充足時才開，危險或能量見底就收
+  if (demo.boostOn) {
+    if (game.energy < 6 || !safeNow || !curOk) demo.boostOn = false;
+  } else if (game.energy > 68 && safeNow && curOk && game.invuln <= 0 && demo.clock > 2.5 && t1 > 0.45) {
+    demo.boostOn = true;
+  }
+  demo.tx = clamp(tx, -XL, XL); demo.ty = clamp(ty, -YL, YL);
+}
+function demoThink(h) {
+  demo.clock = (performance.now() - demo.t0) / 1000;   // 以真實時間計，畫面再慢也會照時間表演出
+  demo.thinkT -= h;
+  if (demo.thinkT <= 0) { demo.thinkT = 1 / 40; demoPlan(); }
+  input.x = clamp(0.43 * (demo.tx - game.x) - 0.048 * game.vx, -1, 1);
+  input.y = clamp(0.60 * (demo.ty - game.y) - 0.067 * game.vy, -1, 1);
+  input.boost = demo.boostOn;
+}
+
+// =====================================================================
+//  每幀畫面更新：飛船姿態、鏡頭、光軌、粒子、霓虹呼吸
+// =====================================================================
+const camPos = new THREE.Vector3(0, 2.6, 11.5), camLook = new THREE.Vector3(0, 0.5, -32);
+let camRoll = 0, fov = BASE_FOV, shipRoll = 0, shipPitch = 0, shipYaw = 0, exhaustAcc = 0, lastBoostFx = -1;
+const _ev = new THREE.Vector3();
+const flameMatRef = flames[0].material;
+
+function updateVisuals(dt, dz, now) {
+  const breath = 0.5 + 0.5 * Math.sin(now * 1.7);
+  const bAmt = game.boostAmt;
+  const shipAlive = game.state === 'play' || game.state === 'title';
+  U.time.value = now;
+  U.pulse.value = breath;
+  U.scroll.value = game.dist % 10800;   // 10800 是光格、虛線與光波週期的公倍數，循環時不會跳動，也避免浮點誤差
+  U.boost.value = bAmt;
+
+  // 峽谷的蜿蜒：遠方會左右、上下彎曲
+  const s = game.dist;
+  const bendX = 0.00026 * (Math.sin(s * 0.0031) + 0.55 * Math.sin(s * 0.0077 + 1.3));
+  const bendY = 0.00008 * Math.sin(s * 0.0043 + 0.6);
+  U.bend.value.set(bendX, bendY);
+  updateCanyon(s);
+
+  // 霓虹呼吸
+  wallMat.emissiveIntensity = 1.1 + 1.1 * breath;
+  for (let i = 0; i < crystalMats.length; i++) {
+    const m = crystalMats[i], b = 0.5 + 0.5 * Math.sin(now * (1.3 + i * 0.37) + i * 2.1);
+    m.color.copy(m.userData.base).multiplyScalar(0.5 + 0.8 * b);
+  }
+  archMat.color.copy(archMat.userData.base).multiplyScalar(0.45 + 0.85 * (0.5 + 0.5 * Math.sin(now * 2.4)));
+  ringMat.color.copy(ringMat.userData.base).multiplyScalar(0.7 + 0.5 * (0.5 + 0.5 * Math.sin(now * 5.0)));
+
+  // 飛船：跟著轉向傾斜
+  shipRoll = damp(shipRoll, -game.vx / MAX_LAT_X * 0.78 - bendX * 520, 10, dt);
+  shipPitch = damp(shipPitch, game.vy / MAX_LAT_Y * 0.36, 10, dt);
+  shipYaw = damp(shipYaw, -game.vx / MAX_LAT_X * 0.22, 10, dt);
+  ship.position.set(game.x, game.y + Math.sin(now * 2.3) * 0.06, 0);
+  ship.rotation.set(shipPitch, shipYaw, shipRoll);
+  ship.visible = shipAlive && !(game.invuln > 0 && Math.floor(now * 14) % 2 === 0);
+  ship.updateMatrixWorld();
+
+  const thr = 0.75 + bAmt * 1.7 + (game.speed / 140) * 0.5;
+  for (const f of flames) {
+    const w = 1 + bAmt * 0.35;
+    f.scale.set(w, w, thr * (0.85 + 0.3 * Math.random()) * 1.5);
+  }
+  flameMatRef.color.setRGB(lerp(0.18, 2.6, bAmt), lerp(1.23, 1.2, bAmt), lerp(1.8, 0.45, bAmt));
+
+  for (const tr of trails) {
+    tr.mesh.visible = shipAlive;
+    if (shipAlive) tr.update(now, game.speed * 0.42, 1 + bAmt * 1.3);
+  }
+  if (shipAlive) {
+    exhaustAcc += dt * (70 + bAmt * 130);
+    let guard = 0;
+    while (exhaustAcc >= 1 && guard++ < 40) {
+      exhaustAcc -= 1;
+      const sign = Math.random() < 0.5 ? -1 : 1;
+      _ev.set(sign * 0.46, -0.04, 1.6).applyMatrix4(ship.matrixWorld);
+      fxSpawn(_ev.x, _ev.y, _ev.z, (Math.random() - 0.5) * 1.6, (Math.random() - 0.5) * 1.6, 9 + bAmt * 6 + Math.random() * 7,
+        lerp(0.25, 2.4, bAmt), lerp(1.3, 1.1, bAmt), lerp(2.0, 0.35, bAmt), 0.28 + Math.random() * 0.3, 0.16 + Math.random() * 0.2, 1, 0, 0);
+    }
+  } else exhaustAcc = 0;
+
+  // 燈光
+  orbFlash = Math.max(0, orbFlash - dt * 4);
+  shipLight.position.set(game.x, game.y + 0.6, 1.5);
+  shipLight.intensity = shipAlive ? 150 + 130 * bAmt + 260 * orbFlash : 0;
+  blastV = Math.max(0, blastV - dt * 2.2);
+  blastLight.intensity = 2600 * blastV * blastV;
+
+  // 障礙物位置、雷射門開口
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i], z = -(row.s - game.dist);
+    for (let k = 0; k < row.parts.length; k++) row.parts[k].grp.position.z = z;
+    if (row.gate) {
+      const g = row.gate, u = g.part.mat.uniforms;
+      gateRects(row, game.t);
+      u.uHole.value.set(g.cx, g.cy, g.hw, g.hh);
+      u.uOn.value = damp(u.uOn.value, row.dead ? 0 : 1, 16, dt);
+    }
+  }
+  drawOrbs(game.dist, now);
+  fxUpdate(dt, dz);
+  updateShocks(dt, dz);
+  updateStreaks(dz, game.speed, bAmt);
+  updateDust(dz);
+
+  // 鏡頭：延遲跟隨、轉彎傾斜、加速拉遠與廣角、撞擊震動
+  camPos.x = damp(camPos.x, game.x * 0.62, 5.5, dt);
+  camPos.y = damp(camPos.y, game.y * 0.55 + 2.5 - bAmt * 0.3, 5.5, dt);
+  camPos.z = damp(camPos.z, 11.5 + bAmt * 2.2 - (game.slowmo > 0 ? 1.6 : 0), 4, dt);
+  camLook.x = damp(camLook.x, game.x * 0.8, 7, dt);
+  camLook.y = damp(camLook.y, game.y * 0.7 + 0.4, 7, dt);
+  shake = Math.max(0, shake - dt * 1.5);
+  const sh = shake * shake;
+  const sx = (Math.sin(now * 61.3) + Math.sin(now * 37.7 + 1.3)) * 0.5 * sh * 0.95;
+  const sy = (Math.sin(now * 53.1 + 2.1) + Math.sin(now * 41.9)) * 0.5 * sh * 0.95;
+  camera.position.set(camPos.x + sx, camPos.y + sy, camPos.z);
+  camera.lookAt(camLook.x + sx * 0.5, camLook.y + sy * 0.5, camLook.z);
+  camRoll = damp(camRoll, -game.vx * 0.0065 - bendX * 430, 4.5, dt);
+  camera.rotateZ(camRoll + Math.sin(now * 47.0) * sh * 0.06);
+  fov = damp(fov, BASE_FOV + bAmt * 13 + clamp((game.speed - 58) / 80, 0, 1) * 6, 5, dt);
+  if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+  skyGroup.position.copy(camera.position);
+  skyGroup.children[1].rotation.y += dt * 0.004;
+
+  // DOM 特效與 HUD
+  if (flashV > 0) {
+    flashV = Math.max(0, flashV - dt * 2.4);
+    flashEl.style.opacity = flashV.toFixed(3);
+  }
+  const bf = Math.round(bAmt * 20) / 20;
+  if (bf !== lastBoostFx) { lastBoostFx = bf; el.boostFx.style.opacity = String(bf * 0.9); }
+  if (game.state === 'play' || game.state === 'dying') updateHUD();
+}
+
+// =====================================================================
+//  後製（Bloom）、視窗尺寸、主迴圈
+// =====================================================================
+let composer = null;
+const _size = new THREE.Vector2();
+function onResize() {
+  const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
+  const pr = Math.min(window.devicePixelRatio || 1, 1.5);
+  renderer.setPixelRatio(pr);
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  if (composer) { composer.setPixelRatio(pr); composer.setSize(w, h); }
+  renderer.getDrawingBufferSize(_size);
+  U.pxScale.value = _size.y * 0.5 / Math.tan(THREE.MathUtils.degToRad(BASE_FOV * 0.5));
+}
+window.addEventListener('resize', onResize);
+
+async function setupComposer() {
+  try {
+    const [ec, rp, bp, op] = await Promise.all([
+      import('three/addons/postprocessing/EffectComposer.js'),
+      import('three/addons/postprocessing/RenderPass.js'),
+      import('three/addons/postprocessing/UnrealBloomPass.js'),
+      import('three/addons/postprocessing/OutputPass.js'),
+    ]);
+    renderer.getDrawingBufferSize(_size);
+    const rt = new THREE.WebGLRenderTarget(_size.x, _size.y, { type: THREE.HalfFloatType, samples: 4 });
+    const c = new ec.EffectComposer(renderer, rt);
+    c.addPass(new rp.RenderPass(scene, camera));
+    c.addPass(new bp.UnrealBloomPass(new THREE.Vector2(_size.x, _size.y), 0.72, 0.62, 0.34));
+    c.addPass(new op.OutputPass());
+    composer = c;
+    onResize();
+  } catch (e) {
+    console.warn('後製模組載入失敗，改用直接繪製。', e);
+    composer = null;
+  }
+}
+
+let lastT = performance.now(), booted = false;
+window.addEventListener('error', (e) => { if (!booted) fatal('遊戲啟動時發生錯誤：' + (e.message || '未知錯誤')); });
+function frame() {
+  requestAnimationFrame(frame);
+  const nowMs = performance.now();
+  let frameDt = (nowMs - lastT) / 1000;
+  lastT = nowMs;
+  if (!(frameDt > 0)) frameDt = 0.0001;
+  if (frameDt > 0.25) frameDt = 0.25;
+
+  // 模擬用小步前進：低幀率時也不會穿過障礙，遊戲時間仍貼近真實時間
+  let acc = frameDt, dz = 0, guard = 0;
+  while (acc > 1e-6 && guard++ < 240) {
+    const h = Math.min(acc, 1 / 60, 2.0 / Math.max(20, game.speed));
+    dz += (game.state === 'play') ? stepPlay(h) : stepIdle(h);
+    acc -= h;
+  }
+  updateVisuals(frameDt, dz, nowMs / 1000);
+  if (composer) composer.render(frameDt); else renderer.render(scene, camera);
+  booted = true;
+}
+
+onResize();
+updateCanyon(0);
+el.best.textContent = fmt(game.best);
+if (DEMO) {
+  el.start.classList.add('hidden');
+  startGame();
+}
+setupComposer();
+requestAnimationFrame(frame);
+
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/g1_3d/fable52_max/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/g1_3d/fable52_max/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

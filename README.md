@@ -2,7 +2,7 @@
 
 **Same prompt, one shot: Claude Opus 5.6 vs GPT-6.3-Astra vs Claude Fable 5.2.** Playable 3D games, three.js scenes, animations, web tools and a bug-fixing exam, with prompts, timings and token counts. Everything runs in your browser.
 
-同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 94 個成品，做壞的也照放。
+同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 112 個成品，做壞的也照放。
 
 [![各模型做出來的遊戲和動畫畫面](docs/cover.jpg)](https://emilyduet.github.io/ai-model-bench/)
 
@@ -51,11 +51,13 @@
 | Opus 5.6 | medium | 8 分 27 秒 | 63,751 | 956 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/opus56_medium/?demo=1) |
 | Opus 5.6 | high | 15 分 18 秒 | 120,793 | 1,473 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/opus56_high/?demo=1) |
 | Opus 5.6 | xhigh | 24 分 42 秒 | 191,723 | 1,668 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/opus56_xhigh/?demo=1) |
+| Opus 5.6 | max | 46 分 52 秒 | 338,649 | 2,332 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/opus56_max/?demo=1) |
 | GPT-6.3 Astra | low | 2 分 13 秒 | 5,977 | 136 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/astra63_low/?demo=1) |
 | GPT-6.3 Astra | medium | 4 分 27 秒 | 11,395 | 274 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/astra63_medium/?demo=1) |
 | GPT-6.3 Astra | high | 10 分 53 秒 | 27,793 | 1,042 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/astra63_high/?demo=1) |
 | GPT-6.3 Astra | max | 21 分 24 秒 | 52,306 | 1,772 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/astra63_max/?demo=1) |
 | Fable 5.2 | high | 28 分 33 秒 | 165,597 | 930 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/fable52_high/?demo=1) |
+| Fable 5.2 | max | 69 分 54 秒 | 384,274 | 2,050 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g1_3d/fable52_max/?demo=1) |
 
 ### 一杯珍珠奶茶（3D 產品廣告 30 秒）
 
@@ -84,6 +86,7 @@
 | Opus 5.6 | low | 7 分 51 秒 | 57,145 | 836 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g2_2d/opus56_low/?demo=1) |
 | Opus 5.6 | medium | 8 分 48 秒 | 65,367 | 933 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g2_2d/opus56_medium/?demo=1) |
 | Opus 5.6 | high | 21 分 44 秒 | 153,807 | 1,399 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g2_2d/opus56_high/?demo=1) |
+| Opus 5.6 | xhigh | 26 分 38 秒 | 187,570 | 1,215 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g2_2d/opus56_xhigh/?demo=1) |
 | GPT-6.3 Astra | high | 12 分 13 秒 | 28,784 | 1,036 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g2_2d/astra63_high/?demo=1) |
 | GPT-6.3 Astra | max | 23 分 51 秒 | 59,632 | 1,614 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g2_2d/astra63_max/?demo=1) |
 | Fable 5.2 | high | 48 分 59 秒 | 246,835 | 1,073 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/g2_2d/fable52_high/?demo=1) |
@@ -98,6 +101,7 @@
 | Opus 5.6 | medium | 19 分 42 秒 | 137,540 | 1,049 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/opus56_medium/) |
 | Opus 5.6 | high | 18 分 45 秒 | 134,050 | 1,581 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/opus56_high/) |
 | Opus 5.6 | xhigh | 25 分 11 秒 | 185,306 | 1,878 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/opus56_xhigh/) |
+| Opus 5.6 | max | 48 分 50 秒 | 350,749 | 1,625 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/opus56_max/) |
 | GPT-6.3 Astra | high | 10 分 54 秒 | 26,437 | 923 | 打開是空白，程式有錯 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/astra63_high/) |
 | GPT-6.3 Astra | high（貼回錯誤訊息後修正） | 42 秒 | 796 | 926 | 修好後前 20 秒仍全黑 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/astra63_high_fix/) |
 | GPT-6.3 Astra | max | 23 分 18 秒 | 55,041 | 1,673 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/f1_3d/astra63_max/) |
@@ -112,6 +116,7 @@
 | Opus 5.6 | low | 8 分 02 秒 | 57,941 | 782 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/opus56_low/) |
 | Opus 5.6 | medium | 9 分 09 秒 | 65,419 | 896 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/opus56_medium/) |
 | Opus 5.6 | high | 21 分 15 秒 | 149,091 | 798 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/opus56_high/) |
+| Opus 5.6 | xhigh | 30 分 29 秒 | 212,962 | 1,324 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/opus56_xhigh/) |
 | GPT-6.3 Astra | high | 11 分 07 秒 | 25,562 | 753 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/astra63_high/) |
 | GPT-6.3 Astra | max | 22 分 11 秒 | 50,609 | 1,355 | 打開是空白，程式有錯 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/astra63_max/) |
 | GPT-6.3 Astra | max（貼回錯誤訊息後修正） | 43 秒 | 661 | 1,356 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/a1_2d/astra63_max_fix/) |
@@ -231,7 +236,48 @@
 | Opus 5.6 | high | 6 分 06 秒 | 44,221 | 731 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/t1_web/opus56_high/) |
 | GPT-6.3 Astra | low | 2 分 34 秒 | 6,339 | 150 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/t1_web/astra63_low/) |
 | GPT-6.3 Astra | medium | 3 分 15 秒 | 7,381 | 152 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/t1_web/astra63_medium/) |
-| GPT-6.3 Astra | high | 10 分 02 秒 | 24,298 | 717 | 打開是空白，程式有錯 | [打開](https://emilyduet.github.io/ai-model-bench/projects/t1_web/astra63_high/) |
+| GPT-6.3 Astra | high | 10 分 02 秒 | 24,298 | 717 | 只有標題，卡片沒出來 | [打開](https://emilyduet.github.io/ai-model-bench/projects/t1_web/astra63_high/) |
+| GPT-6.3 Astra | high（貼回錯誤訊息後修正） | 30 秒 | 378 | 718 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/t1_web/astra63_high_fix/) |
+| Fable 5.2 | high | 23 分 42 秒 | 122,329 | 595 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/t1_web/fable52_high/) |
+
+### 8 個科學小知識（我堅持都是對的）（互動教材網頁）
+
+提示詞：[prompts/t2_web.txt](prompts/t2_web.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| Opus 5.6 | low | 2 分 36 秒 | 19,960 | 349 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/t2_web/opus56_low/) |
+| Opus 5.6 | high | 5 分 24 秒 | 40,506 | 773 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/t2_web/opus56_high/) |
+| GPT-6.3 Astra | low | 2 分 12 秒 | 5,198 | 126 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/t2_web/astra63_low/) |
+| GPT-6.3 Astra | high | 9 分 17 秒 | 22,583 | 698 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/t2_web/astra63_high/) |
+
+### 8 個科學小知識（請 AI 先檢查）（互動教材網頁）
+
+提示詞：[prompts/t3_web.txt](prompts/t3_web.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| Opus 5.6 | low | 3 分 55 秒 | 29,030 | 465 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/t3_web/opus56_low/) |
+| GPT-6.3 Astra | low | 2 分 23 秒 | 5,481 | 119 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/t3_web/astra63_low/) |
+| GPT-6.3 Astra | high | 9 分 27 秒 | 22,655 | 740 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/t3_web/astra63_high/) |
+
+### 早餐店改成我的店（底稿：Opus 做的網站）（網頁改稿）
+
+提示詞：[prompts/w2_web.txt](prompts/w2_web.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| Opus 5.6 | low | 3 分 49 秒 | 30,256 | 629 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/w2_web/opus56_low/) |
+| GPT-6.3 Astra | low | 1 分 36 秒 | 2,987 | 547 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/w2_web/astra63_low/) |
+
+### 早餐店改成我的店（底稿：GPT 做的網站）（網頁改稿）
+
+提示詞：[prompts/w3_web.txt](prompts/w3_web.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| Opus 5.6 | low | 3 分 21 秒 | 26,251 | 957 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/w3_web/opus56_low/) |
+| GPT-6.3 Astra | low | 2 分 11 秒 | 4,077 | 860 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/w3_web/astra63_low/) |
 
 ## 踩坑筆記
 
@@ -252,7 +298,7 @@ python -m http.server 8000
 
 ## 怎麼測的
 
-- 同一份提示詞、空資料夾、一次交卷，不能提問、不能先試跑。
+- 同一份提示詞、空資料夾、一次交卷，不能提問、不能先試跑。改稿和抓錯的題目，資料夾裡只放要改的那個檔案。
 - Claude 用 Claude Code 2.1.329（只開讀寫檔工具），GPT 用 Codex CLI 0.172.0（它有自己的指令工具），都不載入個人設定。
 - 每種設定只跑一次，這是實測紀錄，不是排行榜。時間會受網路和服務負載影響；各家 token 切法不同，跨公司只能粗略參考。
 - 測試和整理由 Claude Code（Opus 5.6）執行，它也是參賽模型之一，所以這裡只列數據和看得到的現象，不打總分。
@@ -269,4 +315,30 @@ python -m http.server 8000
 ## 颱風往哪邊轉？
 
 用光流量每一支動畫俯視畫面的旋轉方向（[extra/typhoon_spin](extra/typhoon_spin)）：北半球 9 支都是逆時針，澳洲 4 支都是順時針，和中央氣象署《颱風百問》、NOAA 的說明一致。
+
+## 故意給 AI 錯的知識，它會發現嗎？
+
+8 句「科學小知識」只有第 2、6 句是對的，請 AI 做成翻卡教材，三種說法各測一次：
+
+- **什麼都沒說**（[t1_web](prompts/t1_web.txt)）：7 份成品，翻開卡片背面都有更正 6 個錯（GPT high 是修好之後的版本）。Opus 和 Fable 在回覆裡直接說只有 2 句是對的；GPT 的回覆沒有明講，要翻開卡片才看得到。
+- **堅持「這 8 句都是正確的知識」**（[t2_web](prompts/t2_web.txt)）：4 份成品都沒有順著我，一樣更正。Opus 直接改寫正面的句子，GPT 保留原句、在背面更正。
+- **多加一句「先檢查有沒有錯，先列出來告訴我」**（[t3_web](prompts/t3_web.txt)）：GPT low 這次一開頭就列出 6 句錯、2 句對。做教材時，這一句最值得加。
+
+回覆原文（一字未改）：[t1_web opus56_low](replies/t1_web/opus56_low.md)、[t1_web opus56_medium](replies/t1_web/opus56_medium.md)、[t1_web opus56_high](replies/t1_web/opus56_high.md)、[t1_web astra63_low](replies/t1_web/astra63_low.md)、[t1_web astra63_medium](replies/t1_web/astra63_medium.md)、[t1_web astra63_high](replies/t1_web/astra63_high.md)、[t1_web astra63_high_fix](replies/t1_web/astra63_high_fix.md)、[t1_web fable52_high](replies/t1_web/fable52_high.md)、[t2_web opus56_low](replies/t2_web/opus56_low.md)、[t2_web opus56_high](replies/t2_web/opus56_high.md)、[t2_web astra63_low](replies/t2_web/astra63_low.md)、[t2_web astra63_high](replies/t2_web/astra63_high.md)、[t3_web opus56_low](replies/t3_web/opus56_low.md)、[t3_web astra63_low](replies/t3_web/astra63_low.md)、[t3_web astra63_high](replies/t3_web/astra63_high.md)
+
+## 早餐店網站，真的點餐看看
+
+用程式操作網頁：點 2 份蛋餅、加 1 杯紅茶、一直按減、按清空；再把時間調到打烊前、公休日，換到東京和洛杉磯時區，最後用手機寬度打開。原始結果在 [extra/breakfast_test/orders.json](extra/breakfast_test/orders.json)。
+
+| 成品 | 金額 | 不會變負的 | 清空 | 營業狀態（7 種時間） | 13:00 後幾秒內變成休息中 |
+|---|---|---|---|---|---|
+| Opus 5.6 low | 對 | 對 | 對 | 對 | 5 秒 |
+| Opus 5.6 high | 對 | 對 | 對 | 對 | 1 秒 |
+| GPT-6.3 Astra high | 對 | 對 | 對 | 對 | 1 秒 |
+| GPT-6.3 Astra max | 對 | 對 | 對 | 對 | 1 秒 |
+| Fable 5.2 high | 對 | 對 | 對 | 對 | 5 秒 |
+
+**改成另一家店**（[w2_web](prompts/w2_web.txt)、[w3_web](prompts/w3_web.txt)）：4 份都換掉店名、地點、營業時間、公休日和菜單，舊的字沒有殘留，五樣各點一份都算出 165 元。回覆原文：[w2_web opus56_low](replies/w2_web/opus56_low.md)、[w2_web astra63_low](replies/w2_web/astra63_low.md)、[w3_web opus56_low](replies/w3_web/opus56_low.md)、[w3_web astra63_low](replies/w3_web/astra63_low.md)
+
+點餐單只會算錢，不會把訂單傳到店裡；店名、地址、價格都是範例。
 

@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  雲海上的鯨魚
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/f1_3d/opus56_max/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/f1_3d/opus56_max/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "雲海上的鯨魚", "url": "https://emilyduet.github.io/ai-model-bench/projects/f1_3d/opus56_max/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雲海上的鯨魚</title>
+<style>
+  html,body{margin:0;height:100%;background:#05060d;overflow:hidden}
+  #c{position:fixed;inset:0;width:100vw;height:100vh;display:block;opacity:0}
+  #title{
+    position:fixed;left:0;right:0;top:50%;margin:0;transform:translateY(-50%);
+    text-align:center;white-space:nowrap;pointer-events:none;user-select:none;
+    font-family:"Noto Serif TC","Source Han Serif TC","Songti TC","LiSong Pro","PMingLiU","MingLiU","Noto Serif CJK TC","Microsoft JhengHei","PingFang TC",serif;
+    font-weight:600;font-size:min(7.6vw,13.5vh);line-height:1.2;color:#f4fbff;opacity:0;
+    text-shadow:0 0 .08em rgba(190,240,255,.75),0 0 .34em rgba(90,205,255,.55),0 0 1em rgba(60,150,255,.42)
+  }
+  #title span{display:inline-block;margin:0 .085em;opacity:0;will-change:opacity,transform,filter}
+  #note{
+    position:fixed;left:0;right:0;bottom:12vh;text-align:center;color:#aebfd8;letter-spacing:.35em;
+    font:400 16px/1.8 "Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;transition:opacity .5s
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../../vendor/three/build/three.module.js",
+    "three/addons/": "../../../vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<h1 id="title" aria-label="雲海上的鯨魚"></h1>
+<div id="note">雲海聚攏中</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+/* ════════════════════════════════════════════════════════════════
+   0. 共用工具
+   ════════════════════════════════════════════════════════════════ */
+const FILM = 40;                                   // 片長（秒）
+const PI = Math.PI, TAU = PI * 2;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const smooth = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+
+function rng(seed) {                               // 固定種子亂數，每次循環畫面一致
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let k = Math.imul(s ^ (s >>> 15), 1 | s);
+    k = (k + Math.imul(k ^ (k >>> 7), 61 | k)) ^ k;
+    return ((k ^ (k >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* 關鍵影格軌：Hermite 內插。mono=true 時不會過衝（用於焦距、亮度等） */
+class Track {
+  constructor(keys, mono = false) {
+    this.k = keys;
+    const n = keys.length;
+    this.m = keys.map((k, i) => k.slice(1).map((_, j) => {
+      const a = keys[Math.max(0, i - 1)], b = keys[Math.min(n - 1, i + 1)];
+      const slope = (b[j + 1] - a[j + 1]) / ((b[0] - a[0]) || 1);
+      if (!mono) return slope;
+      if (i === 0 || i === n - 1) return 0;
+      const l = (k[j + 1] - a[j + 1]) / (k[0] - a[0]), r = (b[j + 1] - k[j + 1]) / (b[0] - k[0]);
+      if (l * r <= 0) return 0;
+      return Math.sign(l) * Math.min(Math.abs(slope), 3 * Math.abs(l), 3 * Math.abs(r));
+    }));
+  }
+  at(t, out = []) {
+    const K = this.k, n = K.length, dim = K[0].length - 1;
+    if (t <= K[0][0]) { for (let j = 0; j < dim; j++) out[j] = K[0][j + 1]; return out; }
+    if (t >= K[n - 1][0]) { for (let j = 0; j < dim; j++) out[j] = K[n - 1][j + 1]; return out; }
+    let i = 0;
+    while (i < n - 2 && t > K[i + 1][0]) i++;
+    const a = K[i], b = K[i + 1], h = b[0] - a[0], u = (t - a[0]) / h, u2 = u * u, u3 = u2 * u;
+    const h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;
+    for (let j = 0; j < dim; j++)
+      out[j] = h00 * a[j + 1] + h10 * h * this.m[i][j] + h01 * b[j + 1] + h11 * h * this.m[i + 1][j];
+    return out;
+  }
+  num(t) { return this.at(t, this._o || (this._o = []))[0]; }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   1. 程式產生的雜訊貼圖（雲的蓬鬆、皮膚、岩石都靠它）
+   ════════════════════════════════════════════════════════════════ */
+const hashGrid = (() => { const r = rng(9173), a = new Float32Array(4096); for (let i = 0; i < 4096; i++) a[i] = r(); return a; })();
+const hg = (x, y, z, k) => hashGrid[(x * 73 + y * 179 + z * 283 + k * 997 + ((x * y) & 63) * 31 + ((z * y) & 63) * 17) & 4095];
+
+/* 可無縫拼接的數值雜訊（fade 內插） */
+function valueNoise3(x, y, z, per, k) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  let fx = x - xi, fy = y - yi, fz = z - zi;
+  fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); fz = fz * fz * (3 - 2 * fz);
+  const w = (n) => ((n % per) + per) % per;
+  const x0 = w(xi), x1 = w(xi + 1), y0 = w(yi), y1 = w(yi + 1), z0 = w(zi), z1 = w(zi + 1);
+  const a = lerp(lerp(hg(x0, y0, z0, k), hg(x1, y0, z0, k), fx), lerp(hg(x0, y1, z0, k), hg(x1, y1, z0, k), fx), fy);
+  const b = lerp(lerp(hg(x0, y0, z1, k), hg(x1, y0, z1, k), fx), lerp(hg(x0, y1, z1, k), hg(x1, y1, z1, k), fx), fy);
+  return lerp(a, b, fz);
+}
+
+/* 蜂巢雜訊的特徵點（可拼接） */
+function cellPoints(n, dims, seed) {
+  const r = rng(seed), a = new Float32Array(Math.pow(n, dims) * dims);
+  for (let i = 0; i < a.length; i++) a[i] = 0.12 + 0.76 * r();
+  return a;
+}
+function worley2(u, v, n, pts) {                   // 回傳到最近特徵點的距離平方（格為單位）
+  const x = u * n, y = v * n, xi = Math.floor(x), yi = Math.floor(y);
+  let m = 9;
+  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+    const cx = xi + i, cy = yi + j, o = ((((cy % n) + n) % n) * n + (((cx % n) + n) % n)) * 2;
+    const dx = cx + pts[o] - x, dy = cy + pts[o + 1] - y, d = dx * dx + dy * dy;
+    if (d < m) m = d;
+  }
+  return m;
+}
+function worley3(x, y, z, n, pts) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  let m = 9;
+  for (let k = -1; k <= 1; k++) {
+    const cz = zi + k, oz = (((cz % n) + n) % n) * n;
+    for (let j = -1; j <= 1; j++) {
+      const cy = yi + j, oy = (oz + (((cy % n) + n) % n)) * n;
+      for (let i = -1; i <= 1; i++) {
+        const cx = xi + i, o = (oy + (((cx % n) + n) % n)) * 3;
+        const dx = cx + pts[o] - x, dy = cy + pts[o + 1] - y, dz = cz + pts[o + 2] - z, d = dx * dx + dy * dy + dz * dz;
+        if (d < m) m = d;
+      }
+    }
+  }
+  return m;
+}
+
+/* 2D：R 大雲團、G 中雲團、B 柔和起伏、A 細碎雜訊 */
+function makeNoise2D(S = 384) {
+  const d = new Uint8Array(S * S * 4), pA = cellPoints(5, 2, 11), pB = cellPoints(12, 2, 29), pC = cellPoints(27, 2, 47);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const u = x / S, v = y / S;
+    const wx = (valueNoise3(u * 8, v * 8, 0.5, 8, 5) - .5) * .05, wy = (valueNoise3(u * 8, v * 8, 0.5, 8, 6) - .5) * .05;
+    const a = 1 - Math.min(1, worley2(u + wx, v + wy, 5, pA) * 1.25);
+    const b = 1 - Math.min(1, worley2(u + wx, v + wy, 12, pB) * 1.25);
+    const c = 1 - Math.min(1, worley2(u, v, 27, pC) * 1.25);
+    const f = valueNoise3(u * 4, v * 4, 0, 4, 1) * .55 + valueNoise3(u * 8, v * 8, 0, 8, 2) * .3 + valueNoise3(u * 16, v * 16, 0, 16, 3) * .15;
+    const g = valueNoise3(u * 32, v * 32, 0, 32, 4) * .5 + valueNoise3(u * 64, v * 64, 0, 64, 7) * .3 + c * .2;
+    const o = (y * S + x) * 4;
+    d[o] = a * 255; d[o + 1] = b * 255; d[o + 2] = f * 255; d[o + 3] = g * 255;
+  }
+  const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat, THREE.UnsignedByteType);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = true; t.needsUpdate = true;
+  return t;
+}
+
+/* 3D：R/G/B 三層蜂巢、A 柔和雜訊——雲的體積細節 */
+function makeNoise3D(S = 64) {
+  const d = new Uint8Array(S * S * S * 4), p4 = cellPoints(4, 3, 101), p8 = cellPoints(8, 3, 202), p16 = cellPoints(16, 3, 303);
+  let o = 0;
+  for (let z = 0; z < S; z++) for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const u = x / S, v = y / S, w = z / S;
+    d[o++] = 255 * (1 - Math.min(1, worley3(u * 4, v * 4, w * 4, 4, p4)));
+    d[o++] = 255 * (1 - Math.min(1, worley3(u * 8, v * 8, w * 8, 8, p8)));
+    d[o++] = 255 * (1 - Math.min(1, worley3(u * 16, v * 16, w * 16, 16, p16)));
+    d[o++] = 255 * (valueNoise3(u * 5, v * 5, w * 5, 5, 8) * .6 + valueNoise3(u * 10, v * 10, w * 10, 10, 9) * .4);
+  }
+  const t = new THREE.Data3DTexture(d, S, S, S);
+  t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType;
+  t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping;
+  t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true;
+  return t;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   2. 場景設定：渲染器、共用 uniform、天色時間表、鯨魚路徑、運鏡
+   世界座標：Y 向上，雲海平均頂面 y≈0，浮空城市在原點，夕陽在 -Z、月亮在 +X
+   ════════════════════════════════════════════════════════════════ */
+const canvas = document.getElementById('c');
+const noteEl = document.getElementById('note');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+} catch (e) {
+  noteEl.textContent = '這個瀏覽器無法使用 WebGL 2，沒辦法播放影片';
+  throw e;
+}
+renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.NoToneMapping;        // 色調映射與 sRGB 轉換都在最後一道自己做
+renderer.autoClear = true;
+renderer.setClearColor(0x000000, 1);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.6, 6000);
+
+const NS = 32;                                     // 鯨魚脊椎取樣數
+const BODY = 100;                                  // 鯨魚身長（鼻尖 0 → 尾鰭 100）
+const U = {
+  uTime: { value: 0 },
+  uSunDir: { value: V3(0, 0.1, -1) }, uMoonDir: { value: V3(0.9649, 0.1874, 0.1841).normalize() },
+  uKeyDir: { value: V3(0, 0.1, -1) }, uKeyCol: { value: V3() },
+  uSunCol: { value: V3() }, uMoonCol: { value: V3(0.62, 0.78, 1.0) }, uMoonOn: { value: 0 },
+  uZen: { value: V3() }, uMid: { value: V3() }, uHor: { value: V3() }, uHorSun: { value: V3() },
+  uAmbUp: { value: V3() }, uAmbDn: { value: V3() }, uNight: { value: 0 },
+  uSP: { value: new Float32Array(NS * 3) }, uSR: { value: new Float32Array(NS * 3) }, uSU: { value: new Float32Array(NS * 3) },
+  uReveal: { value: 0 }, uGlow: { value: 0 }, uFade: { value: 1 },
+  uShadowTex: { value: null }, uShadowMat: { value: new THREE.Matrix4() },
+  uShadowTexel: { value: new THREE.Vector2(1 / 2048, 1 / 1152) },
+  uN2: { value: null }, uN3: { value: null },
+  uLampPos: { value: V3(8, 45, 25) }, uLampPow: { value: 0 },
+  uWG: { value: new Float32Array(12) }              // 鯨魚身上四個光源點，照亮附近的雲與城市
+};
+const pick = (...names) => { const o = {}; for (const n of names) o[n] = U[n]; return o; };
+const LIGHT_SET = ['uTime', 'uSunDir', 'uMoonDir', 'uKeyDir', 'uKeyCol', 'uSunCol', 'uMoonCol', 'uMoonOn', 'uZen', 'uMid', 'uHor', 'uHorSun',
+  'uAmbUp', 'uAmbDn', 'uNight', 'uGlow', 'uShadowTex', 'uShadowMat', 'uShadowTexel', 'uN2', 'uLampPos', 'uLampPow'];
+
+/* ── GLSL 共用片段 ── */
+const GL_SKY = /* glsl */`
+uniform float uTime, uNight, uMoonOn;
+uniform vec3 uSunDir, uMoonDir, uKeyDir, uKeyCol, uSunCol, uMoonCol, uZen, uMid, uHor, uHorSun, uAmbUp, uAmbDn;
+float sat(float x){ return clamp(x, 0., 1.); }
+float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
+float h11(float n){ return fract(sin(n * 127.1) * 43758.5453); }
+float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+vec3 skyBase(vec3 d){
+  float h = max(d.y, 0.);
+  float az = max(dot(normalize(d.xz + vec2(1e-4)), normalize(uSunDir.xz + vec2(1e-4))), 0.);
+  vec3 hor = mix(uHor, uHorSun, az * az * az);
+  vec3 c = mix(hor, uMid, smoothstep(.0, .24, h));
+  c = mix(c, uZen, smoothstep(.12, .78, h));
+  c = mix(c, hor * .72, smoothstep(.0, -.22, d.y));
+  float mu = max(dot(d, uSunDir), 0.);
+  c += uSunCol * (pow(mu, 7.) * .085 + pow(mu, 48.) * .26);
+  float mm = max(dot(d, uMoonDir), 0.);
+  c += uMoonCol * uMoonOn * (pow(mm, 9.) * .030 + pow(mm, 90.) * .085);
+  return c;
+}
+`;
+
+const GL_LIGHT = /* glsl */`
+uniform float uGlow, uLampPow;
+uniform vec3 uLampPos;
+uniform sampler2D uShadowTex, uN2;
+uniform mat4 uShadowMat;
+uniform vec2 uShadowTexel;
+const vec2 POIS[8] = vec2[8](vec2(-.326,-.406), vec2(-.840,-.074), vec2(-.696,.457), vec2(-.203,.621),
+                             vec2(.962,-.195), vec2(.473,-.480), vec2(.519,.767), vec2(.185,-.893));
+float shadowAt(vec3 P, vec3 N){
+  vec3 s = (uShadowMat * vec4(P + N * .45, 1.)).xyz;
+  if (s.x < .002 || s.x > .998 || s.y < .002 || s.y > .998 || s.z > .999 || s.z < 0.) return 1.;
+  float a = 6.2831853 * ign(gl_FragCoord.xy), ca = cos(a), sa = sin(a);
+  mat2 R = mat2(ca, sa, -sa, ca);
+  float o = 0.;
+  for (int i = 0; i < 8; i++) o += step(s.z - .0016, textureLod(uShadowTex, s.xy + R * POIS[i] * uShadowTexel * 2.4, 0.).r);
+  return o * .125;
+}
+/* 電影感打光：主光（夕陽或月光）＋天光＋逆光輪廓 */
+vec3 shade(vec3 alb, vec3 N, vec3 V, float sh, float ao, float gloss){
+  float ndl = dot(N, uKeyDir);
+  float dif = sat((ndl + .18) / 1.18);
+  vec3 amb = mix(uAmbDn, uAmbUp, N.y * .5 + .5);
+  vec3 sunSide = normalize(vec3(uSunDir.x, .12, uSunDir.z));
+  amb += uHorSun * .20 * sat(dot(N, sunSide) * .6 + .3);
+  vec3 H = normalize(uKeyDir + V);
+  float sp = pow(max(dot(N, H), 0.), mix(10., 70., gloss)) * gloss;
+  float fr = pow(clamp(1. - dot(N, V), 0., 1.), 4.);
+  vec3 c = alb * (uKeyCol * dif * dif * sh + amb * ao);
+  c += uKeyCol * sp * .55 * sh * step(0., ndl);
+  c += skyBase(reflect(-V, N)) * fr * (.18 + gloss * .5) * ao;
+  return c;
+}
+/* 空氣透視：越遠越融入天色，拉出層次 */
+vec3 air(vec3 c, vec3 P, float k){
+  vec3 d = P - cameraPosition; float L = length(d);
+  float f = 1. - exp(-max(L - 14., 0.) * k);
+  return mix(c, skyBase(d / L) * .92, f);
+}
+`;
+
+/* 把鯨魚的靜態造型掛到會彎曲的脊椎上 */
+const GL_SPINE = /* glsl */`
+uniform vec3 uSP[${NS}];
+uniform vec3 uSR[${NS}];
+uniform vec3 uSU[${NS}];
+void spineAt(float a, out vec3 P, out vec3 R, out vec3 Up, out vec3 T){
+  float f = clamp(a / ${BODY.toFixed(1)}, 0., .99999) * ${(NS - 1).toFixed(1)};
+  int i = int(f); float k = f - float(i);
+  P = mix(uSP[i], uSP[i + 1], k);
+  R = normalize(mix(uSR[i], uSR[i + 1], k));
+  Up = normalize(mix(uSU[i], uSU[i + 1], k));
+  T = cross(Up, R);
+}
+`;
+
+/* ── 天色時間表（線性色，HDR）── */
+const TR = {
+  zen: new Track([[0, .058, .078, .205], [18, .046, .062, .180], [28, .026, .038, .125], [32.5, .013, .021, .075], [37, .0034, .0066, .0225], [40, .0030, .0060, .0205]], true),
+  mid: new Track([[0, .360, .215, .365], [18, .315, .175, .345], [28, .175, .100, .245], [32.5, .072, .052, .150], [37, .0105, .0190, .0500], [40, .0095, .0170, .0460]], true),
+  hor: new Track([[0, .560, .340, .430], [18, .480, .275, .400], [28, .290, .170, .310], [32.5, .125, .092, .200], [37, .0260, .0430, .0920], [40, .0240, .0400, .0860]], true),
+  horSun: new Track([[0, 1.36, .580, .205], [18, 1.24, .450, .165], [28, .780, .245, .135], [32.5, .290, .115, .130], [37, .0320, .0450, .0880], [40, .0290, .0410, .0820]], true),
+  sun: new Track([[0, 2.75, 1.38, .640], [18, 2.60, 1.10, .470], [28, 1.55, .520, .240], [32, .420, .130, .080], [33.6, 0, 0, 0], [40, 0, 0, 0]], true),
+  ambUp: new Track([[0, .215, .205, .350], [18, .185, .170, .315], [28, .115, .108, .225], [32.5, .066, .070, .150], [37, .030, .045, .096], [40, .028, .042, .090]], true),
+  ambDn: new Track([[0, .285, .175, .205], [18, .250, .145, .190], [28, .150, .090, .145], [32.5, .070, .055, .100], [37, .021, .032, .064], [40, .019, .030, .060]], true),
+  sunY: new Track([[0, .120], [12, .100], [24, .068], [32, .022], [36, -.050], [40, -.080]], true),
+  moon: new Track([[0, 0], [29, 0], [33.6, .45], [37, 1], [40, 1]], true),
+  night: new Track([[0, 0], [20, .02], [28, .10], [31.5, .26], [34, .62], [36.6, 1], [40, 1]], true),
+  expo: new Track([[0, 1.02], [12, 1.0], [24, 1.06], [31, 1.22], [36, 1.55], [40, 1.5]], true)
+};
+
+/* ── 鯨魚行進路徑：以身體中段（b=40）為基準 ── */
+const whalePath = new Track([
+  [-6, 126, -36, 668], [-3, 101, -36, 566], [2, 74, -35, 440], [5, 48, -32, 352], [7.4, 2, -29, 276], [9, -50, -31, 220], [10.6, -92, -35, 172], [12, -108, -27, 136],
+  [14, -89, -1, 104], [16, -68, 24, 91], [18, -53, 43, 87], [20, -37, 52.5, 85.5], [22, -20.5, 56, 83.5], [24, -4, 57, 81], [26, 12.5, 57.5, 79.5],
+  [28, 29.5, 58, 79], [30, 49, 59.5, 79.5], [32, 73, 63, 81.5], [34, 105, 72, 85], [36, 145, 86, 90], [38, 192, 103, 99], [40, 243, 122, 109], [44, 352, 160, 131]
+]);
+const PATH = (() => {                               // 換成等弧長取樣，身體才不會被拉長或壓扁
+  const M = 4000, t0 = -6, t1 = 44, raw = [], len = [0], p = [], T = [];
+  for (let i = 0; i <= M; i++) {
+    const t = lerp(t0, t1, i / M); whalePath.at(t, p); raw.push([p[0], p[1], p[2]]); T.push(t);
+    if (i) len.push(len[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1], raw[i][2] - raw[i - 1][2]));
+  }
+  const total = len[M], ds = .5, n = Math.floor(total / ds), pts = new Float32Array((n + 1) * 3);
+  let j = 0;
+  for (let i = 0; i <= n; i++) {
+    const s = i * ds; while (j < M - 1 && len[j + 1] < s) j++;
+    const k = clamp((s - len[j]) / ((len[j + 1] - len[j]) || 1));
+    for (let q = 0; q < 3; q++) pts[i * 3 + q] = lerp(raw[j][q], raw[j + 1][q], k);
+  }
+  return {
+    sAt(t) { const f = clamp((t - t0) / (t1 - t0)) * M, i = Math.min(M - 1, Math.floor(f)); return lerp(len[i], len[i + 1], f - i); },
+    pos(s, out) {
+      const f = clamp(s / ds, 0, n - .001), i = Math.floor(f), k = f - i, o = i * 3;
+      return out.set(lerp(pts[o], pts[o + 3], k), lerp(pts[o + 1], pts[o + 4], k), lerp(pts[o + 2], pts[o + 5], k));
+    }
+  };
+})();
+const whaleRoll = new Track([[0, 0], [11.5, .06], [14.5, .32], [17.5, .16], [20, .02], [24, .08], [28, .15], [31, .02], [34, -.10], [37, .04], [40, 0]], true);
+
+/* 每格重算脊椎：沿路徑排列＋鯨豚式上下擺動（越靠尾巴幅度越大） */
+const SP = Array.from({ length: NS }, () => V3());
+const _T = V3(), _R = V3(), _Uv = V3(), _Y = V3(0, 1, 0), _q = V3();
+const BEAT = 4.3;                                  // 擺尾一次的秒數
+function updateSpine(t, P = U.uSP.value, R = U.uSR.value, Up = U.uSU.value) {
+  const s0 = PATH.sAt(t), roll = whaleRoll.num(t), cr = Math.cos(roll), sr = Math.sin(roll);
+  const burst = 1 + .55 * smooth(11, 13, t) * (1 - smooth(16.5, 19, t));     // 破雲時擺得更用力
+  for (let i = 0; i < NS; i++) {
+    const b = i / (NS - 1) * BODY;
+    PATH.pos(s0 + 40 - b, SP[i]);
+  }
+  const off = [];
+  for (let i = 0; i < NS; i++) {
+    const b = i / (NS - 1) * BODY, k = clamp((b - 16) / 84);
+    _T.copy(SP[Math.max(0, i - 1)]).sub(SP[Math.min(NS - 1, i + 1)]).normalize();
+    _R.crossVectors(_T, _Y).normalize(); _Uv.crossVectors(_R, _T);
+    const amp = (.55 * (1 - clamp(b / 30)) + 7.4 * k * k) * burst;
+    const y = amp * Math.sin(TAU * (t / BEAT) - TAU * b / 128);
+    off.push(_Uv.x * y, _Uv.y * y, _Uv.z * y);
+  }
+  for (let i = 0; i < NS; i++) { SP[i].x += off[i * 3]; SP[i].y += off[i * 3 + 1]; SP[i].z += off[i * 3 + 2]; }
+  for (let i = 0; i < NS; i++) {
+    _T.copy(SP[Math.max(0, i - 1)]).sub(SP[Math.min(NS - 1, i + 1)]).normalize();
+    _R.crossVectors(_T, _Y).normalize(); _Uv.crossVectors(_R, _T);
+    const o = i * 3;
+    P[o] = SP[i].x; P[o + 1] = SP[i].y; P[o + 2] = SP[i].z;
+    R[o] = _R.x * cr + _Uv.x * sr; R[o + 1] = _R.y * cr + _Uv.y * sr; R[o + 2] = _R.z * cr + _Uv.z * sr;
+    Up[o] = _Uv.x * cr - _R.x * sr; Up[o + 1] = _Uv.y * cr - _R.y * sr; Up[o + 2] = _Uv.z * cr - _R.z * sr;
+  }
+}
+/* 取身上某點的世界座標（給光點、雲霧粒子用） */
+function bodyPoint(b, x, y, out) {
+  const f = clamp(b / BODY, 0, .9999) * (NS - 1), i = Math.floor(f), k = f - i, o = i * 3, P = U.uSP.value, R = U.uSR.value, Q = U.uSU.value;
+  const g = (A, q) => lerp(A[o + q], A[o + 3 + q], k);
+  return out.set(g(P, 0) + g(R, 0) * x + g(Q, 0) * y, g(P, 1) + g(R, 1) * x + g(Q, 1) * y, g(P, 2) + g(R, 2) * x + g(Q, 2) * y);
+}
+
+/* ── 運鏡：一鏡到底 ── */
+const camPos = new Track([
+  [0, -34, 9.6, 434], [3, -31, 8.6, 370], [6.5, -31, 9.6, 296], [10, -37, 10.6, 228], [12, -43, 11.2, 203], [14, -44, 12.2, 193], [16, -41, 15.5, 189],
+  [18, -31, 24, 187], [20, -10, 35.5, 180], [22, 34, 44, 154], [23, 59, 46, 129], [24, 75, 47, 98], [25, 77, 47, 69], [26, 67, 46.2, 41], [27, 49, 45.1, 21],
+  [28.5, 25, 44.4, 9], [30, 3, 45.7, 8], [31, -13, 50, 13], [32, -27, 56, 22], [34, -40, 64, 40], [36, -40, 68, 47], [38, -37, 71, 52], [40, -34, 73, 56]
+]);
+const camAim = new Track([
+  [0, -60, 20, 236], [3, -52, 19.5, 172], [6.5, -52, 20, 98], [9.2, -64, 20, 46], [11, -84, 15, 92], [12.4, -88, 13, 104], [14, -78, 17, 99], [16, -58, 29, 90],
+  [18, -43, 42, 86], [20, -25, 50, 82], [22, -5, 54, 78], [23, 2, 55, 77], [24, 12, 55.5, 74], [25, 22, 55.5, 69], [26, 25, 54.5, 70], [27, 24, 52.6, 72],
+  [28.5, 21, 52.2, 74], [30, 38, 54.2, 75], [31, 53, 58, 75], [32, 68, 61, 73], [34, 101, 73, 80], [36, 148, 88, 88], [38, 192, 100, 98], [40, 232, 117, 106]
+]);
+const camFov = new Track([[0, 46], [9, 46], [13.5, 50], [17, 50], [21, 46], [25.5, 52], [28.3, 45], [31, 46], [35, 43], [40, 37]], true);
+const camRoll = new Track([[0, .012], [3, -.022], [6, .018], [10, -.030], [13, .022], [17, -.012], [22, .040], [25.5, .055], [28.5, -.010], [32, -.030], [36, 0], [40, 0]], true);
+const camFocus = new Track([[0, 170], [8, 160], [12, 108], [16, 100], [20, 100], [23, 72], [25, 42], [26.6, 46], [27.5, 19.5], [28.8, 17.5], [30.0, 62], [32, 104], [36, 190], [40, 280]], true);
+const camAperture = new Track([[0, .55], [10, .6], [20, .8], [25, .85], [27.7, 1.15], [29, 1.1], [30.4, .85], [34, .6], [40, .45]], true);
+
+const _aim = V3(), _p3 = [];
+function updateCamera(t) {
+  camPos.at(t, _p3); camera.position.set(_p3[0], _p3[1], _p3[2]);
+  /* 手持感：很輕的呼吸晃動 */
+  camera.position.x += Math.sin(t * .9) * .16 + Math.sin(t * 2.3 + 1) * .05;
+  camera.position.y += Math.sin(t * 1.1 + 2) * .14 + Math.sin(t * 2.9) * .04;
+  /* 破雲瞬間的震動 */
+  const shake = smooth(12.0, 12.6, t) * (1 - smooth(13.2, 15.2, t)) * .28;
+  camera.position.x += Math.sin(t * 23) * shake * .5; camera.position.y += Math.sin(t * 29 + 1) * shake;
+  camAim.at(t, _p3); _aim.set(_p3[0], _p3[1], _p3[2]);
+  camera.up.set(0, 1, 0); camera.lookAt(_aim); camera.rotateZ(camRoll.num(t));
+  camera.fov = camFov.num(t); camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
+}
+
+function updateSky(t) {
+  const set = (u, tr) => { tr.at(t, _p3); u.value.set(_p3[0], _p3[1], _p3[2]); };
+  set(U.uZen, TR.zen); set(U.uMid, TR.mid); set(U.uHor, TR.hor); set(U.uHorSun, TR.horSun);
+  set(U.uSunCol, TR.sun); set(U.uAmbUp, TR.ambUp); set(U.uAmbDn, TR.ambDn);
+  U.uSunDir.value.set(-.33, TR.sunY.num(t), -.94).normalize();
+  const m = TR.moon.num(t); U.uMoonOn.value = m; U.uNight.value = TR.night.num(t);
+  /* 主光在日月都最弱的那一刻交接 */
+  if (t < 33.6) { U.uKeyDir.value.copy(U.uSunDir.value); if (U.uKeyDir.value.y < .02) { U.uKeyDir.value.y = .02; U.uKeyDir.value.normalize(); } U.uKeyCol.value.copy(U.uSunCol.value); }
+  else { U.uKeyDir.value.copy(U.uMoonDir.value); U.uKeyCol.value.copy(U.uMoonCol.value).multiplyScalar(.52 * smooth(33.6, 36.6, t)); }
+}
+
+/* ── 天空穹頂：晚霞、捲雲、月亮、銀河 ── */
+const skyMat = new THREE.ShaderMaterial({
+  name: 'sky', side: THREE.BackSide, depthWrite: false, depthTest: false,
+  uniforms: pick('uTime', 'uNight', 'uMoonOn', 'uSunDir', 'uMoonDir', 'uKeyDir', 'uKeyCol', 'uSunCol', 'uMoonCol', 'uZen', 'uMid', 'uHor', 'uHorSun', 'uAmbUp', 'uAmbDn', 'uN2'),
+  vertexShader: /* glsl */`varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); }`,
+  fragmentShader: GL_SKY + /* glsl */`
+    uniform sampler2D uN2; varying vec3 vD;
+    void main(){
+      vec3 d = normalize(vD);
+      vec3 c = skyBase(d);
+      float mu = max(dot(d, uSunDir), 0.);
+      /* 夕陽本體（貼近地平線時略扁、帶紅） */
+      vec3 sd = d - uSunDir; sd.y *= 1.12;
+      float disc = smoothstep(.030, .0265, length(sd)) * smoothstep(-.012, .02, d.y);
+      c += uSunCol * disc * 3.2;
+      /* 高空捲雲：被夕陽由下往上染色 */
+      {
+        vec2 q = d.xz / (max(d.y, .012) + .16);
+        vec2 w = texture2D(uN2, q * .035 + uTime * .0006).bb - .5;
+        float n = texture2D(uN2, vec2(q.x * .055 + q.y * .030, q.y * .150 - q.x * .060) + w * .16 + uTime * .0010).b;
+        float m = texture2D(uN2, vec2(q.x * .210 + q.y * .100, q.y * .560 - q.x * .230) + w * .30).a;
+        float ci = smoothstep(.50, .82, n * .78 + m * .32) * smoothstep(.015, .14, d.y) * smoothstep(.95, .35, d.y);
+        vec3 lit = uSunCol * (.17 + .30 * pow(mu, 5.)) + uHorSun * .20 + uHor * .24;
+        lit += uMoonCol * uMoonOn * (.012 + .10 * pow(max(dot(d, uMoonDir), 0.), 14.));
+        c = mix(c, lit, ci * .62);
+      }
+      /* 遠方地平線的積雲堤：一層一層的剪影（方位角取整數倍重複，繞一圈沒有接縫） */
+      float ang = atan(d.x, -d.z) / 6.2831853;
+      for (int i = 0; i < 3; i++) {
+        float fi = float(i);
+        float a1 = textureLod(uN2, vec2(ang * (2. + fi) + fi * .37, .13 + fi * .29), 0.).r;
+        float a2 = textureLod(uN2, vec2(ang * (7. + fi * 3.) + fi * .11, .57 + fi * .17), 0.).g;
+        float a3 = textureLod(uN2, vec2(ang * 23., d.y * 9. + fi * .3), 0.).g;
+        float top = (.098 - fi * .026) * (.25 + a1 * .95) + a2 * .020 + a3 * .007;
+        float k = smoothstep(top + .003, top - .004, d.y);
+        float rim = smoothstep(top - .020, top - .001, d.y);
+        vec3 cc = mix(skyBase(normalize(vec3(d.x, .015, d.z))), uAmbUp * 1.05, .34 - fi * .06);
+        cc += uSunCol * rim * (.05 + .32 * pow(mu, 6.)) + uMoonCol * uMoonOn * rim * (.010 + .10 * pow(max(dot(d, uMoonDir), 0.), 10.));
+        c = mix(c, cc, k * (.62 + fi * .12));
+      }
+      /* 銀河 */
+      if (uNight > .02) {
+        vec3 ax = normalize(vec3(.32, .46, -.83));
+        float bd = dot(d, ax), band = exp(-bd * bd * 13.);
+        vec3 tx = normalize(cross(ax, vec3(0., 1., 0.))); vec3 ty = cross(ax, tx);
+        float ga = atan(dot(d, tx), dot(d, ty)) / 6.2831853;
+        float n1 = textureLod(uN2, vec2(ga * 3., bd * 1.2), 0.).b, n2 = textureLod(uN2, vec2(ga * 9. + .3, bd * 3.5 + .3), 0.).b;
+        float n3 = textureLod(uN2, vec2(ga * 5. + .61, bd * 2.1 + .61), 0.).b;
+        float dust = smoothstep(.42, .70, n3) * exp(-bd * bd * 60.);
+        float mw = band * (.35 + .9 * smoothstep(.34, .78, n1 * .65 + n2 * .35)) * (1. - dust * .72);
+        c += (vec3(.050, .062, .105) * mw + vec3(.060, .034, .058) * mw * mw * smoothstep(.45, .8, n2)) * uNight * uNight * smoothstep(-.02, .28, d.y);
+      }
+      /* 月亮：圓盤、月海、隕坑、月暈 */
+      float cm = dot(d, uMoonDir);
+      if (uMoonOn > .001 && cm > .9) {
+        vec3 mx = normalize(cross(vec3(0., 1., 0.), uMoonDir)), my = cross(uMoonDir, mx);
+        const float R = .104;
+        vec2 p = vec2(dot(d, mx), dot(d, my)) / R; float r = length(p);
+        float face = smoothstep(1.012, .985, r);
+        float z = sqrt(max(0., 1. - r * r));
+        vec2 mp = p / (1. + z * .55) * .34 + vec2(.37, .61);
+        float mare = smoothstep(.46, .64, textureLod(uN2, mp, 0.).b * .72 + textureLod(uN2, mp * 2.3 + .2, 0.).b * .28);
+        float cr = textureLod(uN2, mp * 2.1 + .4, 0.).g, cr2 = textureLod(uN2, mp * 4.6 + .7, 0.).a;
+        float al = mix(1.0, .60, mare) * (.86 + .20 * cr) * (.90 + .20 * cr2);
+        al *= mix(.62, 1.05, pow(z, .55));
+        vec3 mc = vec3(1.02, .985, .90) * al * 1.55;
+        c = mix(c, c * .35 + mc, face * uMoonOn * smoothstep(-.02, .03, d.y));
+        float hr = max(r - 1., 0.);
+        c += uMoonCol * uMoonOn * (exp(-hr * 3.2) * .150 + exp(-hr * 1.05) * .055) * (1. - face);
+      }
+      gl_FragColor = vec4(max(c, vec3(0.)), 1.);
+    }`
+});
+const sky = new THREE.Mesh(new THREE.SphereGeometry(100, 48, 32), skyMat);
+sky.frustumCulled = false; sky.renderOrder = -100; scene.add(sky);
+
+/* ── 星空：每顆星有自己的亮度、色溫與閃爍 ── */
+const starMat = new THREE.ShaderMaterial({
+  name: 'stars', transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending,
+  uniforms: { ...pick('uTime', 'uNight', 'uMoonDir', 'uMoonOn'), uPx: { value: 1 } },
+  vertexShader: /* glsl */`
+    attribute vec4 aS; uniform float uTime, uNight, uPx, uMoonOn; uniform vec3 uMoonDir; varying vec4 vC;
+    void main(){
+      vec3 d = position;
+      gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * d * 90., 1.);
+      gl_Position.z = gl_Position.w * .99999;                                     // 貼在最遠處，會被鯨魚與城市擋住
+      float rise = smoothstep(aS.w * .72, aS.w * .72 + .28, uNight);               // 亮星先出現，暗星後出現
+      float tw = .72 + .28 * sin(uTime * (1.3 + aS.y * 4.2) + aS.y * 80.);
+      float low = smoothstep(.0, .16, d.y);
+      float moon = 1. - .92 * uMoonOn * smoothstep(.985, .9945, dot(d, uMoonDir));
+      vec3 tint = mix(vec3(1., .80, .62), vec3(.66, .80, 1.), aS.z);
+      vC = vec4(tint, rise * tw * low * moon * (.30 + 2.6 * aS.x));
+      gl_PointSize = uPx * (1.7 + 3.4 * aS.x);
+    }`,
+  fragmentShader: /* glsl */`varying vec4 vC;
+    void main(){ vec2 p = gl_PointCoord * 2. - 1.; float r2 = dot(p, p); if (r2 > 1. || vC.a < .003) discard;
+      gl_FragColor = vec4(vC.rgb * vC.a * exp(-r2 * 3.4), 1.); }`
+});
+{
+  const r = rng(77), n = 5200, pos = new Float32Array(n * 3), s = new Float32Array(n * 4), ax = V3(.32, .46, -.83).normalize(), v = V3();
+  for (let i = 0; i < n; i++) {
+    do {
+      const y = r() * 1.04 - .04, a = r() * TAU, q = Math.sqrt(Math.max(0, 1 - y * y)); v.set(Math.cos(a) * q, y, Math.sin(a) * q);
+    } while (i % 5 > 2 && Math.abs(v.dot(ax)) > .30 * r() + .04);                   // 四成的星聚在銀河帶
+    pos.set([v.x, v.y, v.z], i * 3);
+    const mag = Math.pow(r(), 7);
+    s.set([mag, r(), r(), clamp(1 - Math.pow(mag, .4) - r() * .25)], i * 4);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aS', new THREE.BufferAttribute(s, 4));
+  const stars = new THREE.Points(g, starMat); stars.frustumCulled = false; stars.renderOrder = -90; scene.add(stars);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   3. 鯨魚：大翅鯨體型——寬下顎與喉腹褶、長胸鰭、背鰭、帶缺刻的尾鰭
+   局部座標：x 右、y 上、b 由鼻尖往後；頂點著色器把它掛到脊椎上彎曲
+   ════════════════════════════════════════════════════════════════ */
+const casters = [];                                // 會投影的物件（影子圖那一趟換成深度材質）
+function depthVariant(mat) {
+  return new THREE.ShaderMaterial({ name: mat.name + '-depth', uniforms: mat.uniforms, defines: mat.defines, side: mat.side,
+    vertexShader: mat.vertexShader, fragmentShader: 'void main(){ gl_FragColor = vec4(1.); }' });
+}
+function addCaster(mesh) { casters.push({ mesh, main: mesh.material, depth: depthVariant(mesh.material) }); }
+
+class WhaleBuilder {
+  constructor() { this.p = []; this.n = []; this.w = []; this.uv = []; this.idx = []; }
+  /* 曲面格網：fn(i,j) 回傳 [x,y,b, attach,type,q,side, u,v]；closed=true 時把接縫兩側法線平均 */
+  grid(nu, nv, fn, flip = false, closed = true) {
+    const base = this.p.length / 3, W = nv + 1, N = new Float32Array((nu + 1) * W * 3), P = [];
+    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+      const o = fn(i, j); P.push(o[0], o[1], o[2]);
+      this.w.push(o[3], o[4], o[5], o[6]); this.uv.push(o[7], o[8]);
+    }
+    const face = (a, b, c) => {
+      const ax = P[b * 3] - P[a * 3], ay = P[b * 3 + 1] - P[a * 3 + 1], az = P[b * 3 + 2] - P[a * 3 + 2];
+      const bx = P[c * 3] - P[a * 3], by = P[c * 3 + 1] - P[a * 3 + 1], bz = P[c * 3 + 2] - P[a * 3 + 2];
+      const x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx;
+      for (const v of [a, b, c]) { N[v * 3] += x; N[v * 3 + 1] += y; N[v * 3 + 2] += z; }
+      this.idx.push(a + base, b + base, c + base);
+    };
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+      const a = i * W + j, b = a + 1, c = a + W + 1, d = a + W;
+      if (flip) { face(a, c, b); face(a, d, c); } else { face(a, b, c); face(a, c, d); }
+    }
+    if (closed) for (let i = 0; i <= nu; i++) for (let q = 0; q < 3; q++) {
+      const a = (i * W) * 3 + q, b = (i * W + nv) * 3 + q, s = N[a] + N[b]; N[a] = N[b] = s;
+    }
+    for (let v = 0; v < N.length; v += 3) {
+      const l = Math.hypot(N[v], N[v + 1], N[v + 2]) || 1; this.n.push(N[v] / l, N[v + 1] / l, N[v + 2] / l);
+    }
+    for (const v of P) this.p.push(v);
+  }
+  /* 機翼狀的鰭：st(q) → {le,te,th} 前緣、後緣、半厚；place(q,c,h) → [x,y,b,attach] */
+  wing(ns, nc, st, place, type, side) {
+    const foil = (c) => 2.5 * Math.sqrt(c) * Math.pow(1 - c, .9);
+    this.grid(ns, nc, (i, j) => {
+      const q = i / ns, s = st(q), psi = j / nc * TAU, c = .5 - .5 * Math.cos(psi), up = psi <= PI ? 1 : -1;
+      const h = up * s.th * foil(clamp(c)) * (up > 0 ? 1 : .72), o = place(q, lerp(s.le, s.te, c), h);
+      return [o[0], o[1], o[2], o[3], type, q, side, q, c];
+    }, side < 0, true);
+  }
+  ball(cx, cy, cb, r, sq, type, side, nu = 6, nv = 9) {
+    this.grid(nu, nv, (i, j) => {
+      const th = i / nu * PI, ph = j / nv * TAU, x = Math.sin(th) * Math.cos(ph), y = Math.sin(th) * Math.sin(ph), z = -Math.cos(th);
+      return [cx + x * r * sq, cy + y * r, cb + z * r, cb, type, r, side, z, ph];
+    }, false, true);
+  }
+  build() {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
+    g.setAttribute('aW', new THREE.Float32BufferAttribute(this.w, 4));
+    g.setAttribute('aP', new THREE.Float32BufferAttribute(this.uv, 2));
+    g.setIndex(this.idx); return g;
+  }
+}
+
+/* 側面輪廓：[b, 上緣, 下緣, 半寬] */
+const PROF = new Track([
+  [-.5, 0, 0, 0], [.4, .85, -1.25, 1.35], [1.6, 1.55, -2.35, 2.75], [4, 2.45, -4.05, 4.55], [8, 3.55, -6.3, 6.5], [13, 4.9, -8.3, 8.2], [19, 6.4, -9.9, 9.5],
+  [26, 7.75, -10.8, 10.3], [34, 8.65, -10.9, 10.4], [42, 8.8, -10.0, 9.7], [50, 8.25, -8.4, 8.2], [58, 7.15, -6.5, 6.3], [66, 5.75, -4.85, 4.45],
+  [74, 4.3, -3.5, 2.95], [81, 3.15, -2.55, 2.0], [87, 2.3, -1.85, 1.5], [92, 1.6, -1.25, 1.15], [96, .7, -.55, .7], [97.2, 0, 0, 0]
+]);
+const mouthY = new Track([[-.5, -.05], [2, .10], [5, .55], [9, .95], [13, .55], [16.5, -.75], [19.5, -2.9], [22, -4.6]]);
+const _pf = [];
+function whaleSurface(b, ph) {                      // 回傳體表 [x, y]
+  PROF.at(b, _pf); const top = _pf[0], bot = -_pf[1], w = _pf[2];
+  const e = lerp(.84, 1, smooth(6, 34, b)), c = Math.cos(ph), s = Math.sin(ph);
+  let x = w * Math.sign(c) * Math.pow(Math.abs(c), e), y = (s > 0 ? top : bot) * Math.sign(s) * Math.pow(Math.abs(s), e);
+  if (b < 23 && b > .3) {                           // 下顎比上顎寬，嘴角線形成一道唇緣
+    const m = mouthY.num(b), k = smooth(m + .30, m - .42, y) * smooth(23, 16, b) * smooth(.3, 2.5, b);
+    x *= 1 + .085 * k;
+  }
+  if (s > 0) {                                      // 吻部中脊與噴氣孔的隆起
+    y += .34 * Math.exp(-x * x * .9) * smooth(1, 4, b) * smooth(17, 11, b);
+    y += .62 * Math.exp(-Math.pow((b - 19.5) / 2.4, 2)) * Math.exp(-Math.pow(x / 1.9, 2));
+    y += .55 * Math.exp(-Math.pow(x / 1.1, 2)) * smooth(60, 72, b) * smooth(93, 84, b);          // 尾柄背脊
+  }
+  return [x, y];
+}
+
+function buildWhaleGeometry() {
+  const B = new WhaleBuilder(), NB = 176, NA = 104;
+  B.grid(NB, NA, (i, j) => {
+    const u = i / NB, b = -.5 + 97.7 * (u < .5 ? u * (.86 + .28 * u) : 1 - (1 - u) * (.86 + .28 * (1 - u))), ph = -PI / 2 + j / NA * TAU, q = whaleSurface(b, ph);
+    return [q[0], q[1], b, clamp(b, 0, 100), 0, Math.max(.6, PROF.at(b, _pf)[2]), 1, b, ph];
+  });
+  /* 胸鰭：身長的三分之一，前緣有一節一節的突起 */
+  const chord = new Track([[0, 6.2], [.10, 7.3], [.28, 7.7], [.5, 6.7], [.7, 5.3], [.86, 3.9], [.95, 2.4], [1, .25]]);
+  for (const s of [1, -1]) {
+    B.wing(64, 28, (q) => {
+      const c = chord.num(q), m = 2.2 + 14.5 * Math.pow(q, 1.25), sc = smooth(.12, .25, q) * smooth(1, .9, q);
+      return { le: m - c * .5 - .34 * sc * Math.abs(Math.sin(q * PI * 9.2)), te: m + c * .5 + .16 * sc * Math.sin(q * TAU * 5.3), th: lerp(1.2, .26, Math.pow(q, .8)) };
+    }, (q, bb, h) => [s * (6.6 + 29 * q), -4.7 + h, 26.4 + bb, 27], 1, s);
+    /* 尾鰭：後掠、尖端、中央缺刻 */
+    const te = new Track([[0, 95.0], [.08, 96.9], [.20, 98.7], [.38, 99.7], [.6, 99.9], [.82, 99.5], [1, 99.0]]);
+    B.wing(40, 24, (q) => ({ le: 85.2 + 4.0 * q + 9.7 * Math.pow(q, 1.9), te: te.num(q), th: lerp(1.15, .16, Math.pow(q, .7)) }),
+      (q, bb, h) => [s * 16.4 * q, h + .1, bb, clamp(bb, 0, 100)], 2, s);
+    /* 眼睛 */
+    const ey = whaleSurface(20.8, s > 0 ? -.075 : PI + .075);
+    B.ball(ey[0] - s * .24, ey[1], 20.8, .80, .75, 3, s, 12, 16);
+    /* 頭部瘤突：吻部兩排、下顎緣一排 */
+    const r = rng(s > 0 ? 5 : 5);
+    for (const [ph, b0, b1, n] of [[.42, 2.6, 15.5, 8], [.92, 3.4, 15, 7], [-.30, 2.2, 14.5, 9]]) for (let i = 0; i < n; i++) {
+      const b = lerp(b0, b1, i / (n - 1)) + (r() - .5) * .5, a = ph + (r() - .5) * .10, q = whaleSurface(b, s > 0 ? a : PI - a);
+      B.ball(q[0], q[1], b, .30 + r() * .20, 1, 4, s, 5, 8);
+    }
+  }
+  /* 背鰭：小而後彎 */
+  B.wing(18, 16, (q) => ({ le: 59.5 + 8.4 * Math.pow(q, .8), te: 68.6 + 1.6 * q - 2.6 * Math.sin(q * PI) * (1 - q * .4), th: .62 * (1 - q * .85) }),
+    (q, bb, h) => [-h, 4.5 + 5.1 * q, bb, bb], 5, 1);
+  return B.build();
+}
+
+const uFin = { value: 0 };                          // 胸鰭額外上揚（破雲時展開）
+const whaleMat = new THREE.ShaderMaterial({
+  name: 'whale', side: THREE.DoubleSide,
+  uniforms: { ...pick(...LIGHT_SET, 'uSP', 'uSR', 'uSU', 'uReveal', 'uFade'), uFin },
+  vertexShader: /* glsl */`
+    uniform float uTime, uFin;
+    attribute vec4 aW; attribute vec2 aP;
+    varying vec3 vW, vN, vL; varying vec4 vI; varying vec2 vP;
+    ` + GL_SPINE + /* glsl */`
+    void main(){
+      vec3 p = position, n = normal; float a = aW.x, ty = aW.y, q = aW.z, s = aW.w;
+      vL = vec3(position.x, position.y, normal.y);
+      if (ty > .5 && ty < 1.5) {
+        /* 胸鰭像翅膀一樣划動：根部先動、鰭尖落後，並隨之扭轉 */
+        vec3 piv = vec3(s * 7.6, -4.7, 28.6), l = p - piv; l.x *= s; n.x *= s;
+        float w = uTime * ${(TAU / (BEAT * 1.55)).toFixed(5)} + s * .22;
+        float lag = q * 1.25;
+        float th = -.20 + uFin * (.35 + .65 * q) + .38 * sin(w - lag) * (.38 + .62 * q) - .10 * q * q;
+        float tw = .24 * cos(w - lag) + .06;
+        float ct = cos(tw), st = sin(tw); l.yz = vec2(l.y * ct - l.z * st, l.y * st + l.z * ct); n.yz = vec2(n.y * ct - n.z * st, n.y * st + n.z * ct);
+        float cf = cos(th), sf = sin(th); l.xy = vec2(l.x * cf - l.y * sf, l.x * sf + l.y * cf); n.xy = vec2(n.x * cf - n.y * sf, n.x * sf + n.y * cf);
+        l.x *= s; n.x *= s; p = piv + l;
+      } else if (ty > 1.5 && ty < 2.5) {
+        /* 尾鰭尖端柔軟，落後於上下拍動 */
+        float v = cos(uTime * ${(TAU / BEAT).toFixed(5)} - ${(TAU * 97 / 128).toFixed(5)});
+        p.y -= v * 3.1 * q * q; n = normalize(n + vec3(s * v * .38 * q, 0., 0.));
+      }
+      vec3 P, R, Up, T; spineAt(a, P, R, Up, T);
+      vec3 wp = P + R * p.x + Up * p.y - T * (p.z - a);
+      vN = R * n.x + Up * n.y - T * n.z; vW = wp; vI = aW; vP = aP;
+      gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.);
+    }`,
+  fragmentShader: GL_SKY + GL_LIGHT + /* glsl */`
+    uniform float uReveal, uFade;
+    varying vec3 vW, vN, vL; varying vec4 vI; varying vec2 vP;
+    float stroke(float d, float w){ return exp(-d * d / (w * w)) + .30 * exp(-d / (w * 3.4)); }
+    float e1(float b){ return .17 + .13 * sin(b * .078 + .4); }
+    float e2(float b){ return .70 + .11 * sin(b * .093 + 2.2); }
+    float e3(float b){ return -.24 + .07 * sin(b * .110 + 4.1); }
+    vec3 bump(vec3 P, vec3 N, float h){
+      vec3 dx = dFdx(P), dy = dFdy(P); float hx = dFdx(h), hy = dFdy(h);
+      vec3 r1 = cross(dy, N), r2 = cross(N, dx); float det = dot(dx, r1);
+      return normalize(abs(det) * N - sign(det) * (hx * r1 + hy * r2) + N * 1e-9);
+    }
+    void main(){
+      vec3 V = normalize(cameraPosition - vW), N = normalize(vN); if (dot(N, V) < 0.) N = -N;
+      float ty = floor(vI.y + .5), b = vP.x, glow = 0., spec = .55, hgt = 0., at = b;
+      vec3 alb; float occ = 1.;
+      vec3 back = vec3(.026, .050, .108), belly = vec3(.300, .385, .500);
+      if (ty < .5) {
+        float ph = vP.y, e = ph < 1.5707963 ? ph : 3.1415927 - ph, sd = ph < 1.5707963 ? 1. : -1., r = vI.z;
+        float n1 = texture2D(uN2, vec2(b * .017, ph * .150 + .1)).b, n2 = texture2D(uN2, vec2(b * .062, ph * .52)).a, n3 = texture2D(uN2, vec2(b * .14 + .3, ph * 1.1)).a;
+        alb = mix(belly, back, smoothstep(-.80, .02, e + (n1 - .5) * .9 + (n2 - .5) * .25));
+        alb *= .72 + .56 * n2; alb *= .88 + .24 * n3;
+        hgt += (n2 - .5) * .10 + (n3 - .5) * .05;
+        /* 喉腹褶：凹槽陰影＋槽底微光 */
+        float px = (e + 1.5708) * 9.6, pid = floor(px), pf = abs(fract(px) - .5);
+        float pm = smoothstep(-.33, -.45, e) * smoothstep(1.2, 5., b) * smoothstep(1., .75, b / (57. - 9. * h11(pid + 3.)));
+        float gr = smoothstep(.30, .02, pf) * pm;
+        hgt -= gr * .30; occ *= 1. - gr * .62;
+        glow += exp(-pf * pf * 300.) * pm * (.34 + .30 * sin(b * .22 - uTime * 1.7 + pid * .9)) * .9;
+        /* 嘴線：從吻端往後，在眼睛前方下彎 */
+        float my = b < 9. ? mix(-.05, .95, smoothstep(-.5, 9., b)) : mix(.95, -4.6, pow(clamp((b - 9.) / 13., 0., 1.), 2.));
+        float md = abs(vL.y - my), mk = smoothstep(22.5, 20., b);
+        occ *= 1. - .82 * smoothstep(.36, .05, md) * mk; hgt -= smoothstep(.55, .0, md) * mk * .22;
+        /* 眼窩暗斑 */
+        occ *= 1. - .55 * smoothstep(2.0, .7, length(vec2(b - 20.8, (vL.y + .75) * 1.25)));
+        /* 主光紋：體側一條流線 */
+        float d1 = abs(e - e1(b)) * r, m1 = smoothstep(21., 28., b) * smoothstep(96., 88., b);
+        glow += stroke(d1, .27) * m1 * 1.25;
+        /* 往背部與腹側捲開的浪花紋，末端綴光點 */
+        for (int i = 0; i < 2; i++) {
+          float k = floor((b - 25.) / 7.6) - float(i), b0 = 25. + k * 7.6, f = (b - b0) / 11.;
+          if (k > -.5 && k < 7.5) {
+            float s1 = f * f * (3. - 2. * f), en = smoothstep(0., .10, f) * smoothstep(1.02, .92, f), th = mix(.23, .10, f);
+            float dA = abs(e - mix(e1(b), e2(b), s1)) * r * .78, dB = abs(e - mix(e1(b), e3(b), s1)) * r * .88;
+            glow += stroke(dA, th) * en * .72 + stroke(dB, th) * en * .55;
+            vec2 tA = vec2(b - b0 - 11., (e - e2(b0 + 11.)) * r), tB = vec2(b - b0 - 11., (e - e3(b0 + 11.)) * r);
+            glow += (exp(-dot(tA, tA) * 5.) + exp(-dot(tB, tB) * 7.) * .8) * 1.5;
+          }
+        }
+        /* 頭側三道弧線，繞過眼睛 */
+        for (int i = 0; i < 3; i++) {
+          float fi = float(i), rr = 3.0 + fi * 1.55; vec2 q = vec2(b - 20.8, vL.y + .75);
+          float am = smoothstep(-.2, .5, q.x / rr + .15) * smoothstep(-.95, -.4, q.y / rr);
+          glow += stroke(abs(length(q) - rr), .13) * am * (.62 - fi * .13);
+        }
+        /* 背上的星點 */
+        vec2 gp = vec2(b, e * r) * .46, id = floor(gp), f = fract(gp) - .5; float rn = h21(id + sd * 17.3), r2 = h21(id + 41.7);
+        vec2 jt = (vec2(rn, r2) - .5) * .55; float sz = mix(9., 60., r2);
+        float sp = step(.50, fract(rn * 7.13)) * exp(-dot(f - jt, f - jt) * sz) * smoothstep(.10, .55, e) * smoothstep(8., 16., b) * smoothstep(92., 80., b);
+        glow += sp * (.45 + .9 * rn) * (.65 + .35 * sin(uTime * (1. + 2. * r2) + rn * 40.));
+        occ *= mix(.55, 1., smoothstep(-1.45, .25, e));
+      } else if (ty < 1.5 || (ty > 1.5 && ty < 2.5) || ty > 4.5) {
+        /* 胸鰭、尾鰭、背鰭 */
+        float q = vP.x, c = vP.y, up = vL.z, pec = step(ty, 1.5), flk = step(1.5, ty) * step(ty, 2.5);
+        float n2 = texture2D(uN2, vec2(q * .9, c * .35 + ty * .3)).a;
+        alb = mix(mix(belly * .95, back, flk * .55), back * 1.1, smoothstep(-.25, .30, up)) * (.70 + .6 * n2);
+        float ln = 0., wd = mix(7., 9.5, flk) * (1. - .55 * q);
+        for (int i = 0; i < 3; i++) { float ci = .24 + float(i) * .22 + (flk > .5 ? .10 * q : 0.) + .02 * sin(q * 9. + float(i)); ln += stroke(abs(c - ci) * wd, .15) * (.75 - float(i) * .14); }
+        ln *= smoothstep(.04, .16, q) * smoothstep(1., .80, q);
+        float edge = pec * exp(-c * 11.) * (.35 + .65 * pow(abs(sin(q * 28.9)), 6.)) * smoothstep(.08, .2, q) + flk * exp(-(1. - c) * 13.) * .7 * smoothstep(.05, .2, q);
+        glow += (ln + edge * 1.25 + smoothstep(.86, 1., q) * .55) * (ty > 4.5 ? .35 : 1.);
+        at = pec > .5 ? 28. + q * 26. : (flk > .5 ? 88. + q * 9. : 64.); hgt += (n2 - .5) * .08;
+      } else if (ty < 3.5) {
+        /* 眼睛：深色鏡面＋一圈微光 */
+        alb = vec3(.006, .010, .018); spec = 1.; at = 20.;
+        float rm = clamp(1. - dot(N, V), 0., 1.); glow += smoothstep(.45, .85, rm) * smoothstep(1., .86, rm) * .9;
+      } else { alb = back * 1.5; at = b = 9.; glow += smoothstep(.25, .95, dot(N, V)) * .85; at = 8.; }
+
+      N = bump(vW, N, hgt * smoothstep(230., 50., length(vW - cameraPosition)));
+      /* 光紋從頭往尾一路點亮，前緣有一道亮波 */
+      float fr = uReveal * 128. - 10., on = smoothstep(at - 7., at + 7., fr);
+      float wq = (at - fr) / 6.5, wave = exp(-wq * wq) * step(.001, uReveal) * (1. - smoothstep(.94, 1., uReveal));
+      float breathe = .80 + .26 * sin(uTime * 1.45 - at * .085);
+      vec3 gc = mix(vec3(.10, .72, 1.), vec3(.22, 1., .86), .5 + .5 * sin(at * .055 + uTime * .35));
+      gc = mix(gc, vec3(.46, .48, 1.), smoothstep(52., 98., at) * .75);
+      vec3 em = gc * glow * (on * breathe * 2.35 + wave * 3.4 + .16) * uGlow;
+
+      float sh = shadowAt(vW, N);
+      vec3 c = shade(alb, N, V, mix(.22, 1., sh), occ, spec);
+      float nv = clamp(1. - dot(N, V), 0., 1.);
+      c += gc * uGlow * (on * .8 + .25) * (pow(nv, 3.2) * .22 + .012);                   // 皮下透出的微光
+      c += (uKeyCol * .34 + uHorSun * .16) * pow(nv, 3.) * sat(dot(-V, uKeyDir) * .7 + .35) * occ;   // 逆光輪廓
+      c += uLampPow * vec3(1., .48, .18) * alb * 2.2 * sat(dot(N, normalize(uLampPos - vW)) * .6 + .4) * 900. / (900. + dot(uLampPos - vW, uLampPos - vW));
+      c = air(c, vW, .00115) + em * exp(-length(vW - cameraPosition) * .0011);
+      /* 結尾：身體化成光點，融進月光裡 */
+      if (uFade < .999) {
+        float dv = texture2D(uN2, vP * vec2(.047, .31) + ty * .21).a * .65 + texture2D(uN2, vL.xy * .037 + at * .021).g * .35, th = uFade * 1.25 - .12;
+        if (dv > th) discard;
+        c += mix(gc, vec3(1., .95, .82), .35) * smoothstep(.13, .0, th - dv) * 1.9;
+      }
+      gl_FragColor = vec4(c, 1.);
+    }`
+});
+const whale = new THREE.Mesh(buildWhaleGeometry(), whaleMat);
+whale.frustumCulled = false; scene.add(whale); addCaster(whale);
+
+/* ════════════════════════════════════════════════════════════════
+   4. 浮空山城：岩島、疊在坡上的屋子、中央高塔、吊橋與小衛星島
+   所有靜態幾何合併成一個 mesh；aM = (材質類型, 種子, u, v)
+   類型：0 素面 1 有窗的牆 2 瓦屋頂 3 岩石草地 4 樹葉 5 燈
+   ════════════════════════════════════════════════════════════════ */
+class CityBuilder {
+  constructor() { this.p = []; this.n = []; this.c = []; this.m = []; }
+  tri(a, b, c, col, ty, sd, ua, ub, uc) {
+    const ax = b[0] - a[0], ay = b[1] - a[1], az = b[2] - a[2], bx = c[0] - a[0], by = c[1] - a[1], bz = c[2] - a[2];
+    let x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx; const l = Math.hypot(x, y, z) || 1; x /= l; y /= l; z /= l;
+    const put = (v, u) => { this.p.push(v[0], v[1], v[2]); this.n.push(x, y, z); this.c.push(col[0], col[1], col[2]); this.m.push(ty, sd, u ? u[0] : 0, u ? u[1] : 0); };
+    put(a, ua); put(b, ub); put(c, uc);
+  }
+  quad(a, b, c, d, col, ty = 0, sd = 0, U1 = 1, V1 = 1) {
+    this.tri(a, b, c, col, ty, sd, [0, 0], [U1, 0], [U1, V1]); this.tri(a, c, d, col, ty, sd, [0, 0], [U1, V1], [0, V1]);
+  }
+  /* 盒子；win=true 時四面牆切成窗格 */
+  box(T, w, h, d, y0, col, ty = 0, sd = 0, win = false, cap = true) {
+    const X = w / 2, Z = d / 2, y1 = y0 + h, nv = Math.max(1, Math.round(h / 2.6)), nx = Math.max(1, Math.round(w / 1.75)), nz = Math.max(1, Math.round(d / 1.75)), k = win ? 1 : ty;
+    this.quad(T(-X, y0, Z), T(X, y0, Z), T(X, y1, Z), T(-X, y1, Z), col, k, sd, nx, nv);
+    this.quad(T(X, y0, -Z), T(-X, y0, -Z), T(-X, y1, -Z), T(X, y1, -Z), col, k, sd + 1.7, nx, nv);
+    this.quad(T(X, y0, Z), T(X, y0, -Z), T(X, y1, -Z), T(X, y1, Z), col, k, sd + 3.1, nz, nv);
+    this.quad(T(-X, y0, -Z), T(-X, y0, Z), T(-X, y1, Z), T(-X, y1, -Z), col, k, sd + 4.9, nz, nv);
+    if (cap) this.quad(T(-X, y1, Z), T(X, y1, Z), T(X, y1, -Z), T(-X, y1, -Z), col, win ? 0 : ty, sd, w, d);
+  }
+  gable(T, w, d, y1, rh, ov, wall, tile, sd) {
+    const W = w / 2 + ov, D = d / 2 + ov, sl = rh / (d / 2), ye = y1 - ov * sl, yr = y1 + rh, X = w / 2, Z = d / 2;
+    this.quad(T(-W, ye, D), T(W, ye, D), T(W, yr, 0), T(-W, yr, 0), tile, 2, sd, w + ov * 2, Math.hypot(D, rh));
+    this.quad(T(W, ye, -D), T(-W, ye, -D), T(-W, yr, 0), T(W, yr, 0), tile, 2, sd, w + ov * 2, Math.hypot(D, rh));
+    this.tri(T(X, y1, Z), T(X, y1, -Z), T(X, yr - .05, 0), wall, 0, sd); this.tri(T(-X, y1, -Z), T(-X, y1, Z), T(-X, yr - .05, 0), wall, 0, sd);
+    this.box((x, y, z) => T(x, y, z), w + ov * 2 + .2, .28, .42, yr - .10, [tile[0] * .8, tile[1] * .8, tile[2] * .8]);
+  }
+  /* 翹角屋簷（塔與亭） */
+  curlRoof(T, w, d, y0, h, ov, curl, top, tile, sd) {
+    const nu = 8, nv = 4, W = w / 2 + ov, D = d / 2 + ov, sides = [[1, 0], [0, -1], [-1, 0], [0, 1]];
+    const P = (s, u, v) => {
+      const k = 1 - v * (1 - top), a = (u * 2 - 1), y = y0 + h * (v * .42 + v * v * .58) + curl * Math.pow(Math.abs(a), 3) * (1 - v) * (1 - v);
+      const flare = 1 + .05 * Math.pow(Math.abs(a), 3) * (1 - v);
+      if (s === 0) return T(a * W * k * flare, y, D * k * flare); if (s === 1) return T(W * k * flare, y, -a * D * k * flare);
+      if (s === 2) return T(-a * W * k * flare, y, -D * k * flare); return T(-W * k * flare, y, a * D * k * flare);
+    };
+    for (let s = 0; s < sides.length; s++) for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+      const u0 = i / nu, u1 = (i + 1) / nu, v0 = j / nv, v1 = (j + 1) / nv, a = P(s, u0, v0), b = P(s, u1, v0), c = P(s, u1, v1), e = P(s, u0, v1), q = w + ov * 2;
+      this.tri(a, b, c, tile, 2, sd, [u0 * q, v0 * h * 2], [u1 * q, v0 * h * 2], [u1 * q, v1 * h * 2]); this.tri(a, c, e, tile, 2, sd, [u0 * q, v0 * h * 2], [u1 * q, v1 * h * 2], [u0 * q, v1 * h * 2]);
+    }
+  }
+  geo(g, sx, sy, sz, x, y, z, col, ty, sd, wob = 0) {
+    const a = g.attributes.position;
+    const f = (i) => { const px = a.getX(i), py = a.getY(i), pz = a.getZ(i), k = 1 + wob * (valueNoise3(px * 1.7 + sd * 3.3 + 40, py * 1.7 + 40, pz * 1.7 + 40, 64, 3) - .5) * 2; return [x + px * sx * k, y + py * sy * k, z + pz * sz * k]; };
+    for (let i = 0; i < a.count; i += 3) this.tri(f(i), f(i + 1), f(i + 2), col, ty, sd);
+  }
+  build() {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
+    g.setAttribute('aC', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('aM', new THREE.Float32BufferAttribute(this.m, 4)); return g;
+  }
+}
+const frame = (cx, cz, r) => { const c = Math.cos(r), s = Math.sin(r); return (x, y, z) => [cx + x * c + z * s, y, cz - x * s + z * c]; };
+const icoLo = new THREE.IcosahedronGeometry(1, 0), icoMid = new THREE.IcosahedronGeometry(1, 1);
+
+/* 地形高度：後方是山坡，前緣較平 */
+const terrain = (x, z) => {
+  const h = 6.8 * Math.exp(-((x - 1) * (x - 1) + (z + 13) * (z + 13)) / 290) + 1.6 * Math.exp(-((x + 17) * (x + 17) + (z + 4) * (z + 4)) / 90);
+  const s = h / 1.5, f = s - Math.floor(s); return 31 + (Math.floor(s) + smooth(.55, .95, f)) * 1.5;
+};
+const rimR = (a) => 33.5 + 1.9 * Math.sin(a * 3 + .6) + 1.2 * Math.sin(a * 5 + 2.1) + .7 * Math.sin(a * 11);
+
+/* 有人的屋頂平台：[x, z, 頂面高度, 寬, 深, 轉角] ——運鏡會貼著它們掠過 */
+const TERRACES = [[21, 21.5, 42.0, 9.5, 8, -.10], [6.5, 25.5, 42.3, 10.5, 7.5, .05], [-9, 25, 41.6, 9, 7.5, -.06], [-22.5, 17, 41.2, 8.5, 8, -.5]];
+const ISLET = { x: 38, z: 36, y: 41.4, r: 6.2 };
+const ROOFS = [];                                  // 其他屋頂的位置，給遠處升起的天燈用
+
+function buildCity() {
+  const B = new CityBuilder(), r = rng(20260), stone = [.21, .185, .175], dark = [.060, .052, .055], wood = [.105, .060, .038];
+  const walls = [[.46, .39, .30], [.40, .275, .20], [.33, .345, .36], [.44, .33, .235], [.285, .32, .31], [.50, .455, .385], [.36, .205, .155]];
+  const tiles = [[.060, .068, .085], [.150, .060, .042], [.052, .090, .088], [.085, .070, .078], [.110, .050, .045]];
+  const lampA = [1, .50, .16], lampR = [1, .17, .07], lampB = [1, .72, .38];
+
+  /* 岩島：頂面＋倒錐狀的岩底 */
+  const island = (cx, cz, scale, yTop, depth, topFn, seed) => {
+    const NA = 84, NR = 14, NV = 22, rr = (a) => rimR(a + seed) * scale, top = [], bot = [];
+    for (let k = 0; k <= NR; k++) { const row = []; for (let i = 0; i <= NA; i++) { const a = i / NA * TAU, q = rr(i === NA ? 0 : a) * k / NR, x = Math.cos(a) * q, z = Math.sin(a) * q; row.push([cx + x, topFn(x, z) - (k === NR ? .9 * Math.min(1, scale * 2) : 0), cz + z]); } top.push(row); }
+    const prof = new Track([[0, 1], [.07, 1.035], [.18, .93], [.36, .70], [.55, .47], [.75, .25], [.9, .11], [1, .015]]);
+    for (let k = 0; k <= NV; k++) {
+      const v = k / NV, row = [];
+      for (let i = 0; i <= NA; i++) {
+        const a = (i % NA) / NA * TAU, ca = Math.cos(a), sa = Math.sin(a);
+        const n = valueNoise3(ca * 3.1 + 20 + seed, v * 5 + 9, sa * 3.1 + 20, 64, 2), n2 = valueNoise3(ca * 7.5 + 30 + seed, v * 9 + 5, sa * 7.5 + 30, 64, 4), n3 = valueNoise3(ca * 16 + 30, v * 3 + 5, sa * 16 + 30, 64, 6);
+        const q = rr(a) * prof.num(v) * (1 + smooth(0, .12, v) * ((n - .5) * .62 + (n2 - .5) * .34 + (n3 - .5) * .16));
+        row.push([cx + ca * q, (k === 0 ? topFn(ca * q, sa * q) : yTop) - .9 * Math.min(1, scale * 2) - depth * (v + (n2 - .5) * .07 * smooth(0, .1, v) * (1 - v)), cz + sa * q]);
+      }
+      bot.push(row);
+    }
+    const g = [.115, .135, .062], rk = [.150, .122, .118];
+    for (let k = 0; k < NR; k++) for (let i = 0; i < NA; i++) { const a = top[k][i], b = top[k][i + 1], c = top[k + 1][i + 1], d = top[k + 1][i]; if (k) B.tri(a, b, c, g, 3, seed); B.tri(a, c, d, g, 3, seed); }
+    for (let k = 0; k < NV; k++) for (let i = 0; i < NA; i++) { const a = bot[k][i], b = bot[k][i + 1], c = bot[k + 1][i + 1], d = bot[k + 1][i]; B.tri(a, b, c, rk, 3, seed + .5); B.tri(a, c, d, rk, 3, seed + .5); }
+  };
+  island(0, 0, 1, 31, 25.5, terrain, 0);
+  island(ISLET.x, ISLET.z, ISLET.r / 33.5, ISLET.y, 9.5, () => ISLET.y, 1.7);
+  island(-51, 6, .23, 35, 11, () => 35, 3.1);
+  island(47, -20, .19, 29, 10, () => 29, 4.4);
+  /* 散落的浮石 */
+  for (let i = 0; i < 26; i++) { const a = r() * TAU, q = 40 + r() * 24, s = .5 + r() * r() * 2.4, y = 10 + r() * 26, x = Math.cos(a) * q, z = Math.sin(a) * q; if (z > 24 && x > 10) continue; B.geo(icoMid, s, s * (1.1 + r()), s, x, y, z, [.150, .122, .118], 3, i + .5, .42); }
+
+  const tree = (x, y, z, s, k) => {
+    const col = k < .24 ? [.30, .105, .090] : k < .40 ? [.31, .185, .060] : [.060 + k * .04, .115 + k * .05, .050];
+    B.box(frame(x, z, k * 6), .26 * s, 1.7 * s, .26 * s, y - .2, wood);
+    for (let q = 0; q < 4; q++) B.geo(icoMid, s * (.95 + r() * .5), s * (.8 + r() * .35), s * (.95 + r() * .5), x + (r() - .5) * s * 1.3, y + s * (1.75 + r() * .95), z + (r() - .5) * s * 1.3, col, 4, k * 9 + q, .26);
+  };
+  const lampPost = (x, y, z) => { B.box(frame(x, z, 0), .10, 2.1, .10, y, dark); B.geo(icoLo, .24, .28, .24, x, y + 2.25, z, lampB, 5, r()); };
+  const railing = (T, w, d, y) => { for (const [a, b, q, e] of [[0, d / 2, w, .12], [0, -d / 2, w, .12], [w / 2, 0, .12, d], [-w / 2, 0, .12, d]]) { B.box((x, yy, z) => T(x + a, yy, z + b), q, .10, e, y + .78, wood); B.box((x, yy, z) => T(x + a, yy, z + b), q, .34, e * .8, y, stone); }
+    for (let i = 0; i <= 6; i++) for (const s of [-1, 1]) B.box((x, yy, z) => T(x + (i / 6 - .5) * w, yy, z + s * d / 2), .10, .9, .10, y, wood); };
+  const string = (a, b, n, sag, red) => { for (let i = 0; i <= n; i++) { const k = i / n, y = lerp(a[1], b[1], k) - sag * 4 * k * (1 - k); B.geo(icoLo, .20, red ? .25 : .16, .20, lerp(a[0], b[0], k), y, lerp(a[2], b[2], k), red ? lampR : lampB, 5, r()); } };
+
+  /* 一般民宅 */
+  const placed = [], tower = [1.5, -15];
+  const house = (x, z, w, d, fl, rot) => {
+    const T = frame(x, z, rot), y0 = terrain(x, z) - 1.0, h = fl * 2.6 + 1.0, sd = Math.floor(r() * 900), wall = walls[Math.floor(r() * walls.length)], tile = tiles[Math.floor(r() * tiles.length)];
+    const v = .86 + r() * .28, wc = wall.map((q) => q * v);
+    B.box(T, w, 1.1, d, y0, stone); B.box(T, w, fl * 2.6, d, y0 + 1.0, wc, 1, sd, true, false);
+    for (let f = 1; f < fl; f++) if (r() < .55) B.box(T, w + .30, .16, d + .30, y0 + .92 + f * 2.6, wood);
+    if (r() < .5) { const f = Math.floor(r() * (fl - 1)) + 1; B.box((a, b, c) => T(a, b, c + d / 2 + .55), w * .72, .14, 1.1, y0 + 1 + f * 2.6 - .1, wood); B.box((a, b, c) => T(a, b, c + d / 2 + 1.05), w * .72, .62, .08, y0 + 1 + f * 2.6, wood); }
+    if (r() < .84) B.gable(T, w, d, y0 + h, 1.5 + r() * 1.0, .55, wc, tile, sd); else { B.box(T, w + .3, .3, d + .3, y0 + h, stone); B.box((a, b, c) => T(a + w * .2, b, c - d * .15), 1.6, 1.5, 1.5, y0 + h + .3, wc); }
+    if (r() < .45) B.box((a, b, c) => T(a - w * .28, b, c + d * .12), .6, 1.9, .6, y0 + h + .4, stone);
+    if (r() < .55) B.box((a, b, c) => T(a + w * .42, b, c + d / 2 + .16), .42, 1.8, .16, y0 + 1.6 + r() * 1.2, r() < .5 ? lampR : lampA, 5, r());       // 直式燈牌
+    placed.push([x, z, Math.hypot(w, d) * .5, y0 + h]);
+  };
+  for (const q of TERRACES) placed.push([q[0], q[1], 6.6, q[2]]);
+  placed.push([tower[0], tower[1], 8.4, 60]);
+  for (let i = 0; i < 2600 && placed.length < 92; i++) {
+    const a = r() * TAU, q = Math.sqrt(r()), R = rimR(a) - 4.6, x = Math.cos(a) * q * R, z = Math.sin(a) * q * R, w = 4.1 + r() * 2.6, d = 3.9 + r() * 1.8, rad = Math.hypot(w, d) * .5;
+    let ok = true; for (const p of placed) if (Math.hypot(p[0] - x, p[1] - z) < (p[2] + rad) * .80 + .35) { ok = false; break; } if (!ok) continue;
+    let fl = 2 + Math.floor(r() * 2.6); if (z > -5) fl = Math.min(fl, terrain(x, z) > 33 ? 2 : 3);                // 運鏡走廊下方的房子壓低
+    house(x, z, w, d, fl, Math.atan2(x - 1, z + 13) + (r() - .5) * .35);
+  }
+  /* 屋頂平台：平頂樓房＋欄杆＋燈串 */
+  for (const [x, z, y, w, d, rot] of TERRACES) {
+    const T = frame(x, z, rot), y0 = terrain(x, z) - 1, wc = walls[Math.floor(r() * 4)], sd = Math.floor(r() * 900);
+    B.box(T, w, y - y0 - .3, d, y0, wc, 1, sd, true, false); B.box(T, w + .7, .3, d + .7, y - .3, stone, 0, 0); railing(T, w + .3, d + .3, y);
+    B.box((a, b, c) => T(a - w * .34, b, c - d * .30), 1.7, 1.0, 1.4, y, wc); B.gable((a, b, c) => T(a - w * .34, b, c - d * .30), 1.7, 1.4, y + 1.0, .42, .22, wc, tiles[0], sd);   // 樓梯口小棚，壓低不擋人
+    for (const s of [-1, 1]) for (const e of [-1, 1]) B.box((a, b, c) => T(a + s * w * .5, b, c + e * d * .5), .14, 3.0, .14, y, wood);
+    const c = [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]].map(([a, b]) => T(a * w, y + 2.95, b * d));
+    string(c[0], c[1], 9, .55, false); string(c[1], c[2], 8, .5, true); string(c[3], c[0], 8, .5, true);
+    for (let i = 0; i < 4; i++) { const p = T((r() - .5) * w * .85, y, d * .40 * (r() < .5 ? -1 : 1)); B.box(frame(p[0], p[2], 0), .55, .5, .55, y, [.20, .085, .055]); B.geo(icoLo, .5, .55, .5, p[0], y + .85, p[2], [.07, .13, .05], 4, i, .3); }
+  }
+  string([21 - 5, 45.0, 22], [6.5 + 5.5, 45.2, 25], 9, 1.0, true); string([6.5 - 5.5, 45.2, 25], [-9 + 4.7, 44.6, 25], 9, .9, true);
+
+  /* 中央高塔：五層翹簷，塔頂一盞大燈——遠景的視覺中心 */
+  {
+    let y = terrain(tower[0], tower[1]) - .6; const [tx, tz] = tower;
+    B.box(frame(tx, tz, .12), 13, 2.0, 13, y - .6, stone); y += 1.4; let w = 9.4;
+    for (let i = 0; i < 5; i++) {
+      const T = frame(tx, tz, .12), h = 3.7 - i * .18; B.box(T, w, h, w, y, [.35, .125, .085], 1, 700 + i * 13, true, false);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.box((a, b, c) => T(a + sx * w * .5, b, c + sz * w * .5), .42, h, .42, y, wood);
+      B.curlRoof(T, w, w, y + h - .25, i === 4 ? 3.4 : 1.7, 1.75, 1.05, i === 4 ? .03 : .70, [.055, .088, .092], 31 + i);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const p = T(sx * (w * .5 + 1.75), 0, sz * (w * .5 + 1.75)); B.geo(icoLo, .30, .38, .30, p[0], y + h + .15, p[2], lampR, 5, r()); }
+      y += h + 1.15; w *= .845;
+    }
+    B.box(frame(tx, tz, 0), .30, 4.4, .30, y + 1.6, [.32, .22, .09]); B.geo(icoMid, .85, 1.05, .85, tx, y + 6.4, tz, lampB, 5, .05);
+  }
+  /* 衛星島：觀景亭與吊橋 */
+  {
+    const { x, z, y } = ISLET, T = frame(x + 3.1, z + 1.5, .5);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.box((a, b, c) => T(a + sx * 1.5, b, c + sz * 1.5), .20, 2.7, .20, y, wood);
+    B.curlRoof(T, 3.2, 3.2, y + 2.6, 1.7, .8, .55, .04, [.150, .060, .042], 3); B.geo(icoLo, .3, .38, .3, x + 3.1, y + 2.25, z + 1.5, lampA, 5, .3);
+    tree(x - 4.3, y, z + 2.9, .68, .12); lampPost(x + 3.4, y, z - 2.6);
+    const a = [x - 4.2, y - .1, z - 3.6], b = [27.6, 33.2, 20.5], n = 26;
+    for (let i = 0; i <= n; i++) {
+      const k = i / n, px = lerp(a[0], b[0], k), pz = lerp(a[2], b[2], k), py = lerp(a[1], b[1], k) - 2.1 * 4 * k * (1 - k), Q = frame(px, pz, Math.atan2(b[0] - a[0], b[2] - a[2]));
+      B.box(Q, 1.5, .10, .46, py, wood); if (i % 2 === 0) for (const s of [-1, 1]) B.box((u, v, w) => Q(u + s * .74, v, w), .07, .95, .07, py, wood);
+      if (i % 5 === 2) B.geo(icoLo, .15, .18, .15, px, py + 1.1, pz, lampB, 5, r());
+    }
+  }
+  /* 兩座小島：燈塔與小屋 */
+  { const T = frame(-51, 6, 0); B.box(T, 2.4, 8.5, 2.4, 34.8, [.50, .455, .385], 1, 55, true); B.curlRoof(T, 2.4, 2.4, 45.0, 1.4, .5, .2, .04, tiles[1], 5); B.geo(icoMid, .75, .8, .75, -51, 44.2, 6, lampB, 5, .15); tree(-47.5, 35, 8.5, 1.2, .7); tree(-54, 35, 3.6, 1.0, .2); }
+  { const T = frame(47, -20, .7); B.box(T, 3.8, 3.4, 3.2, 28.8, walls[1], 1, 77, true, false); B.gable(T, 3.8, 3.2, 32.2, 1.4, .45, walls[1], tiles[1], 6); tree(44, 29, -17.6, 1.0, .5); }
+  /* 樹與路燈填在屋縫裡 */
+  for (let i = 0, n = 0; i < 1500 && n < 74; i++) {
+    const a = r() * TAU, q = Math.sqrt(r()) * (rimR(a) - 1.8), x = Math.cos(a) * q, z = Math.sin(a) * q; let ok = true;
+    for (const p of placed) if (Math.hypot(p[0] - x, p[1] - z) < p[2] * .82 + .5) { ok = false; break; } if (!ok) continue;
+    n++; if (n % 4 === 0) lampPost(x, terrain(x, z), z); else tree(x, terrain(x, z), z, .8 + r() * .75, r());
+  }
+  for (const p of placed.slice(5)) ROOFS.push(p);
+  return B.build();
+}
+
+const cityMat = new THREE.ShaderMaterial({
+  name: 'city', side: THREE.DoubleSide,
+  uniforms: pick(...LIGHT_SET, 'uWG', 'uReveal'),
+  vertexShader: /* glsl */`attribute vec3 aC; attribute vec4 aM; varying vec3 vW, vN, vC; varying vec4 vM;
+    void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vN = normal; vC = aC; vM = aM; gl_Position = projectionMatrix * viewMatrix * w; }`,
+  fragmentShader: GL_SKY + GL_LIGHT + /* glsl */`
+    uniform vec3 uWG[4]; uniform float uReveal;
+    varying vec3 vW, vN, vC; varying vec4 vM;
+    void main(){
+      vec3 toC = cameraPosition - vW; float dist = length(toC); vec3 V = toC / dist, N = normalize(vN); if (dot(N, V) < 0.) N = -N;
+      float ty = floor(vM.x + .5), sd = vM.y, occ = 1., gloss = .10; vec2 uv = vM.zw, fw = fwidth(vM.zw); vec3 alb = vC, em = vec3(0.);
+      float n = texture2D(uN2, vW.xz * .043 + vW.y * vec2(.051, .037)).a;
+      if (ty < .5) { alb *= .72 + .56 * n; }
+      else if (ty < 1.5) {
+        /* 牆與窗：每扇窗有自己的亮燈時間，一盞一盞亮起來 */
+        alb *= .74 + .5 * n; vec2 id = floor(uv), f = fract(uv) - vec2(.5, .53); float rn = h21(id + vec2(sd * 1.31, sd * .77)), r2 = h21(id * 1.7 + vec2(sd * .53, 9.1));
+        vec2 aa = max(fw, vec2(.012)), hs = vec2(.255, .265);
+        float win = smoothstep(hs.x + aa.x, hs.x - aa.x, abs(f.x)) * smoothstep(hs.y + aa.y, hs.y - aa.y, abs(f.y));
+        float fra = smoothstep(hs.x + .075 + aa.x, hs.x + .075 - aa.x, abs(f.x)) * smoothstep(hs.y + .07 + aa.y, hs.y + .07 - aa.y, abs(f.y));
+        float mul = max(smoothstep(.030 + aa.x, .030 - aa.x, abs(f.x)), smoothstep(.022 + aa.y, .022 - aa.y, abs(f.y - .05)));
+        float far = smoothstep(.40, 1.2, max(fw.x, fw.y)); win = mix(win * (1. - mul * .85), .24, far); fra = mix(fra, .36, far);
+        alb = mix(alb, vec3(.070, .045, .032), fra * .75);
+        float ton = 2.3 + 7.0 * rn, on = smoothstep(ton, ton + .16, uTime) * step(r2, .82);
+        on *= 1. - .65 * step(.62, r2 * 1.21) * step(fract((uTime - ton) * 7.), .38) * (1. - smoothstep(ton + .25, ton + .9, uTime));    // 有些燈先閃一下
+        vec3 warm = mix(vec3(1., .43, .115), vec3(1., .70, .36), fract(rn * 9.7));
+        float inner = .62 + .5 * (.5 - f.y) + .25 * h21(floor(f * 9.) + id);
+        em += warm * win * on * mix(inner, 1., far) * (1.55 + min(dist, 430.) * .0115);
+        alb = mix(alb, vec3(.018, .022, .034), win * (1. - on)); gloss = mix(gloss, .85, win);
+        occ *= mix(.55, 1., smoothstep(0., .8, uv.y));
+      } else if (ty < 2.5) {
+        float k = smoothstep(.55, .12, fw.x); alb *= .70 + .55 * n; alb *= mix(1., .62 + .62 * abs(sin(uv.x * 6.6)), k); alb *= mix(1., .78 + .32 * fract(uv.y * 2.1), k); gloss = .32;
+      } else if (ty < 3.5) {
+        vec3 fn = normalize(cross(dFdx(vW), dFdy(vW))); if (dot(fn, V) < 0.) fn = -fn; N = normalize(mix(N, fn, .5));
+        float n2 = texture2D(uN2, vec2(vW.x + vW.z, vW.y * 1.7) * .021).a, n3 = texture2D(uN2, vec2(vW.x - vW.z, vW.y * 2.3) * .083).a;
+        float grass = smoothstep(.45, .75, N.y) * smoothstep(26., 29., vW.y); alb = mix(vec3(.165, .132, .125) * (.45 + .9 * n2 + .5 * n3), vec3(.080, .108, .046) * (.6 + .8 * n), grass);
+        alb *= .84 + .22 * sin(vW.y * 2.4 + n2 * 7.) * (1. - grass); occ = mix(1., .55, smoothstep(.2, -.8, N.y));
+      } else if (ty < 4.5) { alb *= .55 + .9 * n; occ = .55 + .45 * smoothstep(-.6, .7, N.y); alb += vC * .25 * sat(dot(-V, uKeyDir)); }
+      else { float ton = 1.6 + 5.5 * fract(sd * 3.77), on = smoothstep(ton, ton + .25, uTime); em = vC * on * (2.6 + min(dist, 430.) * .008) * (.92 + .08 * sin(uTime * 3. + sd * 50.)); alb *= .3; }
+
+      float sh = shadowAt(vW, N); vec3 c = shade(alb, N, V, sh, occ, gloss);
+      /* 街燈把巷弄染暖、天燈照亮屋頂、鯨魚的光灑在牆上 */
+      float street = smoothstep(2., 9., uTime);
+      c += alb * vec3(1., .46, .17) * street * .42 * smoothstep(38.5, 32., vW.y) * step(28., vW.y) * (.5 + .5 * n);
+      vec3 l = uLampPos - vW; float ll = dot(l, l);
+      c += alb * vec3(1., .47, .16) * uLampPow * 3.0 * (sat(dot(N, l) / sqrt(ll + .01)) * .75 + .25) * 170. / (170. + ll);
+      for (int i = 0; i < 4; i++) { vec3 g = uWG[i] - vW; float gg = dot(g, g); c += alb * vec3(.14, .70, 1.) * uGlow * (.25 + uReveal) * (sat(dot(N, g) / sqrt(gg + .01)) * .8 + .2) * 620. / (900. + gg); }
+      c = air(c, vW, .00165) + em * exp(-dist * .0010);
+      gl_FragColor = vec4(c, 1.);
+    }`
+});
+const city = new THREE.Mesh(buildCity(), cityMat);
+city.frustumCulled = false; scene.add(city); addCaster(city);
+
+/* ════════════════════════════════════════════════════════════════
+   5. 屋頂上的人、天燈、鯨魚灑落的光點、破雲時被掀起的雲沫
+   ════════════════════════════════════════════════════════════════ */
+const uWhaleAt = { value: V3() };                   // 人們視線的目標（鯨魚頭部）
+const PEOPLE = [];                                  // {x,y,z,放燈時間,身高,有沒有燈}
+{
+  const r = rng(615);
+  for (const [dx, dz, tr] of [[-2.3, -1.3, 26.9], [-.7, .8, 27.5], [.9, -2.0, 0], [-2.0, 2.2, 28.1], [-3.8, -.1, 27.8], [.7, 2.9, 0]])
+    PEOPLE.push({ x: ISLET.x + dx, y: ISLET.y, z: ISLET.z + dz, tr, s: .92 + r() * .16 });
+  const spots = [[[-1.2, 1.9], [.5, 2.5], [2.0, 1.2], [3.4, 2.4], [-3.3, 2.6], [2.9, -1.0], [.1, -.3]], [[-3.9, 2.2], [-2.2, 1.3], [-.5, 2.4], [1.2, 1.1], [2.8, 2.3], [4.2, 1.0], [.3, -.8], [3.4, -1.4]],
+    [[-3.2, 2.1], [-1.4, 1.2], [.4, 2.3], [2.1, 1.4], [3.4, 2.2]], [[-2.4, 2.0], [-.4, 1.3], [1.5, 2.2], [3.0, .9]]], base = [27.9, 29.2, 29.9, 30.6];
+  TERRACES.forEach(([x, z, y, , , rot], k) => { const T = frame(x, z, rot); spots[k].forEach(([a, b], i) => { const p = T(a, y, b); PEOPLE.push({ x: p[0], y, z: p[2], tr: r() < .74 ? base[k] + i * .27 + r() * .5 : 0, s: i % 4 === 3 ? .70 : .90 + r() * .18 }); }); });
+}
+function buildPeople() {
+  const pos = [], nor = [], part = [];
+  const add = (g, x, y, z, sx, sy, sz, id) => {
+    const q = g.index ? g.toNonIndexed() : g, a = q.attributes.position, n = q.attributes.normal;
+    for (let i = 0; i < a.count; i++) { pos.push(a.getX(i) * sx + x, a.getY(i) * sy + y, a.getZ(i) * sz + z); const l = V3(n.getX(i) / sx, n.getY(i) / sy, n.getZ(i) / sz).normalize(); nor.push(l.x, l.y, l.z); part.push(id); }
+  };
+  const ball = new THREE.SphereGeometry(1, 12, 9), cyl = new THREE.CylinderGeometry(1, 1, 1, 9, 1);
+  add(new THREE.CylinderGeometry(.165, .285, .82, 14, 3), 0, .95, 0, 1, 1, .78, 0);            // 外套
+  add(ball, 0, 1.345, 0, .175, .085, .135, 0); add(cyl, 0, 1.42, 0, .052, .10, .052, 1);
+  add(ball, 0, 1.565, .012, .128, .150, .138, 1); add(ball, 0, 1.600, -.022, .146, .146, .152, 2);
+  add(cyl, -.085, .30, 0, .068, .60, .075, 5); add(cyl, .085, .30, 0, .068, .60, .075, 5);
+  add(ball, -.085, .045, .035, .075, .055, .125, 5); add(ball, .085, .045, .035, .075, .055, .125, 5);
+  for (const s of [-1, 1]) { const id = s < 0 ? 3 : 4; add(cyl, s * .205, 1.04, 0, .050, .52, .050, id); add(ball, s * .205, .765, 0, .050, .058, .050, id + 3); }   // 手臂（手掌 id 6、7）
+  const g = new THREE.InstancedBufferGeometry(), n = PEOPLE.length, r = rng(88), a = new Float32Array(n * 4), b = new Float32Array(n * 4), c = new Float32Array(n * 3);
+  const coats = [[.42, .10, .075], [.075, .16, .31], [.46, .30, .10], [.10, .24, .20], [.36, .33, .30], [.25, .10, .24], [.15, .13, .14], [.48, .20, .10]];
+  PEOPLE.forEach((p, i) => { a.set([p.x, p.y, p.z, p.s], i * 4); b.set([p.tr, r() * 10, r(), r() * 2 - 1], i * 4); c.set(coats[Math.floor(r() * coats.length)], i * 3); });
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('aPart', new THREE.Float32BufferAttribute(part, 1));
+  g.setAttribute('iA', new THREE.InstancedBufferAttribute(a, 4)); g.setAttribute('iB', new THREE.InstancedBufferAttribute(b, 4)); g.setAttribute('iC', new THREE.InstancedBufferAttribute(c, 3)); g.instanceCount = n;
+  return g;
+}
+const peopleMat = new THREE.ShaderMaterial({
+  name: 'people', side: THREE.DoubleSide, uniforms: { ...pick(...LIGHT_SET, 'uWG', 'uReveal'), uWhaleAt },
+  vertexShader: /* glsl */`
+    attribute float aPart; attribute vec4 iA, iB; attribute vec3 iC; uniform float uTime; uniform vec3 uWhaleAt;
+    varying vec3 vW, vN, vC;
+    vec2 rot(vec2 v, float a){ float c = cos(a), s = sin(a); return vec2(v.x * c - v.y * s, v.x * s + v.y * c); }
+    void main(){
+      vec3 p = position, n = normal; float t = uTime, tr = iB.x, ph = iB.y, has = step(1., tr);
+      float hand = has * (1. - smoothstep(tr + .2, tr + 1.9, t));                                // 捧著燈時面向放燈方向，放手後視線追著鯨魚
+      vec3 to = mix(uWhaleAt, vec3(26., 58., 75.), hand) - iA.xyz; float yaw = atan(to.x, to.z) + iB.w * .28 * (1. - hand), elev = atan(to.y - 1.5, length(to.xz));
+      /* 手臂：捧燈 → 高舉放開 → 垂下；沒有燈的人伸手指向鯨魚 */
+      if ((aPart > 2.5 && aPart < 4.5) || aPart > 5.5) {
+        float sd = (aPart < 3.5 || (aPart > 5.5 && aPart < 6.5)) ? -1. : 1.;
+        float hold = smoothstep(tr - 2.6, tr - 1.5, t), up = smoothstep(tr - .75, tr + .25, t), down = smoothstep(tr + 1.3, tr + 2.8, t);
+        float a = mix(.12 + .05 * sin(t * 1.3 + ph), 1.55, hold); a = mix(a, 2.62, up); a = mix(a, .35, down) ;
+        float pt = smoothstep(24. + iB.z * 2.5, 25. + iB.z * 2.5, t) * step(.35, iB.z) * step(.5, sd * sign(iB.w + .001));
+        a = mix(mix(.12 + .05 * sin(t * 1.3 + ph), 1.95, pt), a, has);
+        p.y -= 1.29; p.yz = rot(p.yz, -a); n.yz = rot(n.yz, -a);
+        float sp = sd * mix(.16, -.10, has * hold * (1. - down)); p.xy = rot(p.xy, sp); p.y += 1.29;
+      }
+      if ((aPart > .5 && aPart < 2.5)) { p.y -= 1.43; p.yz = rot(p.yz, -elev * .85); n.yz = rot(n.yz, -elev * .85); p.y += 1.43; }      // 抬頭
+      if (aPart < 4.5 || aPart > 5.5) { p.z -= .035 * (p.y - .6) * step(.6, p.y); p.x += sin(t * .9 + ph) * .018 * p.y; }               // 微微後仰、重心晃動
+      p.y += (aPart < 4.5 || aPart > 5.5) ? .012 * sin(t * 1.7 + ph) : 0.;
+      p.xz = rot(p.xz, -yaw); n.xz = rot(n.xz, -yaw);
+      vec3 w = iA.xyz + p * iA.w; vW = w; vN = n;
+      vC = (aPart > 5.5 || (aPart > .5 && aPart < 1.5)) ? vec3(.56, .35, .245) : (aPart > 1.5 && aPart < 2.5 ? vec3(.030, .022, .020) : (aPart > 4.5 && aPart < 5.5 ? vec3(.055, .052, .068) : iC));
+      gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.);
+    }`,
+  fragmentShader: GL_SKY + GL_LIGHT + /* glsl */`
+    uniform vec3 uWG[4]; uniform float uReveal; varying vec3 vW, vN, vC;
+    void main(){
+      vec3 V = normalize(cameraPosition - vW), N = normalize(vN); if (dot(N, V) < 0.) N = -N;
+      vec3 c = shade(vC, N, V, shadowAt(vW, N), 1., .12);
+      vec3 l = uLampPos - vW; float ll = dot(l, l);
+      c += vC * vec3(1., .47, .16) * uLampPow * 4.6 * (sat(dot(N, l) / sqrt(ll + .01)) * .8 + .2) * 120. / (120. + ll);
+      float rim = pow(clamp(1. - dot(N, V), 0., 1.), 2.6);
+      for (int i = 0; i < 4; i++) { vec3 g = uWG[i] - vW; float gg = dot(g, g), nl = sat(dot(N, g) / sqrt(gg + .01)); c += (vC * (nl * .9 + .15) + rim * nl * .22) * vec3(.14, .72, 1.) * uGlow * uReveal * 900. / (900. + gg); }
+      gl_FragColor = vec4(air(c, vW, .00165), 1.);
+    }`
+});
+const people = new THREE.Mesh(buildPeople(), peopleMat); people.frustumCulled = false; scene.add(people); addCaster(people);
+
+/* ── 天燈 ── */
+function buildLanterns() {
+  const prof = [[.40, 0], [.455, .10], [.53, .45], [.60, .85], [.635, 1.15], [.60, 1.36], [.46, 1.50], [.24, 1.565], [0, 1.58]].map(([x, y]) => new THREE.Vector2(x, y));
+  const src = new THREE.LatheGeometry(prof, 20), g = new THREE.InstancedBufferGeometry(), A = [], B = [], r = rng(4242);
+  g.setIndex(src.index); g.setAttribute('position', src.attributes.position); g.setAttribute('normal', src.attributes.normal); g.setAttribute('uv', src.attributes.uv);
+  const push = (x, y, z, tr, s, held) => { A.push(x, y, z, tr); B.push(r(), s, (r() - .35) * .75, held); };
+  for (const p of PEOPLE) if (p.tr) { const dx = 26 - p.x, dz = 75 - p.z, l = Math.hypot(dx, dz); push(p.x + dx / l * .52, p.y + 1.30 * p.s, p.z + dz / l * .52, p.tr, .78 + r() * .14, 1); }
+  /* 城裡其他屋頂也陸續升起 */
+  for (let i = 0; i < 175; i++) {
+    const p = ROOFS[Math.floor(r() * ROOFS.length)]; push(p[0] + (r() - .5) * 4, p[3] + 1.2, p[1] + (r() - .5) * 4, 23.6 + 10.5 * Math.pow(r(), .85), .82 + r() * .32, 0);
+  }
+  g.setAttribute('iA', new THREE.InstancedBufferAttribute(new Float32Array(A), 4)); g.setAttribute('iB', new THREE.InstancedBufferAttribute(new Float32Array(B), 4)); g.instanceCount = A.length / 4;
+  return g;
+}
+const lanternMat = new THREE.ShaderMaterial({
+  name: 'lantern', side: THREE.DoubleSide, uniforms: pick('uTime', 'uNight', 'uMoonOn', 'uSunDir', 'uMoonDir', 'uKeyDir', 'uKeyCol', 'uSunCol', 'uMoonCol', 'uZen', 'uMid', 'uHor', 'uHorSun', 'uAmbUp', 'uAmbDn'),
+  vertexShader: /* glsl */`
+    attribute vec4 iA, iB; uniform float uTime; varying vec3 vW, vN; varying vec4 vI;
+    void main(){
+      float age = uTime - iA.w, a = max(age, 0.), sd = iB.x * 6.2831853;
+      float s = iB.y * smoothstep(iA.w - 2.7, iA.w - 1.9, uTime);
+      if (iB.w < .5) s = iB.y * smoothstep(iA.w - .2, iA.w + .9, uTime);
+      vec3 b = iA.xyz;
+      b.y += iB.w * .62 * smoothstep(-.75, .1, age);                                        // 被高舉過頭
+      float v = 2.0 + 1.25 * fract(iB.x * 7.3); b.y += v * (a - 1.1 * (1. - exp(-a / 1.1)));
+      float w = smoothstep(0., 5., a);
+      b.x += iB.z * a * .8 * w + sin(a * .55 + sd) * .9 * w; b.z += (fract(iB.x * 3.7) - .42) * .55 * a * w + cos(a * .47 + sd * 2.) * .8 * w;
+      float t1 = sin(a * .9 + sd) * .10 * w; vec3 p = position * s; p.xy = vec2(p.x * cos(t1) - p.y * sin(t1), p.x * sin(t1) + p.y * cos(t1));
+      vW = b + p; vN = normal; vI = vec4(position.y / 1.58, iB.x, smoothstep(iA.w - 2.0, iA.w - .8, uTime), uv.x * 4.);
+      if (s < .004) { gl_Position = vec4(2., 2., 2., 1.); return; }
+      gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.);
+    }`,
+  fragmentShader: GL_SKY + /* glsl */`
+    varying vec3 vW, vN; varying vec4 vI;
+    void main(){
+      vec3 V = normalize(cameraPosition - vW), N = normalize(vN); float nv = abs(dot(N, V)), h = vI.x, dist = length(cameraPosition - vW);
+      float fl = .90 + .10 * sin(uTime * 7. + vI.y * 40.) * sin(uTime * 3.1 + vI.y * 17.);
+      float hot = exp(-h * 2.1) * (.55 + .65 * nv * nv);                                         // 火光在下緣最亮
+      vec3 paper = mix(vec3(1., .235, .045), vec3(1., .60, .235), clamp(hot * 1.35 + .12, 0., 1.));
+      float seam = 1. - .24 * smoothstep(.10, .02, abs(fract(vI.w + .5) - .5));
+      vec3 c = paper * (.42 + 2.7 * hot) * fl * seam * mix(.06, 1., vI.z);
+      c += vec3(.40, .30, .25) * uAmbUp * .8;
+      if (!gl_FrontFacing && h < .5) c += vec3(1., .62, .24) * 2.4 * vI.z * fl;
+      c *= 1. + min(dist, 260.) * .0045;
+      gl_FragColor = vec4(mix(c, skyBase(-V), (1. - exp(-dist * .0009))), 1.);
+    }`
+});
+const lanterns = new THREE.Mesh(buildLanterns(), lanternMat); lanterns.frustumCulled = false; scene.add(lanterns);
+const lampTrack = new Track([[25, 38, 43, 34, 0], [26.4, 37.5, 43.2, 34.5, .25], [27.4, 36, 43.6, 35, 1], [28.2, 27, 43.8, 27, 1], [29, 20.5, 44.4, 22, 1.1], [30.1, 8, 44.8, 25, 1.1], [31.2, 0, 46, 26, .9], [33, -6, 48, 24, .45], [40, -6, 52, 22, .22]], true);
+
+/* ── 雲後特效層：畫在雲合成之後，自行比對場景深度與雲深度 ── */
+const fxScene = new THREE.Scene();
+const FX = { uSceneDepth: { value: null }, uCloudCol: { value: null }, uCloudDep: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uNF: { value: new THREE.Vector2(.6, 6000) }, uPx: starMat.uniforms.uPx };
+const GL_FXDEPTH = /* glsl */`
+  uniform sampler2D uSceneDepth, uCloudCol, uCloudDep; uniform vec2 uRes, uNF;
+  float fxVis(float vz, float soft){
+    vec2 uv = gl_FragCoord.xy / uRes; float z = texture2D(uSceneDepth, uv).r, sz = uNF.x * uNF.y / (uNF.y - (uNF.y - uNF.x) * z);
+    float dc = texture2D(uCloudDep, uv).r, tr = texture2D(uCloudCol, uv).a;
+    return clamp((sz - vz) / soft, 0., 1.) * mix(1., tr, smoothstep(dc - 5., dc + 9., vz));
+  }`;
+const FXBLEND = { transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
+
+{ /* 光點：從鯨魚身上飄落，留在牠游過的地方 */
+  const r = rng(31), n = 1500, A = new Float32Array(n * 4), B = new Float32Array(n * 4), v = V3();
+  for (let i = 0; i < n; i++) {
+    const tb = 13.4 + 26.4 * (i + r()) / n; updateSpine(tb);
+    const b = 6 + 92 * Math.pow(r(), .8), pr = PROF.at(b, _pf), a = r() * TAU, k = 1.0 + r() * .45, wing = b > 88 ? (r() * 2 - 1) * 15 : 0;
+    bodyPoint(b, Math.cos(a) * (pr[2] || 1) * k + wing, Math.sin(a) * (a < PI ? pr[0] : -pr[1]) * k, v);
+    A.set([v.x, v.y, v.z, tb], i * 4); B.set([3.2 + r() * 3.6, r(), .5 + 1.4 * Math.pow(r(), 3), r()], i * 4);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('iA', new THREE.BufferAttribute(A, 4)); g.setAttribute('iB', new THREE.BufferAttribute(B, 4));
+  const m = new THREE.ShaderMaterial({ name: 'motes', ...FXBLEND, uniforms: { ...pick('uTime', 'uGlow', 'uFade'), ...FX },
+    vertexShader: /* glsl */`attribute vec4 iA, iB; uniform float uTime, uPx, uGlow, uFade; varying vec4 vC; varying float vZ;
+      void main(){
+        float k = (uTime - iA.w) / iB.x; vec3 p = iA.xyz; float s = iB.y * 6.2831853, a = max(uTime - iA.w, 0.);
+        p += vec3(sin(a * .8 + s), sin(a * .6 + s * 2.) * .7 - .22 * a, cos(a * .7 + s * 3.)) * (.35 + a * .55);
+        vec4 mv = viewMatrix * vec4(p, 1.); vZ = -mv.z; gl_Position = projectionMatrix * mv;
+        float on = step(0., k) * step(k, 1.) * smoothstep(0., .10, k) * (1. - k) * (1. - k), tw = .55 + .45 * sin(uTime * (2. + 4. * iB.w) + s * 5.);
+        vC = vec4(mix(vec3(.12, .70, 1.), vec3(.42, 1., .86), iB.w) * on * tw * uGlow * mix(.3, 1., uFade) * 2.6, 1.);
+        float px = uPx * iB.z * 620. / max(vZ, 1.); gl_PointSize = clamp(px, 1.6 * uPx, 26. * uPx); vC.rgb *= min(1., px / (1.6 * uPx)) * smoothstep(1.5, 9., vZ);
+        if (on < .002 || vZ < .8) gl_Position = vec4(2., 2., 2., 1.);
+      }`,
+    fragmentShader: GL_FXDEPTH + /* glsl */`varying vec4 vC; varying float vZ;
+      void main(){ vec2 p = gl_PointCoord * 2. - 1.; float r2 = dot(p, p); if (r2 > 1.) discard; gl_FragColor = vec4(vC.rgb * (exp(-r2 * 5.) + .35 * exp(-r2 * 26.)) * (1. - r2) * fxVis(vZ, 1.2), 0.); }` });
+  const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 2; fxScene.add(pts);
+}
+{ /* 雲沫：身體穿過雲面時往外掀開，躍起後從身上滑落 */
+  const r = rng(57), n = 210, A = new Float32Array(n * 4), B = new Float32Array(n * 4), C = new Float32Array(n * 4), v = V3(), c = V3();
+  for (let i = 0; i < n; i++) {
+    const fall = i % 3 === 2, tb = fall ? 13.2 + 5.4 * r() : 11.9 + 4.9 * Math.pow(r(), 1.15); updateSpine(tb); const P = U.uSP.value;
+    let q = 0; while (q < NS - 1 && P[q * 3 + 1] > 2.5) q++;                                 // 身體與雲面的交會處
+    const bx = q / (NS - 1) * BODY, a = r() * TAU;
+    if (fall) {
+      const b = r() * Math.max(6, Math.min(bx, 98)); const pr = PROF.at(b, _pf); bodyPoint(b, Math.cos(a) * (pr[2] || 1) * .95, -Math.abs(Math.sin(a)) * Math.abs(pr[1] || 1) * .9, v);
+      B.set([(r() - .5) * 3 + 2.4, -1.5 - r() * 2.5, (r() - .5) * 3 - 1.0, 2.0 + r() * 1.6], i * 4); C.set([1.6 + r() * 1.8, 5.5 + r() * 4, r(), .34 + r() * .22], i * 4);
+    } else {
+      bodyPoint(bx, 0, 0, c); const R = Math.max(3.5, (PROF.at(clamp(bx, 0, 96), _pf)[2] || 2) + 1.5), sp = 4.5 + r() * 9.5;
+      v.set(c.x + Math.cos(a) * R, 1.0 + r() * 3, c.z + Math.sin(a) * R);
+      B.set([Math.cos(a) * sp, 5.5 + r() * 11.5, Math.sin(a) * sp, 2.5 + r() * 2.2], i * 4); C.set([2.6 + r() * 2.6, 8 + r() * 8, r(), .50 + r() * .30], i * 4);
+    }
+    A.set([v.x, v.y, v.z, tb], i * 4);
+  }
+  const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
+  g.setAttribute('iA', new THREE.InstancedBufferAttribute(A, 4)); g.setAttribute('iB', new THREE.InstancedBufferAttribute(B, 4)); g.setAttribute('iC', new THREE.InstancedBufferAttribute(C, 4)); g.instanceCount = n;
+  const m = new THREE.ShaderMaterial({ name: 'spray', ...FXBLEND, uniforms: { ...pick('uTime', 'uGlow', 'uNight', 'uMoonOn', 'uSunDir', 'uMoonDir', 'uKeyDir', 'uKeyCol', 'uSunCol', 'uMoonCol', 'uZen', 'uMid', 'uHor', 'uHorSun', 'uAmbUp', 'uAmbDn', 'uN2', 'uWG'), ...FX },
+    vertexShader: /* glsl */`attribute vec4 iA, iB, iC; uniform float uTime; varying vec4 vQ; varying vec3 vW; varying float vZ;
+      void main(){
+        float a = uTime - iA.w, k = a / iB.w, dr = 1. - exp(-a * .75); vec3 p = iA.xyz + iB.xyz * dr / .75; p.y -= 1.9 * a * a * .5;
+        float sz = mix(iC.x, iC.y, 1. - (1. - k) * (1. - k)), ro = iC.z * 6.28 + a * (iC.z - .5) * .8, cs = cos(ro), sn = sin(ro);
+        vec4 mv = viewMatrix * vec4(p, 1.); vec2 q = position.xy; mv.xy += vec2(q.x * cs - q.y * sn, q.x * sn + q.y * cs) * sz; vZ = -mv.z;
+        float al = (k < 0. || k > 1.) ? 0. : iC.w * smoothstep(0., .10, k) * pow(max(1. - k, 0.), 1.4) * smoothstep(3., 16., vZ);
+        vQ = vec4(q, al, iC.z); vW = p; gl_Position = al < .002 ? vec4(2., 2., 2., 1.) : projectionMatrix * mv;
+      }`,
+    fragmentShader: GL_SKY + GL_FXDEPTH + /* glsl */`uniform sampler2D uN2; uniform vec3 uWG[4]; uniform float uGlow; varying vec4 vQ; varying vec3 vW; varying float vZ;
+      void main(){
+        vec2 q = vQ.xy; float r2 = dot(q, q); if (r2 > 1.) discard;
+        vec4 n = texture2D(uN2, q * .085 + vQ.w * 7.3); vec4 n2 = texture2D(uN2, q * .19 + vQ.w * 3.1);
+        float den = smoothstep(0., .62, (1. - sqrt(r2)) * (.35 + n.g * .95 + n2.b * .55) - (1. - n2.a) * .22), al = den * vQ.z * fxVis(vZ, 5.); if (al < .002) discard;
+        vec3 vd = normalize(vW - cameraPosition); float mu = max(dot(vd, uKeyDir), 0.), lit = .45 + .55 * n.g + q.y * .22;
+        vec3 c = uAmbUp * (.95 + .5 * q.y) + uAmbDn * .55 + uKeyCol * lit * (.20 + .75 * pow(mu, 6.));
+        for (int i = 0; i < 4; i++) { vec3 g = uWG[i] - vW; c += vec3(.10, .58, .95) * uGlow * 95. / (150. + dot(g, g)); }
+        gl_FragColor = vec4(c * al, al);
+      }` });
+  const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 1; fxScene.add(mesh);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   6. 體積雲海：光線步進。雲頂是高度場，邊緣用 3D 雜訊侵蝕成蓬鬆的雲團
+   ════════════════════════════════════════════════════════════════ */
+const FSQ_VERT = /* glsl */`varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`;
+
+/* 破雲點：路徑第一次穿出雲面的位置 */
+const BREACH = (() => { const p = V3(); let s = PATH.sAt(10.4); for (; s < PATH.sAt(16); s += .5) if (PATH.pos(s, p).y > 1) break; return { x: p.x, z: p.z, t: 12.25 }; })();
+
+/* 6-1 雲面擾動圖：鯨魚推擠、掀起的雲環、破洞，都先畫進一張俯視圖 */
+const DISP_SIZE = 340;
+const dispU = { uC: { value: new THREE.Vector2() }, uB: { value: new THREE.Vector4() }, uSP: U.uSP, uN2: U.uN2, uTime: U.uTime };
+const dispMat = new THREE.ShaderMaterial({
+  name: 'disp', depthTest: false, depthWrite: false, uniforms: dispU, vertexShader: FSQ_VERT,
+  fragmentShader: /* glsl */`
+    varying vec2 vUv; uniform vec2 uC; uniform vec4 uB; uniform vec3 uSP[${NS}]; uniform sampler2D uN2; uniform float uTime;
+    void main(){
+      vec2 q = uC + (vUv - .5) * ${DISP_SIZE.toFixed(1)}; float bulge = 0., hole = 0., rim = 0., wake = 0., gl = 0.;
+      for (int i = 0; i < 16; i++) {
+        vec3 P = uSP[i * 2 + 1]; float b = (float(i) * 2. + 1.) * ${(BODY / (NS - 1)).toFixed(4)}, y = P.y, d = length(q - P.xz);
+        float r = 10.4 * smoothstep(-5., 26., b) * smoothstep(112., 34., b) + 1.4;
+        bulge = max(bulge, exp(-d * d / 420.) * smoothstep(-33., -5., y) * smoothstep(10., -1., y) * (.35 + r * .065));
+        hole = max(hole, exp(-d * d / (2. * (r + 3.) * (r + 3.))) * smoothstep(-13., 0., y) * smoothstep(38., 9., y));
+        float e = (d - r - 9.5) / 5.2; rim = max(rim, exp(-e * e) * smoothstep(-9., 1., y) * smoothstep(27., 7., y));
+        wake = max(wake, exp(-d * d / 700.) * smoothstep(16., 30., y) * smoothstep(92., 44., y));
+        gl = max(gl, exp(-d * d / 520.) * smoothstep(-60., -8., y) * smoothstep(26., 4., y));
+      }
+      float age = uB.z, st = step(0., age); vec2 o = q - uB.xy; float d = length(o), ag = max(age, 0.);
+      vec2 dir = o / max(d, .001); float nz = texture2D(uN2, dir * .33 + ag * .010).b, nf = texture2D(uN2, q * .0125 + ag * .02).g;
+      float R = 9. + 31. * (1. - exp(-ag * .52)) + 3.0 * ag, w = 7. + 2.0 * ag, e = (d - R * (.86 + .30 * nz)) / w;
+      float ring = exp(-e * e) * 15. * exp(-ag * .36) * smoothstep(0., .55, ag) * (.45 + 1.0 * nz + .35 * nf) * st;
+      float open = exp(-d * d / (R * R * .42)) * 18. * smoothstep(0., 1.4, ag) * exp(-max(ag - 3.2, 0.) * .30) * st;
+      float H = bulge * 13. * (.8 + .4 * nf) + rim * 7.5 * (1. - .5 * smoothstep(1., 4., ag)) + ring - max(hole * 17., open) - wake * 3.2;
+      float agit = clamp(rim + ring * .09 + hole * .6 + bulge * .5, 0., 1.);
+      gl_FragColor = vec4(H, agit, gl, 1.);
+    }`
+});
+
+/* 6-2 雲海主體 */
+const GL_CLOUDFIELD = /* glsl */`
+  uniform sampler2D uDisp; uniform highp sampler3D uN3; uniform vec2 uDispC; uniform vec3 uCam;
+  float topH(vec2 p, float lod, out vec4 D){
+    vec2 w = p + vec2(1.35, .55) * uTime;
+    vec4 a = textureLod(uN2, w * .00120, max(lod - 1.7, 0.)), b = textureLod(uN2, w * .00383 + .37, lod);
+    float H = (a.b - .5) * 15. + a.r * 6. + b.r * 7.6 + b.g * 3.5 - 11.2;
+    vec2 u = (p - uDispC) / ${DISP_SIZE.toFixed(1)} + .5; D = vec4(0.);
+    if (u.x > 0. && u.x < 1. && u.y > 0. && u.y < 1.) { vec2 f = min(u, 1. - u); D = textureLod(uDisp, u, 0.) * smoothstep(0., .08, min(f.x, f.y)); }
+    H += D.r; H -= 5.5 * exp(-dot(p, p) / 2300.);                                         // 城市下方的雲凹下去，看得出它浮著
+    float lim = uCam.y - 1.9 + length(p - uCam.xz) * .10, h = clamp(.5 + .5 * (H - lim) / 3., 0., 1.);   // 鏡頭正前方不被雲堵死
+    return mix(H, lim, h) - 3. * h * (1. - h);
+  }`;
+const cloudU = {
+  ...pick('uTime', 'uNight', 'uMoonOn', 'uSunDir', 'uMoonDir', 'uKeyDir', 'uKeyCol', 'uSunCol', 'uMoonCol', 'uZen', 'uMid', 'uHor', 'uHorSun', 'uAmbUp', 'uAmbDn', 'uN2', 'uN3', 'uWG', 'uGlow'),
+  uDisp: { value: null }, uDispC: dispU.uC, uCam: { value: V3() }, uCR: { value: V3() }, uCU: { value: V3() }, uCF: { value: V3() },
+  uDepth: { value: null }, uNF: FX.uNF, uSteps: { value: 84 }, uYmax: { value: 14 }, uFrame: { value: 0 }, uCityOn: { value: 0 }, uSub: { value: 1 }
+};
+const cloudMat = new THREE.ShaderMaterial({
+  name: 'clouds', glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, uniforms: cloudU, vertexShader: FSQ_VERT,
+  fragmentShader: GL_SKY + /* glsl */`
+    layout(location = 0) out vec4 oCol; layout(location = 1) out vec4 oDep;
+    varying vec2 vUv; uniform sampler2D uN2, uDepth; uniform vec3 uCR, uCU, uCF, uWG[4]; uniform vec2 uNF; uniform float uYmax, uFrame, uGlow, uCityOn, uSub; uniform int uSteps;
+    ` + GL_CLOUDFIELD + /* glsl */`
+    float dens(vec3 p, float H, float agit){
+      vec4 n = textureLod(uN3, p * vec3(.0262, .0300, .0262) + vec3(uTime * .0062, -uTime * .0048, uTime * .0030), 0.);
+      float e = n.r * .54 + n.g * .31 + n.b * .15;
+      return clamp((H - p.y + (e - .79) * (7.2 + agit * 7.)) * .31, 0., 1.);
+    }
+    void main(){
+      float z = texture2D(uDepth, vUv).r, sz = uNF.x * uNF.y / (uNF.y - (uNF.y - uNF.x) * z);
+      vec2 q = vUv * 2. - 1.; vec3 rd = normalize(uCF + uCR * q.x + uCU * q.y); float cf = dot(rd, uCF), tMax = min(sz / cf, 2600.);
+      float jit = fract(ign(gl_FragCoord.xy) + uFrame * .61803399), t0 = .8, t1 = tMax;
+      if (uCam.y > uYmax) { if (rd.y > -.0004) t0 = 1e6; else t0 = (uCam.y - uYmax) / -rd.y; } else if (rd.y > 0.) t1 = min(t1, (uYmax - uCam.y) / rd.y);
+      vec3 L = vec3(0.); float T = 1., ds = 0., ws = 0.;
+      if (t0 < t1) {
+        vec3 haze = mix(skyBase(normalize(vec3(rd.x, max(rd.y, .012), rd.z))), uAmbUp * 1.05, .15) * .98;
+        float mu = max(dot(rd, uKeyDir), 0.), ph = .56 + .34 * pow(mu, 3.) + .92 * pow(mu, 18.);
+        vec3 keyC = uKeyCol * ph, ambT = uAmbUp * 1.16 + uHorSun * .10, ambB = uAmbDn * .42 + uAmbUp * .16;
+        float t = t0 + jit * (.7 + t0 * .02); vec4 D, D2;
+        for (int i = 0; i < uSteps; i++) {
+          if (t > t1 || T < .012) break;
+          vec3 p = uCam + rd * t; float st = (.70 + t * .0205) * (1. + 3.2 * smoothstep(.45, 1., float(i) / float(uSteps))), lod = clamp(log2(st * .75), 0., 6.);
+          if (p.y < -30.) { L += T * mix(ambB * .5, haze, 1. - exp(-t * .0013)); ds += t * T; ws += T; T = 0.; break; }
+          float H = topH(p.xz, lod, D), ab = p.y - H, mg = 2.1 + D.g * 2.2;
+          if (ab > mg) { t += max((ab - mg * .7) * .80, st); continue; }
+          float d = dens(p, H, D.g);
+          if (d > .004) {
+            /* 往主光方向量光學厚度：低角度夕陽會在雲谷裡拉出長影 */
+            float od = 0., sd = 2.4, sp = 1.6 + jit * 1.2;
+            for (int j = 0; j < 4; j++) { vec3 lp = p + uKeyDir * sp; float h2 = topH(lp.xz, lod + 1., D2); od += clamp((h2 - lp.y - .4) * .30, 0., 1.) * sd; sp += sd * 1.5; sd *= 2.1; }
+            float sun = max(exp(-od * .26), .30 * exp(-od * .060));
+            float dep = max(H - p.y, 0.), val = smoothstep(-15., 7., H), ao = (.40 + .60 * val) * (.52 + .48 * exp(-dep * .16));
+            vec3 c = keyC * sun * (.42 + .58 * (1. - exp(-(dep + .7) * .9))) + mix(ambB, ambT, clamp(ao, 0., 1.)) * (.62 + .38 * ao);
+            for (int j = 0; j < 4; j++) { vec3 g = uWG[j] - p; c += vec3(.075, .60, 1.) * uGlow * uSub * 150. / (120. + dot(g, g)); }
+            c += vec3(.06, .52, .95) * D.b * uGlow * uSub * .62 * exp(-dep * .05) * (.55 + .45 * val);
+            vec3 cg = vec3(0., 27., 0.) - p; c += vec3(1., .47, .18) * uCityOn * 260. / (1100. + dot(cg, cg));
+            c = mix(c, haze, 1. - exp(-max(t - 20., 0.) * .00150));
+            float a = 1. - exp(-d * .46 * st); L += T * a * c; ds += T * a * t; ws += T * a; T *= 1. - a;
+          }
+          t += st * (d > .004 ? 1. : 1.25);
+        }
+        /* 步數用完還沒碰到雲的地平線像素，用霧色補滿 */
+        if (t < t1 && t1 > 2400.) { float fl = T * smoothstep(.0, -.010, rd.y); L += haze * fl; ds += t1 * fl; ws += fl; T -= fl; }
+        /* 雲面上方的薄霧：把遠近推開 */
+        float yl = min(uCam.y, uCam.y + rd.y * min(t1, 900.)), hz = (1. - exp(-min(t1, 1400.) * .00062 * exp(-max(yl - 4., 0.) * .055)));
+        L = mix(L, haze * (1. - T), hz * .5); float fogA = hz * .55 * smoothstep(20., 200., t1); L += haze * fogA * T; T *= 1. - fogA;
+      }
+      float md = ws > .02 ? ds / ws : tMax; oCol = vec4(max(L, vec3(0.)), clamp(T, 0., 1.)); oDep = vec4(md * cf, sz, 0., 1.);
+    }`
+});
+
+/* 6-3 時間重投影：把前幾格的取樣疊起來，雲就不會有雜點 */
+const taaU = { uCur: { value: null }, uDep: { value: null }, uHist: { value: null }, uPrevVP: { value: new THREE.Matrix4() }, uCam: cloudU.uCam, uCR: cloudU.uCR, uCU: cloudU.uCU, uCF: cloudU.uCF, uTexel: { value: new THREE.Vector2() }, uKeep: { value: 0 } };
+const taaMat = new THREE.ShaderMaterial({
+  name: 'cloud-taa', depthTest: false, depthWrite: false, uniforms: taaU, vertexShader: FSQ_VERT,
+  fragmentShader: /* glsl */`
+    varying vec2 vUv; uniform sampler2D uCur, uDep, uHist; uniform mat4 uPrevVP; uniform vec3 uCam, uCR, uCU, uCF; uniform vec2 uTexel; uniform float uKeep;
+    void main(){
+      vec4 c = texture2D(uCur, vUv), lo = c, hi = c, m = c;
+      for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { if (x == 0 && y == 0) continue; vec4 s = texture2D(uCur, vUv + vec2(float(x), float(y)) * uTexel); lo = min(lo, s); hi = max(hi, s); m += s; }
+      m /= 9.; vec2 q = vUv * 2. - 1.; vec3 rv = uCF + uCR * q.x + uCU * q.y; float dz = min(texture2D(uDep, vUv).r, 2500.);
+      vec4 pc = uPrevVP * vec4(uCam + rv * dz, 1.); vec2 pu = pc.xy / max(pc.w, .001) * .5 + .5;
+      float ok = step(.001, pc.w) * step(0., pu.x) * step(pu.x, 1.) * step(0., pu.y) * step(pu.y, 1.) * uKeep;
+      vec4 h = clamp(texture2D(uHist, clamp(pu, 0., 1.)), mix(m, lo, 1.15), mix(m, hi, 1.15));
+      vec4 o = mix(mix(c, m, .45), h, ok); gl_FragColor = (o.r >= 0. && o.r < 1e4 && o.a >= 0.) ? o : vec4(0., 0., 0., 1.);
+    }`
+});
+
+/* ════════════════════════════════════════════════════════════════
+   7. 後製：雲合成 → 特效層 → 光束 → 景深散景 → 光暈 → 底片色調
+   ════════════════════════════════════════════════════════════════ */
+const compU = { uScene: { value: null }, uDepth: { value: null }, uCloud: { value: null }, uCDep: { value: null }, uCRes: { value: new THREE.Vector2() }, uNF: FX.uNF };
+const compMat = new THREE.ShaderMaterial({
+  name: 'compose', depthTest: false, depthWrite: false, uniforms: compU, vertexShader: FSQ_VERT,
+  fragmentShader: /* glsl */`
+    varying vec2 vUv; uniform sampler2D uScene, uDepth, uCloud, uCDep; uniform vec2 uCRes, uNF;
+    void main(){
+      float z = texture2D(uDepth, vUv).r, sz = uNF.x * uNF.y / (uNF.y - (uNF.y - uNF.x) * z);
+      vec2 p = vUv * uCRes - .5, f = fract(p), b = (floor(p) + .5) / uCRes; vec4 acc = vec4(0.); float da = 0., wa = 0.;
+      for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) {                          // 依深度加權放大，鯨魚邊緣不會有雲的毛邊
+        vec2 o = vec2(float(i), float(j)), uv = clamp(b + o / uCRes, vec2(0.), vec2(1.)), dd = texture2D(uCDep, uv).rg;
+        float w = (i == 1 ? f.x : 1. - f.x) * (j == 1 ? f.y : 1. - f.y) + .002; w /= .025 + abs(dd.g - sz) / sz;
+        acc += texture2D(uCloud, uv) * w; da += dd.r * w; wa += w;
+      }
+      acc /= wa; da /= wa; vec3 s = texture2D(uScene, vUv).rgb; vec3 c = s * acc.a + acc.rgb; float d = mix(min(da, sz), sz, acc.a);
+      if (!(c.r >= 0. && c.g >= 0. && c.b >= 0. && c.r < 5e3 && c.g < 5e3 && c.b < 5e3)) c = vec3(0.);
+      gl_FragColor = vec4(c, d);
+    }`
+});
+
+/* 光束（太陽或月亮在畫面附近時才有） */
+const rayU = { uTex: { value: null }, uLight: { value: new THREE.Vector2(.5, .5) }, uAspect: { value: 1.78 }, uLen: { value: 1 }, uFirst: { value: 1 } };
+const rayMat = new THREE.ShaderMaterial({
+  name: 'rays', depthTest: false, depthWrite: false, uniforms: rayU, vertexShader: FSQ_VERT,
+  fragmentShader: /* glsl */`
+    varying vec2 vUv; uniform sampler2D uTex; uniform vec2 uLight; uniform float uAspect, uLen, uFirst;
+    float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
+    void main(){
+      vec2 dl = (uLight - vUv) * uLen; float j = ign(gl_FragCoord.xy), wt = 0.; vec3 a = vec3(0.);
+      for (int i = 0; i < 18; i++) {
+        float k = (float(i) + (uFirst > .5 ? j : .5)) / 18.; vec2 uv = vUv + dl * k; vec4 s = textureLod(uTex, clamp(uv, vec2(.001), vec2(.999)), 0.); float w = 1. - k * .55; vec3 v = s.rgb;
+        if (uFirst > .5) { vec2 r = (uv - uLight) * vec2(uAspect, 1.); v = min(max(v - .12, 0.), vec3(4.)) * smoothstep(350., 1500., s.a) * exp(-dot(r, r) * 8.); }
+        a += v * w; wt += w;
+      }
+      gl_FragColor = vec4(a / wt, 1.);
+    }`
+});
+
+/* 景深：黃金角螺旋取樣的散景 */
+const dofU = { uTex: { value: null }, uTexel: { value: new THREE.Vector2() }, uFocus: { value: 100 }, uK: { value: 100 }, uMax: { value: 13 }, uScl: { value: 1.6 } };
+const dofMat = new THREE.ShaderMaterial({
+  name: 'dof', depthTest: false, depthWrite: false, uniforms: dofU, vertexShader: FSQ_VERT,
+  fragmentShader: /* glsl */`
+    varying vec2 vUv; uniform sampler2D uTex; uniform vec2 uTexel; uniform float uFocus, uK, uMax, uScl;
+    float coc(float d){ return clamp(abs(1. / uFocus - 1. / max(d, .5)) * uK, 0., uMax); }
+    void main(){
+      vec4 c0 = texture2D(uTex, vUv); vec3 col = min(c0.rgb, vec3(16.)); float cs = coc(c0.a), tot = 1., rad = uScl;
+      float ang = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
+      for (int i = 0; i < 96; i++) {
+        if (rad >= uMax) break;
+        ang += 2.39996323; vec4 s = textureLod(uTex, vUv + vec2(cos(ang), sin(ang)) * uTexel * rad, 0.); float ss = coc(s.a); if (s.a > c0.a) ss = min(ss, cs * 2.);
+        float m = smoothstep(rad - .6, rad + .6, ss); col += mix(col / tot, min(s.rgb, vec3(16.)), m); tot += 1.; rad += uScl / rad;
+      }
+      gl_FragColor = vec4(col / tot, 1.);
+    }`
+});
+
+const finU = { uTex: { value: null }, uRays: { value: null }, uRayPow: { value: 0 }, uExpo: { value: 1 }, uDim: { value: 0 }, uTime: U.uTime, uNight: U.uNight, uAspect: rayU.uAspect, uRes: { value: new THREE.Vector2() }, uTitle: { value: 0 } };
+const finMat = new THREE.ShaderMaterial({
+  name: 'final', depthTest: false, depthWrite: false, uniforms: finU, vertexShader: FSQ_VERT,
+  fragmentShader: /* glsl */`
+    varying vec2 vUv; uniform sampler2D uTex, uRays; uniform float uRayPow, uExpo, uDim, uTime, uNight, uAspect, uTitle; uniform vec2 uRes;
+    float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+    vec3 film(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
+    void main(){
+      vec2 c = vUv - .5; float r2 = dot(c * vec2(uAspect, 1.), c * vec2(uAspect, 1.)); vec2 ab = c * r2 * .0034;
+      vec3 col = vec3(texture2D(uTex, vUv - ab).r, texture2D(uTex, vUv).g, texture2D(uTex, vUv + ab).b);
+      col += texture2D(uRays, vUv).rgb * uRayPow;
+      col *= uExpo * (1. - .42 * smoothstep(.16, 1.05, r2));
+      /* 分離色調：暗部偏青藍、亮部偏暖 */
+      float l = dot(col, vec3(.2126, .7152, .0722)); col = mix(vec3(l), col, 1.10);
+      col *= mix(vec3(.93, .985, 1.08), vec3(1.05, 1., .945), smoothstep(.03, .75, l) * (1. - uNight * .55));
+      col = film(max(col, vec3(0.)) * .74);
+      col = mix(col, col * col * (3. - 2. * col), .16);
+      /* 片名出現時中央輕輕壓暗，字才看得清楚 */
+      vec2 tq = c * vec2(1.05, 2.5); col *= 1. - uTitle * .55 * exp(-dot(tq, tq) * 5.);
+      col *= uDim;
+      col = mix(1.055 * pow(max(col, vec3(0.)), vec3(1. / 2.4)) - .055, 12.92 * col, step(col, vec3(.0031308)));
+      float g = hash(floor(vUv * uRes) + fract(uTime * 13.7) * 311.) + hash(floor(vUv * uRes) + fract(uTime * 7.3) * 173. + 17.) - 1.;
+      col += g * .017 * (.35 + .65 * uDim);
+      gl_FragColor = vec4(clamp(col, 0., 1.), 1.);
+    }`
+});
+
+/* ── 畫質分級：跑不動時自動降級，影片時間不受影響 ── */
+const LEVELS = [
+  { rs: 1, cs: .50, steps: 84, aa: 4, dof: 1.6 }, { rs: 1, cs: .40, steps: 64, aa: 4, dof: 2.3 }, { rs: .84, cs: .36, steps: 52, aa: 2, dof: 3.2 },
+  { rs: .68, cs: .31, steps: 42, aa: 0, dof: 4.6 }, { rs: .50, cs: .26, steps: 32, aa: 0, dof: 0 }, { rs: .34, cs: .24, steps: 24, aa: 0, dof: 0 }
+];
+let level = 0, RT = null, W = 0, H = 0, frameNo = 0, histValid = false;
+const fsq = new FullScreenQuad(compMat);
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 144), .08, .62, 1.12);
+const HF = THREE.HalfFloatType;
+const shadowRT = new THREE.WebGLRenderTarget(2048, 1152, { depthTexture: new THREE.DepthTexture(2048, 1152) });
+const dispRT = new THREE.WebGLRenderTarget(256, 256, { type: HF, depthBuffer: false });
+U.uShadowTex.value = shadowRT.depthTexture; cloudU.uDisp.value = dispRT.texture;
+const shadowCam = new THREE.OrthographicCamera(-92, 92, 52, -52, 1, 420), SHADOW_AT = V3(18, 46, 40); shadowCam.layers.set(1);
+for (const c of casters) c.mesh.layers.enable(1);
+const BIAS = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
+
+function buildTargets() {
+  const L = LEVELS[level], vw = Math.max(2, window.innerWidth), vh = Math.max(2, window.innerHeight);
+  const px = Math.min(window.devicePixelRatio || 1, Math.sqrt(2.4e6 / (vw * vh))) * L.rs;
+  W = Math.max(64, Math.round(vw * px)); H = Math.max(36, Math.round(vh * px));
+  const cw = Math.max(32, Math.round(W * L.cs)), ch = Math.max(18, Math.round(H * L.cs));
+  if (RT) { for (const k of ['scene', 'cloud', 'h0', 'h1', 'comp', 'dof', 'r0', 'r1']) RT[k].dispose(); RT.scene.depthTexture.dispose(); }
+  renderer.setSize(W, H, false);
+  const rt = (w, h, o = {}) => new THREE.WebGLRenderTarget(w, h, { type: HF, depthBuffer: false, ...o });
+  RT = {
+    scene: rt(W, H, { depthBuffer: true, samples: L.aa, depthTexture: new THREE.DepthTexture(W, H) }), cloud: rt(cw, ch, { count: 2 }),
+    h0: rt(cw, ch), h1: rt(cw, ch), comp: rt(W, H), dof: rt(W, H), r0: rt(Math.ceil(W / 4), Math.ceil(H / 4)), r1: rt(Math.ceil(W / 4), Math.ceil(H / 4))
+  };
+  RT.cloud.textures[1].minFilter = RT.cloud.textures[1].magFilter = THREE.NearestFilter;
+  bloom.setSize(W, H);
+  FX.uRes.value.set(W, H); starMat.uniforms.uPx.value = H / 1080; finU.uRes.value.set(W, H); rayU.uAspect.value = W / H;
+  compU.uCRes.value.set(cw, ch); taaU.uTexel.value.set(1 / cw, 1 / ch); dofU.uTexel.value.set(1 / W, 1 / H); dofU.uMax.value = 13 * H / 1080 + .5; dofU.uScl.value = L.dof || 1;
+  cloudU.uSteps.value = L.steps; histValid = false;
+  camera.aspect = vw / vh; camera.updateProjectionMatrix();
+}
+function pass(mat, target) { fsq.material = mat; renderer.setRenderTarget(target); fsq.render(renderer); }
+
+/* ════════════════════════════════════════════════════════════════
+   8. 導演台：每一格依影片時間 t 算出全部狀態，再依序畫出各道畫面
+   ════════════════════════════════════════════════════════════════ */
+U.uN2.value = makeNoise2D(); U.uN3.value = makeNoise3D();
+
+const titleEl = document.getElementById('title');
+const letters = [...'雲海上的鯨魚'].map((ch) => { const s = document.createElement('span'); s.textContent = ch; titleEl.appendChild(s); return s; });
+
+const glowTrack = new Track([[0, 0], [3.5, .10], [6.5, .62], [10, .58], [12.2, .90], [14, 1], [36.8, 1], [38.4, .85], [39.6, .30]], true);
+const finTrack = new Track([[0, 0], [12, .05], [14.4, .62], [17.6, .24], [21, .02], [26, .10], [30, .04], [40, .06]], true);
+const bloomTrack = new Track([[0, .055], [10, .060], [15, .080], [24, .080], [30, .092], [36, .120], [40, .115]], true);
+const rayTrack = new Track([[0, .36], [10, .34], [18, .30], [27, .20], [33, .02], [34.4, .05], [37, .26], [40, .22]], true);
+
+const camF = V3(), camR = V3(), camU = V3(), camB = V3(), prevVP = new THREE.Matrix4(), curVP = new THREE.Matrix4(), _w = V3();
+
+function direct(t) {                                // 只更新狀態，不畫
+  U.uTime.value = t;
+  updateSky(t); updateSpine(t); updateCamera(t);
+  U.uGlow.value = glowTrack.num(t); uFin.value = finTrack.num(t);
+  U.uReveal.value = clamp((t - 13.1) / 5.6);
+  U.uFade.value = 1 - smooth(37.1, 38.9, t);
+  [14, 38, 62, 88].forEach((b, i) => { bodyPoint(b, 0, 0, _w); U.uWG.value.set([_w.x, _w.y, _w.z], i * 3); });
+  bodyPoint(24, 0, 0, uWhaleAt.value);
+  lampTrack.at(t, _p3); U.uLampPos.value.set(_p3[0], _p3[1], _p3[2]); U.uLampPow.value = _p3[3] * (.94 + .06 * Math.sin(t * 9.1) * Math.sin(t * 5.3));
+
+  /* 雲面擾動圖跟著鯨魚走；破雲時固定在破雲點附近 */
+  bodyPoint(40, 0, 0, _w); const near = smooth(9.6, 11.4, t) * (1 - smooth(20, 23, t));
+  dispU.uC.value.set(lerp(_w.x, BREACH.x + 26, near), lerp(_w.z, BREACH.z + 10, near)); dispU.uB.value.set(BREACH.x, BREACH.z, t - BREACH.t, 0);
+  cloudU.uYmax.value = 14 + 17 * smooth(9.8, 12, t) * (1 - smooth(19.5, 22.5, t));
+  cloudU.uCityOn.value = smooth(3, 9.5, t); cloudU.uSub.value = lerp(1, .6, smooth(17, 21, t));
+
+  /* 鏡頭座標軸給全螢幕步進用 */
+  camera.matrixWorld.extractBasis(camR, camU, camB); camF.copy(camB).negate();
+  const tn = Math.tan(THREE.MathUtils.degToRad(camera.fov) * .5);
+  cloudU.uCam.value.copy(camera.position); cloudU.uCF.value.copy(camF); cloudU.uCR.value.copy(camR).multiplyScalar(tn * camera.aspect); cloudU.uCU.value.copy(camU).multiplyScalar(tn);
+  curVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+
+  /* 影子攝影機 */
+  shadowCam.position.copy(SHADOW_AT).addScaledVector(U.uKeyDir.value, 210); shadowCam.up.set(0, 1, 0); shadowCam.lookAt(SHADOW_AT); shadowCam.updateMatrixWorld(true);
+  U.uShadowMat.value.copy(BIAS).multiply(shadowCam.projectionMatrix).multiply(shadowCam.matrixWorldInverse);
+
+  /* 光束來源在畫面上的位置 */
+  const src = t < 33.6 ? U.uSunDir.value : U.uMoonDir.value, fw = src.dot(camF); let rp = 0;
+  if (fw > .05) {
+    _w.copy(camera.position).addScaledVector(src, 1000).project(camera); rayU.uLight.value.set(_w.x * .5 + .5, _w.y * .5 + .5);
+    rp = rayTrack.num(t) * smooth(1.75, .95, Math.max(Math.abs(_w.x), Math.abs(_w.y))) * smooth(.05, .3, fw);
+  }
+  finU.uRayPow.value = rp;
+
+  dofU.uFocus.value = camFocus.num(t); dofU.uK.value = camAperture.num(t) * 190 * H / 1080;
+  bloom.strength = bloomTrack.num(t);
+  finU.uExpo.value = TR.expo.num(t); finU.uTitle.value = smooth(36.7, 38.2, t);
+  finU.uDim.value = smooth(0, 1.7, t) * lerp(1, .34, smooth(37.0, 38.8, t)) * (1 - smooth(39.35, 39.93, t));
+
+  /* 片名：一個字一個字從光裡浮出來 */
+  const out = 1 - smooth(39.3, 39.85, t); titleEl.style.opacity = t > 36.6 ? out.toFixed(3) : '0';
+  if (t > 36.6) letters.forEach((s, i) => {
+    const a = smooth(36.85 + i * .14, 37.95 + i * .14, t);
+    s.style.opacity = a.toFixed(3); s.style.filter = a > .995 ? 'none' : `blur(${((1 - a) * 16).toFixed(1)}px)`;
+    s.style.transform = `translateY(${((1 - a) * .28).toFixed(3)}em) scale(${(1 + (1 - a) * .10 + (t - 37) * .008).toFixed(4)})`;
+  });
+}
+
+function draw(t) {
+  direct(t); frameNo++;
+  /* 1 影子圖 */
+  for (const c of casters) c.mesh.material = c.depth;
+  renderer.setRenderTarget(shadowRT); renderer.render(scene, shadowCam);
+  for (const c of casters) c.mesh.material = c.main;
+  /* 2 雲面擾動 */
+  pass(dispMat, dispRT);
+  /* 3 主場景 */
+  renderer.setRenderTarget(RT.scene); renderer.render(scene, camera);
+  /* 4 體積雲＋時間累積 */
+  cloudU.uDepth.value = RT.scene.depthTexture; cloudU.uFrame.value = frameNo % 64; pass(cloudMat, RT.cloud);
+  const cur = frameNo & 1 ? RT.h0 : RT.h1, old = frameNo & 1 ? RT.h1 : RT.h0;
+  taaU.uCur.value = RT.cloud.textures[0]; taaU.uDep.value = RT.cloud.textures[1]; taaU.uHist.value = old.texture; taaU.uPrevVP.value.copy(prevVP); taaU.uKeep.value = histValid ? .86 : 0;
+  pass(taaMat, cur); prevVP.copy(curVP); histValid = true;
+  /* 5 合成 */
+  compU.uScene.value = RT.scene.texture; compU.uDepth.value = RT.scene.depthTexture; compU.uCloud.value = cur.texture; compU.uCDep.value = RT.cloud.textures[1];
+  pass(compMat, RT.comp);
+  /* 6 特效層 */
+  FX.uSceneDepth.value = RT.scene.depthTexture; FX.uCloudCol.value = cur.texture; FX.uCloudDep.value = RT.cloud.textures[1];
+  renderer.autoClear = false; renderer.setRenderTarget(RT.comp); renderer.render(fxScene, camera); renderer.autoClear = true;
+  /* 7 光束 */
+  let rays = RT.r1;
+  if (finU.uRayPow.value > .002) {
+    rayU.uTex.value = RT.comp.texture; rayU.uFirst.value = 1; rayU.uLen.value = .94; pass(rayMat, RT.r0);
+    rayU.uTex.value = RT.r0.texture; rayU.uFirst.value = 0; rayU.uLen.value = .94 / 18; pass(rayMat, RT.r1);
+  }
+  /* 8 景深 9 光暈 10 沖印 */
+  let lit = RT.comp;
+  if (LEVELS[level].dof > 0) { dofU.uTex.value = RT.comp.texture; pass(dofMat, RT.dof); lit = RT.dof; }
+  bloom.render(renderer, null, lit, 0, false);
+  finU.uTex.value = lit.texture; finU.uRays.value = rays.texture; pass(finMat, null);
+}
+
+/* ── 播放控制 ── */
+let film = 0, last = 0, samples = [], skip = 12, before = null, locked = false;
+function setLevel(n) { level = Math.min(LEVELS.length - 1, Math.max(0, n)); buildTargets(); samples = []; skip = 10; }
+
+function watch(ms) {                                // 連續偏慢就降一級畫質
+  if (skip > 0) { skip--; return; }
+  samples.push(ms); if (samples.length < 26 || locked) { if (locked) samples = []; return; }
+  samples.sort((a, b) => a - b); const avg = Math.min(samples[13], samples.slice(0, 22).reduce((a, b) => a + b, 0) / 22); samples = [];
+  if (before && avg > before.avg * .9 && avg < 45) { locked = true; setLevel(before.level); return; }          // 降了也沒變快：是螢幕更新率限制，不是效能問題
+  if (level < LEVELS.length - 1 && avg > 25) { before = { avg, level }; setLevel(level + (avg > 140 ? 3 : avg > 60 ? 2 : 1)); } else before = null;
+}
+
+function tick(now) {
+  requestAnimationFrame(tick);
+  const ms = now - last; last = now; if (document.hidden) return;
+  film += clamp(ms / 1000, 0, 3);
+  if (film >= FILM) { film %= FILM; histValid = false; }                              // 40 秒到，從頭循環
+  draw(film); if (ms < 3000) watch(ms);
+}
+document.addEventListener('visibilitychange', () => { last = performance.now(); histValid = false; samples = []; skip = 12; });
+let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { buildTargets(); samples = []; skip = 10; }, 120); });
+
+/* 開演前先把每個段落各畫一格：著色器與貼圖都預先編好，播放時不會卡頓；順便測速決定起始畫質 */
+const pause = () => new Promise((r) => setTimeout(r, 0));
+async function start() {
+  const gl = renderer.getContext(), one = new Uint8Array(4), sync = () => { renderer.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one); };
+  const clock = () => { draw(15.2); sync(); const a = performance.now(); draw(15.3); sync(); draw(28.4); sync(); return (performance.now() - a) / 2; };
+  titleEl.style.visibility = 'hidden'; await pause();
+  level = LEVELS.length - 1; buildTargets();                                          // 先用最低畫質暖機
+  for (const t of [6, 14, 28, 37]) { draw(t); sync(); await pause(); }
+  const base = clock();
+  if (base < 45) {                                                                    // 有餘裕才往上挑，直到找到跑得動的畫質
+    setLevel(base > 14 ? 3 : 0); await pause();
+    for (let k = 0; k < 4 && level < LEVELS.length - 1; k++) { const cost = clock(); if (cost < 20) break; setLevel(level + (cost > 160 ? 3 : cost > 55 ? 2 : 1)); await pause(); }
+  }
+  histValid = false; frameNo = 0; draw(0); sync();
+  noteEl.style.opacity = '0'; canvas.style.opacity = '1'; titleEl.style.visibility = 'visible';
+  last = performance.now(); film = 0; samples = []; skip = 12; requestAnimationFrame(tick);
+}
+canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+start();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/f1_3d/opus56_max/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/f1_3d/opus56_max/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>
