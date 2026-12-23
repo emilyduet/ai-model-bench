@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  圖表照妖鏡
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/v1_web/fable52_high/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/v1_web/fable52_high/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "圖表照妖鏡", "url": "https://emilyduet.github.io/ai-model-bench/projects/v1_web/fable52_high/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>圖表照妖鏡</title>
+<style>
+:root{
+  --bg:#12162b;
+  --panel:#20274a;
+  --line:#3b4577;
+  --ink:#f4f1e8;
+  --muted:#b5bbd3;
+  --gold:#f6c453;
+  --trick:#ff8a65;
+  --honest:#43d9a0;
+  --paper:#fffdf6;
+  --paper-ink:#1c2033;
+  --paper-muted:#666c80;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden}
+body{
+  margin:0;min-height:100vh;overflow-x:hidden;
+  background:var(--bg);
+  background-image:radial-gradient(120% 420px at 50% -80px,#2c3676 0%,rgba(44,54,118,0) 70%);
+  background-repeat:no-repeat;
+  color:var(--ink);
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:17px;line-height:1.55;
+  overflow-wrap:anywhere;
+  -webkit-tap-highlight-color:transparent;
+}
+button{font-family:inherit;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+.app{max-width:560px;margin:0 auto;padding:14px 12px 44px}
+
+/* ---------- 頁首 ---------- */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand svg{flex:none}
+h1{margin:0;font-size:22px;line-height:1.2;letter-spacing:.06em;color:var(--gold);font-weight:800;white-space:nowrap}
+.tagline{margin:1px 0 0;font-size:13px;line-height:1.3;color:var(--muted)}
+.prog{flex:none;text-align:right;margin-left:auto}
+.count{display:block;font-size:14px;color:var(--muted);font-weight:700;margin-bottom:5px;white-space:nowrap}
+.dots{display:flex;gap:4px;justify-content:flex-end}
+.dots span{width:14px;height:7px;border-radius:4px;background:#39416b}
+.dots span.ok{background:var(--honest)}
+.dots span.no{background:var(--trick)}
+.dots span.cur{box-shadow:0 0 0 2px var(--gold)}
+
+/* ---------- 題目版面 ---------- */
+.stage{
+  display:grid;gap:12px;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"q" "chart" "ans";
+}
+.qbox{grid-area:q;min-width:0}
+.card{grid-area:chart;min-width:0}
+.ans{grid-area:ans;min-width:0}
+
+.qnum{margin:0 0 2px;color:var(--gold);font-weight:800;font-size:15px;letter-spacing:.1em}
+.qtext{margin:0;font-size:21px;line-height:1.4;font-weight:800}
+
+/* ---------- 圖表卡片 ---------- */
+.card{
+  background:var(--paper);color:var(--paper-ink);
+  border-radius:18px;padding:14px 12px 12px;
+  box-shadow:0 12px 32px rgba(0,0,0,.38);
+}
+.ctitle{margin:0 2px;font-size:19px;line-height:1.35;font-weight:800;transition:color .3s}
+.card[data-shown="honest"] .ctitle{color:#11684c}
+.csub{margin:2px 2px 0;font-size:14px;line-height:1.4;color:var(--paper-muted)}
+#chart{
+  display:block;width:100%;height:auto;margin-top:6px;overflow:visible;
+  font-variant-numeric:tabular-nums;
+  -webkit-user-select:none;user-select:none;
+}
+.moderow{margin-top:8px;min-height:48px;display:flex;align-items:center}
+.chip{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:0 2px}
+.chip-b{background:#fde3d8;color:#b63814;font-weight:800;font-size:14.5px;line-height:1.2;padding:7px 12px;border-radius:999px}
+.chip-h{font-size:14.5px;color:var(--paper-muted)}
+
+.switch{
+  position:relative;display:grid;grid-template-columns:1fr 1fr;
+  width:100%;height:48px;margin:0;padding:0;border:0;border-radius:999px;
+  background:#ebe5d6;color:#5f6578;font-size:16px;font-weight:800;cursor:pointer;
+}
+.switch .thumb{
+  position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);
+  border-radius:999px;background:#cf4520;
+  box-shadow:0 2px 6px rgba(0,0,0,.25);
+  transition:transform .3s ease,background-color .3s ease;
+}
+.switch[aria-checked="true"] .thumb{transform:translateX(100%);background:#17855f}
+.switch .sl{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;transition:color .3s;padding:0 4px;line-height:1.2}
+.switch[aria-checked="false"] .sl-t,
+.switch[aria-checked="true"] .sl-h{color:#fff}
+
+/* ---------- 選項 ---------- */
+.opts{display:grid;gap:10px}
+.opt{
+  display:flex;align-items:center;gap:12px;width:100%;min-height:56px;
+  margin:0;padding:12px 14px;text-align:left;
+  border:2px solid var(--line);border-radius:14px;
+  background:var(--panel);color:var(--ink);
+  font-size:17.5px;line-height:1.35;font-weight:600;cursor:pointer;
+  transition:border-color .2s,background-color .2s,opacity .2s;
+}
+.opt .mark{
+  flex:none;width:26px;height:26px;border-radius:50%;
+  border:2px solid #8089ba;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:800;line-height:1;
+}
+.opt .lab{flex:1 1 auto;min-width:0}
+.opt .otag{flex:none;font-size:13px;font-weight:800;line-height:1.2;padding:4px 8px;border-radius:999px;color:#10221b}
+@media (hover:hover){
+  .opt:not([aria-disabled="true"]):hover{border-color:var(--gold);background:#27305a}
+}
+.opt[aria-disabled="true"]{cursor:default}
+.opt.correct{border-color:var(--honest);background:rgba(67,217,160,.15)}
+.opt.correct .mark{background:var(--honest);border-color:var(--honest);color:#0c2a1f}
+.opt.correct .otag{background:var(--honest)}
+.opt.wrong{border-color:var(--trick);background:rgba(255,138,101,.15)}
+.opt.wrong .mark{background:var(--trick);border-color:var(--trick);color:#3a1206}
+.opt.wrong .otag{background:var(--trick);color:#3a1206}
+.opt.dim{opacity:.5}
+
+/* ---------- 解說 ---------- */
+.feedback{margin-top:14px}
+.verdict{margin:0 0 2px;font-size:19px;font-weight:800;line-height:1.4}
+.verdict.ok{color:var(--honest)}
+.verdict.no{color:var(--trick)}
+.explain{
+  margin-top:10px;padding:11px 14px 12px;border-radius:12px;
+  background:var(--panel);border-left:5px solid var(--line);
+}
+.explain .etag{display:block;font-size:14px;font-weight:800;letter-spacing:.08em;margin-bottom:2px}
+.explain p{margin:0;font-size:17px;line-height:1.6}
+.ex-wrong{border-left-color:var(--trick)}
+.ex-wrong .etag{color:var(--trick)}
+.ex-truth{border-left-color:var(--honest)}
+.ex-truth .etag{color:var(--honest)}
+
+.primary{
+  display:block;width:100%;margin:16px 0 0;padding:14px 16px;
+  border:0;border-radius:14px;background:var(--gold);color:#241c05;
+  font-size:18px;font-weight:800;letter-spacing:.06em;cursor:pointer;
+  box-shadow:0 6px 16px rgba(246,196,83,.25);
+}
+.primary:active{transform:translateY(1px)}
+
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.feedback.reveal .verdict{animation:rise .35s both}
+.feedback.reveal .ex-wrong{animation:rise .5s .5s both}
+.feedback.reveal .ex-truth{animation:rise .5s .9s both}
+.feedback.reveal .primary{animation:rise .5s 1.2s both}
+
+/* ---------- 成績 ---------- */
+.result{max-width:620px;margin:6px auto 0}
+.r-kicker{margin:0;color:var(--gold);font-weight:800;font-size:15px;letter-spacing:.12em}
+.r-score{margin:2px 0 0;font-size:26px;font-weight:800;line-height:1.2}
+.r-score strong{font-size:68px;color:var(--gold);padding:0 6px;font-variant-numeric:tabular-nums}
+.r-score span{font-size:18px;color:var(--muted);font-weight:700;margin-left:4px}
+.r-msg{margin:6px 0 0;font-size:18px}
+.r-h{margin:22px 0 10px;font-size:19px;font-weight:800}
+.traps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.traps li{
+  display:flex;align-items:center;gap:12px;
+  background:var(--panel);border-radius:14px;padding:12px 12px 12px 14px;
+}
+.traps .tn{
+  flex:none;width:30px;height:30px;border-radius:50%;
+  background:var(--gold);color:#241c05;font-weight:800;font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+}
+.traps .tb{flex:1 1 auto;min-width:0}
+.traps .tb b{display:block;font-size:18px;line-height:1.35}
+.traps .tb span{display:block;font-size:15px;line-height:1.5;color:var(--muted)}
+.traps .ts{flex:none;font-size:13.5px;font-weight:800;padding:4px 9px;border-radius:999px;line-height:1.2;background:#39416b;color:var(--muted)}
+.traps .ts.ok{background:var(--honest);color:#0c2a1f}
+.traps .ts.no{background:var(--trick);color:#3a1206}
+
+/* ---------- 電腦寬螢幕 ---------- */
+@media (min-width:900px){
+  .app{max-width:1060px;padding:26px 28px 56px}
+  .top{margin-bottom:22px}
+  h1{font-size:26px}
+  .tagline{font-size:14px}
+  .stage{
+    grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);
+    grid-template-rows:auto 1fr;
+    grid-template-areas:"chart q" "chart ans";
+    column-gap:34px;row-gap:16px;
+  }
+  .card{align-self:start;position:sticky;top:18px;padding:20px 20px 16px}
+  .ctitle{font-size:23px}
+  .csub{font-size:15.5px}
+  .qtext{font-size:25px}
+  .qbox{padding-top:6px}
+}
+@media (prefers-reduced-motion:reduce){
+  .feedback.reveal *{animation:none!important}
+  .switch .thumb,.switch .sl,.opt,.ctitle{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="36" height="36" aria-hidden="true">
+        <circle cx="14" cy="13" r="10.5" fill="#27305c" stroke="#f6c453" stroke-width="2.5"/>
+        <rect x="8" y="13" width="3.2" height="5.5" fill="#ff8a65"/>
+        <rect x="12.4" y="8.5" width="3.2" height="10" fill="#43d9a0"/>
+        <rect x="16.8" y="11" width="3.2" height="7.5" fill="#f4f1e8"/>
+        <path d="M21.6 21 L28.5 28.5" stroke="#f6c453" stroke-width="3.6" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1>圖表照妖鏡</h1>
+        <p class="tagline">看穿圖表的障眼法</p>
+      </div>
+    </div>
+    <div class="prog">
+      <span class="count" id="count">第 1 題／共 6 題</span>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="stage" id="quiz">
+      <div class="qbox">
+        <p class="qnum" id="qNum"></p>
+        <h2 class="qtext" id="qText"></h2>
+      </div>
+
+      <section class="card" id="card" data-shown="trick">
+        <h3 class="ctitle" id="cTitle"></h3>
+        <p class="csub" id="cSub"></p>
+        <svg id="chart" viewBox="0 0 320 244" role="img" aria-label="圖表"></svg>
+        <div class="moderow">
+          <div class="chip" id="chip">
+            <span class="chip-b">原本的畫法</span>
+            <span class="chip-h">先選答案，再照出原形</span>
+          </div>
+          <button type="button" class="switch" id="modeSwitch" role="switch" aria-checked="false" aria-label="切換畫法：打開是老實的畫法，關掉是原本的畫法" hidden>
+            <span class="thumb"></span>
+            <span class="sl sl-t">原本的畫法</span>
+            <span class="sl sl-h">老實的畫法</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="ans">
+        <div class="opts" id="opts"></div>
+        <div class="feedback" id="feedback" hidden>
+          <p class="verdict" id="verdict" role="status"></p>
+          <div class="explain ex-wrong"><span class="etag">哪裡會看錯</span><p id="exWrong"></p></div>
+          <div class="explain ex-truth"><span class="etag">其實是</span><p id="exTruth"></p></div>
+          <button type="button" class="primary" id="nextBtn">下一題</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="result" id="result" hidden>
+      <p class="r-kicker">照妖完畢</p>
+      <p class="r-score">答對<strong id="score">0</strong>題<span>／共 6 題</span></p>
+      <p class="r-msg" id="rMsg"></p>
+      <h2 class="r-h">六個圖表陷阱</h2>
+      <ol class="traps" id="traps"></ol>
+      <button type="button" class="primary" id="againBtn">再玩一次</button>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= 繪圖小工具 ================= */
+  var GRID = '#e3e5ea', AXIS = '#a9afbd', TICK = '#5a6072', INK = '#1c2033';
+
+  function r(v) { return Math.round(v * 100) / 100; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function c01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+  function fadeOut(t) { return c01(1 - t / 0.6); }
+  function fadeIn(t) { return c01((t - 0.4) / 0.6); }
+  function opAttr(op) { return (op != null && op < 1) ? ' opacity="' + r(op) + '"' : ''; }
+  function gone(op) { return op != null && op <= 0.01; }
+
+  function txt(x, y, s, o) {
+    o = o || {};
+    if (gone(o.op)) return '';
+    return '<text x="' + r(x) + '" y="' + r(y) + '" text-anchor="' + (o.a || 'middle') +
+      '" font-size="' + (o.s || 12) + '" font-weight="' + (o.w || 400) +
+      '" fill="' + (o.f || TICK) + '"' + opAttr(o.op) + '>' + s + '</text>';
+  }
+  function ln(x1, y1, x2, y2, col, w, op, dash) {
+    if (gone(op)) return '';
+    return '<line x1="' + r(x1) + '" y1="' + r(y1) + '" x2="' + r(x2) + '" y2="' + r(y2) +
+      '" stroke="' + col + '" stroke-width="' + (w || 1) + '"' + opAttr(op) +
+      (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>';
+  }
+  function bar(x, y, w, h, fill, op) {
+    if (gone(op)) return '';
+    if (h < 0) h = 0;
+    return '<rect x="' + r(x) + '" y="' + r(y) + '" width="' + r(w) + '" height="' + r(h) +
+      '" fill="' + fill + '"' + opAttr(op) + '/>';
+  }
+  function ptsStr(a) {
+    var out = [];
+    for (var i = 0; i < a.length; i++) out.push(r(a[i][0]) + ',' + r(a[i][1]));
+    return out.join(' ');
+  }
+  function poly(a, col, w, op) {
+    if (gone(op)) return '';
+    return '<polyline points="' + ptsStr(a) + '" fill="none" stroke="' + col + '" stroke-width="' + w +
+      '" stroke-linejoin="round" stroke-linecap="round"' + opAttr(op) + '/>';
+  }
+  function area(a, col, op) {
+    if (gone(op)) return '';
+    return '<polygon points="' + ptsStr(a) + '" fill="' + col + '"' + opAttr(op) + '/>';
+  }
+  function dots(a, col, rad, op) {
+    if (gone(op)) return '';
+    var s = '<g fill="' + col + '"' + opAttr(op) + '>';
+    for (var i = 0; i < a.length; i++) {
+      s += '<circle cx="' + r(a[i][0]) + '" cy="' + r(a[i][1]) + '" r="' + rad + '"/>';
+    }
+    return s + '</g>';
+  }
+  function clip(P) {
+    return '<defs><clipPath id="plotClip"><rect x="' + P.l + '" y="' + (P.t - 1) +
+      '" width="' + (P.r - P.l) + '" height="' + (P.b - P.t + 1) + '"/></clipPath></defs>';
+  }
+  /* 直軸：格線 + 刻度文字；跑出繪圖區的刻度不畫 */
+  function yAxis(P, ticks, yOf, fmt, op, o) {
+    o = o || {};
+    if (gone(op)) return '';
+    var s = '';
+    for (var i = 0; i < ticks.length; i++) {
+      var y = yOf(ticks[i]);
+      if (!(y >= P.t - 0.6 && y <= P.b + 0.6)) continue;
+      if (o.grid !== false) s += ln(P.l, y, P.r, y, GRID, 1, op);
+      if (o.side === 'right') {
+        s += txt(P.r + 6, y + 4.2, fmt(ticks[i]), { a: 'start', f: o.fill || TICK, op: op });
+      } else {
+        s += txt(P.l - 6, y + 4.2, fmt(ticks[i]), { a: 'end', f: o.fill || TICK, op: op });
+      }
+    }
+    return s;
+  }
+  function f0(v) { return '' + v; }
+  function f1(v) { return v.toFixed(1); }
+  function pack(values, min, max) { return { values: values.slice(), axisMin: min, axisMax: max }; }
+
+  /* ================= 六張圖的數字 ================= */
+  var MONTHS = ['1 月', '2 月', '3 月', '4 月', '5 月', '6 月', '7 月', '8 月'];
+
+  var D1 = { names: ['大熊牌', '小鹿牌', '白兔牌'], vals: [97.8, 95.6, 95.2],
+             colors: ['#e4572e', '#b7c1d6', '#b7c1d6'] };
+  var D2 = { pop: [12, 14, 22, 35, 52, 70, 88, 84], cof: [620, 600, 560, 520, 470, 430, 400, 410] };
+  var D3 = { cum: [90, 172, 242, 300, 345, 379, 401, 415], mon: [] };
+  (function () {
+    for (var i = 0; i < D3.cum.length; i++) D3.mon.push(D3.cum[i] - (i ? D3.cum[i - 1] : 0));
+  })();
+  var D4 = { years: [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+             vals: [120, 135, 150, 170, 310, 380, 450, 520, 560, 610] };
+  var D5 = { years: [2004, 2014, 2020, 2024, 2025, 2026], vals: [10, 40, 64, 84, 91, 96] };
+  var D6 = { years: [2022, 2023, 2024, 2025, 2026], vals: [2000, 9000, 40000, 120000, 200000],
+             labels: ['2 千', '9 千', '4 萬', '12 萬', '20 萬'] };
+
+  /* ================= 六張圖的畫法（t=0 原本，t=1 老實） ================= */
+
+  /* 第 1 張：直軸 95–98 → 0–100 */
+  function draw1(t) {
+    var P = { l: 40, r: 314, t: 26, b: 206 }, H = P.b - P.t, W = P.r - P.l;
+    var R = 3 * Math.pow(100 / 3, t), M = 98 + 2 * (R - 3) / 97, m = M - R;
+    if (t <= 0) { R = 3; M = 98; m = 95; }
+    if (t >= 1) { R = 100; M = 100; m = 0; }
+    var y = function (v) { return P.b - (v - m) / R * H; };
+    var s = clip(P);
+    s += yAxis(P, [95, 95.5, 96, 96.5, 97, 97.5, 98], y, f1, fadeOut(t));
+    s += yAxis(P, [0, 20, 40, 60, 80, 100], y, f0, fadeIn(t));
+    var slot = W / 3, bw = slot * 0.62, lo = c01((t - 0.55) / 0.45), bars = '', labs = '';
+    for (var i = 0; i < 3; i++) {
+      var cx = P.l + (i + 0.5) * slot, yy = y(D1.vals[i]);
+      bars += bar(cx - bw / 2, yy, bw, P.b - yy, D1.colors[i]);
+      labs += txt(cx, yy - 6, D1.vals[i].toFixed(1) + '%', { f: INK, w: 700, s: 13, op: lo });
+      labs += txt(cx, P.b + 20, D1.names[i], { f: INK, w: 700, s: 14 });
+    }
+    s += '<g clip-path="url(#plotClip)">' + bars + '</g>';
+    s += ln(P.l, P.b, P.r, P.b, AXIS, 1.2);
+    return s + labs;
+  }
+
+  /* 第 2 張：左 0–100、右 0–1000 → 同一個 0–1000 */
+  function draw2(t) {
+    var P = { l: 38, r: 282, t: 34, b: 206 }, H = P.b - P.t, W = P.r - P.l;
+    var BLUE = '#1f77b4', BROWN = '#8a5a2b';
+    var M = t <= 0 ? 100 : (t >= 1 ? 1000 : 100 * Math.pow(10, t));
+    var yP = function (v) { return P.b - v / M * H; };
+    var yC = function (v) { return P.b - v / 1000 * H; };
+    var big = [0, 200, 400, 600, 800, 1000], s = '', i;
+    for (i = 0; i < big.length; i++) s += ln(P.l, yC(big[i]), P.r, yC(big[i]), GRID, 1);
+    s += yAxis(P, [0, 20, 40, 60, 80, 100], yP, f0, fadeOut(t), { grid: false, fill: BLUE });
+    s += yAxis(P, big, yC, f0, fadeIn(t), { grid: false });
+    s += yAxis(P, big, yC, f0, fadeOut(t), { grid: false, side: 'right', fill: BROWN });
+    s += ln(P.l, P.b, P.r, P.b, AXIS, 1.2);
+    s += txt(4, 16, '● 冰棒（萬支）', { a: 'start', f: BLUE, w: 700, s: 12.5 });
+    s += txt(316, 16, '● 咖啡（萬杯）', { a: 'end', f: BROWN, w: 700, s: 12.5 });
+    var slot = W / 8, pp = [], pc = [], labs = '';
+    for (i = 0; i < 8; i++) {
+      var x = P.l + (i + 0.5) * slot;
+      pp.push([x, yP(D2.pop[i])]);
+      pc.push([x, yC(D2.cof[i])]);
+      labs += txt(x, P.b + 18, MONTHS[i], { f: INK, s: 12 });
+    }
+    s += poly(pc, BROWN, 3) + dots(pc, BROWN, 3.6);
+    s += poly(pp, BLUE, 3) + dots(pp, BLUE, 3.6);
+    var fi = fadeIn(t);
+    s += txt(pp[6][0], pp[6][1] - 9, D2.pop[6] + ' 萬支', { f: BLUE, w: 700, s: 12.5, op: fi });
+    s += txt(pc[6][0], pc[6][1] - 9, D2.cof[6] + ' 萬杯', { f: BROWN, w: 700, s: 12.5, op: fi });
+    return s + labs;
+  }
+
+  /* 第 3 張：累計 → 每個月各多少 */
+  function draw3(t) {
+    var P = { l: 38, r: 314, t: 26, b: 206 }, H = P.b - P.t, W = P.r - P.l;
+    var TEAL = '#2a9d8f', DTEAL = '#176b62';
+    var M = t <= 0 ? 500 : (t >= 1 ? 100 : 500 * Math.pow(0.2, t));
+    var y = function (v) { return P.b - v / M * H; };
+    var fo = c01(1 - t / 0.5), fi = fadeIn(t), bo = c01(t / 0.3);
+    var slot = W / 8, bw = slot * 0.64, s = clip(P), line = [], bars = '', labs = '';
+    s += yAxis(P, [0, 100, 200, 300, 400, 500], y, f0, fadeOut(t));
+    s += yAxis(P, [0, 20, 40, 60, 80, 100], y, f0, fi);
+    for (var i = 0; i < 8; i++) {
+      var cx = P.l + (i + 0.5) * slot;
+      var base = (1 - t) * (i ? D3.cum[i - 1] : 0), top = base + D3.mon[i];
+      var yt = y(top), yb = y(base);
+      line.push([cx, yt]);
+      bars += bar(cx - bw / 2, yt, bw, yb - yt, TEAL, bo);
+      labs += txt(cx, yt - 8, D3.cum[i], { f: DTEAL, w: 700, s: 12.5, op: fo });
+      labs += txt(cx, yt - 6, D3.mon[i], { f: DTEAL, w: 700, s: 12.5, op: fi });
+      labs += txt(cx, P.b + 18, MONTHS[i], { f: INK, s: 12 });
+    }
+    var ar = [[line[0][0], P.b]].concat(line, [[line[7][0], P.b]]);
+    s += '<g clip-path="url(#plotClip)">' + area(ar, TEAL, 0.2 * fo) + bars + '</g>';
+    s += ln(P.l, P.b, P.r, P.b, AXIS, 1.2);
+    s += poly(line, TEAL, 3, fo) + dots(line, TEAL, 3.6, fo);
+    return s + labs;
+  }
+
+  /* 第 4 張：上下顛倒 → 轉正 */
+  function draw4(t) {
+    var P = { l: 38, r: 314, t: 24, b: 204 }, H = P.b - P.t, W = P.r - P.l;
+    var RED = '#c1121f';
+    var y = function (v) { return lerp(P.t + v / 700 * H, P.b - v / 700 * H, t); };
+    var s = yAxis(P, [0, 100, 200, 300, 400, 500, 600, 700], y, f0, 1);
+    var slot = W / 10, line = [], labs = '', i;
+    for (i = 0; i < 10; i++) {
+      var x = P.l + (i + 0.5) * slot;
+      line.push([x, y(D4.vals[i])]);
+      labs += ln(x, P.b + 1, x, P.b + 5, AXIS, 1);
+      if (i % 2 === 0) labs += txt(x, P.b + 19, D4.years[i], { f: INK, s: 12 });
+    }
+    var y0 = y(0);
+    var ar = [[line[0][0], y0]].concat(line, [[line[9][0], y0]]);
+    s += area(ar, RED, 0.3);
+    s += ln(P.l, y0, P.r, y0, AXIS, 1.4);
+    s += ln(line[4][0], P.t, line[4][0], P.b + 5, '#333a4d', 1.4, 1, '5 4');
+    s += poly(line, RED, 3) + dots(line, RED, 3.6);
+    s += txt(line[4][0] + 6, lerp(P.b - 9, P.t + 13, t), '新路口啟用', { a: 'start', f: INK, w: 700, s: 12.5 });
+    var fi = fadeIn(t), show = [0, 3, 9];
+    for (i = 0; i < show.length; i++) {
+      var k = show[i];
+      s += txt(line[k][0], line[k][1] - 9, D4.vals[k], { f: '#8f0d17', w: 700, s: 12.5, op: fi });
+    }
+    return s + labs;
+  }
+
+  /* 第 5 張：橫軸等距 → 照年份距離 */
+  function draw5(t) {
+    var P = { l: 34, r: 314, t: 26, b: 196 }, H = P.b - P.t, W = P.r - P.l;
+    var ORANGE = '#f4a261', DORANGE = '#a8480c';
+    var y = function (v) { return P.b - v / 100 * H; };
+    var xT = function (i) { return P.l + (i + 0.5) * W / 6; };
+    var xH = function (yr) { return P.l + (yr - 2003) / 24 * W; };
+    var fo = fadeOut(t), fi = fadeIn(t);
+    var bw = lerp(W / 6 * 0.68, 8, t);
+    var dx = [0, 0, 0, -5, 0, 5];
+    var s = yAxis(P, [0, 20, 40, 60, 80, 100], y, f0, 1);
+    var tops = [], labs = '', i;
+    for (i = 0; i < 6; i++) {
+      var x = lerp(xT(i), xH(D5.years[i]), t), yy = y(D5.vals[i]);
+      tops.push([x, yy]);
+      s += bar(x - bw / 2, yy, bw, P.b - yy, ORANGE);
+      labs += txt(x + dx[i] * t, yy - 6, D5.vals[i], { f: INK, w: 700, s: 12.5 });
+      labs += txt(x, P.b + 17, D5.years[i] + ' 年', { f: INK, s: 11.5, op: fo });
+      if (i < 3) labs += txt(x, P.b + 17, D5.years[i], { f: INK, s: 11.5, op: fi });
+    }
+    labs += txt(317, P.b + 17, '2024–2026', { a: 'end', f: INK, s: 11.5, op: fi });
+    s += ln(P.l, P.b, P.r, P.b, AXIS, 1.2);
+    s += poly(tops, DORANGE, 2, fi) + dots(tops, DORANGE, 2.6, fi);
+    /* 老實的畫法：每一年一個小刻度，下面標出隔了幾年 */
+    for (var yr = 2004; yr <= 2026; yr++) {
+      s += ln(xH(yr), P.b + 1, xH(yr), P.b + 4.5, AXIS, 1, fi);
+    }
+    var by = P.b + 27, gaps = [[2004, 2014], [2014, 2020], [2020, 2024], [2024, 2025], [2025, 2026]];
+    for (i = 0; i < gaps.length; i++) {
+      var a = xH(gaps[i][0]) + 2, b = xH(gaps[i][1]) - 2;
+      s += ln(a, by, b, by, DORANGE, 1.4, fi);
+      s += ln(a, by - 3, a, by + 3, DORANGE, 1.4, fi) + ln(b, by - 3, b, by + 3, DORANGE, 1.4, fi);
+    }
+    var gt = { f: DORANGE, w: 700, s: 11.5, op: fi };
+    s += txt(xH(2009), by + 15, '10 年', gt) + txt(xH(2017), by + 15, '6 年', gt) +
+         txt(xH(2022), by + 15, '4 年', gt) + txt(xH(2025) + 3, by + 15, '各 1 年', gt);
+    return s + labs;
+  }
+
+  /* 第 6 張：對數座標 → 一般座標從 0 開始 */
+  function draw6(t) {
+    var P = { l: 46, r: 314, t: 26, b: 206 }, H = P.b - P.t, W = P.r - P.l;
+    var PURPLE = '#6a4c93';
+    var yT = function (v) { return v <= 0 ? P.b : P.b - (Math.log(v) / Math.LN10 - 3) / 3 * H; };
+    var yH = function (v) { return P.b - v / 250000 * H; };
+    var y = function (v) { return lerp(yT(v), yH(v), t); };
+    var logLab = { 1000: '1 千', 10000: '1 萬', 100000: '10 萬', 1000000: '100 萬' };
+    var s = yAxis(P, [1000, 10000, 100000, 1000000], y, function (v) { return logLab[v]; }, fadeOut(t));
+    s += yAxis(P, [0, 50000, 100000, 150000, 200000, 250000], y,
+               function (v) { return v === 0 ? '0' : (v / 10000) + ' 萬'; }, fadeIn(t));
+    var slot = W / 5, bw = slot * 0.7, lo = c01((t - 0.55) / 0.45), labs = '';
+    for (var i = 0; i < 5; i++) {
+      var cx = P.l + (i + 0.5) * slot, yy = y(D6.vals[i]);
+      s += bar(cx - bw / 2, yy, bw, P.b - yy, PURPLE);
+      labs += txt(cx, yy - 6, D6.labels[i], { f: INK, w: 700, s: 12.5, op: lo });
+      labs += txt(cx, P.b + 18, D6.years[i] + ' 年', { f: INK, s: 12 });
+    }
+    s += ln(P.l, P.b, P.r, P.b, AXIS, 1.2);
+    return s + labs;
+  }
+
+  /* ================= 六題內容 ================= */
+  var CHARTS = [
+    {
+      trap: '截斷的座標軸',
+      tip: '直軸不是從 0 開始，一點點差距就被放大。',
+      title: { trick: '大熊牌滿意度，遙遙領先！', honest: '三個牌子滿意度，其實差不多' },
+      sub: { trick: '三個牌子的顧客滿意度（%）', honest: '三個牌子的顧客滿意度（%）' },
+      q: '大熊牌的滿意度，比白兔牌高多少？',
+      opts: ['高出 10 倍以上', '只高一點點', '高出一倍左右'],
+      ans: 1,
+      wrong: '直軸從 95 開始而不是 0，明明只差 2.6 個百分點，長條卻畫成 14 倍高。',
+      truth: '從 0 開始畫，三個牌子的滿意度都在 95% 以上，幾乎一樣高。',
+      draw: draw1,
+      data: function (mode) {
+        return mode === 'honest' ? pack(D1.vals, 0, 100) : pack(D1.vals, 95, 98);
+      }
+    },
+    {
+      trap: '雙座標軸',
+      tip: '左右兩邊刻度不同，線的高低和交叉都不算數。',
+      title: { trick: '夏天到了，冰棒超車咖啡', honest: '咖啡一直賣得比冰棒多' },
+      sub: { trick: '每個月的銷售量', honest: '每個月的銷售量（兩種用同一個座標）' },
+      q: '7 月的時候，冰棒和咖啡哪一個賣得多？',
+      opts: ['冰棒多很多', '兩個差不多', '咖啡多很多'],
+      ans: 2,
+      wrong: '左邊的刻度最高是 100、右邊最高是 1000，兩條線用的尺不一樣，交叉只是畫出來的。',
+      truth: '放在同一個座標上，咖啡每個月都賣到冰棒的 4 倍以上，從來沒有被超車。',
+      draw: draw2,
+      data: function (mode) {
+        var v = D2.pop.concat(D2.cof);
+        return mode === 'honest' ? pack(v, 0, 1000) : pack(v, 0, 100);
+      }
+    },
+    {
+      trap: '累計數字',
+      tip: '累計的線只會往上，要看每一期各是多少。',
+      title: { trick: '小巷麵店，業績一路往上', honest: '小巷麵店，每月業績一路往下' },
+      sub: { trick: '2026 年累計營業額（萬元）', honest: '2026 年每個月的營業額（萬元）' },
+      q: '這家麵店每個月的生意，是變好還是變差？',
+      opts: ['越來越差', '越來越好', '每個月差不多'],
+      ans: 0,
+      wrong: '這條線畫的是累計營業額，只要有賣出東西就一定往上，看不出生意好壞。',
+      truth: '每個月各自的營業額，從 1 月的 90 萬元一路掉到 8 月的 14 萬元。',
+      draw: draw3,
+      data: function (mode) {
+        return mode === 'honest' ? pack(D3.mon, 0, 100) : pack(D3.cum, 0, 500);
+      }
+    },
+    {
+      trap: '上下顛倒的座標',
+      tip: '0 在最上面，線往下掉其實是數字變大。',
+      title: { trick: '新路口啟用後，事故大幅下降', honest: '新路口啟用後，事故反而變多' },
+      sub: { trick: '彩虹市每年交通事故（件），2020 年新路口啟用', honest: '彩虹市每年交通事故（件），2020 年新路口啟用' },
+      q: '新路口啟用之後，交通事故變多還是變少？',
+      opts: ['變少了', '變多了', '沒什麼變化'],
+      ans: 1,
+      wrong: '直軸上下顛倒，0 在最上面、700 在最下面，線往下掉其實是數字變大。',
+      truth: '把座標轉正，事故從啟用前一年的 170 件，增加到 2025 年的 610 件。',
+      draw: draw4,
+      data: function (mode) {
+        var d = pack(D4.vals, 0, 700);
+        d.inverted = mode !== 'honest';
+        return d;
+      }
+    },
+    {
+      trap: '不等距的橫軸',
+      tip: '隔 10 年和隔 1 年排得一樣寬，快慢就看反了。',
+      title: { trick: '貓咪咖啡廳，成長穩定', honest: '貓咪咖啡廳，近年展店更快' },
+      sub: { trick: '全國店數（家）', honest: '全國店數（家），橫軸照年份距離排' },
+      q: '最近兩年，每年新開的店比早期多還是少？',
+      opts: ['比早期少，快開不動了', '跟早期差不多', '比早期多'],
+      ans: 2,
+      wrong: '每根長條排得一樣近，可是前面一格隔了 10 年、後面一格只隔 1 年，所以後面看起來像是慢下來。',
+      truth: '照年份距離排，早期一年只多 3 家，最近兩年一年多 5 到 7 家，反而開得更快。',
+      draw: draw5,
+      data: function () {
+        var d = pack(D5.vals, 0, 100);
+        d.years = D5.years.slice();
+        return d;
+      }
+    },
+    {
+      trap: '對數座標',
+      tip: '直軸每一格是 10 倍，暴增看起來像慢慢爬。',
+      title: { trick: '企鵝記帳 App，用戶慢慢增加', honest: '企鵝記帳 App，四年變 100 倍' },
+      sub: { trick: '每年底的用戶人數（人）', honest: '每年底的用戶人數（人）' },
+      q: '2026 年的用戶人數，大約是 2022 年的幾倍？',
+      opts: ['大約 100 倍', '大約 8 倍', '大約 3 倍'],
+      ans: 0,
+      wrong: '直軸每往上一格就是 10 倍，不是固定多幾個人，暴增就被畫成慢慢爬。',
+      truth: '換成一般的座標，用戶從 2 千人變成 20 萬人，四年變成 100 倍。',
+      draw: draw6,
+      data: function (mode) {
+        return mode === 'honest' ? pack(D6.vals, 0, 250000) : pack(D6.vals, 1000, 1000000);
+      }
+    }
+  ];
+  var TOTAL = CHARTS.length;
+
+  /* ================= 畫面與狀態 ================= */
+  function $(id) { return document.getElementById(id); }
+  var els = {
+    count: $('count'), dots: $('dots'), quiz: $('quiz'), result: $('result'),
+    qNum: $('qNum'), qText: $('qText'), card: $('card'), title: $('cTitle'), sub: $('cSub'),
+    chart: $('chart'), chip: $('chip'), sw: $('modeSwitch'), opts: $('opts'),
+    feedback: $('feedback'), verdict: $('verdict'), exWrong: $('exWrong'), exTruth: $('exTruth'),
+    next: $('nextBtn'), score: $('score'), rMsg: $('rMsg'), traps: $('traps'), again: $('againBtn')
+  };
+
+  var state = {
+    idx: 0,
+    answers: [null, null, null, null, null, null],
+    t: 0,            /* 0 = 原本的畫法，1 = 老實的畫法 */
+    mode: 'trick',
+    peek: false,     /* 由 showChart 直接打開老實的畫法 */
+    shown: null      /* 目前標題顯示的是哪一種 */
+  };
+
+  var reduceMotion = false;
+  try {
+    reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  } catch (e) { reduceMotion = false; }
+
+  function drawChart() {
+    var c = CHARTS[state.idx];
+    els.chart.innerHTML = c.draw(state.t);
+    var shown = state.t >= 0.5 ? 'honest' : 'trick';
+    if (shown !== state.shown) {
+      state.shown = shown;
+      els.title.textContent = c.title[shown];
+      els.sub.textContent = c.sub[shown];
+      els.card.setAttribute('data-shown', shown);
+      els.chart.setAttribute('aria-label',
+        c.title[shown] + '（' + (shown === 'honest' ? '老實的畫法' : '原本的畫法') + '）');
+    }
+  }
+
+  /* ---------- 動畫 ---------- */
+  var animToken = null, animRaf = 0, animTimer = 0;
+  function stopAnim() {
+    animToken = null;
+    if (animRaf && window.cancelAnimationFrame) window.cancelAnimationFrame(animRaf);
+    if (animTimer) clearTimeout(animTimer);
+    animRaf = 0; animTimer = 0;
+  }
+  function ease(p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+  function animateTo(target, dur, delay) {
+    stopAnim();
+    delay = delay || 0;
+    if (reduceMotion || !window.requestAnimationFrame || dur <= 0 || Math.abs(target - state.t) < 0.001) {
+      state.t = target; drawChart(); return;
+    }
+    var from = state.t, start = null, token = {};
+    animToken = token;
+    function finish() {
+      if (animToken !== token) return;
+      stopAnim();
+      state.t = target; drawChart();
+    }
+    function step(now) {
+      if (animToken !== token) return;
+      if (start === null) start = now;
+      var p = (now - start - delay) / dur;
+      if (p >= 1) { finish(); return; }
+      if (p > 0) { state.t = from + (target - from) * ease(p); drawChart(); }
+      animRaf = window.requestAnimationFrame(step);
+    }
+    animRaf = window.requestAnimationFrame(step);
+    /* 保險：分頁在背景時動畫不會跑，時間到就直接畫完 */
+    animTimer = setTimeout(finish, dur + delay + 600);
+  }
+
+  /* ---------- 題目 ---------- */
+  function renderDots(showCur) {
+    var s = '';
+    for (var i = 0; i < TOTAL; i++) {
+      var a = state.answers[i], cls = [];
+      if (a !== null) cls.push(a === CHARTS[i].ans ? 'ok' : 'no');
+      if (showCur && i === state.idx) cls.push('cur');
+      s += '<span class="' + cls.join(' ') + '"></span>';
+    }
+    els.dots.innerHTML = s;
+  }
+
+  function renderQuestion(live) {
+    var c = CHARTS[state.idx], a = state.answers[state.idx], answered = a !== null;
+    els.count.textContent = '第 ' + (state.idx + 1) + ' 題／共 ' + TOTAL + ' 題';
+    renderDots(true);
+    els.qNum.textContent = '第 ' + (state.idx + 1) + ' 題';
+    els.qText.textContent = c.q;
+
+    els.opts.innerHTML = '';
+    c.opts.forEach(function (label, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt';
+      var m = document.createElement('span');
+      m.className = 'mark';
+      m.setAttribute('aria-hidden', 'true');
+      var l = document.createElement('span');
+      l.className = 'lab';
+      l.textContent = label;
+      b.appendChild(m);
+      b.appendChild(l);
+      if (answered) {
+        b.setAttribute('aria-disabled', 'true');
+        var tag = null;
+        if (i === c.ans) {
+          b.classList.add('correct'); m.textContent = '✓'; tag = '正確答案';
+        } else if (i === a) {
+          b.classList.add('wrong'); m.textContent = '✕'; tag = '你選的';
+        } else {
+          b.classList.add('dim');
+        }
+        if (tag) {
+          var tg = document.createElement('span');
+          tg.className = 'otag';
+          tg.textContent = tag;
+          b.appendChild(tg);
+        }
+      }
+      b.addEventListener('click', function () { choose(i); });
+      els.opts.appendChild(b);
+    });
+
+    els.feedback.hidden = !answered;
+    els.feedback.classList.toggle('reveal', !!live && answered);
+    if (answered) {
+      var ok = a === c.ans;
+      els.verdict.textContent = ok ? '答對了！你沒被這張圖騙到。' : '答錯了，這張圖就是要讓人這樣看錯。';
+      els.verdict.className = 'verdict ' + (ok ? 'ok' : 'no');
+      els.exWrong.textContent = c.wrong;
+      els.exTruth.textContent = c.truth;
+      els.next.textContent = state.idx < TOTAL - 1 ? '下一題' : '看成績';
+    }
+
+    var unlocked = answered || state.peek;
+    els.chip.hidden = unlocked;
+    els.sw.hidden = !unlocked;
+    els.sw.setAttribute('aria-checked', state.mode === 'honest' ? 'true' : 'false');
+  }
+
+  function showQuiz() {
+    els.quiz.hidden = false;
+    els.result.hidden = true;
+  }
+
+  function scrollTop() {
+    try { window.scrollTo(0, 0); } catch (e) { /* 不能捲就算了 */ }
+  }
+
+  function goTo(i) {
+    stopAnim();
+    state.idx = i;
+    state.peek = false;
+    var answered = state.answers[i] !== null;
+    state.mode = answered ? 'honest' : 'trick';
+    state.t = answered ? 1 : 0;
+    state.shown = null;
+    showQuiz();
+    renderQuestion(false);
+    drawChart();
+  }
+
+  function choose(i) {
+    if (state.answers[state.idx] !== null) return;
+    state.answers[state.idx] = i;
+    state.mode = 'honest';
+    renderQuestion(true);
+    /* 圖表如果被捲到畫面外，先捲回來再開始變形 */
+    try {
+      var rc = els.card.getBoundingClientRect();
+      if (rc.top < 0) {
+        try { window.scrollBy({ top: rc.top - 10, behavior: reduceMotion ? 'auto' : 'smooth' }); }
+        catch (e2) { window.scrollBy(0, rc.top - 10); }
+      }
+    } catch (e) { /* 不能捲就算了 */ }
+    animateTo(1, 1800, 400);
+  }
+
+  function showResult() {
+    stopAnim();
+    var score = 0, i;
+    for (i = 0; i < TOTAL; i++) if (state.answers[i] === CHARTS[i].ans) score++;
+    els.score.textContent = score;
+    var msg;
+    if (score === TOTAL) msg = '火眼金睛！這六張圖都騙不了你。';
+    else if (score >= 4) msg = '眼力不錯，再多看一眼座標軸就百毒不侵。';
+    else if (score >= 2) msg = '被騙了幾次沒關係，下次先看座標軸再下結論。';
+    else msg = '這一局圖表妖怪贏了，記住這六招再來挑戰！';
+    els.rMsg.textContent = msg;
+
+    els.traps.innerHTML = '';
+    for (i = 0; i < TOTAL; i++) {
+      var li = document.createElement('li');
+      var tn = document.createElement('span'); tn.className = 'tn'; tn.textContent = i + 1;
+      var tb = document.createElement('div'); tb.className = 'tb';
+      var nm = document.createElement('b'); nm.textContent = CHARTS[i].trap;
+      var tp = document.createElement('span'); tp.textContent = CHARTS[i].tip;
+      tb.appendChild(nm); tb.appendChild(tp);
+      var ts = document.createElement('span');
+      var a = state.answers[i];
+      if (a === null) { ts.className = 'ts'; ts.textContent = '沒作答'; }
+      else if (a === CHARTS[i].ans) { ts.className = 'ts ok'; ts.textContent = '答對'; }
+      else { ts.className = 'ts no'; ts.textContent = '答錯'; }
+      li.appendChild(tn); li.appendChild(tb); li.appendChild(ts);
+      els.traps.appendChild(li);
+    }
+    els.count.textContent = '成績單';
+    renderDots(false);
+    els.quiz.hidden = true;
+    els.result.hidden = false;
+    scrollTop();
+  }
+
+  /* ---------- 事件 ---------- */
+  els.sw.addEventListener('click', function () {
+    var to = state.mode === 'honest' ? 'trick' : 'honest';
+    state.mode = to;
+    els.sw.setAttribute('aria-checked', to === 'honest' ? 'true' : 'false');
+    animateTo(to === 'honest' ? 1 : 0, 900, 0);
+  });
+  els.next.addEventListener('click', function () {
+    if (state.idx < TOTAL - 1) { goTo(state.idx + 1); scrollTop(); }
+    else showResult();
+  });
+  els.again.addEventListener('click', function () {
+    state.answers = [null, null, null, null, null, null];
+    goTo(0);
+    scrollTop();
+  });
+
+  /* ---------- 給程式檢查用 ---------- */
+  window.showChart = function (n, mode) {
+    n = parseInt(n, 10);
+    if (!(n >= 1 && n <= TOTAL)) return null;
+    mode = mode === 'honest' ? 'honest' : 'trick';
+    stopAnim();
+    state.idx = n - 1;
+    state.mode = mode;
+    state.t = mode === 'honest' ? 1 : 0;
+    state.peek = mode === 'honest';
+    state.shown = null;
+    showQuiz();
+    renderQuestion(false);
+    drawChart();
+    return CHARTS[n - 1].data(mode);
+  };
+
+  goTo(0);
+})();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/v1_web/fable52_high/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/v1_web/fable52_high/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

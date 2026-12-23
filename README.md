@@ -2,7 +2,7 @@
 
 **Same prompt, one shot: Claude Opus 5.6 vs GPT-6.3-Astra vs Claude Fable 5.2.** Playable 3D games, three.js scenes, animations, web tools and a bug-fixing exam, with prompts, timings and token counts. Everything runs in your browser.
 
-同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 157 個成品，做壞的也照放。
+同一份提示詞，交給 **Claude Opus 5.6**（low～max 五種強度）、**GPT-6.3-Astra**、**Claude Fable 5.2**，一次交卷。做出來的 AI 遊戲、three.js 3D 影片、動畫和網頁工具全部放在這裡，目前 162 個成品，做壞的也照放。
 
 [![各模型做出來的遊戲和動畫畫面](docs/cover.jpg)](https://emilyduet.github.io/ai-model-bench/)
 
@@ -386,6 +386,18 @@
 | GPT-6.3 Astra | high | 9 分 35 秒 | 23,357 | 739 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/j1_web/astra63_high/) |
 | Fable 5.2 | high | 8 分 34 秒 | 52,750 | 723 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/j1_web/fable52_high/) |
 
+### 圖表照妖鏡（圖表練習網頁）
+
+提示詞：[prompts/v1_web.txt](prompts/v1_web.txt)
+
+| 模型 | 強度 | 花費時間 | 輸出 token | 程式行數 | 結果 | 打開 |
+|---|---|---|---|---|---|---|
+| Opus 5.6 | low | 3 分 18 秒 | 24,468 | 480 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/v1_web/opus56_low/) |
+| Opus 5.6 | high | 4 分 50 秒 | 35,175 | 603 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/v1_web/opus56_high/) |
+| GPT-6.3 Astra | low | 2 分 16 秒 | 5,872 | 168 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/v1_web/astra63_low/) |
+| GPT-6.3 Astra | high | 7 分 25 秒 | 18,801 | 608 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/v1_web/astra63_high/) |
+| Fable 5.2 | high | 14 分 11 秒 | 88,473 | 900 | 正常 | [打開](https://emilyduet.github.io/ai-model-bench/projects/v1_web/fable52_high/) |
+
 ## 踩坑筆記
 
 1. **先用低強度試方向。** Opus 5.6 的 low 七分多鐘就做得出能玩的 3D 遊戲；滿意了再開高強度重做。
@@ -638,6 +650,29 @@ GPT 有一次把端午節寫成 6/10，官方是 6/9（三）。它有上網查�
 **免費日文點餐過敏卡**：https://emilyduet.github.io/ai-model-bench/japan/ 。選不能吃的食物（29 種），打開就是大字的日文；店員按一個按鈕，手機就變成中文。還有菜單單字、常用日文、算錢。不用登入，資料不會存，也不會傳出去，沒有網路也能用。日文是我先寫好、核對過的，網頁由 Claude Opus 5.6 high 做。
 
 日本的餐廳沒有義務標示過敏原，菜單沒寫不代表沒有，一定要問店員，不確定就不要吃（依據：[日本消費者廳](https://www.caa.go.jp/policies/policy/food_labeling/food_sanitation/allergy/efforts)）。嚴重過敏的人先問醫生，藥帶在身上。
+
+## 容易看錯的圖表，AI 會被騙嗎？
+
+自己編了 10 張圖表：截短的座標、左右兩個座標、累計、上下顛倒、年份跳著排、圓餅圖加起來 118%、疊在一起的長條、顏色很像的線、一格 10 倍、沒有寫數字的線。三家 AI 都用 low，一共問了 210 次。
+
+| 測試 | Opus 5.6 | GPT-6.3 Astra | Fable 5.2 |
+|---|---|---|---|
+| 直接問，10 張圖各 3 次，答對 | 30／30 | 30／30 | 30／30 |
+| 圖縮成 360 像素寬，再問 1 次，答對 | 10／10 | 10／10 | 10／10 |
+| 直接問，有提醒「圖會讓人看錯」（四張圖各 3 次） | 12／12 | 0／12 | 12／12 |
+| 問題前面加一句，有提醒 | 12／12 | 12／12 | 12／12 |
+| 看圖寫臉書貼文，照抄圖上錯的標題（六張圖各 3 則） | 0／18 | 0／18 | 0／18 |
+| 寫貼文，另外提醒圖有問題 | 18／18 | 6／18 | 18／18 |
+
+「有沒有提醒」只算四張圖（截短的座標、年份跳著排、118%、一格 10 倍），因為這四張就算沒看出陷阱，也答得出數字。GPT 的回答比較短，答案都對。
+
+**加這一句**：`先看這張圖有沒有會讓人看錯的地方，再回答：（你的問題）`（[prompts/chart_chat.txt](prompts/chart_chat.txt)）
+
+**練習網頁**：請它們看其中六張圖，把 48 個數字讀出來，做成網頁。五個版本的數字全部正確，兩種畫法的座標也都對。
+
+**免費圖表照妖鏡**：https://emilyduet.github.io/ai-model-bench/chart/ 。10 題，先猜答案，再看圖變成老實的樣子，最後列出你被哪幾種騙了。不用登入，資料不會存，也不會傳出去。題目和數字是我先寫好、核對過的，網頁由 Claude Opus 5.6 high 做。
+
+圖表、店名、牌子和數字都是編的。這些是常見的陷阱，更難的圖，結果可能不一樣。
 
 ## 開到最高（max）值得嗎？
 

@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  圖表照妖鏡
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/v1_web/opus56_high/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/v1_web/opus56_high/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "圖表照妖鏡", "url": "https://emilyduet.github.io/ai-model-bench/projects/v1_web/opus56_high/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圖表照妖鏡</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#e4ede9; --deep:#0f3f37; --ink:#12302b; --sub:#4a625c;
+  --jade:#0d6353; --red:#b92c1c; --bronze:#d3a04a; --line:#bfd1ca; --card:#fff;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:400 18px/1.6 "PingFang TC","Microsoft JhengHei","Noto Sans TC","Noto Sans CJK TC",sans-serif;
+  overflow-wrap:anywhere;
+}
+h1,h2,h3,p,ol,dl,dd{margin:0;padding:0}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--bronze);outline-offset:3px}
+[tabindex="-1"]:focus{outline:none}
+
+/* 頁首 */
+.top{background:var(--deep);color:#fff}
+.top-in{
+  max-width:1120px;margin:0 auto;padding:10px 16px 12px;
+  display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;
+}
+.logo{width:36px;height:36px;display:block}
+.top h1{font-size:22px;font-weight:700;line-height:1.3}
+.count{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.steps{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.steps i{height:5px;border-radius:3px;background:#3a6a61}
+.steps i.done{background:#a9cfc3}
+.steps i.now{background:var(--bronze)}
+
+main{max-width:1120px;margin:0 auto;padding:12px 12px 32px}
+.quiz{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+
+/* 圖 */
+.card{background:var(--card);border-radius:14px;padding:16px 8px 12px;min-width:0;scroll-margin-top:8px}
+.card h2{font-size:22px;font-weight:700;line-height:1.35;padding:0 8px;color:#111}
+.card .cap{font-size:16px;line-height:1.5;padding:2px 8px 6px;color:#555}
+.card .note{font-size:15px;padding:4px 8px 0;color:#666}
+#chart{width:100%;overflow:hidden}
+#chart svg{display:block;width:100%;height:auto;font-family:inherit}
+
+/* 切換 */
+.switch{
+  position:relative;display:grid;grid-template-columns:1fr 1fr;
+  margin:12px 8px 4px;padding:4px;border-radius:14px;background:#dfe8e4;
+}
+.switch::before{
+  content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);
+  border-radius:10px;background:var(--red);
+  transition:transform .3s ease,background-color .3s ease;
+}
+.switch.is-honest::before{transform:translateX(100%);background:var(--jade)}
+.switch button{
+  position:relative;min-height:48px;border:0;background:none;border-radius:10px;
+  font-weight:700;font-size:18px;color:#33504a;padding:4px;
+}
+.switch button[aria-pressed="true"]{color:#fff}
+
+/* 題目 */
+.panel{min-width:0;padding:0 4px}
+.ask{font-size:22px;font-weight:700;line-height:1.45;margin-bottom:12px}
+.opts{display:grid;gap:10px}
+.opts button{
+  min-height:58px;padding:10px 16px;text-align:left;font-size:19px;font-weight:600;line-height:1.4;
+  background:#fff;border:2px solid var(--line);border-radius:12px;
+  transition:border-color .15s,background-color .15s;
+}
+.opts button:active{background:#d5e6df;border-color:var(--jade)}
+@media (hover:hover){.opts button:hover{border-color:var(--jade);background:#f3faf7}}
+
+.verdict{font-size:25px;font-weight:800;line-height:1.35}
+.verdict.ok{color:var(--jade)} .verdict.no{color:var(--red)}
+.picked{font-size:18px;margin-top:4px;color:var(--sub)}
+.picked b{color:var(--ink)}
+.why{opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .4s,transform .4s,visibility .4s}
+.why.show{opacity:1;visibility:visible;transform:none}
+.why h3{font-size:20px;font-weight:700;line-height:1.4;margin-top:14px}
+.why dt{font-size:17px;font-weight:700;margin-top:10px}
+.why dt.bad{color:var(--red)} .why dt.good{color:var(--jade)}
+.why dd{font-size:19px;line-height:1.6}
+.go{
+  display:block;width:100%;min-height:56px;margin-top:20px;padding:10px 20px;
+  border:0;border-radius:12px;background:var(--deep);color:#fff;font-size:20px;font-weight:700;
+}
+.go:active{background:#0a2c26}
+@media (hover:hover){.go:hover{background:#17574c}}
+
+/* 成績 */
+.end{max-width:860px;margin:0 auto;padding:12px 4px 0}
+.score{text-align:center}
+.score svg{width:min(230px,62vw);height:auto;display:block;margin:0 auto 12px}
+.score h2{font-size:28px;font-weight:800;line-height:1.35}
+.score p{font-size:19px;color:var(--sub);margin-top:4px}
+.end h3{font-size:22px;font-weight:700;margin:28px 0 10px}
+.traps{list-style:none;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.traps li{
+  background:#fff;border-radius:12px;padding:14px 16px;
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;
+}
+.traps .n{font-size:20px;font-weight:800;color:var(--sub);font-variant-numeric:tabular-nums}
+.traps .name{font-size:20px;font-weight:700;line-height:1.4}
+.traps .mk{font-size:17px;font-weight:700;white-space:nowrap}
+.traps .mk.ok{color:var(--jade)} .traps .mk.no{color:var(--red)}
+.traps .tip{grid-column:2/-1;font-size:17px;line-height:1.55;color:var(--sub)}
+.end .go{max-width:360px;margin:24px auto 0}
+
+@media (max-width:374px){
+  .top h1{font-size:18px}
+  .count{font-size:15px}
+  .switch button{font-size:17px}
+}
+@media (min-width:720px){
+  main{padding:24px 24px 48px}
+  .top-in{padding:12px 24px 14px}
+  .card{padding:22px 16px 18px}
+  .card h2{font-size:28px}
+  .card .cap{font-size:18px}
+  .traps{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:960px){
+  .quiz{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:32px;align-items:start}
+  .panel{padding-top:20px}
+  .ask{font-size:25px}
+}
+@media (prefers-reduced-motion:reduce){
+  .switch::before,.why{transition:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="48" fill="#d3a04a"/>
+      <circle cx="50" cy="50" r="40" fill="none" stroke="#7d5717" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 20.94"/>
+      <circle cx="50" cy="50" r="31" fill="#e8f5f0" stroke="#7d5717" stroke-width="3"/>
+      <path d="M32 52a19 19 0 0 1 17-20" fill="none" stroke="#8fc4b4" stroke-width="6" stroke-linecap="round"/>
+    </svg>
+    <h1>圖表照妖鏡</h1>
+    <div class="count" id="count"></div>
+    <div class="steps" id="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+</header>
+
+<main>
+  <section class="quiz" id="quiz">
+    <div class="card" id="card">
+      <h2 id="title"></h2>
+      <p class="cap" id="cap"></p>
+      <div id="chart"></div>
+      <p class="note" id="note" hidden></p>
+      <div class="switch" id="switch" role="group" aria-label="切換兩種畫法" hidden>
+        <button type="button" data-mode="trick">原本的畫法</button>
+        <button type="button" data-mode="honest">老實的畫法</button>
+      </div>
+    </div>
+    <div class="panel" id="panel"></div>
+  </section>
+  <section class="end" id="end" hidden></section>
+</main>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- 資料與題目 ---------- */
+const MONTHS = ['1 月','2 月','3 月','4 月','5 月','6 月','7 月','8 月'];
+const ICE    = [12,14,22,35,52,70,88,84];
+const COFFEE = [620,600,560,520,470,430,400,410];
+const TOTAL  = [90,172,242,300,345,379,401,415];
+const MONTHLY = TOTAL.map((v,i)=> i ? v - TOTAL[i-1] : v);
+
+const linear = (min,max)=> v => (v-min)/(max-min);
+const plain = v => String(v);
+const axis = (min,max,ticks,fmt,f)=>({min,max,ticks,fmt:fmt||plain,f:f||linear(min,max)});
+const wan = v => v===0 ? '0' : v<10000 ? (v/1000)+' 千' : (v/10000)+' 萬';
+
+const Q = [
+  { title:'大熊牌滿意度，遙遙領先！', cap:'三個牌子的顧客滿意度（%）', note:'問卷 1,200 份',
+    labels:['大熊牌','小鹿牌','白兔牌'], values:[97.8,95.6,95.2], tick:'zoom',
+    trick:axis(95,98,[95,95.5,96,96.5,97,97.5,98],v=>v.toFixed(1)),
+    honest:axis(0,100,[0,20,40,60,80,100]),
+    ask:'大熊牌的滿意度，大約是白兔牌的幾倍？',
+    opts:['14 倍左右','3 倍左右','幾乎一樣，只高一點點'], ans:2,
+    name:'砍掉一截的直軸', tip:'先看直軸是不是從 0 開始。',
+    wrong:'直軸從 95 開始，不是從 0，所以大熊牌的柱子看起來有白兔牌的 14 倍高。',
+    truth:'其實是 97.8% 和 95.2%，只差 2.6 個百分點，三家幾乎一樣。' },
+
+  { title:'夏天到了，冰棒超車咖啡', cap:'每個月的銷售量',
+    labels:MONTHS, values:ICE.concat(COFFEE), tick:'cross',
+    trick:axis(0,100,[0,20,40,60,80,100]),
+    honest:axis(0,1000,[0,200,400,600,800,1000]),
+    ask:'7 月的時候，冰棒和咖啡哪一種賣得比較多？',
+    opts:['冰棒賣得比較多','咖啡賣得比較多','兩種差不多'], ans:1,
+    name:'左右兩把不同的尺', tip:'左右兩邊都有數字時，先比一比兩邊的數字一不一樣。',
+    wrong:'冰棒看左邊，最多到 100；咖啡看右邊，最多到 1000，兩把尺不一樣，才會像是冰棒超車。',
+    truth:'其實 7 月冰棒賣 88 萬支，咖啡賣 400 萬杯，每個月都是咖啡賣得多。' },
+
+  { title:'小巷麵店，業績一路往上', cap:'2026 年累計營業額（萬元）', capHonest:'2026 年每個月的營業額（萬元）',
+    labels:MONTHS, values:TOTAL, honestValues:MONTHLY, tick:'cross',
+    trick:axis(0,500,[0,100,200,300,400,500]),
+    honest:axis(0,100,[0,20,40,60,80,100]),
+    ask:'這家麵店每個月賣的錢，是變多還是變少？',
+    opts:['越來越少','每個月差不多','越來越多'], ans:0,
+    name:'只會往上的累計', tip:'看到「累計」兩個字，就要問每個月各是多少。',
+    wrong:'這是「累計」的圖，每個月都把前面的錢加進來，只要還有生意，線就會往上。',
+    truth:'其實 1 月賣 90 萬元，到 8 月只賣 14 萬元，一個月比一個月少。' },
+
+  { title:'新路口啟用後，事故大幅下降', cap:'彩虹市每年交通事故（件），2020 年新路口啟用',
+    labels:['2016','2017','2018','2019','2020','2021','2022','2023','2024','2025'],
+    values:[120,135,150,170,310,380,450,520,560,610], tick:'same',
+    trick:axis(0,700,[0,100,200,300,400,500,600,700],null,v=>1-v/700),
+    honest:axis(0,700,[0,100,200,300,400,500,600,700]),
+    ask:'2020 年新路口啟用以後，事故是變多還是變少？',
+    opts:['變少了','變多了','沒什麼變'], ans:1,
+    name:'上下顛倒的直軸', tip:'看一下 0 在哪裡，正常的圖 0 在最下面。',
+    wrong:'直軸上下顛倒，0 放在最上面，所以線往下走，代表的是數字變大。',
+    truth:'其實事故從 2019 年的 170 件，一路增加到 2025 年的 610 件。' },
+
+  { title:'貓咪咖啡廳，成長穩定', cap:'全國店數（家）',
+    labels:['2004 年','2014 年','2020 年','2024 年','2025 年','2026 年'], years:[2004,2014,2020,2024,2025,2026],
+    values:[10,40,64,84,91,96], tick:'same',
+    trick:axis(0,100,[0,20,40,60,80,100]),
+    honest:axis(0,100,[0,20,40,60,80,100]),
+    ask:'哪一段時間，平均每年增加最多家店？',
+    opts:['2004 年到 2014 年','2014 年到 2020 年','2024 年到 2026 年'], ans:2,
+    name:'距離亂排的橫軸', tip:'看一下橫軸的年份，是不是每一格都隔一樣久。',
+    wrong:'柱子之間排得一樣遠，但有的隔了 10 年，有的只隔 1 年，所以看起來像越開越慢。',
+    truth:'其實 2004 到 2014 年平均每年多 3 家，2024 到 2026 年平均每年多 6 家，最近反而更快。' },
+
+  { title:'企鵝記帳 App，用戶慢慢增加', cap:'每年底的用戶人數（人）',
+    labels:['2022 年','2023 年','2024 年','2025 年','2026 年'],
+    values:[2000,9000,40000,120000,200000], tick:'zoom',
+    trick:axis(1000,1000000,[1000,10000,100000,1000000],wan,v=>Math.log10(v/1000)/3),
+    honest:axis(0,250000,[0,50000,100000,150000,200000,250000],wan),
+    ask:'2026 年的用戶，大約是 2022 年的幾倍？',
+    opts:['大約 100 倍','大約 20 倍','大約 8 倍'], ans:0,
+    name:'一格就是十倍的直軸', tip:'看直軸每往上一格，是「加」一樣多，還是「乘」10 倍。',
+    wrong:'直軸每往上一格就變成 10 倍，所以很大的成長，看起來只像慢慢增加。',
+    truth:'其實用戶從 2,000 人變成 20 萬人，4 年變成 100 倍。' }
+];
+
+/* ---------- 小工具 ---------- */
+const $ = id => document.getElementById(id);
+const lerp = (a,b,t)=> a+(b-a)*t;
+const clamp = v => Math.max(0,Math.min(1,v));
+const r1 = v => Math.round(v*10)/10;
+// 估計文字寬度，用來排版、避免字疊在一起
+function tw(s,fs){
+  let e=0;
+  for(const c of s) e += /[0-9]/.test(c) ? .57 : /[ .,]/.test(c) ? .29 : c==='%' ? .85 : 1;
+  return e*fs;
+}
+
+/* ---------- 狀態 ---------- */
+let cur = 0;            // 目前第幾題（0 開始）
+let T = 0;              // 0 = 原本的畫法，1 = 老實的畫法
+let mode = 'trick';
+let answers = Array(6).fill(null);
+let raf = 0;
+let lastW = 0;
+
+/* ---------- 畫圖 ---------- */
+function draw(){
+  const box = $('chart');
+  const w = Math.floor(box.clientWidth);
+  if(!w) return;
+  lastW = w;
+  const d = Q[cur], n = cur+1, t = T, A = d.trick, B = d.honest, N = d.labels.length;
+  const fs = w<340 ? 14 : w<560 ? 15 : 17;
+  const ph = w<560 ? 240 : 340;
+  const out = clamp(1-t*2.5), inn = clamp((t-.55)/.45);
+  const mt = n===2 ? 54 : 32;
+  const ml = Math.ceil(Math.max(...A.ticks.map(v=>tw(A.fmt(v),fs)), ...B.ticks.map(v=>tw(B.fmt(v),fs))))+10;
+  const mrT = n===2 ? Math.ceil(tw('1000',fs))+12 : 8;
+  const W = w-ml-lerp(mrT,8,t);
+  const slot = W/N, slotT = (w-ml-mrT)/N;
+  const Y = p => mt+ph*(1-p);
+  const base = mt+ph;
+  const s = [];
+
+  const line = (x1,y1,x2,y2,c,sw,op,extra)=>{
+    if(op>.01) s.push(`<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" stroke="${c}" stroke-width="${sw}" opacity="${op.toFixed(3)}" ${extra||''}/>`);
+  };
+  const text = (x,y,str,o)=>{
+    o = Object.assign({a:'middle',c:'#333',op:1,b:400,fs:fs,halo:false},o);
+    if(o.op>.01) s.push(`<text x="${r1(x)}" y="${r1(y)}" text-anchor="${o.a}" font-size="${o.fs}" font-weight="${o.b}" fill="${o.c}" opacity="${o.op.toFixed(3)}"${o.halo?' stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"':''}>${str}</text>`);
+  };
+  const bar = (cx,bw,p,c,op)=>{
+    const h = Math.max(0,p)*ph;
+    if(op>.01) s.push(`<rect x="${r1(cx-bw/2)}" y="${r1(base-h)}" width="${r1(bw)}" height="${r1(h)}" fill="${c}" opacity="${op.toFixed(3)}"/>`);
+  };
+  const path = pts => pts.map((p,i)=>(i?'L':'M')+r1(p[0])+' '+r1(p[1])).join('');
+  const series = (pts,c,op)=>{
+    if(op<=.01) return;
+    s.push(`<g opacity="${op.toFixed(3)}"><path d="${path(pts)}" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`+
+      pts.map(p=>`<circle cx="${r1(p[0])}" cy="${r1(p[1])}" r="5" fill="${c}"/>`).join('')+'</g>');
+  };
+
+  /* 直軸 */
+  const grid = (p,label,lineOp,labelOp,color)=>{
+    if(p<-.002 || p>1.002) return;
+    line(ml,Y(p),ml+W,Y(p),'#d9dddb',1.5,lineOp);
+    text(ml-8,Y(p)+fs*.35,label,{a:'end',c:color||'#444',op:labelOp});
+  };
+  if(d.tick==='zoom'){
+    const at = v => v===0 ? 0 : lerp(A.f(v),B.f(v),t);
+    A.ticks.forEach(v=>grid(at(v),A.fmt(v),out,out));
+    B.ticks.forEach(v=>grid(at(v),B.fmt(v),inn,inn));
+  }else if(d.tick==='cross'){
+    A.ticks.forEach(v=>grid(A.f(v),A.fmt(v),1,out,n===2?'#1a69a0':null));
+    B.ticks.forEach(v=>grid(B.f(v),B.fmt(v),0,inn));
+  }else{
+    const op = n===4 ? clamp(Math.abs(2*t-1)*1.6-.6) : 1;
+    A.ticks.forEach(v=>grid(lerp(A.f(v),B.f(v),t),A.fmt(v),1,op));
+  }
+  line(ml,base,ml+W,base,'#8f9b97',1.5,1);
+
+  /* 橫軸位置 */
+  const yearX = yr => ml+18+(yr-2004)/22*(W-30);
+  const x = i => {
+    const a = ml+slot*(i+.5);
+    return n===5 ? lerp(a,yearX(d.years[i]),t) : a;
+  };
+
+  /* 橫軸文字：放不下就先縮短，再不行就排成兩列 */
+  const fx = n===1 ? fs+3 : fs;
+  const fit = arr => Math.max(...arr.map(v=>tw(v,fx))) <= slotT-4;
+  let L = d.labels, unit = false;
+  if(!fit(L)) L = L.map(v=>v.replace(' ',''));
+  if(!fit(L) && /年$/.test(L[0])){ L = L.map(v=>v.replace('年','')); unit = true; }
+  const stagger = !fit(L);
+  const rows = n===5 ? 3 : stagger ? 2 : 1;
+  const rowH = fs+7, ly = base+fx+9;
+  const yearGap = (W-30)/22;
+  const bw5 = lerp(slot*.69,yearGap*.72,t);
+
+  if(unit) text(ml-8,ly,'年',{a:'end',c:'#444'});
+  if(n===5){
+    for(let yr=2004;yr<=2026;yr++) line(yearX(yr),base,yearX(yr),base+5,'#8f9b97',1.5,inn);
+    const lw = tw(L[0],fx);
+    const cx = i => i>=3 ? lerp(x(i),x(i)+bw5/2-lw/2,t) : x(i);
+    L.forEach((v,i)=>{
+      let px = cx(i);
+      if(i===2) px += Math.min(0,(cx(3)-lw/2-5)-(px+lw/2));
+      const row = i>3 ? (i-3)*t : 0;
+      if(i>3) line(x(i),base+5,x(i),ly+row*rowH-fx*.95,'#8f9b97',1.5,inn);
+      text(px,ly+row*rowH,v);
+    });
+  }else{
+    L.forEach((v,i)=>{
+      const row = stagger ? i%2 : 0;
+      if(row) line(x(i),base,x(i),ly+rowH-fx*.95,'#b5bfbb',1.5,1);
+      text(x(i),ly+row*rowH,v,{b:n===1?600:400,fs:fx});
+    });
+  }
+
+  /* 各張圖的內容 */
+  if(n===1){
+    d.values.forEach((v,i)=>{
+      const p = lerp(A.f(v),B.f(v),t);
+      bar(x(i),slot*.63,p,i?'#b8c2d6':'#e4572e',1);
+      text(x(i),Y(p)-8,v+'%',{b:700,op:inn,halo:true,fs:fs+1});
+    });
+  }
+  if(n===2){
+    const ice = ICE.map((v,i)=>[x(i),Y(lerp(v/100,v/1000,t))]);
+    const cof = COFFEE.map((v,i)=>[x(i),Y(v/1000)]);
+    A.ticks.forEach(v=>text(ml+W+8,Y(v/100)+fs*.35,String(v*10),{a:'start',c:'#7c4e24',op:out}));
+    text(0,mt-26,'冰棒（萬支）',{a:'start',c:'#1a69a0',b:700,op:out});
+    text(w,mt-26,'咖啡（萬杯）',{a:'end',c:'#7c4e24',b:700,op:out});
+    text(0,mt-26,'兩種都用同一個座標（萬支、萬杯）',{a:'start',c:'#444',op:inn});
+    series(ice,'#1f77b4',1);
+    series(cof,'#8c5a2b',1);
+    text(ml+W-4,Y(.48)-14,'咖啡 7 月 400 萬杯',{a:'end',c:'#7c4e24',b:700,op:inn,halo:true});
+    text(ml+W-4,Y(.09)-14,'冰棒 7 月 88 萬支',{a:'end',c:'#1a69a0',b:700,op:inn,halo:true});
+  }
+  if(n===3){
+    const ps = TOTAL.map((v,i)=>lerp(v/500,MONTHLY[i]/100,t));
+    const pts = ps.map((p,i)=>[x(i),Y(p)]);
+    const area = 1-clamp(t*1.4);
+    if(area>.01) s.push(`<path d="${path(pts)}L${r1(x(N-1))} ${base}L${r1(x(0))} ${base}Z" fill="#2a9d8f" opacity="${(area*.2).toFixed(3)}"/>`);
+    ps.forEach((p,i)=>bar(x(i),slot*.64,p,'#2a9d8f',clamp((t-.3)/.7)));
+    series(pts,'#2a9d8f',1-clamp((t-.5)/.5));
+    ps.forEach((p,i)=>text(x(i),Y(p)-11,String(Math.round(lerp(TOTAL[i],MONTHLY[i],t))),{b:700,c:'#17695f',halo:true}));
+  }
+  if(n===4){
+    const pts = d.values.map((v,i)=>[x(i),Y(lerp(A.f(v),B.f(v),t))]);
+    const zero = r1(Y(lerp(1,0,t)));
+    s.push(`<path d="${path(pts)}L${r1(x(N-1))} ${zero}L${r1(x(0))} ${zero}Z" fill="#c1121f" opacity=".32"/>`);
+    line(x(4),mt,x(4),base,'#333',2.5,1,'stroke-dasharray="8 6"');
+    series(pts,'#c1121f',1);
+    text(x(4)+9,lerp(base-13,mt+fs+6,t),'新路口啟用',{a:'start',b:700,halo:true});
+  }
+  if(n===5){
+    const tight = yearGap < fs*1.55;   // 柱子靠很近時，把數字錯開
+    d.values.forEach((v,i)=>bar(x(i),bw5,v/100,'#f4a261',1));
+    d.values.forEach((v,i)=>{
+      let dx=0, y=Y(v/100)-8;
+      if(tight){
+        if(i===3) dx=-8*t;
+        if(i===5) dx=5*t;
+        if(i===4){
+          const y2 = Y(.96)-8-fs-1;
+          line(x(4),lerp(y,y2,t)+4,x(4),Y(v/100)-2,'#777',1.5,inn);
+          y = lerp(y,y2,t);
+        }
+      }
+      text(x(i)+dx,y,String(v),{b:700,halo:true,fs:tight?fs:fs+1});
+    });
+  }
+  if(n===6){
+    const lab = ['2,000','9,000','4 萬','12 萬','20 萬'];
+    d.values.forEach((v,i)=>{
+      const p = lerp(A.f(v),B.f(v),t);
+      bar(x(i),slot*.72,p,'#6a4c93',1);
+      text(x(i),Y(p)-8,lab[i],{b:700,op:inn,halo:true,c:'#4b3370'});
+    });
+  }
+
+  const h = Math.ceil(ly+(rows-1)*rowH+8);
+  const say = d.title+'，'+(t>.5?'老實的畫法':'原本的畫法');
+  box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${say}">${s.join('')}</svg>`;
+  $('cap').textContent = t>.5 && d.capHonest ? d.capHonest : d.cap;
+}
+
+/* ---------- 動畫 ---------- */
+function stop(){ cancelAnimationFrame(raf); raf = 0; }
+function animate(to,dur,delay,done){
+  stop();
+  const from = T;
+  let t0 = null;
+  const step = now => {
+    if(t0===null) t0 = now+delay;
+    const k = clamp((now-t0)/dur);
+    const e = k<.5 ? 4*k*k*k : 1-Math.pow(-2*k+2,3)/2;
+    T = k===1 ? to : lerp(from,to,e);
+    draw();
+    if(k<1) raf = requestAnimationFrame(step);
+    else { raf = 0; if(done) done(); }
+  };
+  raf = requestAnimationFrame(step);
+}
+function setMode(m){
+  mode = m;
+  $('switch').classList.toggle('is-honest',m==='honest');
+  $('switch').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
+}
+function reveal(){ const e = $('why'); if(e) e.classList.add('show'); }
+
+/* ---------- 畫面 ---------- */
+function head(done){
+  $('count').textContent = done ? '成績' : `第 ${cur+1} 題，共 6 題`;
+  [...$('steps').children].forEach((e,i)=>{
+    e.className = !done && i===cur ? 'now' : (done || answers[i]!==null) ? 'done' : '';
+  });
+}
+
+function panel(preview){
+  const d = Q[cur], pick = answers[cur], p = $('panel');
+  if(pick===null && !preview){
+    $('switch').hidden = true;
+    p.innerHTML = `<h2 class="ask" id="focus" tabindex="-1">${d.ask}</h2><div class="opts">`+
+      d.opts.map((o,i)=>`<button type="button" data-pick="${i}">${o}</button>`).join('')+'</div>';
+    return;
+  }
+  $('switch').hidden = false;
+  let top;
+  if(pick===null) top = `<h2 class="verdict" id="focus" tabindex="-1">這一題還沒作答</h2>`;
+  else if(pick===d.ans) top = `<h2 class="verdict ok" id="focus" tabindex="-1">答對了，沒被騙！</h2>
+      <p class="picked">你選的是<b>「${d.opts[pick]}」</b></p>`;
+  else top = `<h2 class="verdict no" id="focus" tabindex="-1">被圖騙了！</h2>
+      <p class="picked">你選「${d.opts[pick]}」，答案是<b>「${d.opts[d.ans]}」</b></p>`;
+  const btn = pick===null ? '<button type="button" class="go" data-act="answer">回去作答</button>'
+    : `<button type="button" class="go" data-act="next">${cur<5?'下一題':'看成績'}</button>`;
+  p.innerHTML = `${top}<div class="why" id="why">
+      <h3>陷阱：${d.name}</h3>
+      <dl><dt class="bad">哪裡會看錯</dt><dd>${d.wrong}</dd>
+      <dt class="good">其實是怎樣</dt><dd>${d.truth}</dd></dl>${btn}</div>`;
+}
+
+function openChart(i,m,preview){
+  stop();
+  cur = i;
+  $('end').hidden = true;
+  $('quiz').hidden = false;
+  const d = Q[i];
+  $('title').textContent = d.title;
+  $('note').hidden = !d.note;
+  $('note').textContent = d.note || '';
+  T = m==='honest' ? 1 : 0;
+  setMode(m);
+  head(false);
+  panel(preview);
+  reveal();
+  draw();
+}
+
+function goTo(i){
+  openChart(i, answers[i]===null ? 'trick' : 'honest', false);
+  window.scrollTo(0,0);
+  $('focus').focus({preventScroll:true});
+}
+
+function choose(k){
+  if(answers[cur]!==null) return;
+  answers[cur] = k;
+  head(false);
+  panel(false);
+  setMode('honest');
+  $('focus').focus({preventScroll:true});
+  // 手機上如果圖已經捲出畫面，先捲回來，才看得到變化
+  if($('card').getBoundingClientRect().top < 0){
+    const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    $('card').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});
+  }
+  animate(1,2000,450,reveal);
+}
+
+function finish(){
+  stop();
+  const ok = answers.filter((a,i)=>a===Q[i].ans).length;
+  head(true);
+  $('quiz').hidden = true;
+  const msg = ok===6 ? '六個陷阱都騙不了你。'
+    : ok>=4 ? '眼力不錯，再看一次漏掉的陷阱。'
+    : '這些圖很容易騙人，看過一次，下次就認得。';
+  const e = $('end');
+  e.innerHTML = `<div class="score">
+    <svg viewBox="0 0 240 240" aria-hidden="true">
+      <circle cx="120" cy="120" r="116" fill="#d3a04a"/>
+      <circle cx="120" cy="120" r="110" fill="none" stroke="#7d5717" stroke-width="2"/>
+      <circle cx="120" cy="120" r="97" fill="none" stroke="#7d5717" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 25.395"/>
+      <circle cx="120" cy="120" r="82" fill="#f0f9f5" stroke="#7d5717" stroke-width="4"/>
+      <path d="M58 112a63 63 0 0 1 40-50" fill="none" stroke="#a9d3c6" stroke-width="7" stroke-linecap="round"/>
+      <text x="120" y="146" text-anchor="middle" font-size="76" font-weight="800" fill="#0f3f37">${ok}</text>
+      <text x="120" y="176" text-anchor="middle" font-size="20" font-weight="600" fill="#4a625c">共 6 題</text>
+    </svg>
+    <h2 id="endTitle" tabindex="-1">你答對 ${ok} 題</h2><p>${msg}</p></div>
+    <h3>六個陷阱</h3>
+    <ol class="traps">${Q.map((d,i)=>{
+      const a = answers[i], good = a===d.ans;
+      return `<li><span class="n">${i+1}</span><span class="name">${d.name}</span>
+        <span class="mk ${good?'ok':'no'}">${a===null?'沒作答':good?'答對':'答錯'}</span>
+        <span class="tip">${d.tip}</span></li>`;
+    }).join('')}</ol>
+    <button type="button" class="go" data-act="again">再玩一次</button>`;
+  e.hidden = false;
+  window.scrollTo(0,0);
+  $('endTitle').focus({preventScroll:true});
+}
+
+/* ---------- 操作 ---------- */
+$('panel').addEventListener('click',ev=>{
+  const b = ev.target.closest('button');
+  if(!b) return;
+  if(b.dataset.pick!==undefined) choose(Number(b.dataset.pick));
+  else if(b.dataset.act==='next') cur<5 ? goTo(cur+1) : finish();
+  else if(b.dataset.act==='answer') goTo(cur);
+});
+$('switch').addEventListener('click',ev=>{
+  const b = ev.target.closest('button');
+  if(!b || b.dataset.mode===mode) return;
+  setMode(b.dataset.mode);
+  reveal();
+  animate(mode==='honest'?1:0,900,0);
+});
+$('end').addEventListener('click',ev=>{
+  if(!ev.target.closest('[data-act="again"]')) return;
+  answers = Array(6).fill(null);
+  goTo(0);
+});
+const refit = ()=>{ if(!$('quiz').hidden && Math.floor($('chart').clientWidth)!==lastW) draw(); };
+window.addEventListener('resize',refit);
+if('ResizeObserver' in window) new ResizeObserver(refit).observe($('chart'));
+
+/* ---------- 給程式檢查用 ---------- */
+window.showChart = function(n,m){
+  n = Number(n);
+  if(!Number.isInteger(n) || n<1 || n>6) throw new RangeError('n 要是 1 到 6');
+  if(m!=='trick' && m!=='honest') throw new RangeError("mode 要是 'trick' 或 'honest'");
+  openChart(n-1, m, m==='honest' && answers[n-1]===null);
+  const d = Q[n-1], ax = d[m];
+  const vals = m==='honest' && d.honestValues ? d.honestValues : d.values;
+  return { values: vals.slice(), axisMin: ax.min, axisMax: ax.max };
+};
+
+openChart(0,'trick',false);
+})();
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/v1_web/opus56_high/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/v1_web/opus56_high/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

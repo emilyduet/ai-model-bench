@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  圖表照妖鏡
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/v1_web/astra63_high/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/v1_web/astra63_high/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "圖表照妖鏡", "url": "https://emilyduet.github.io/ai-model-bench/projects/v1_web/astra63_high/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fff9e9">
+<title>圖表照妖鏡｜六題看穿圖表陷阱</title>
+<style>
+:root{--ink:#202039;--paper:#fffaec;--yellow:#ffdb4d;--purple:#b8a0ff;--lilac:#e6deff;--mint:#9be6c6;--coral:#ff7955;--gray:#55576d;--border:2.5px solid var(--ink)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background-color:var(--paper);background-image:radial-gradient(#e9e1ca 1px,transparent 1.25px);background-size:19px 19px;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.5;min-height:100vh}
+button{font:inherit;font-weight:750;color:inherit;cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid #6650dc;outline-offset:4px}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.heavy{font-weight:900;-webkit-text-stroke:.022em}
+svg{display:block;max-width:100%}
+.icon{width:1.35em;height:1.35em;flex:none;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.top{background:var(--paper);border-bottom:var(--border)}
+.bar,.stage{width:min(1120px,91%);margin:auto}
+.bar,.brand,.status,.meter,.help,.pill,.modes,.tag,.hint,.primary,.result-title,.answer{display:flex;align-items:center}
+.bar{justify-content:space-between;height:86px;gap:16px}
+.brand{gap:11px;font-size:29px;letter-spacing:.045em;white-space:nowrap;line-height:1}
+.brand svg{width:53px;height:54px}
+.status{gap:18px}
+.meter{gap:6px}
+.meter i{height:15px;width:31px;display:block;border:2px solid var(--ink);border-radius:5px;background:white}
+.meter .current{background:var(--yellow)}
+.meter .done{background:var(--purple)}
+.count{font:bold 21px/1 Arial,sans-serif;letter-spacing:.04em;white-space:nowrap}
+.count span{color:#717080;font-size:.86em}
+.help{border:2px solid var(--ink);border-radius:24px;padding:7px 15px 7px 11px;gap:6px;font-size:16px;background:white;margin-left:12px;box-shadow:2px 2px var(--ink)}
+.stage{display:grid;grid-template-columns:minmax(0,1.47fr) minmax(0,1fr);gap:clamp(42px,5.3vw,82px);align-items:center;padding:clamp(115px,15vh,178px) 0 76px}
+.board{position:relative;padding:26px 30px 25px;border:3px solid var(--ink);border-radius:24px;background:white;box-shadow:6px 7px 0 var(--ink);min-width:0;isolation:isolate}
+.creature{position:absolute;right:10px;top:0;width:202px;transform:translateY(-82%);pointer-events:none;z-index:2}
+.mode-line{height:39px;display:flex;align-items:center}
+.pill,.modes{font-weight:850;line-height:1.25;font-size:16px;border:2px solid var(--ink);border-radius:30px}
+.pill{gap:7px;background:var(--lilac);padding:7px 15px}
+.pill .icon{width:21px;height:21px}
+.modes{background:#f3f1fa;padding:2px;gap:1px}
+.modes button{min-height:34px;padding:6px 13px;border:1.7px solid transparent;border-radius:25px;color:#505063}
+.modes [aria-pressed="true"]{background:var(--lilac);border-color:var(--ink);color:var(--ink)}
+.modes button+button[aria-pressed="true"]{background:var(--mint)}
+.chart-title{font-size:clamp(23px,2.1vw,29px);line-height:1.35;letter-spacing:.01em;margin:18px 0 5px;text-wrap:balance}
+.subtitle{font-size:16px;color:var(--gray);font-weight:600}
+.note{white-space:nowrap}
+.note:before{content:"";display:inline-block;height:1em;vertical-align:-.12em;border-left:1.5px solid #bbbaca;margin:0 12px}
+#plot{width:100%;height:clamp(275px,37vh,365px);overflow:visible;margin-top:12px;font-family:inherit;font-variant-numeric:tabular-nums}
+#plot text{fill:var(--ink)}
+#plot .tick{fill:#56596e}
+#plot .point-label{font-weight:800;paint-order:stroke;stroke:white;stroke-width:3px;stroke-linejoin:round}
+.quiz{min-width:0}
+.tag{position:relative;display:inline-flex;align-items:center;padding:6px 17px;background:var(--yellow);border:var(--border);transform:rotate(-3deg);border-radius:10px;box-shadow:3px 3px var(--ink);font-size:18px;letter-spacing:.06em;line-height:1.5;gap:8px}
+.tag b{font:900 23px/1.1 Arial,sans-serif}
+.rays{position:absolute;width:34px;right:-40px;top:-13px;overflow:visible}
+.prompt{font-size:clamp(27px,2.49vw,36px);line-height:1.45;letter-spacing:.015em;margin:24px 0 25px;text-wrap:balance}
+.mark{font-style:normal;background:linear-gradient(transparent 69%,#ffdf5f 69% 93%,transparent 93%);white-space:nowrap}
+.answers{display:grid;gap:15px}
+.answer,.primary,.review-line{background:white;border:var(--border);border-radius:15px;box-shadow:4px 4px var(--ink);transition:background .14s,transform .14s,box-shadow .14s}
+.answer{position:relative;gap:16px;min-height:72px;padding:11px 18px;text-align:left;font-size:20px;line-height:1.4}
+.answer .number{display:grid;place-items:center;flex:none;border:2px solid var(--ink);border-radius:50%;width:36px;height:36px;background:var(--lilac);font:800 19px/1 Arial,sans-serif}
+.answer .icon,.review-line>.icon{margin-left:auto;width:21px}
+.answer.good,.success{background:var(--mint)}
+.answer.bad,.miss{background:#ffb39f}
+.hint{gap:7px;font-size:16px;margin-top:20px;min-height:44px}
+.hint svg:first-child{width:26px;height:28px}
+.hint svg:last-child{width:17px;transition:transform .2s}
+.hint[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.hint-copy{margin-top:4px;padding:10px 14px;background:#fff1b9;border-radius:10px;font-weight:600;font-size:17px}
+.explain h2 .mark{white-space:normal}.explain h2{margin:22px 0 18px;font-size:clamp(27px,2.3vw,34px)}
+.explain p{font-size:19px;line-height:1.65;font-weight:550}
+.explain p+p{margin-top:17px}
+.explain strong{display:block;font-size:16px;margin-bottom:2px;font-weight:850}
+.explain strong:before{content:"";height:10px;width:10px;border-radius:50%;background:var(--coral);border:1.8px solid var(--ink);display:inline-block;margin-right:8px}
+.explain p+p strong:before{background:var(--mint)}
+.primary{width:100%;justify-content:center;gap:10px;padding:13px 20px;background:var(--yellow);font-size:20px;min-height:56px;margin-top:26px}
+.primary .icon{width:24px}
+@media(hover:hover){
+.answer:hover:enabled,.review-line:hover,.help:hover{background:#fff2aa;transform:translate(-2px,-2px);box-shadow:5px 6px var(--ink)}
+.primary:hover{background:#ffe67c;transform:translate(-1px,-2px);box-shadow:5px 6px var(--ink)}
+.hint:hover{text-decoration:underline;text-underline-offset:4px}
+.modes button[aria-pressed=false]:hover{color:var(--ink);background:white}
+}
+.answer:active:enabled,.primary:active,.help:active,.review-line:active{box-shadow:1px 1px var(--ink);transform:translate(3px,3px)}
+.summary{width:min(620px,90%);margin:96px auto 60px}
+.result-title{gap:15px;justify-content:space-between;flex-wrap:wrap}
+.result-title h2{font-size:28px}
+.score{font-size:21px;line-height:1.1}
+.score b{font:900 48px/1 Arial,sans-serif;vertical-align:-4px}
+.summary p{margin:10px 0 19px;font-size:16px;color:var(--gray)}
+#list{display:grid;gap:11px}
+.review-line{display:flex;align-items:center;gap:12px;text-align:left;font-size:18px;padding:10px 15px;border-width:2px;box-shadow:2px 3px var(--ink);border-radius:12px}
+.review-line small{font:800 17px Arial,sans-serif;color:#69667d}
+.symbol{display:grid;place-items:center;width:29px;height:29px;border:2px solid var(--ink);border-radius:50%}
+.symbol .icon{width:19px;height:19px;stroke-width:3}
+dialog{background:var(--paper);color:var(--ink);width:min(425px,90%);border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px var(--ink);padding:28px}
+dialog::backdrop{background:#18163270}
+dialog h2{font-size:26px}
+dialog ol{font-size:18px;padding-left:1.45em;line-height:1.6}
+dialog li+li{margin-top:10px}
+dialog li::marker{font-weight:900}
+@media(min-width:901px) and (max-height:760px){
+.bar{height:74px}.stage{padding:104px 0 42px}.creature{width:178px}.board{padding:22px 26px 20px}.prompt{margin:18px 0 21px}.answer{min-height:65px}
+}
+@media(max-width:1050px){
+.stage{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:39px}.board{padding:22px}.answer{font-size:18px;gap:12px}.creature{width:173px}.subtitle{font-size:15px}
+}
+@media(max-width:900px){
+.stage{display:block;max-width:610px;padding:92px 0 45px}.bar{max-width:730px;height:74px}.brand{font-size:24px;gap:7px}.brand svg{width:44px}.status{gap:12px}.help{margin-left:0}.meter i{width:22px;height:13px}.quiz{margin-top:35px}.prompt{font-size:26px;margin:15px 0 18px;text-wrap:pretty}.prompt br{display:none}.answer{min-height:61px}.answers{gap:13px}.hint{margin-top:11px}#plot{height:270px}.creature{width:157px}.chart-title{font-size:25px}.tag{font-size:16px;padding:4px 13px}.tag b{font-size:20px}.rays{width:27px;right:-32px;top:-10px}.explain h2{font-size:26px;margin:15px 0 12px}
+}
+@media(max-width:600px){
+.bar{height:64px;gap:8px;width:93%}.brand{font-size:21px;letter-spacing:.005em;gap:5px}.brand svg{width:37px;height:39px}.status{gap:9px}.meter{gap:3px}.meter i{width:13px;height:10px;border-width:1.6px;border-radius:3px}.help{padding:0;width:33px;height:33px;justify-content:center;box-shadow:1.5px 1.5px var(--ink)}.help span{display:none}.help svg{width:21px;height:21px}.count{font-size:16px;letter-spacing:0}
+.stage{padding:62px 0 32px;width:90%}.board{border-width:2.5px;border-radius:18px;box-shadow:4px 5px var(--ink);padding:15px 15px 13px}.creature{width:114px;right:6px}.mode-line{height:34px}.pill,.modes{font-size:14px;line-height:1.15}.pill{padding:6px 12px;gap:6px}.pill .icon{width:18px;height:18px}.modes button{min-height:30px;padding:5px 10px}.chart-title{margin:11px 0 4px;font-size:clamp(18px,5.22vw,23px);letter-spacing:0}.subtitle{font-size:14px}.note:before{margin:0 6px}
+#plot{height:clamp(195px,51vw,252px);margin-top:7px}#plot.dense{height:clamp(217px,56vw,270px)}
+.quiz{margin-top:28px}.prompt{font-size:clamp(21px,5.8vw,26px);line-height:1.4;letter-spacing:0;margin:14px 0 15px}.tag{font-size:15px;padding:3px 12px;gap:5px;box-shadow:2px 2px var(--ink);border-width:2px;border-radius:8px}.tag b{font-size:18px}.answers{gap:11px}.answer{border-width:2px;min-height:55px;padding:9px 14px;gap:12px;border-radius:13px;box-shadow:3px 3px var(--ink);font-size:18px}.answer .number{width:31px;height:31px;font-size:17px}.answer .icon{width:18px}.hint{font-size:16px}.explain p{font-size:17px}.explain p+p{margin-top:12px}.explain h2{font-size:24px}.primary{margin-top:19px;font-size:18px;min-height:52px;padding:11px}.summary{margin-top:70px;padding:21px 16px}.result-title h2{font-size:22px}.score{font-size:17px}.score b{font-size:34px}.review-line{font-size:16px;gap:8px;padding:9px}.summary p{font-size:15px}
+}
+@media(max-width:380px){
+.meter i{width:9px}.meter{gap:2px}.brand{font-size:19px}.brand svg{width:33px}.status{gap:7px}.board{padding-inline:12px}.answer{font-size:17px}.note:before{margin-inline:4px}.subtitle{font-size:13px}.modes button{padding-inline:7px}
+}
+@media(max-width:340px){.meter{display:none}.stage{width:91%}.creature{width:101px}.note{display:block}.note:before{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M1.5 12Q12-4 22.5 12Q12 28 1.5 12Z"/><circle cx="12" cy="12" r="3.6"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="again" viewBox="0 0 24 24"><path d="M3 3v7h7M3.6 10a9 9 0 1 1 1.1 7"/></symbol>
+<symbol id="rays" viewBox="0 0 36 36"><path d="m4 15 5-12m4 18L27 9m-8 20 13-2" fill="none" stroke="#202039" stroke-width="3.5" stroke-linecap="round"/></symbol>
+<symbol id="monster" viewBox="0 0 220 136">
+<g stroke="#202039" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<path fill="#ffdb4d" d="M54 57Q33 44 39 17Q41 12 44 17Q55 31 75 33ZM132 32Q151 31 161 12Q165 7 166 16Q168 39 154 53Z"/>
+<path fill="#b9a2ff" d="M37 112C29 67 48 26 89 24Q86 18 80 16Q91 12 101 19Q104 11 116 10L112 22C154 24 176 53 171 112Z"/>
+<path fill="#9c80ed" stroke="none" d="M38 110Q35 85 42 70Q41 103 85 110ZM169 110H127L169 87Z"/>
+<ellipse cx="75" cy="64" rx="20" ry="23" fill="#fff" transform="rotate(9 75 64)"/>
+<ellipse cx="79" cy="67" rx="9" ry="13" fill="#202039" stroke="none"/>
+<circle cx="82" cy="62" r="3.5" fill="#fff" stroke="none"/>
+<path d="M88 87Q100 95 113 86Q113 106 100 105Q90 105 88 87Z" fill="#202039"/>
+<path d="M94 101Q100 94 108 99Q102 108 94 101" fill="#ff907f" stroke="none"/>
+<path d="m92 90 5 8 4-6" fill="#fff" stroke-width="1.7"/>
+<path d="m51 86-3 5m11-4-3 6m11-5-3 5" stroke="#fc786b" stroke-width="4"/>
+<path d="m161 83 31 32" fill="none" stroke-width="13"/>
+<path d="m168 90 24 25" fill="none" stroke="#ffdb4d" stroke-width="8"/>
+<circle cx="138" cy="62" r="37" fill="#85dded"/>
+<circle cx="138" cy="62" r="29.5" fill="#dbf7ff" stroke-width="3"/>
+<ellipse cx="135" cy="63" rx="21.5" ry="25" fill="white" stroke-width="2.8"/>
+<ellipse cx="131" cy="65" rx="11" ry="15" fill="#202039" stroke="none"/>
+<circle cx="135" cy="59" r="4.6" fill="white" stroke="none"/>
+<path d="M147 37Q158 42 162 55m-18-26 6 2" fill="none" stroke="white" stroke-width="4.3"/>
+<path d="M22 112Q21 102 29 100Q31 92 40 94Q47 89 54 97Q62 96 64 105L63 114Q60 124 52 118Q47 126 40 120Q32 125 29 117Q23 119 22 112Z" fill="#b9a2ff"/>
+<path d="M30 117v-9m11 12v-13m11 11v-10" fill="none" stroke-width="2.7"/>
+<path d="M155 110Q151 104 158 99L170 93Q178 90 182 97Q191 100 187 107Q192 115 183 119Q179 126 170 121Q162 125 161 117Q155 117 155 110Z" fill="#b9a2ff"/>
+<path d="m182 97-15 8m20 2-13 7" fill="none" stroke-width="2.8"/>
+<path fill="#ffdb4d" d="M17 38Q18 51 30 53Q19 54 17 68Q15 55 4 53Q15 51 17 38ZM198 49Q199 60 210 62Q200 63 198 75Q195 64 186 62Q197 60 198 49Z" stroke-width="2.8"/>
+<path d="m180 30 8-11m-3 19 13-5" fill="none"/>
+</g>
+</symbol>
+</defs>
+</svg>
+<header class="top">
+<div class="bar">
+<h1 class="brand">
+<svg viewBox="0 0 58 58" aria-hidden="true">
+<g stroke="#202039" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+<path fill="#ffda44" d="M34 39 41 32 55 46Q58 50 54 54T46 55Z"/>
+<circle cx="24" cy="24" r="21" fill="#ffdb4d"/>
+<circle cx="24" cy="24" r="15" fill="white" stroke-width="2.6"/>
+<path d="M16 30v-5m8 5V20m8 10V15" fill="none" stroke-width="4.4"/>
+</g></svg>圖表照妖鏡</h1>
+<div class="status">
+<div class="meter" id="meter" aria-hidden="true"></div>
+<div class="count" id="count"></div>
+<button type="button" class="help" id="help" aria-label="遊戲玩法"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4m0 3v.1"/></svg><span>玩法</span></button>
+</div>
+</div>
+</header>
+<main>
+<section class="stage" id="stage">
+<div class="board">
+<svg class="creature" viewBox="0 0 220 136" aria-hidden="true"><use href="#monster"/></svg>
+<div class="mode-line">
+<div class="pill" id="original"><svg class="icon" aria-hidden="true"><use href="#eye"/></svg>原本的畫法</div>
+<div class="modes" role="group" aria-label="切換畫法" id="modes" hidden><button id="trick" aria-pressed="true">原本的畫法</button><button id="honest" aria-pressed="false">老實的畫法</button></div>
+</div>
+<h2 id="chartTitle" class="chart-title"></h2>
+<div id="subtitle" class="subtitle"></div>
+<svg id="plot" role="img"></svg>
+</div>
+<div id="quiz" class="quiz" aria-live="polite"></div>
+</section>
+<section id="summary" class="summary board" hidden>
+<svg class="creature" viewBox="0 0 220 136" aria-hidden="true"><use href="#monster"/></svg>
+<div class="result-title"><h2>六題挑戰完成！</h2><div class="score" id="score"></div></div>
+<p>點選任一題，回顧兩種畫法的差別。</p>
+<div id="list"></div>
+<button id="restart" class="primary"><svg class="icon" aria-hidden="true"><use href="#again"/></svg>再玩一次</button>
+</section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<h2 id="guideTitle">照妖鏡怎麼玩？</h2>
+<ol><li>看圖讀題，從三個選項中選出一個答案。每題只能作答一次。</li><li>作答後，看看圖表怎麼變，再切換兩種畫法，比較差異。</li><li>答完六題就能查看分數，回顧每一個陷阱。</li></ol>
+<form method="dialog"><button class="primary">知道了</button></form>
+</dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const months = Array.from({length:8}, (_,i) => (i+1)+'月');
+const charts = [
+  {
+    title:['大熊牌滿意度，遙遙領先！','三個牌子的滿意度都超過 95%'],
+    sub:['三個牌子的顧客滿意度（%）','三個牌子的顧客滿意度（%）'],
+    x:['大熊牌','小鹿牌','白兔牌'], values:[97.8,95.6,95.2],
+    scales:[[95,98,.5],[0,100,20]],
+    question:'大熊牌的滿意度，<br>比白兔牌高<em>幾個百分點</em>？',
+    options:['約 14 個百分點','約 2.6 個百分點','約 0.2 個百分點'], key:1,
+    hint:'先看柱子底部的刻度，再用兩根柱子頂端的數字相減。',
+    trap:'截斷的直軸',
+    why:'柱子從 95% 起算，把三個牌子之間的小差距放大了。',
+    fact:'大熊牌約 97.8%，白兔牌約 95.2%，兩者只差 2.6 個百分點。'
+  },
+  {
+    title:['夏天到了，冰棒超車咖啡','冰棒銷量一直低於咖啡'],
+    sub:['每個月的銷售量','每個月的銷售量，共用左側刻度'],
+    x:months, values:[12,14,22,35,52,70,88,84,620,600,560,520,470,430,400,410],
+    scales:[[0,100,20],[0,700,100]],
+    question:'冰棒的銷量，<br><em>哪個月</em>超過了咖啡？',
+    options:['5 月','7 月','這八個月都沒有'], key:2,
+    hint:'在同一條水平線上，比一比左邊和右邊的刻度。',
+    trap:'雙直軸的假交叉',
+    why:'左右兩邊的刻度相差 10 倍，兩條線交叉就像是冰棒反超了咖啡。',
+    fact:'冰棒銷量最高的 7 月約賣出 88 萬支，仍比當月的 400 萬杯咖啡少。'
+  },
+  {
+    title:['小巷麵店，業績一路往上','小巷麵店，每月營業額都在減少'],
+    sub:['2026 年累計營業額（萬元）','2026 年單月營業額（萬元）'],
+    x:months,values:[90,172,242,300,345,379,401,415],
+    scales:[[0,500,100],[0,100,20]],
+    question:'從 1 月到 8 月，麵店的<br><em>單月營業額</em>怎麼變？',
+    options:['每個月都比上個月少','每個月都比上個月多','每個月都差不多'],key:0,
+    hint:'例如 2 月底累計 172 萬元，扣掉 1 月的 90 萬元，2 月賣了多少？',
+    trap:'累計數字掩蓋下滑',
+    why:'每個月賣的錢都加進總額，就算當月賣得更少，累計曲線也會往上。',
+    fact:'扣掉上個月的累計額，才看出單月營業額從 1 月的 90 萬元逐月降到 8 月的 14 萬元。'
+  },
+  {
+    title:['新路口啟用後，事故大幅下降','新路口啟用後，事故逐年增加'],
+    sub:['彩虹市每年交通事故（件）','彩虹市每年交通事故（件）'],
+    x:Array.from({length:10},(_,i) => String(2016+i)),
+    values:[120,135,150,170,310,380,450,520,560,610],
+    scales:[[0,700,100],[0,700,100]],
+    question:'2020 年新路口啟用後，<br>每年的事故件數<em>怎麼變</em>？',
+    options:['逐年減少','逐年增加','大致持平'],key:1,
+    hint:'找找看，直軸上的 0 在哪一端？',
+    trap:'上下顛倒的直軸',
+    why:'直軸把 0 放在最上方，數字越大，折線反而越往下走。',
+    fact:'事故從 2020 年約 310 件逐年增加到 2025 年約 610 件，接近兩倍。'
+  },
+  {
+    title:['貓咪咖啡廳，成長穩定','貓咪咖啡廳，店數成長有快有慢'],
+    sub:['全國店數（家）','全國店數（家）'],
+    x:[2004,2014,2020,2024,2025,2026],values:[10,40,64,84,91,96],
+    scales:[[0,100,20],[0,100,20]],
+    question:'哪段期間的店數，<br><em>平均每年</em>增加最多？',
+    options:['2004 年到 2014 年','2014 年到 2020 年','2024 年到 2025 年'],key:2,
+    hint:'用增加的店數除以相隔的年數，再比較每年增加幾家。',
+    trap:'年份間距失真',
+    why:'橫軸把相隔 10 年和相隔 1 年的柱子排得一樣遠，讓人看不出成長速度的差別。',
+    fact:'2004 到 2014 年平均每年增加 3 家，2014 到 2020 年是 4 家，2024 到 2025 年則增加了 7 家。'
+  },
+  {
+    title:['企鵝記帳，用戶慢慢增加','企鵝記帳，四年成長到 100 倍'],
+    sub:['每年底的用戶人數（人）','每年底的用戶人數（人）'],
+    x:[2022,2023,2024,2025,2026],values:[2000,9000,40000,120000,200000],
+    scales:[[1000,1000000,0],[0,200000,50000]],
+    question:'2026 年底的用戶人數，<br>是 2022 年底的<em>幾倍</em>？',
+    options:['約 100 倍','約 10 倍','約 4 倍'],key:0,
+    hint:'從 1 千、1 萬到 10 萬，每往上一格，數字變成幾倍？',
+    trap:'對數刻度壓縮差距',
+    why:'直軸每一格都代表人數變成 10 倍，直接比柱子高度會低估成長幅度。',
+    fact:'用戶從 2022 年約 2,000 人增至 2026 年約 20 萬人，變成原來的 100 倍。'
+  }
+];
+const monthly = charts[2].values.map((v,i,a) => v - (i ? a[i-1] : 0));
+function chartData(i, honest) {
+  const c=charts[i], [axisMin,axisMax]=c.scales[+honest];
+  return {values:(i===2 && honest ? monthly : c.values).slice(),axisMin,axisMax};
+}
+
+let current=0, position=0, target=0, frame=0, busy=false, preview=false, reviewing=false;
+let picks=Array(6).fill(null);
+const plot=$('plot'), ink='#202039', blue='#166db4', brown='#955021';
+const lerp=(a,b,t) => a+(b-a)*t;
+const shortNumber=v => v>=10000 ? v/10000+'萬' : v>=1000 ? v/1000+'千' : String(v);
+const two=n => String(n).padStart(2,'0');
+
+function caption(honest) {
+  const c=charts[current];
+  $('chartTitle').textContent=c.title[+honest];
+  $('subtitle').innerHTML=c.sub[+honest]+(current===0?'<span class="note">問卷 1,200 份</span>':'');
+  $('trick').setAttribute('aria-pressed', String(!honest));
+  $('honest').setAttribute('aria-pressed', String(honest));
+  const values=chartData(current,honest).values;
+  const description=current===1 ? c.x.map((x,i)=>x+'冰棒'+values[i]+'萬支，咖啡'+values[i+8]+'萬杯') :
+    c.x.map((x,i)=>x+(current>=3?'年':'')+' '+values[i]);
+  plot.setAttribute('aria-label',c.title[+honest]+'，'+c.sub[+honest]+'。'+description.join('，'));
+}
+
+// 所有座標都以圖框當下的像素寬高計算，讓字級不隨整張圖縮小。
+function draw(t) {
+  const w=plot.clientWidth, h=plot.clientHeight;
+  if(!w || !h) return;
+  const k=current, c=charts[k], n=c.x.length, v=c.values;
+  const small=w<440, tiny=w<335;
+  const fs=small?13:16, xs=small?14:17;
+  const top=k===1 ? (small?38:46) : (small?21:27);
+  const bottom=h-(k===4 ? lerp(small?32:39,small?65:72,t) : k===3 && small ? 46 : small?30:37);
+  const height=bottom-top;
+  const left=[small?37:47,small?31:40,small?32:40,small?32:40,small?31:39,small?47:61][k];
+  const right=w-(k===1?lerp(small?39:51,small?6:11,t):small?4:8);
+  const span=right-left, step=span/n;
+  const cx=i=>left+step*(i+.5);
+  const at=(val,mode,series=0) => {
+    const [lo,hi]=c.scales[mode];
+    let f=(val-lo)/(hi-lo);
+    if(!mode && k===1 && series===1) f=val/1000;
+    if(!mode && k===5) f=(Math.log10(val)-3)/3;
+    if(!mode && k===3) f=1-f;
+    return bottom-height*f;
+  };
+  const py=(i,s=0) => lerp(at(v[i],0,s),at(k===2?monthly[i]:v[i],1,s),t);
+  let out='';
+  const txt=(x,y,str,size=fs,anchor='middle',weight=600,cls='',color='') =>
+    '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" font-weight="'+weight+'" class="'+cls+'"'+(color?' style="fill:'+color+'"':'')+'>'+str+'</text>';
+  const line=(x,y,x2,y2,col,width=1,dash='') =>
+    '<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="'+width+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+  const layer=(opacity,content) => opacity<=0?'':'<g opacity="'+opacity+'">'+content+'</g>';
+  const oldOpacity=Math.max(0,1-2*t), newOpacity=Math.max(0,2*t-1);
+  function grid(m) {
+    const [lo,hi,delta]=c.scales[m];
+    const ticks=delta?Array.from({length:Math.round((hi-lo)/delta)+1},(_,j)=>lo+j*delta):[1000,10000,100000,1000000];
+    let gridLines='';
+    ticks.forEach(a=>{
+      const y=at(a,m);
+      const label=k===0 && !m?a.toFixed(1):k===5?shortNumber(a):a;
+      gridLines+=line(left,y,right,y,'#d8d9e4',1.25,'5 5');
+      gridLines+=txt(left-(small?6:10),y+fs*.35,label,fs,'end',550,'tick',k===1&&!m?blue:'');
+      if(k===1&&!m) gridLines+=txt(right+6,y+fs*.35,a*10,fs,'start',550,'',brown);
+    });
+    return gridLines;
+  }
+  if(k===4) out+=grid(0);
+  else {
+    if(t<1) out+=layer(1-t,grid(0));
+    if(t>0) out+=layer(t,grid(1));
+  }
+  const base=k===3?lerp(top,bottom,t):bottom;
+  out+=line(left,base,right,base,ink,1.8);
+
+  if(k===0 || k===4 || k===5) {
+    const pad=small?19:24;
+    const yearStep=(span-2*pad)/22;
+    let barW=k===0?step*.61:k===5?step*.67:lerp(step*.64,yearStep*.74,t);
+    if(k===0) barW=Math.min(116,barW);
+    const xAt=i=>k===4 ? lerp(cx(i),left+pad+(c.x[i]-2004)*yearStep,t) : cx(i);
+    for(let i=0;i<n;i++) {
+      const x=xAt(i),y=py(i),a=x-barW/2,b=x+barW/2;
+      const r=Math.min(small?5:7,barW*.2,(bottom-y)*.48);
+      const color=k===0?(i===0?'#ff7048':'#bbc6e1'):k===4?'#ffab61':'#9675d4';
+      const sw=k===4?lerp(1.9,1.2,t):small?1.8:2.2;
+      out+='<path d="M'+a+' '+bottom+'V'+(y+r)+'Q'+a+' '+y+' '+(a+r)+' '+y+'H'+(b-r)+'Q'+b+' '+y+' '+b+' '+(y+r)+'V'+bottom+'Z" fill="'+color+'" stroke="'+ink+'" stroke-width="'+sw+'" stroke-linejoin="round"/>';
+    }
+    for(let i=0;i<n;i++) {
+      const x=xAt(i),y=py(i),valY=y-(small?6:9);
+      if(k===4) {
+        const dy=small?18:22;
+        const labelSize=small?(tiny?12:13):15;
+        const yr=c.x[i];
+        const row=[0,0,0,0,1,2][i];
+        const nearEnd=i>=3;
+        const destY=bottom+dy*(1+row);
+        const original=txt(x,bottom+dy,yr+(small?'':'年'),labelSize,'middle',700);
+        let corrected='';
+        if(nearEnd) {
+          corrected+=line(x,bottom+2,x,destY-5,'#626378',1.3);
+          corrected+=line(x,destY-5,x-4,destY-5,'#626378',1.3);
+          corrected+=txt(x-6,destY,yr,labelSize,'end',700);
+        } else {
+          corrected+=txt(x-(i===2 ? Math.max(0,51-4*yearStep):0),bottom+dy,yr,labelSize,'middle',700);
+        }
+        out+=layer(oldOpacity,original)+layer(newOpacity,corrected);
+        let dx=0,dyVal=0;
+        if(i===3) dx=-Math.max(0,(small?19:24)-yearStep);
+        if(i===4) dyVal=-(small?13:17);
+        if(i===5) dx=Math.max(0,(small?19:24)-yearStep);
+        out+=txt(x+dx*t,valY+dyVal*t,v[i],small?13:17,'middle',800,'point-label');
+      } else {
+        const label=k===0?c.x[i]:c.x[i]+(small?'':'年');
+        out+=txt(x,bottom+(small?23:29),label,k===0?xs+1:tiny?13:xs,'middle',750);
+        out+=layer(newOpacity,txt(x,valY,k===0?v[i]+'%':shortNumber(v[i]),small?14:18,'middle',800,'point-label'));
+      }
+    }
+  } else {
+    if(k===1) {
+      const key=(x,str,color,anchor)=>{
+        const start=anchor==='start'?x:x-(small?110:128);
+        return line(start,11,start+20,11,color,3.4)+'<circle cx="'+(start+10)+'" cy="11" r="4" fill="'+color+'"/>'+txt(start+25,16,str,small?14:17,'start',750,'',color);
+      };
+      out+=key(1,'冰棒（萬支）',blue,'start')+key(w-2,'咖啡（萬杯）',brown,'end');
+    }
+    for(let s=0;s<(k===1?2:1);s++) {
+      const color=k===1?(s?brown:blue):k===2?'#138e81':'#cc3048';
+      const pts=c.x.map((_,i)=>[cx(i),py(i+s*n,s)]);
+      const path='M'+pts.map(p=>p.join(' ')).join('L');
+      if(k!==1) out+='<path d="'+path+'L'+cx(n-1)+' '+base+'H'+cx(0)+'Z" fill="'+color+'" opacity="'+(k===2 ? .18 : .23)+'"/>';
+      out+='<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="'+(small?3.1:4.2)+'" stroke-linejoin="round" stroke-linecap="round"/>';
+      pts.forEach(([x,y],i)=>{
+        out+='<circle cx="'+x+'" cy="'+y+'" r="'+(small?3.8:5)+'" fill="'+color+'"/>';
+        const value=v[i+s*n];
+        if(k===2) {
+          out+=layer(oldOpacity,txt(x,y-10,value,fs,'middle',800,'point-label','#14695f'));
+          out+=layer(newOpacity,txt(x,y-10,monthly[i],fs,'middle',800,'point-label','#14695f'));
+        }
+        if(k===1 || k===3) out+=layer(newOpacity,txt(x,y-(small?8:11),value,k===3 && tiny?12:fs,'middle',800,'point-label',color));
+      });
+    }
+    if(k===3) {
+      const x=cx(4);
+      out+=line(x,top,x,bottom,ink,1.8,'5 4');
+      out+=txt(x+6,bottom-9,'新路口啟用',fs,'start',750,'point-label');
+    }
+    c.x.forEach((label,i)=>{
+      const stagger=k===3 && small && i%2;
+      const font=k===3?(small?12:15):tiny?12:xs;
+      out+=txt(cx(i),bottom+(small?20:28)+(stagger?20:0),label,font,'middle',k===3 && i===4?900:650);
+    });
+  }
+  plot.setAttribute('viewBox','0 0 '+w+' '+h);
+  plot.innerHTML=out;
+}
+const icon=name=>'<svg class="icon" aria-hidden="true"><use href="#'+name+'"/></svg>';
+const rays='<svg class="rays" viewBox="0 0 36 36" aria-hidden="true"><use href="#rays"/></svg>';
+function progress(end=false) {
+  $('meter').innerHTML=picks.map((pick,i)=>'<i class="'+(!end && i===current?'current':pick!==null?'done':'')+'"></i>').join('');
+  const num=end?6:current+1;
+  $('count').innerHTML=num+' <span>/ 6</span>';
+  $('count').setAttribute('aria-label',end?'已完成六題':'第 '+num+' 題，共六題');
+}
+function question() {
+  const c=charts[current];
+  $('quiz').innerHTML='<div class="tag heavy">第 <b>'+two(current+1)+'</b> 題'+rays+'</div>'+
+    '<h2 class="prompt" id="ask">'+c.question.replace('<em>','<em class="mark">')+'</h2>'+
+    '<div class="answers" role="group" aria-labelledby="ask">'+c.options.map((option,i)=>
+      '<button class="answer" data-pick="'+i+'"><span class="number" aria-hidden="true">'+(i+1)+'</span><span>'+option+'</span>'+icon('right')+'</button>').join('')+
+    '</div><button class="hint" aria-expanded="false" aria-controls="clue" id="hint">'+
+    '<svg viewBox="0 0 30 32" aria-hidden="true"><g transform="rotate(-13 15 16)" stroke="#202039" stroke-linecap="round" stroke-width="2" fill="none">'+
+    '<path d="M11 22C11 19 6 18 6 12a9 9 0 1 1 18 0c0 6-5 7-5 10Z" fill="#ffdb4d"/><path d="m12 13 3 3 3-3m-3 3v6m-4 3h8m-7 3q3 3 6 0M2 13H1m27 0h1M4 4 2 2m24 2 2-2"/></g></svg>'+
+    '<span>給我提示</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>'+
+    '<div class="hint-copy" id="clue" hidden>'+c.hint+'</div>';
+  $('hint').onclick=()=>{
+    const open=$('clue').hidden;
+    $('clue').hidden=!open;
+    $('hint').setAttribute('aria-expanded',String(open));
+    $('hint').querySelector('span').textContent=open?'收起提示':'給我提示';
+    if(open) $('clue').scrollIntoView({block:'nearest'});
+  };
+  document.querySelectorAll('.answer').forEach(b=>b.onclick=()=>choose(Number(b.dataset.pick)));
+}
+function feedback() {
+  const c=charts[current], correct=picks[current]===c.key;
+  const badge=preview?'解題說明':correct?icon('check')+'答對了！':icon('cross')+'答錯了';
+  const label=preview?'回到這一題':reviewing?'回到成績單':picks.every(p=>p!==null)?'查看成績':'下一題';
+  $('quiz').innerHTML='<div class="explain"><div class="tag heavy '+(preview?'':correct?'success':'miss')+'">'+badge+rays+'</div>'+
+    '<h2><span class="mark">'+c.trap+'</span></h2>'+
+    '<p><strong>哪裡會看錯？</strong>'+c.why+'</p><p><strong>其實是這樣</strong>'+c.fact+'</p>'+
+    '<button id="next" class="primary">'+label+icon('arrow')+'</button></div>';
+  $('next').onclick=()=>{
+    if(preview) return openChart(current,false);
+    if(reviewing || picks.every(p=>p!==null)) return results();
+    let next=(current+1)%6;
+    while(picks[next]!==null) next=(next+1)%6;
+    openChart(next,false);
+  };
+}
+function setModeVisible(show) {
+  $('original').hidden=show;
+  $('modes').hidden=!show;
+}
+function stopMotion() {
+  cancelAnimationFrame(frame);
+  frame=0;
+}
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+function animateTo(mode,onFinish) {
+  stopMotion();
+  const from=position;
+  target=Number(mode);
+  const start=performance.now();
+  const duration=reduced.matches?0:(busy?1350:950)*Math.abs(target-from);
+  let shown=from>=.5;
+  function tick(now) {
+    const p=duration?Math.min(1,Math.max(0,(now-start)/duration)):1;
+    position=lerp(from,target,p*p*(3-2*p));
+    if(shown!==(position>=.5)) {
+      shown=position>=.5;
+      caption(shown);
+    }
+    draw(position);
+    if(p<1) frame=requestAnimationFrame(tick);
+    else {
+      frame=0;
+      caption(!!target);
+      if(onFinish) onFinish();
+    }
+  }
+  tick(start);
+}
+function choose(i) {
+  if(busy || picks[current]!==null) return;
+  busy=true;
+  picks[current]=i;
+  const key=charts[current].key;
+  document.querySelectorAll('.answer').forEach((btn,j)=>{
+    btn.disabled=true;
+    if(j===key || j===i) {
+      btn.classList.add(j===key?'good':'bad');
+      btn.lastElementChild.outerHTML=icon(j===key?'check':'cross');
+    }
+  });
+  $('hint').disabled=true;
+  $('clue').hidden=true;
+  const board=$('stage').firstElementChild;
+  if(board.getBoundingClientRect().top<0) {
+    window.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'});
+  }
+  animateTo(true,()=>{
+    busy=false;
+    setModeVisible(true);
+    feedback();
+  });
+}
+function switchMode(honest) {
+  if(busy || target===Number(honest)) return;
+  animateTo(honest);
+}
+$('trick').onclick=()=>switchMode(false);
+$('honest').onclick=()=>switchMode(true);
+function openChart(i,honest,review=false) {
+  stopMotion();
+  busy=false;
+  current=i;
+  reviewing=review;
+  preview=honest && picks[i]===null;
+  position=target=Number(honest);
+  $('summary').hidden=true;
+  $('stage').hidden=false;
+  plot.classList.toggle('dense',i===3 || i===4);
+  progress();
+  const reveal=honest || picks[i]!==null;
+  setModeVisible(reveal);
+  caption(honest);
+  if(reveal) feedback();
+  else question();
+  draw(position);
+  window.scrollTo(0,0);
+}
+function results() {
+  stopMotion();
+  $('stage').hidden=true;
+  $('summary').hidden=false;
+  progress(true);
+  const total=picks.filter((p,i)=>p===charts[i].key).length;
+  $('score').innerHTML='答對 <b>'+total+'</b> / 6 題';
+  $('list').innerHTML=charts.map((c,i)=>{
+    const ok=picks[i]===c.key;
+    return '<button class="review-line" data-review="'+i+'"><span class="symbol '+(ok?'success':'miss')+'" aria-label="'+(ok?'答對':'答錯')+'">'+icon(ok?'check':'cross')+'</span><small>'+two(i+1)+'</small>'+c.trap+icon('right')+'</button>';
+  }).join('');
+  $('list').querySelectorAll('button').forEach(b=>b.onclick=()=>openChart(Number(b.dataset.review),true,true));
+  window.scrollTo(0,0);
+}
+$('restart').onclick=()=>{
+  picks.fill(null);
+  openChart(0,false);
+};
+$('help').onclick=()=>$('guide').showModal();
+$('guide').addEventListener('click',e=>{
+  if(e.target!==$('guide')) return;
+  const r=$('guide').getBoundingClientRect();
+  if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) $('guide').close();
+});
+window.showChart=function(n,mode) {
+  if(!Number.isInteger(n) || n<1 || n>6 || (mode!=='honest' && mode!=='trick')) {
+    throw new RangeError('請指定第 1 到 6 題和有效的畫法。');
+  }
+  if($('guide').open) $('guide').close();
+  openChart(n-1,mode==='honest');
+  return chartData(n-1,mode==='honest');
+};
+window.addEventListener('resize',()=>draw(position));
+if('ResizeObserver' in window) new ResizeObserver(()=>draw(position)).observe(plot);
+openChart(0,false);
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/v1_web/astra63_high/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/v1_web/astra63_high/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>圖表照妖鏡</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ef;color:#222239;font:17px/1.5 system-ui,"Microsoft JhengHei",sans-serif}
+main{width:min(100% - 32px,640px);margin:auto;padding:24px 0 44px}
+header,.row,button,.brand{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between}
+.brand{font-weight:900;font-size:clamp(21px,5vw,27px);letter-spacing:.03em}
+header span{font-size:15px;font-weight:700}
+#track{display:flex;gap:6px;margin:17px 0 22px}
+#track i{flex:1;height:6px;background:#deded9;border-radius:9px}
+#track .on{background:#6845cd}
+#track .done{background:#249477}
+article{background:white;border:1px solid #dededb;border-radius:22px;padding:20px;box-shadow:0 4px 0 #2525400b}
+.tag,.toggle{background:#f0ebff;color:#5636ad;font-size:14px;font-weight:750;border-radius:10px;padding:6px 11px}
+.tag.true{background:#daf5e9;color:#12684d}
+.dots{display:flex;gap:4px;align-items:end;height:18px}
+.dots i{width:6px;height:8px;background:#b9addf;border-radius:2px}
+.dots i:nth-child(2){height:17px}.dots i:last-child{height:12px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(19px,4.8vw,25px);margin:13px 0 3px;line-height:1.35}
+small{font-size:14px;color:#656579}
+#plot{display:block;width:100%;margin-top:6px;overflow:visible;font-variant-numeric:tabular-nums}
+h2{font-size:clamp(19px,4.6vw,23px);margin:22px 0 13px;line-height:1.45}
+button{font:inherit;color:inherit;text-align:left;cursor:pointer;border:1.5px solid #d9d9df;border-radius:15px;background:white;padding:12px 15px;width:100%;font-weight:650;transition:background .2s,border-color .2s}
+button+button{margin-top:10px}
+button b{display:grid;place-items:center;flex:none;background:#f1f0f6;color:#58566c;border-radius:9px;width:32px;height:32px;font-size:15px}
+button:focus-visible{outline:3px solid #9975ff;outline-offset:3px}
+@media(hover:hover){button:hover{border-color:#7046d7;background:#f4f0ff}}
+button:active{transform:translateY(1px)}
+.toggle{width:auto;border:0;gap:6px}
+.primary,.primary:hover{background:#5936bc;color:white;justify-content:center;border:0;padding:15px;margin-top:18px}
+.answer{margin-top:18px;background:#ebe6fa;padding:17px;border-radius:16px}
+.answer strong{color:#5836af;font-size:19px}
+.answer p{margin-top:9px}
+.answer b{color:#5836af;margin-right:8px}
+.score{text-align:center;padding:20px 0;font-size:22px}
+.score strong{display:block;font-size:54px;color:#5936bc}
+li{padding:12px 0;border-top:1px solid #eee;font-weight:650}
+ol{padding-left:27px}li span{float:right;font-size:15px;color:#167558}
+@media(max-width:480px){main{width:calc(100% - 24px);padding-top:16px}article{padding:14px}#track{margin:13px 0 16px}button{padding:10px 12px}h2{margin-top:18px}}
+</style>
+<main>
+<header>
+<!-- EmilyDuet:start -->
+<!--
+  圖表照妖鏡
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/projects/v1_web/astra63_low/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/projects/v1_web/astra63_low/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "圖表照妖鏡", "url": "https://emilyduet.github.io/ai-model-bench/projects/v1_web/astra63_low/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+<div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#5936bc"/><g stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"><circle cx="17" cy="17" r="10"/><path d="M25 25l7 7"/></g><path d="M12 21v-5m5 5V11m5 10v-7" stroke="#d4fa82" stroke-width="3"/></svg>圖表照妖鏡</div><span id="count"></span></header>
+<div id="track"></div><section id="page"></section>
+</main>
+<script>
+const data=[
+{name:'截斷直軸',title:'大熊牌滿意度，遙遙領先！',unit:'顧客滿意度（％）・問卷 1,200 份',x:['大熊牌','小鹿牌','白兔牌'],v:[97.8,95.6,95.2],q:'大熊牌比白兔牌高出多少？',a:['約 26 個百分點','約 2.6 個百分點','約 14 個百分點'],key:1,why:'直軸從 95％ 起跳，讓大熊牌的柱子看起來比白兔牌高出十幾倍。',fact:'從零開始看，三牌都超過 95％，最高與最低只差約 2.6 個百分點。'},
+{name:'雙直軸刻度不同',title:'夏天到了，冰棒超車咖啡',unit:'每個月的銷售量',v:[12,14,22,35,52,70,88,84],coffee:[620,600,560,520,470,430,400,410],q:'哪個月開始，冰棒賣得比咖啡多？',a:['從 5 月開始','從 7 月開始','這八個月都沒有'],key:2,why:'右邊每格是左邊的十倍，兩條線交叉容易讓人以為銷量反超。',fact:'用同一把尺看，連冰棒最熱賣的 7 月也只有約 88 萬支，咖啡則賣了約 400 萬杯。'},
+{name:'累計值掩蓋趨勢',title:'小巷麵店，業績一路往上',unit:'2026 年累計營業額（萬元）',v:[90,172,242,300,345,379,401,415],q:'只看每個月當月的營業額，生意怎麼變？',a:['每月都在減少','每月都在增加','每月都差不多'],key:0,why:'累計金額把前幾個月的收入也算進去，只要有收入，線就會往上走。',fact:'把前一個月的累計金額扣掉，單月營業額從 1 月的 90 萬元一路降到 8 月的 14 萬元。'},
+{name:'直軸上下顛倒',title:'新路口啟用後，事故大幅下降',unit:'彩虹市每年交通事故（件）',x:Array.from({length:10},(_,i)=>2016+i),v:[120,135,150,170,310,380,450,520,560,610],q:'從 2020 年到 2025 年，事故件數怎麼變？',a:['減少約一半','增加到約兩倍','幾乎沒變'],key:1,why:'零放在頂端，數字往下愈來愈大，折線往下看起來像事故減少。',fact:'直軸轉正後，看得出事故從約 310 件增加到約 610 件。'},
+{name:'年份間距失真',title:'貓咪咖啡廳，成長穩定',unit:'全國店數（家）',x:[2004,2014,2020,2024,2025,2026],v:[10,40,64,84,91,96],q:'哪一段時間平均每年增加的店數最多？',a:['2004 至 2014 年','2014 至 2020 年','2024 至 2025 年'],key:2,why:'把十年和一年畫得一樣寬，容易把增加最多的那段看成長得最快。',fact:'2004 到 2014 年平均一年增加 3 家，2024 到 2025 年一年就增加了 7 家。'},
+{name:'對數刻度壓縮差距',title:'企鵝記帳，用戶慢慢增加',unit:'每年底的用戶人數（人）',x:[2022,2023,2024,2025,2026],v:[2000,9000,40000,120000,200000],q:'2026 年的用戶數約是 2022 年的幾倍？',a:['約 100 倍','約 8 倍','約 3 倍'],key:0,why:'對數直軸每往上一格就乘以十，直接比柱高會低估人數差距。',fact:'換成從零開始的等距刻度，用戶從約 2 千人增至約 20 萬人，相差約 100 倍。'}
+]
+const $=id=>document.getElementById(id),page=$('page'),months=Array.from({length:8},(_,i)=>(i+1)+'月')
+let n=1,t=0,frame=0,honest=false,results=[],answered=false
+function info(k,h){
+ const d=data[k-1],values=k===2?d.v.concat(d.coffee):k===3&&h?d.v.map((v,i)=>v-(d.v[i-1]||0)):d.v.slice()
+ return {values,axisMin:h?0:[95,0,0,0,0,1000][k-1],axisMax:(h?[100,1000,100,700,100,200000]:[98,100,500,700,100,1000000])[k-1]}
+}
+function draw(p){
+ t=p
+ const svg=$('plot');if(!svg)return
+ const d=data[n-1],A=info(n,false),B=info(n,true),mix=(a,b)=>a+(b-a)*p
+ const W=Math.max(310,svg.clientWidth),L=n===6?49:39,R=W-(n===2?39:12),w=R-L,T=n===2?44:26,H=Math.min(268,Math.max(182,W*.46)),D=T+H
+ svg.setAttribute('viewBox','0 0 '+W+' '+(D+(n===4||n===5?60:37)))
+ let s=''
+ function label(x,y,str,color='#515269',size=14,anchor='middle',opacity=1,bold=500){
+ s+='<text x="'+x+'" y="'+y+'" fill="'+color+'" font-size="'+size+'" text-anchor="'+anchor+'" opacity="'+opacity+'" font-weight="'+bold+'">'+str+'</text>'}
+ function line(x,y,u,v,c,dash=''){s+='<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-dasharray="'+dash+'"/>'}
+ const blue='#1676b8',brown='#905622',red='#c71830',green='#138c80'
+ if(n===2){label(0,17,'● 冰棒（萬支）',blue,14,'start');label(W,17,'● 咖啡（萬杯）',brown,14,'end')}
+ const steps=[6,5,5,7,5,3][n-1],ticks=n===6&&p>=.5?4:n===1&&p>=.5?5:steps
+ for(let i=0;i<=ticks;i++){
+ const f=i/ticks,y=n===4?T+H*mix(f,1-f):D-H*f
+ let num=p<.5?A.axisMin+(A.axisMax-A.axisMin)*f:B.axisMax*f
+ let str=n===6?(p<.5?['1千','1萬','10萬','100萬'][i]:i?i*5+'萬':'0'):n===1&&p<.5?num.toFixed(1):Math.round(num)
+ line(L,y,R,y,'#dcdfe6')
+ label(L-7,y+5,str,n===2&&p<.5?blue:'#606277',13,'end',n===4?Math.abs(1-2*p):1)
+ if(n===2)label(R+5,y+5,i*200,brown,13,'start',1-p)
+ }
+ const m=d.v.length,step=w/m
+ function X(i){return n===5?mix(L+step*(i+.5),L+17+(w-34)*(d.x[i]-2004)/22):L+step*(i+.5)}
+ function Y(i){
+ let a=(A.values[i]-A.axisMin)/(A.axisMax-A.axisMin),b=B.values[i]/B.axisMax
+ if(n===6)a=Math.log10(A.values[i]/1000)/3
+ if(n===2&&i>=8)a/=10
+ if(n===4)a=1-a
+ return D-H*mix(a,b)}
+ for(let i=0;i<m;i++){
+ const x=X(i),y=Y(i),v=d.v[i],item=(d.x||months)[i]
+ if(n===5&&p>.5){
+ s+='<text transform="translate('+x+' '+(D+10)+') rotate(-65)" text-anchor="end" font-size="12" fill="#515269">'+item+'</text>'
+ }else label(x,D+21+(n===4&&i%2?19:0),item+(n>=5&&W>400?'年':''),'#39394e',n===1?16:n===5||n===4?13:14)
+ if([1,5,6].includes(n)){
+ const bw=n===5?mix(step*.69,(w-34)/22*.74):step*.65,c=n===1?(i?'#b7c3d6':'#e8582d'):n===5?'#f5a15b':'#705095'
+ s+='<rect x="'+(x-bw/2)+'" y="'+y+'" width="'+bw+'" height="'+(D-y)+'" fill="'+c+'" rx="2"/>'
+ if(n===5&&p>.5&&i>=3){
+ const xx=R-78+(i-3)*35,yy=T-10
+ line(x,y-2,xx,yy+4,'#af6a30');label(xx,yy,v,'#78441c',13)
+ }else label(x,y-8,n===6?(v>=10000?v/10000+'萬':v):n===1?v+'%':v,'#36364c',W<370?13:15,'middle',n===5?1:p,700)
+ }
+ }
+ function curve(offset,c,area){
+ const pts=d.v.map((_,i)=>X(i)+','+Y(i+offset)).join(' '),base=n===4?mix(T,D):D
+ if(area)s+='<polygon points="'+X(0)+','+base+' '+pts+' '+X(m-1)+','+base+'" fill="'+c+'" opacity=".19"/>'
+ s+='<polyline points="'+pts+'" fill="none" stroke="'+c+'" stroke-width="3.5" stroke-linejoin="round"/>'
+ d.v.forEach((_,i)=>{const x=X(i),y=Y(i+offset)
+ s+='<circle cx="'+x+'" cy="'+y+'" r="4" fill="'+c+'"/>'
+ if(n===3)label(x,y-10,Math.round(mix(A.values[i],B.values[i])),green,14)
+ if(n===4&&(i===4||i===9))label(x,y-11,d.v[i],red,14,'middle',p)
+ })}
+ if(n===2){curve(0,blue);curve(8,brown)}
+ if(n===3)curve(0,green,true)
+ if(n===4){curve(0,red,true);line(X(4),T,X(4),D,'#39394e','5 4');label(X(4)+6,D-9,'新路口啟用','#39394e',13,'start')}
+ svg.innerHTML=s
+ $('unit').textContent=n===3&&p>=.5?'2026 年單月營業額（萬元）':d.unit
+ $('title').textContent=p<.5?d.title:['三個品牌的顧客滿意度','冰棒與咖啡銷量比較','小巷麵店的每月營業額','彩虹市歷年交通事故','貓咪咖啡廳歷年店數','企鵝記帳歷年用戶數'][n-1]
+}
+function mode(h,animate){
+ cancelAnimationFrame(frame);honest=h
+ $('tag').textContent=h?'老實的畫法':'原本的畫法'
+ $('tag').className='tag'+(h?' true':'')
+ if($('swap'))$('swap').textContent=h?'⇄ 看原圖':'⇄ 看老實版'
+ const start=performance.now(),from=t,to=Number(h)
+ if(!animate||matchMedia('(prefers-reduced-motion: reduce)').matches){draw(to);return}
+ function run(now){const f=Math.min(1,Math.max(0,(now-start)/1150));draw(from+(to-from)*f*f*(3-2*f));if(f<1)frame=requestAnimationFrame(run)}
+ frame=requestAnimationFrame(run)
+}
+function progress(k){
+ $('count').textContent=k?'第 '+k+' 題 ／ 共 6 題':'全部完成'
+ $('track').innerHTML=data.map((_,i)=>'<i class="'+(!k||i<k-1?'done':i===k-1?'on':'')+'"></i>').join('')
+}
+function openQuestion(k,h=false,reveal=false){
+ n=k;answered=reveal;progress(k)
+ const d=data[k-1]
+ page.innerHTML='<article><div class="row"><span id="tag"></span><div id="control"><div class="dots"><i></i><i></i><i></i></div></div></div><h1 id="title"></h1><small id="unit"></small><svg id="plot" role="img" aria-labelledby="title unit"></svg></article><div id="below"><h2>'+d.q+'</h2>'+d.a.map((a,i)=>'<button><b>'+'甲乙丙'[i]+'</b>'+a+'</button>').join('')+'</div>'
+ page.querySelectorAll('#below button').forEach((b,i)=>b.onclick=()=>answer(i))
+ if(reveal)feedback(null)
+ mode(h,false);window.scrollTo(0,0)
+}
+function answer(i){
+ if(answered)return
+ answered=true;results[n-1]=i===data[n-1].key
+ feedback(i);mode(true,true)
+}
+function feedback(i){
+ const d=data[n-1]
+ $('control').innerHTML='<button class="toggle" id="swap"></button>'
+ $('swap').onclick=()=>mode(!honest,true)
+ $('below').innerHTML='<div class="answer" aria-live="polite"><strong>'+(i===null?'':results[n-1]?'答對了！':'看走眼了！')+d.name+'</strong><p><b>陷阱</b>'+d.why+'</p><p><b>真相</b>'+d.fact+'</p></div><button class="primary">'+(n===6?'查看成績':'下一題')+'　→</button>'
+ $('below').querySelector('button').onclick=()=>n===6?finish():openQuestion(n+1)
+}
+function finish(){
+ cancelAnimationFrame(frame);progress(0)
+ page.innerHTML='<article><div class="score">這次答對了<strong>'+results.filter(Boolean).length+' ／ 6</strong></div><h2>六個圖表陷阱</h2><ol>'+data.map((d,i)=>'<li><span>'+(results[i]===undefined?'未作答':results[i]?'答對':'答錯')+'</span>'+d.name+'</li>').join('')+'</ol><button class="primary">再玩一次　↻</button></article>'
+ page.querySelector('button').onclick=()=>{results=[];openQuestion(1)};window.scrollTo(0,0)
+}
+window.showChart=function(k,mode){const h=mode==='honest';openQuestion(k,h,h);return info(k,h)}
+window.addEventListener('resize',()=>draw(t))
+openQuestion(1)
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/projects/v1_web/astra63_low/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/projects/v1_web/astra63_low/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>
