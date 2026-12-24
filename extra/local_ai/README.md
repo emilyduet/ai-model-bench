@@ -2,6 +2,8 @@
 
 2026 年 12 月 24 日實測。考生是 **Qwen3.5 4B**（檔案 3.3 GB，用 [Ollama](https://ollama.com) 在自己的電腦上跑，下載好以後不用連網路，也不用付費），對照的是之前考過的三家雲端 AI：Claude Opus 5.6、GPT-6.3 Astra、Claude Fable 5.2（都用最省的 low）。
 
+影片：[長片（5 分 26 秒）](https://youtu.be/gbnT1f74A5o)｜[Short](https://www.youtube.com/shorts/j0G5qwHCIF4)
+
 ## 成績
 
 | 科目 | Qwen3.5 4B（先思考，問 3 次） | 三家雲端 AI |

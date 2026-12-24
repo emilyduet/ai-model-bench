@@ -51,6 +51,7 @@
 - [20 題作業拍照給 AI 改，照片一糊，錯的變成對！先開燈就好，Claude、ChatGPT、Fable 實測，附免費數學練習機｜AI 模型同題實測 23](https://youtu.be/eF26hbKXmb0)
 - [25 道日文菜單拍照給 AI，小字裡的蝦找得到，結帳卻算錯！加一句就好，Claude、ChatGPT、Fable 實測，附免費日文過敏卡｜AI 模型同題實測 24](https://youtu.be/cMNtvGI35EM)
 - [10 張容易看錯的圖表，你會被騙幾張？拿給 AI 看 210 次，差在這一句！Claude、ChatGPT、Fable 實測，附免費練習網頁｜AI 模型同題實測 25](https://youtu.be/yxq0LdVGZ9k)
+- [3.3 GB 的免費 AI 裝在自己電腦，考得贏 ChatGPT、Claude 嗎？對發票全錯，改一招變全對，附免費小工具｜AI 模型同題實測 26](https://youtu.be/gbnT1f74A5o)
 - [3 大 AI 做同一款 3D 遊戲！Claude、GPT-6.3 誰好玩？我花 token，你少踩坑](https://youtu.be/3UnTnyMsM-w)
 - [3 個 AI 各拍 1 支珍奶廣告！Claude、GPT-6.3 同題實測，我花 token 你看結果](https://youtu.be/8dgeZ-xQFeU)
 - [7 分鐘和 25 分鐘差在哪？Claude Opus 5.6 強度怎麼選，我先幫你踩坑](https://youtu.be/zLijOAt7rCo)
@@ -82,6 +83,7 @@
 - [20 題作業拍照給 AI 改，照片一糊，錯的變成對！先開燈再拍就好，免費數學練習機，AI 實測](https://youtu.be/Xc-37ckf170)
 - [25 道日文菜單拍照給 AI，小字裡的蝦找得到，結帳卻算錯！加一句就好，免費日文過敏卡，AI 實測](https://youtu.be/lQxYcfMU5fs)
 - [10 張容易看錯的圖表，你會被騙幾張？拿給 AI 看，差在這一句！免費練習網頁，AI 實測](https://youtu.be/YHvEaM_ycKU)
+- [3.3 GB 免費 AI 對發票，6 次全錯！改一招變 5 次全對，自己電腦就能跑，附免費小工具](https://youtu.be/j0G5qwHCIF4)
 
 ## 題目和成績
 
