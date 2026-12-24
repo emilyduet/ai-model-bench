@@ -1,5 +1,7 @@
 # 免費 AI 把會議錄音變成待辦清單，行不行？
 
+影片：[會議錄音變待辦清單，免費 AI 實測（5 分 34 秒）](https://youtu.be/4yhEi56xCDY)｜[沒人說話，AI 亂編？](https://youtube.com/shorts/95gGrqOMs9o)｜[散會前，多講 19 秒](https://youtube.com/shorts/lqkxknjECsU)
+
 2026 年 12 月 24 日實測。全部在自己的電腦上做，錄音不用上傳。
 
 - 聽錄音：**Whisper large-v3-turbo**（1.6 GB，用 [faster-whisper](https://github.com/SYSTRAN/faster-whisper) 跑）
