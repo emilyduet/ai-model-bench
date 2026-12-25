@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<!-- EmilyDuet:start -->
+<!--
+  沒有煙囪的聖誕夜
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/xmas/4/
+  專案：https://github.com/emilyduet/ai-model-bench
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/xmas/4/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "沒有煙囪的聖誕夜", "url": "https://emilyduet.github.io/ai-model-bench/xmas/4/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench"}</script>
+<!-- EmilyDuet:end -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>沒有煙囪的聖誕夜</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  html,body{width:100%;height:100%;overflow:hidden;background:#0b1030;touch-action:none;
+    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;color:#fff}
+  canvas.game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #popups{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  .pop{position:absolute;left:0;top:0;white-space:nowrap;font-weight:900;font-size:clamp(18px,5vw,30px);
+    text-shadow:0 2px 0 #000,0 0 8px #000,2px 0 0 #000,-2px 0 0 #000;will-change:transform,opacity}
+  #hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 10px 0;display:flex;gap:8px;pointer-events:none;padding-right:72px}
+  .chip{background:rgba(10,14,40,.7);border:2px solid rgba(255,255,255,.25);border-radius:16px;padding:6px 12px;text-align:center;min-width:76px}
+  .chip small{display:block;font-size:13px;opacity:.8}
+  .chip b{font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+  #combo{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 86px);text-align:center;font-size:30px;font-weight:900;color:#ffe066;
+    text-shadow:0 3px 0 #a3360a,0 0 14px #000;pointer-events:none}
+  #hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);text-align:center;font-size:19px;font-weight:700;
+    text-shadow:0 2px 4px #000,0 0 8px #000;pointer-events:none;padding:0 12px}
+  #mute{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 10px);width:54px;height:54px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.35);background:rgba(10,14,40,.75);font-size:26px;cursor:pointer;z-index:20;color:#fff}
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    padding:24px;gap:18px;background:radial-gradient(ellipse at center,rgba(8,10,34,.82),rgba(8,10,34,.45));z-index:10}
+  .hidden{display:none!important}
+  h1{font-size:clamp(36px,10.5vw,76px);font-weight:900;color:#ffe066;line-height:1.2;text-shadow:0 4px 0 #b3261e,0 0 28px rgba(255,150,60,.7)}
+  .lead{font-size:clamp(19px,5vw,28px);font-weight:700;line-height:1.6;max-width:22em}
+  .sub{font-size:16px;opacity:.75}
+  .big{font-family:inherit;font-size:32px;font-weight:900;color:#fff;background:linear-gradient(#ff5a4a,#c81e1e);border:3px solid #ffe6a8;
+    border-radius:999px;padding:18px 56px;min-width:min(78vw,340px);box-shadow:0 7px 0 #7a1010,0 12px 30px rgba(0,0,0,.5);cursor:pointer}
+  .big:active{transform:translateY(5px);box-shadow:0 2px 0 #7a1010}
+  .stats{display:flex;gap:14px}
+  .stats .chip{min-width:130px;padding:12px}
+  .stats b{font-size:50px;color:#ffe066}
+  .stats small{font-size:16px}
+</style>
+<script type="importmap">
+{"imports":{"three":"../../vendor/three/build/three.module.js","three/addons/":"../../vendor/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="popups"></div>
+<div id="hud" class="hidden">
+  <div class="chip"><small>時間</small><b id="tTime">60</b></div>
+  <div class="chip"><small>送達</small><b id="tDone">0</b></div>
+  <div class="chip"><small>袋中禮物</small><b id="tBag">70</b></div>
+</div>
+<div id="combo"></div>
+<div id="hint"></div>
+<button id="mute" aria-label="靜音">🔊</button>
+
+<div id="start" class="screen">
+  <h1>沒有煙囪的<br>聖誕夜</h1>
+  <p class="lead">左右滑動開雪橇，點一下把禮物丟進亮燈的陽台！</p>
+  <button id="btnStart" class="big">開始送禮</button>
+  <p class="sub">電腦：滑鼠移動＋點擊，或 ← → ＋ 空白鍵<br>準星變綠色就丟；小心電線、天燈和曬衣竿</p>
+</div>
+
+<div id="end" class="screen hidden">
+  <h1>天亮啦！</h1>
+  <div class="stats">
+    <div class="chip"><small>送出禮物</small><b id="eDone">0</b></div>
+    <div class="chip"><small>最多連續</small><b id="eCombo">0</b></div>
+  </div>
+  <p class="sub" id="eScore"></p>
+  <p class="lead" id="eComment"></p>
+  <button id="btnAgain" class="big">再玩一次</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const DEMO = new URLSearchParams(location.search).get('demo') === '1';
+const $ = id => document.getElementById(id);
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = THREE.MathUtils.clamp;
+
+/* ───────── 聲音 ───────── */
+let ac = null, master = null, noiseBuf = null, muted = false;
+function initAudio() {
+  if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  ac = new AC();
+  master = ac.createGain();
+  master.gain.value = muted ? 0 : 0.5;
+  master.connect(ac.destination);
+  noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+  const d = noiseBuf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  if (ac.state === 'suspended') ac.resume();
+}
+function tone(f, dur, { type = 'sine', vol = 0.3, to = null, delay = 0 } = {}) {
+  if (!ac || muted) return;
+  const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f, t);
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(master);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+function noise(dur, { f = 1000, to = null, vol = 0.3, q = 1, delay = 0 } = {}) {
+  if (!ac || muted) return;
+  const t = ac.currentTime + delay, s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = noiseBuf;
+  fl.type = 'bandpass'; fl.Q.value = q;
+  fl.frequency.setValueAtTime(f, t);
+  if (to) fl.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(fl); fl.connect(g); g.connect(master);
+  s.start(t); s.stop(t + dur + 0.02);
+}
+const sfx = {
+  throw() { noise(0.28, { f: 500, to: 3200, vol: 0.35, q: 2 }); tone(330, 0.2, { to: 660, vol: 0.12, type: 'triangle' }); },
+  hit(combo) {
+    const base = 523 * Math.pow(2, Math.min(combo - 1, 8) / 12);
+    [1, 1.26, 1.5, 2].forEach((m, i) => tone(base * m, 0.35, { delay: i * 0.065, vol: 0.22, type: 'triangle' }));
+    noise(0.25, { f: 7000, vol: 0.12, delay: 0.2 });
+  },
+  bells(vol = 0.05) {
+    for (let k = 0; k < 2; k++)
+      [2093, 2637, 3520, 4186].forEach(f => tone(f * rand(0.99, 1.01), 0.12, { delay: k * 0.09, vol: vol * 0.6 }));
+    noise(0.1, { f: 8500, vol, q: 4 });
+  },
+  clank() { [310, 467, 733].forEach(f => tone(f, 0.3, { type: 'square', vol: 0.09 })); noise(0.15, { f: 2000, vol: 0.3 }); tone(200, 0.4, { to: 90, delay: 0.2, type: 'sawtooth', vol: 0.12 }); },
+  bong() { tone(120, 0.9, { vol: 0.45, to: 100 }); tone(287, 0.7, { vol: 0.18 }); tone(431, 0.5, { vol: 0.1 }); },
+  angry() { [0, 0.17, 0.34].forEach((d, i) => tone(240 - i * 40, 0.15, { delay: d, type: 'sawtooth', vol: 0.18, to: 150 - i * 25 })); },
+  crash() { noise(0.45, { f: 900, to: 120, vol: 0.6 }); tone(180, 0.4, { to: 50, type: 'square', vol: 0.2 }); },
+  end() { [784, 659, 784, 1047].forEach((f, i) => tone(f, 0.4, { delay: i * 0.16, vol: 0.25, type: 'triangle' })); }
+};
+$('mute').addEventListener('pointerdown', e => e.stopPropagation());
+$('mute').addEventListener('click', e => {
+  const firstDemoClick = DEMO && !ac && !muted;
+  initAudio();
+  if (firstDemoClick) return;
+  muted = !muted;
+  if (master) master.gain.value = muted ? 0 : 0.5;
+  $('mute').textContent = muted ? '🔇' : '🔊';
+  e.currentTarget.blur();
+});
+
+/* ───────── 場景 ───────── */
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+renderer.domElement.className = 'game';
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x141b45);
+scene.fog = new THREE.Fog(0x1d2352, 38, 98);
+const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 300);
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = clamp(2 * Math.atan(0.33 / camera.aspect) * 180 / Math.PI, 55, 82);
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+
+scene.add(new THREE.HemisphereLight(0xaab8ff, 0x6a4a3a, 1.9));
+const moonLight = new THREE.DirectionalLight(0xdfe6ff, 1.3);
+moonLight.position.set(4, 12, 8);
+scene.add(moonLight);
+
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+const FONT = '"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';
+
+const tileTex = canvasTex(64, 64, g => {
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 64);
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 2; x++) {
+    const v = 225 + Math.floor(Math.random() * 30);
+    g.fillStyle = `rgb(${v},${v},${v})`;
+    g.fillRect((x * 32 + (y % 2) * 16) % 64, y * 16, 31, 15);
+  }
+});
+tileTex.wrapS = tileTex.wrapT = THREE.RepeatWrapping;
+const solidMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: tileTex });
+const plainMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+
+const glowTex = canvasTex(128, 128, g => {
+  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, 'rgba(255,255,255,1)');
+  r.addColorStop(0.35, 'rgba(255,255,255,.45)');
+  r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+});
+function glowSprite(color, size, opacity = 0.8) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, opacity, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  s.scale.set(size, size, 1);
+  return s;
+}
+
+/* 幾何合併器 */
+const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3();
+class Builder {
+  constructor(tiled) { this.list = []; this.tiled = tiled; }
+  add(geo, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
+    M.compose(V.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), S.set(sx, sy, sz));
+    geo.applyMatrix4(M);
+    const n = geo.attributes.position.count, c = new THREE.Color(color), a = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3);
+    geo.setAttribute('color', new THREE.BufferAttribute(a, 3));
+    if (this.tiled) {
+      const p = geo.attributes.position, nr = geo.attributes.normal, uv = geo.attributes.uv;
+      for (let i = 0; i < n; i++) {
+        if (Math.abs(nr.getX(i)) > 0.5) uv.setXY(i, p.getZ(i) * 1.4, p.getY(i) * 1.4);
+        else if (Math.abs(nr.getY(i)) > 0.5) uv.setXY(i, p.getX(i) * 1.4, p.getZ(i) * 1.4);
+        else uv.setXY(i, p.getX(i) * 1.4, p.getY(i) * 1.4);
+      }
+    }
+    this.list.push(geo);
+    return this;
+  }
+  box(w, h, d, x, y, z, c, rx, ry, rz) { return this.add(new THREE.BoxGeometry(w, h, d), c, x, y, z, rx, ry, rz); }
+  cyl(rt, rb, h, x, y, z, c, rx, ry, rz, seg = 8) { return this.add(new THREE.CylinderGeometry(rt, rb, h, seg), c, x, y, z, rx, ry, rz); }
+  ball(r, x, y, z, c, sx = 1, sy = 1, sz = 1) { return this.add(new THREE.SphereGeometry(r, 10, 8), c, x, y, z, 0, 0, 0, sx, sy, sz); }
+  geometry() { const g = mergeGeometries(this.list); this.list.forEach(l => l.dispose()); return g; }
+  mesh(mat) { return new THREE.Mesh(this.geometry(), mat); }
+}
+
+/* 招牌貼圖 */
+function signMat(text, bg, fg, vertical) {
+  const w = vertical ? 96 : 384, h = vertical ? 320 : 96;
+  const t = canvasTex(w, h, g => {
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.strokeStyle = fg; g.lineWidth = 5; g.strokeRect(6, 6, w - 12, h - 12);
+    g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const chars = [...text];
+    if (vertical) {
+      const step = (h - 28) / chars.length, size = Math.min(62, step * 0.9);
+      g.font = `900 ${size}px ${FONT}`;
+      chars.forEach((ch, i) => g.fillText(ch, w / 2, 14 + step * (i + 0.5)));
+    } else {
+      g.font = `900 58px ${FONT}`;
+      g.fillText(text, w / 2, h / 2 + 3, w - 30);
+    }
+  });
+  return new THREE.MeshBasicMaterial({ map: t });
+}
+const vSigns = [['珍珠奶茶', '#d9261c', '#fff6c8'], ['牙醫診所', '#f4f4f4', '#0a7a4b'], ['檳榔', '#0c8f3f', '#ffef3a'], ['當鋪', '#ffd21f', '#c4161c'],
+  ['卡拉OK', '#7a22c9', '#ffd1fb'], ['機車行', '#1356c4', '#ffffff'], ['腳底按摩', '#ff7a00', '#fff'], ['麻將教學', '#c4161c', '#ffe05a'], ['中藥行', '#5a2d12', '#ffdf9a']].map(a => signMat(...a, true));
+const hSigns = [['阿婆肉圓', '#c4161c', '#fff'], ['永和豆漿', '#ffe14a', '#b3140e'], ['金香鐘錶行', '#10408f', '#ffe9a0'], ['夜市牛排', '#111', '#ff5238'],
+  ['大腸麵線', '#f7f1df', '#a5120d'], ['福氣彩券行', '#d81f2a', '#ffe45c'], ['小美理髮廳', '#ff5fa2', '#fff'], ['五金百貨', '#0d7c6b', '#fff']].map(a => signMat(...a, false));
+function doubleSign(w, h) {
+  const a = new THREE.PlaneGeometry(w, h), b = new THREE.PlaneGeometry(w, h);
+  a.translate(0, 0, 0.06);
+  b.rotateY(Math.PI); b.translate(0, 0, -0.06);
+  return mergeGeometries([a, b]);
+}
+const vSignGeo = doubleSign(0.85, 2.7), hSignGeo = new THREE.PlaneGeometry(3.6, 0.9);
+
+/* 機車 */
+function addScooter(b, x, z, color) {
+  for (const dz of [-0.45, 0.45]) b.cyl(0.24, 0.24, 0.14, x, 0.24, z + dz, 0x15151a, 0, 0, Math.PI / 2, 10);
+  b.box(0.36, 0.34, 0.85, x, 0.52, z + 0.1, color);
+  b.box(0.3, 0.12, 0.62, x, 0.75, z + 0.18, 0x1d1d22);
+  b.box(0.34, 0.66, 0.16, x, 0.68, z - 0.42, color, -0.25);
+  b.box(0.62, 0.07, 0.07, x, 1.07, z - 0.52, 0x33343a);
+  b.ball(0.09, x, 0.95, z - 0.55, 0xfff1b0);
+}
+
+/* ───────── 建築原型 ───────── */
+const FX = 6.2;
+const WALLS = [0xd9b99a, 0xb9c7bd, 0xd8d2c4, 0xc98f7a, 0x9fb0c6, 0xe0c58a, 0xb7a6b5, 0xa9b89a];
+function makeProto(i) {
+  const floors = i % 2 ? 3 : 2, len = 5.6 + (i % 3) * 0.6, G = 2.7, F = 2.25;
+  const H = G + floors * F;
+  const b = new Builder(true), glow = new Builder(false);
+  const wall = WALLS[i % WALLS.length];
+  const slots = [], gags = [];
+  b.box(4, H, len - 0.08, -2, H / 2, 0, wall);
+  // 店面
+  glow.box(0.04, 1.8, len - 1.4, 0.02, 0.95, 0, pick([0xffcf85, 0xbfe6ff, 0xfff0c2]));
+  for (let z = -len / 2 + 0.7; z <= len / 2 - 0.69; z += (len - 1.4) / 4) b.box(0.08, 1.85, 0.08, 0.05, 0.95, z, 0x4a4f5c);
+  for (let k = 0; k < 8; k++) b.box(0.9, 0.08, len / 8 - 0.02, 0.4, 2.02, -len / 2 + (k + 0.5) * len / 8, k % 2 ? 0xf0eee6 : (i % 2 ? 0xc0392b : 0x1f7a5c), 0, 0, -0.28);
+  // 樓上
+  for (let f = 0; f < floors; f++) {
+    const y = G + f * F;
+    b.box(0.18, 0.14, len, 0.06, y, 0, 0xe8e2d6);
+    const side = (f + i) % 2 ? 1 : -1;
+    const bz = side * len * 0.2, wz = -side * len * 0.27;
+    // 陽台
+    b.box(0.95, 0.16, 2.3, 0.46, y + 0.12, bz, 0xcfc8ba);
+    b.box(0.08, 0.08, 2.3, 0.9, y + 0.86, bz, 0x596273);
+    for (let k = 0; k <= 8; k++) b.box(0.05, 0.68, 0.05, 0.9, y + 0.52, bz - 1.12 + k * 0.28, 0x596273);
+    for (const e of [-1.12, 1.12]) b.box(0.9, 0.06, 0.06, 0.46, y + 0.86, bz + e, 0x596273);
+    b.box(0.1, 0.06, 2.3, 0.9, y + 0.93, bz, 0xf4f8ff);
+    glow.box(0.04, 1.5, 1.7, 0.02, y + 0.98, bz, 0x1c2646);
+    b.box(0.07, 1.55, 0.07, 0.05, y + 0.98, bz, 0x8b93a3);
+    slots.push({ y: y + 0.2, z: bz });
+    // 鐵窗
+    const dark = { x: 0.3, y: y + 1.15, z: wz, type: 'dark' };
+    glow.box(0.04, 1.1, 1.25, 0.02, y + 1.15, wz, 0x222c50);
+    for (let k = 0; k <= 5; k++) b.box(0.04, 1.3, 0.04, 0.32, y + 1.15, wz - 0.7 + k * 0.28, 0x7d8594);
+    for (const dy of [-0.65, 0, 0.65]) b.box(0.04, 0.05, 1.44, 0.32, y + 1.15 + dy, wz, 0x7d8594);
+    for (const dy of [-0.66, 0.66]) b.box(0.34, 0.05, 1.44, 0.16, y + 1.15 + dy, wz, 0x7d8594);
+    gags.push(dark);
+    // 冷氣
+    if (f === 0 || Math.random() < 0.5) {
+      const az = wz + pick([-0.2, 0.2]), ay = y + 0.3;
+      b.box(0.5, 0.52, 0.95, 0.27, ay, az, 0xf1f1ec);
+      b.cyl(0.19, 0.19, 0.04, 0.53, ay, az - 0.18, 0x3a3f4a, 0, 0, Math.PI / 2, 12);
+      for (let k = 0; k < 4; k++) b.box(0.02, 0.03, 0.3, 0.53, ay - 0.15 + k * 0.1, az + 0.24, 0x8a8f9a);
+      gags.push({ x: 0.55, y: ay, z: az, type: 'ac' });
+    }
+    // 曬衣竿
+    if ((f + i) % 3 === 0) {
+      b.cyl(0.03, 0.03, 2.2, 0.75, y + 1.75, bz, 0xd9b45a, Math.PI / 2);
+      for (let k = 0; k < 3; k++) b.box(0.05, 0.5, 0.4, 0.75, y + 1.48, bz - 0.7 + k * 0.65, pick([0xff7675, 0x74b9ff, 0xffffff, 0x55efc4, 0xfdcb6e]));
+    }
+  }
+  // 屋頂
+  b.box(0.2, 0.45, len, -0.05, H + 0.2, 0, wall);
+  b.box(0.3, 0.1, len, -0.05, H + 0.47, 0, 0xf4f8ff);
+  b.box(3.6, 0.08, len - 0.3, -2.1, H + 0.04, 0, 0xe4ecf8);
+  if (i % 3 !== 1) {
+    const tz = (i % 2 ? 1 : -1) * len * 0.2, tx = -0.9;
+    for (const dx of [-0.45, 0.45]) for (const dz of [-0.45, 0.45]) b.box(0.08, 0.7, 0.08, tx + dx, H + 0.35, tz + dz, 0x666b75);
+    b.cyl(0.68, 0.68, 1.3, tx, H + 1.35, tz, 0xc9d3df, 0, 0, 0, 14);
+    for (const dy of [0.9, 1.35, 1.8]) b.cyl(0.71, 0.71, 0.06, tx, H + dy, tz, 0x8994a6, 0, 0, 0, 14);
+    b.ball(0.68, tx, H + 2.0, tz, 0xe8eef7, 1, 0.35, 1);
+    gags.push({ x: tx + 0.6, y: H + 1.4, z: tz, type: 'tower' });
+  } else {
+    const rc = pick([0x3f8a5a, 0xa8453a, 0x3c6e9c]);
+    b.box(2.6, 1.1, len - 1.2, -2.2, H + 0.6, 0, 0xb8bcc4);
+    b.box(3.1, 0.14, len - 0.8, -2.1, H + 1.3, 0, rc, 0, 0, -0.16);
+    glow.box(0.04, 0.45, 0.8, -0.88, H + 0.65, 0.5, 0x27325a);
+  }
+  return {
+    len, floors, H, solid: b.geometry(), glow: glow.geometry(), slots, gags,
+    vSign: { y: G + rand(1.2, floors * F - 1.3), z: (i % 2 ? -1 : 1) * (len / 2 - 0.2) }
+  };
+}
+const protos = [];
+for (let i = 0; i < 8; i++) protos.push(makeProto(i));
+
+/* 巷口小吃攤 */
+function makeStallProto(name) {
+  const b = new Builder(false), glow = new Builder(false);
+  b.box(3, 4.2, 4, -2.8, 2.1, 0, 0x6d6478);
+  b.box(3.1, 0.2, 4, -2.8, 4.3, 0, 0xf0f5ff);
+  b.box(1.1, 0.9, 2.3, 0.3, 0.8, 0, 0x9aa2ad);
+  b.box(1.2, 0.1, 2.4, 0.3, 1.3, 0, 0xdfe3e8);
+  for (const z of [-0.8, 0.8]) b.cyl(0.28, 0.28, 0.14, 0.75, 0.3, z, 0x15151a, 0, 0, Math.PI / 2);
+  for (const z of [-1.15, 1.15]) b.box(0.08, 1.4, 0.08, 0.8, 2, z, 0x555a66);
+  for (let k = 0; k < 8; k++) b.box(1.7, 0.1, 0.33, 0.35, 2.75, -1.15 + k * 0.33, k % 2 ? 0xf5f0e6 : 0xd62f24, 0, 0, -0.12);
+  for (let k = 0; k < 9; k++) b.ball(0.13, rand(0.1, 0.6), 1.45, rand(-1, 0.4), pick([0xd98b2b, 0xb5651d, 0xf0c04a]));
+  b.cyl(0.28, 0.28, 0.35, 0.3, 1.52, 0.75, 0x7b8290);
+  b.cyl(0.25, 0.32, 0.8, -0.55, 1.45, 0, 0x2e5a9c);
+  b.ball(0.26, -0.55, 2.1, 0, 0xf1c29a);
+  b.ball(0.27, -0.55, 2.22, 0, 0xffffff, 1, 0.55, 1);
+  for (const z of [-1.3, 1.3]) glow.ball(0.22, 1.05, 2.45, z, 0xff4b2e, 1, 1.2, 1);
+  glow.ball(0.11, 0.5, 2.5, 0, 0xfff3b0);
+  addScooter(b, 1.3, 1.9, 0x8a8f99);
+  return { len: 4.6, stall: true, solid: b.geometry(), glow: glow.geometry(), slots: [], gags: [], sign: signMat(name, '#ffdd33', '#b3140e', false) };
+}
+const stallProtos = ['鹹酥雞', '燒仙草', '蚵仔煎', '雞蛋糕'].map(makeStallProto);
+
+const scooterGeos = [0xd63031, 0x0984e3, 0xecf0f1, 0x2d3436].map((c, i) => {
+  const b = new Builder(false);
+  addScooter(b, 0, -0.6, c);
+  addScooter(b, 0, 0.9 + (i % 2) * 0.2, [0xfdcb6e, 0x6c5ce7, 0x00b894, 0xe17055][i]);
+  return b.geometry();
+});
+
+/* ───────── 亮燈陽台（含小朋友） ───────── */
+const decoGeo = (() => {
+  const b = new Builder(false);
+  b.box(0.05, 1.5, 1.75, 0.07, 0.8, 0, 0xffd66e);
+  b.box(0.06, 1.55, 0.09, 0.09, 0.8, 0, 0xa35a1f);
+  b.box(0.06, 0.09, 1.8, 0.09, 1.12, 0, 0xa35a1f);
+  b.add(new THREE.TorusGeometry(0.22, 0.07, 6, 14), 0x23b35a, 0.13, 1.25, -0.5, 0, Math.PI / 2, 0);
+  b.ball(0.08, 0.16, 1.03, -0.5, 0xff2d2d);
+  const cols = [0xff3b3b, 0x44ff7a, 0x4ab8ff, 0xffe94a, 0xff6ae6];
+  for (let k = 0; k <= 12; k++) b.ball(0.09, 0.99, 0.66 - Math.abs(Math.sin(k * Math.PI / 4)) * 0.16, -1.14 + k * 0.19, cols[k % 5]);
+  for (let k = 0; k <= 8; k++) b.ball(0.07, 0.16, 1.66 - Math.abs(Math.sin(k * Math.PI / 4)) * 0.1, -0.88 + k * 0.22, cols[(k + 2) % 5]);
+  return b.geometry();
+})();
+function makeKid() {
+  const g = new THREE.Group();
+  const b = new Builder(false);
+  const shirt = pick([0xff5a5a, 0x3fa9ff, 0x4cd964, 0xb06cff]);
+  b.cyl(0.18, 0.28, 0.55, 0, 0.28, 0, shirt);
+  b.ball(0.3, 0, 0.82, 0, 0xffd2ad);
+  b.ball(0.31, 0, 0.93, -0.05, 0x2b1a12, 1, 0.75, 1);
+  for (const x of [-0.11, 0.11]) b.ball(0.045, x, 0.84, 0.28, 0x1a1a1a);
+  b.ball(0.08, 0, 0.71, 0.27, 0xb3261e, 1, 0.7, 0.5);
+  b.cyl(0.06, 0.06, 0.4, -0.27, 0.32, 0, shirt, 0, 0, -0.3);
+  g.add(b.mesh(glowMat));
+  const arm = new THREE.Group();
+  const a = new Builder(false);
+  a.cyl(0.07, 0.07, 0.5, 0, 0.25, 0, shirt);
+  a.ball(0.12, 0, 0.54, 0, 0xffd2ad);
+  arm.add(a.mesh(glowMat));
+  arm.position.set(0.24, 0.45, 0);
+  g.add(arm);
+  g.userData.arm = arm;
+  g.scale.setScalar(1.15);
+  return g;
+}
+const markerTex = canvasTex(128, 160, g => {
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(64, 62, 56, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(34, 106); g.lineTo(64, 156); g.lineTo(94, 106); g.fill();
+  g.fillStyle = '#d9261c'; g.fillRect(32, 50, 64, 50);
+  g.fillStyle = '#ffd21f'; g.fillRect(57, 36, 14, 64); g.fillRect(28, 46, 72, 13);
+  g.beginPath(); g.ellipse(50, 35, 15, 9, 0.5, 0, 7); g.ellipse(78, 35, 15, 9, -0.5, 0, 7); g.fill();
+});
+function makeOverlay() {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(decoGeo, glowMat));
+  const halo = glowSprite(0xffb347, 3.8, 0.6);
+  halo.position.set(0.6, 0.9, 0);
+  g.add(halo);
+  const marker = new THREE.Sprite(new THREE.SpriteMaterial({ map: markerTex, transparent: true, depthWrite: false }));
+  marker.scale.set(0.85, 1.06, 1);
+  g.add(marker);
+  const kid = makeKid();
+  g.add(kid);
+  g.userData = { marker, kid };
+  return g;
+}
+const overlayPool = [];
+
+/* ───────── 街道 ───────── */
+const roadTex = canvasTex(256, 1024, (g, w, h) => {
+  g.fillStyle = '#343a4e'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 1800; i++) { g.fillStyle = `rgba(220,230,255,${Math.random() * 0.25})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+  for (const x of [0, w]) {
+    const gr = g.createLinearGradient(x, 0, x ? w - 40 : 40, 0);
+    gr.addColorStop(0, 'rgba(235,242,255,.95)'); gr.addColorStop(1, 'rgba(235,242,255,0)');
+    g.fillStyle = gr; g.fillRect(x ? w - 40 : 0, 0, 40, h);
+  }
+  g.fillStyle = '#e8b92e';
+  for (let y = 0; y < h; y += 256) g.fillRect(w / 2 - 4, y, 8, 130);
+  g.fillStyle = '#d8dce6';
+  g.fillRect(34, 0, 6, h); g.fillRect(w - 40, 0, 6, h);
+  g.font = `900 70px ${FONT}`; g.textAlign = 'center';
+  g.save(); g.translate(185, 600); g.scale(1, 2.2); g.fillText('慢', 0, 0); g.restore();
+});
+roadTex.wrapT = THREE.RepeatWrapping;
+roadTex.repeat.set(1, 160 / 36);
+const road = new THREE.Mesh(new THREE.PlaneGeometry(8.8, 160), new THREE.MeshLambertMaterial({ map: roadTex }));
+road.rotation.x = -Math.PI / 2;
+road.position.z = -60;
+scene.add(road);
+for (const s of [-1, 1]) {
+  const walk = new THREE.Mesh(new THREE.BoxGeometry(6, 0.14, 160), new THREE.MeshLambertMaterial({ color: 0xbfc8da }));
+  walk.position.set(s * 7.4, 0, -60);
+  scene.add(walk);
+}
+
+/* 遠景：月亮、星星、城市剪影 */
+{
+  const moon = new THREE.Mesh(new THREE.CircleGeometry(5, 32), new THREE.MeshBasicMaterial({ color: 0xfff3c8, fog: false }));
+  moon.position.set(-9, 30, -130);
+  scene.add(moon);
+  const mg = glowSprite(0xfff0b8, 26, 0.45);
+  mg.material.fog = false;
+  mg.position.copy(moon.position);
+  scene.add(mg);
+  const sp = [];
+  for (let i = 0; i < 350; i++) sp.push(rand(-150, 150), rand(14, 110), -160);
+  const sg = new THREE.BufferGeometry();
+  sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+  scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, fog: false })));
+  const c = new Builder(false);
+  for (let x = -120; x < 120; x += rand(5, 9)) { const h = rand(5, 16); c.box(rand(4, 8), h, 2, x, h / 2, -125, pick([0x1b2250, 0x232b5e, 0x171d45])); }
+  for (let k = 0; k < 8; k++) c.box(4.6 - (k % 2) * 0.3, 3, 2, 17, 5 + k * 3, -124, 0x26306a);
+  c.box(0.5, 9, 0.5, 17, 33, -124, 0x26306a);
+  scene.add(c.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })));
+}
+
+/* ───────── 雪 ───────── */
+const flakeTex = canvasTex(32, 32, g => {
+  const r = g.createRadialGradient(16, 16, 0, 16, 16, 15);
+  r.addColorStop(0, '#fff'); r.addColorStop(0.5, 'rgba(255,255,255,.9)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 32, 32);
+});
+const SNOW = 900, snowPos = new Float32Array(SNOW * 3);
+for (let i = 0; i < SNOW; i++) snowPos.set([rand(-16, 16), rand(0, 18), rand(-55, 9)], i * 3);
+const snowGeo = new THREE.BufferGeometry();
+snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ map: flakeTex, size: 0.16, transparent: true, depthWrite: false }));
+snow.frustumCulled = false;
+scene.add(snow);
+
+/* ───────── 聖誕老人與麋鹿 ───────── */
+const sleigh = new THREE.Group();
+const rig = new THREE.Group();
+sleigh.add(rig);
+const legs = [];
+{
+  const b = new Builder(false);
+  b.box(1.3, 0.22, 1.7, 0, 0, 0, 0xc81e1e);
+  for (const x of [-0.64, 0.64]) {
+    b.box(0.1, 0.5, 1.7, x, 0.33, 0, 0xd92a22);
+    b.box(0.14, 0.08, 1.75, x, 0.6, 0, 0xffc933);
+    b.box(0.09, 0.09, 2.1, x, -0.36, -0.05, 0xffc933);
+    b.box(0.09, 0.09, 0.45, x, -0.23, -1.2, 0xffc933, 0.65);
+    for (const z of [-0.55, 0.55]) b.box(0.07, 0.3, 0.07, x, -0.2, z, 0xffc933);
+  }
+  b.box(1.3, 0.7, 0.12, 0, 0.4, -0.85, 0xd92a22, -0.2);
+  // 禮物袋
+  b.ball(0.52, 0, 0.55, 0.45, 0x9b6a35, 1, 0.95, 0.85);
+  b.cyl(0.14, 0.22, 0.22, 0, 1.07, 0.45, 0x9b6a35);
+  b.box(0.3, 0.3, 0.3, -0.35, 0.92, 0.55, 0x2ecc71, 0.3, 0.4);
+  b.box(0.25, 0.25, 0.25, 0.36, 0.9, 0.35, 0x3498db, 0.2, 0.9);
+  // 聖誕老人
+  b.ball(0.4, 0, 0.6, -0.3, 0xd62222, 1, 1.15, 0.9);
+  b.cyl(0.38, 0.38, 0.1, 0, 0.45, -0.3, 0x222222, 0, 0, 0, 12);
+  b.ball(0.25, 0, 1.22, -0.33, 0xffcfa8);
+  b.ball(0.23, 0, 1.08, -0.5, 0xffffff, 1.1, 0.95, 0.7);
+  b.cyl(0.27, 0.27, 0.11, 0, 1.38, -0.32, 0xffffff, 0, 0, 0, 12);
+  b.add(new THREE.ConeGeometry(0.24, 0.52, 10), 0xd62222, 0.05, 1.66, -0.28, 0.35, 0, -0.3);
+  b.ball(0.1, 0.17, 1.9, -0.19, 0xffffff);
+  for (const x of [-0.4, 0.4]) { b.cyl(0.1, 0.1, 0.5, x, 0.75, -0.5, 0xd62222, 1.2); b.ball(0.11, x, 0.66, -0.75, 0x1f6b3a); }
+  rig.add(b.mesh(plainMat));
+
+  const legGeo = (() => { const l = new Builder(false); l.cyl(0.055, 0.045, 0.55, 0, -0.27, 0, 0x6b4425); l.box(0.11, 0.09, 0.13, 0, -0.56, 0, 0x2a1a10); return l.geometry(); })();
+  for (const x of [-0.55, 0.55]) {
+    const r = new Builder(false);
+    r.ball(0.3, 0, 0, 0, 0xa0683a, 0.9, 0.9, 1.6);
+    r.cyl(0.11, 0.15, 0.45, 0, 0.27, -0.4, 0xa0683a, -0.55);
+    r.ball(0.2, 0, 0.52, -0.56, 0xab7342, 0.9, 0.9, 1.2);
+    r.ball(0.08, 0, 0.5, -0.8, 0xff2a2a);
+    r.ball(0.09, 0, 0.1, 0.48, 0xfff2df);
+    r.cyl(0.19, 0.19, 0.07, 0, 0.22, -0.34, 0x1fa35a, -0.55);
+    r.ball(0.06, 0, 0.09, -0.49, 0xffd23f);
+    for (const s of [-1, 1]) {
+      r.cyl(0.03, 0.04, 0.45, s * 0.16, 0.82, -0.5, 0xe8d3a8, 0, 0, -s * 0.45);
+      r.cyl(0.025, 0.025, 0.22, s * 0.28, 0.9, -0.54, 0xe8d3a8, 0.3, 0, -s * 1.3);
+      r.cyl(0.025, 0.025, 0.2, s * 0.17, 0.95, -0.44, 0xe8d3a8, 0, 0, s * 0.5);
+    }
+    const deer = r.mesh(plainMat);
+    deer.position.set(x, 0.05, -2.6);
+    rig.add(deer);
+    for (const lx of [-0.15, 0.15]) for (const lz of [-0.3, 0.3]) {
+      const leg = new THREE.Mesh(legGeo, plainMat);
+      leg.position.set(x + lx, -0.05, -2.6 + lz);
+      leg.userData.phase = (lz > 0 ? Math.PI : 0) + (lx > 0 ? 0.6 : 0) + (x > 0 ? 1 : 0);
+      rig.add(leg);
+      legs.push(leg);
+    }
+    const nose = glowSprite(0xff3030, 0.6, 0.8);
+    nose.position.set(x, 0.55, -3.45);
+    rig.add(nose);
+  }
+  const reins = [];
+  for (const x of [-0.55, 0.55]) reins.push(x * 0.7, 0.66, -0.75, x, 0.27, -2.95);
+  const rg = new THREE.BufferGeometry();
+  rg.setAttribute('position', new THREE.Float32BufferAttribute(reins, 3));
+  rig.add(new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0xffd35a })));
+}
+const SY = 4.7;
+rig.scale.setScalar(0.92);
+sleigh.position.set(0, SY, 0);
+scene.add(sleigh);
+
+/* ───────── 障礙物 ───────── */
+const lanternMat = (() => {
+  const t = canvasTex(256, 128, g => {
+    const gr = g.createLinearGradient(0, 0, 0, 128);
+    gr.addColorStop(0, '#ff5a2a'); gr.addColorStop(1, '#ffd36a');
+    g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
+    g.fillStyle = '#7a0d05'; g.font = `900 44px ${FONT}`; g.textAlign = 'center';
+    for (const x of [64, 192]) { g.fillText('平', x, 55); g.fillText('安', x, 105); }
+  });
+  return new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide });
+})();
+function makeObstacle(type) {
+  const g = new THREE.Group();
+  if (type === 'wire') {
+    const b = new Builder(false);
+    for (let k = 0; k < 3; k++) {
+      const o = k * 0.22;
+      const curve = new THREE.CatmullRomCurve3([[6.3, 8.6 + o], [4.4, 6.0 + o], [3, 4.6 + o * 1.6], [1.6, 4.5 + o * 1.6], [0.4, 6.0 + o], [-1.5, 8.8 + o], [-6.3, 9.8 + o]]
+        .map(p => new THREE.Vector3(p[0], p[1], (k - 1) * 0.12)));
+      b.add(new THREE.TubeGeometry(curve, 40, 0.055, 5), 0x07080c);
+    }
+    for (let k = 0; k < 7; k++) b.box(0.2, 0.62, 0.45, 1.3 + k * 0.33, 4.73, 0, k % 2 ? 0x151515 : 0xffd400);
+    b.cyl(0.14, 0.18, 9.6, 6.3, 4.8, 0, 0x8b8f99);
+    g.add(b.mesh(glowMat));
+    const spark = glowSprite(0x9fe8ff, 1.3, 0.9);
+    spark.position.set(1.2, 4.8, 0.3);
+    g.add(spark);
+    g.userData.spark = spark;
+  } else if (type === 'lantern') {
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.46, 1.4, 16, 1, true), lanternMat);
+    g.add(body);
+    const top = new THREE.Mesh(new THREE.SphereGeometry(0.75, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff5a2a }));
+    top.position.y = 0.7; top.scale.y = 0.45;
+    g.add(top);
+    const gl = glowSprite(0xffa040, 3.2, 0.7);
+    gl.position.y = -0.3;
+    g.add(gl);
+  } else {
+    const b = new Builder(false);
+    b.cyl(0.09, 0.09, 5.6, 3.5, 0.45, 0, 0xe0b64c, 0, 0, Math.PI / 2);
+    for (let k = 0; k < 9; k++) b.cyl(0.115, 0.115, 0.06, 1 + k * 0.6, 0.45, 0, 0x8a6a25, 0, 0, Math.PI / 2);
+    const cols = [0xff6b6b, 0x74d0ff, 0xffffff, 0xffe066];
+    for (let k = 0; k < 4; k++) {
+      const x = 1.45 + k * 1.05, c = cols[k];
+      if (k % 2) {
+        b.box(0.6, 0.25, 0.08, x, 0.25, 0, c);
+        for (const d of [-0.17, 0.17]) b.box(0.25, 0.75, 0.08, x + d, -0.2, 0, c);
+      } else {
+        b.box(0.55, 0.75, 0.08, x, 0, 0, c);
+        for (const d of [-0.38, 0.38]) b.box(0.25, 0.42, 0.08, x + d, 0.18, 0, c, 0, 0, d > 0 ? 0.6 : -0.6);
+      }
+    }
+    g.add(b.mesh(glowMat));
+  }
+  g.userData.type = type;
+  return g;
+}
+const obstaclePool = { wire: [], lantern: [], pole: [] };
+
+/* ───────── 粒子 ───────── */
+const PN = 500;
+const pPos = new Float32Array(PN * 3).fill(-999), pCol = new Float32Array(PN * 3), pVel = new Float32Array(PN * 3), pLife = new Float32Array(PN);
+const pGeo = new THREE.BufferGeometry();
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ map: flakeTex, size: 0.42, vertexColors: true, transparent: true, depthWrite: false }));
+particles.frustumCulled = false;
+scene.add(particles);
+let pNext = 0;
+const tmpColor = new THREE.Color();
+function burst(p, n, colors, power = 6) {
+  for (let k = 0; k < n; k++) {
+    const i = pNext = (pNext + 1) % PN;
+    pPos.set([p.x, p.y, p.z], i * 3);
+    pVel.set([rand(-1, 1) * power * 0.6, rand(-0.2, 1.2) * power, rand(-1, 1) * power * 0.6], i * 3);
+    tmpColor.set(pick(colors));
+    pCol.set([tmpColor.r, tmpColor.g, tmpColor.b], i * 3);
+    pLife[i] = rand(0.6, 1.3);
+  }
+}
+function updateParticles(dt, dz) {
+  for (let i = 0; i < PN; i++) {
+    if (pLife[i] <= 0) continue;
+    pLife[i] -= dt;
+    const j = i * 3;
+    pVel[j + 1] -= 9 * dt;
+    pPos[j] += pVel[j] * dt;
+    pPos[j + 1] += pVel[j + 1] * dt;
+    pPos[j + 2] += pVel[j + 2] * dt + dz;
+    if (pLife[i] <= 0) pPos[j + 1] = -999;
+  }
+  pGeo.attributes.position.needsUpdate = true;
+  pGeo.attributes.color.needsUpdate = true;
+}
+
+/* ───────── 文字泡泡 ───────── */
+const popups = [];
+function popup(text, pos, color = '#fff', life = 1.4) {
+  const el = document.createElement('div');
+  el.className = 'pop';
+  el.textContent = text;
+  el.style.color = color;
+  $('popups').appendChild(el);
+  popups.push({ el, pos: pos.clone(), t: 0, life, w: el.offsetWidth });
+}
+function updatePopups(dt, dz) {
+  const W = window.innerWidth, H = window.innerHeight;
+  for (let i = popups.length - 1; i >= 0; i--) {
+    const p = popups[i];
+    p.t += dt;
+    if (p.t > p.life) { p.el.remove(); popups.splice(i, 1); continue; }
+    p.pos.z = Math.min(p.pos.z + dz, -3);
+    V.copy(p.pos).project(camera);
+    const x = clamp((V.x + 1) / 2 * W - p.w / 2, 6, Math.max(6, W - p.w - 6));
+    const y = clamp((1 - V.y) / 2 * H - p.t * 40, 120, H - 90);
+    p.el.style.transform = `translate(${x}px,${y}px) scale(${Math.min(1, 0.5 + p.t * 5)})`;
+    p.el.style.opacity = Math.min(1, (p.life - p.t) * 3);
+  }
+}
+
+/* ───────── 遊戲狀態 ───────── */
+let state = 'title', time = 0, traveled = 0, speed = 5, targetX = 0, clock = 0;
+let delivered = 0, score = 0, combo = 0, maxCombo = 0, bag = 70, restock = 0;
+let cooldown = 0, invuln = 0, bellT = 0, shake = 0, demoGagTimes = [], comboShow = 0;
+const buildings = [], obstacles = [], gifts = [], freeBuildings = new Map();
+const frontier = { '-1': 0, '1': 0 };
+let nextLitS = 0, nextObsS = 0, stallCount = { '-1': 3, '1': 6 }, lastProto = { '-1': -1, '1': -1 };
+
+function acquireBuilding(proto) {
+  const list = freeBuildings.get(proto);
+  if (list && list.length) return list.pop();
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(proto.solid, solidMat), new THREE.Mesh(proto.glow, glowMat));
+  const b = { g, proto };
+  if (proto.stall) {
+    const sg = new THREE.Mesh(doubleSign(2, 0.55), proto.sign);
+    sg.position.set(0.7, 3.2, 0);
+    g.add(sg);
+  } else {
+    b.vSign = new THREE.Mesh(vSignGeo, vSigns[0]);
+    b.vSign.position.set(0.55, proto.vSign.y, proto.vSign.z);
+    b.hSign = new THREE.Mesh(hSignGeo, hSigns[0]);
+    b.hSign.rotation.y = Math.PI / 2;
+    b.hSign.position.set(0.17, 2.45, 0);
+    b.scooters = new THREE.Mesh(scooterGeos[0], plainMat);
+    g.add(b.vSign, b.hSign, b.scooters);
+  }
+  return b;
+}
+function spawnBuilding(side) {
+  let proto;
+  if (--stallCount[side] <= 0) { proto = pick(stallProtos); stallCount[side] = 6 + Math.floor(rand(0, 4)); }
+  else {
+    let k;
+    do { k = Math.floor(Math.random() * protos.length); } while (k === lastProto[side]);
+    lastProto[side] = k;
+    proto = protos[k];
+  }
+  const b = acquireBuilding(proto);
+  b.side = side;
+  b.s = frontier[side] + proto.len / 2;
+  frontier[side] += proto.len;
+  b.g.rotation.y = side < 0 ? 0 : Math.PI;
+  b.g.position.set(side * FX, 0, traveled - b.s);
+  b.lit = null;
+  if (!proto.stall) {
+    b.vSign.material = pick(vSigns);
+    b.hSign.material = pick(hSigns);
+    b.scooters.geometry = pick(scooterGeos);
+    b.scooters.position.set(1.25, 0.07, rand(-0.8, 0.8));
+    b.scooters.visible = Math.random() < 0.8;
+    const slot = proto.slots[Math.floor(Math.random() * Math.min(2, proto.slots.length))];
+    const slotS = b.s + side * slot.z;
+    if (slotS >= nextLitS) {
+      const o = overlayPool.pop() || makeOverlay();
+      o.position.set(0, slot.y, slot.z);
+      const kid = o.userData.kid;
+      kid.visible = false;
+      kid.position.set(0.55, -0.6, 0.35);
+      kid.rotation.y = side < 0 ? 0.7 : -0.7 - Math.PI;
+      o.userData.marker.visible = true;
+      b.g.add(o);
+      b.lit = { o, slot, delivered: false, pending: false, t: 0 };
+      nextLitS = slotS + rand(10, 16);
+    }
+  }
+  scene.add(b.g);
+  buildings.push(b);
+}
+function releaseBuilding(b) {
+  scene.remove(b.g);
+  if (b.lit) { b.g.remove(b.lit.o); overlayPool.push(b.lit.o); b.lit = null; }
+  if (!freeBuildings.has(b.proto)) freeBuildings.set(b.proto, []);
+  freeBuildings.get(b.proto).push(b);
+}
+function fillStreet() {
+  for (;;) {
+    const side = frontier[-1] <= frontier[1] ? -1 : 1;
+    if (frontier[side] - traveled > 95) break;
+    spawnBuilding(side);
+  }
+}
+function local2world(b, x, y, z, out) {
+  return out.set(b.side * (FX - (b.side > 0 ? x : 0)) + (b.side < 0 ? x : 0), y, b.g.position.z + (b.side < 0 ? z : -z));
+}
+const slotPos = (b, out) => local2world(b, 0.55, b.lit.slot.y + 0.75, b.lit.slot.z, out);
+
+function resetWorld() {
+  buildings.forEach(releaseBuilding); buildings.length = 0;
+  obstacles.forEach(o => { scene.remove(o.g); obstaclePool[o.g.userData.type].push(o.g); }); obstacles.length = 0;
+  gifts.forEach(g => scene.remove(g.mesh)); gifts.length = 0;
+  popups.forEach(p => p.el.remove()); popups.length = 0;
+  traveled = 0; frontier[-1] = frontier[1] = -12; nextLitS = 17; nextObsS = 62;
+  fillStreet();
+}
+
+/* ───────── 丟禮物 ───────── */
+const giftGeos = [[0xe63946, 0xffd60a], [0x2a9d4b, 0xffffff], [0x2f7df6, 0xff7ab8], [0x9d4edd, 0xffe066]].map(([c, r]) => {
+  const b = new Builder(false);
+  b.box(0.5, 0.44, 0.5, 0, 0, 0, c);
+  b.box(0.52, 0.46, 0.11, 0, 0, 0, r);
+  b.box(0.11, 0.46, 0.52, 0, 0, 0, r);
+  for (const x of [-0.12, 0.12]) b.ball(0.11, x, 0.28, 0, r, 1.2, 0.8, 0.8);
+  return b.geometry();
+});
+function findTarget() {
+  let best = null, bz = -1e9;
+  for (const b of buildings) {
+    if (!b.lit || b.lit.delivered || b.lit.pending) continue;
+    const z = slotPos(b, V).z;
+    if (z < -3 && z > -36 && z > bz) { bz = z; best = b; }
+  }
+  return best;
+}
+function isGood(b, x) {
+  return x * b.side > -0.3 && -slotPos(b, V).z <= 25;
+}
+function findGag(side, prefer) {
+  let best = null, bd = 1e9;
+  for (const b of buildings) {
+    for (const g of b.proto.gags) {
+      const p = local2world(b, g.x, g.y, g.z, V);
+      if (p.z > -5 || p.z < -24) continue;
+      let d = Math.abs(p.z + 11) + (b.side === side ? 0 : 14) + rand(0, 5);
+      if (prefer && !prefer.includes(g.type)) d += 100;
+      if (d < bd) { bd = d; best = { b, gag: g }; }
+    }
+  }
+  return best;
+}
+function throwGift(forceGag) {
+  if (state !== 'play' || cooldown > 0) return;
+  if (bag <= 0) { popup('袋子空了！麋鹿補貨中…', sleigh.position, '#ffd0d0', 1); cooldown = 0.6; return; }
+  cooldown = 0.22;
+  bag--;
+  const target = findTarget();
+  const gift = { mesh: new THREE.Mesh(pick(giftGeos), glowMat), from: sleigh.position.clone().add(new THREE.Vector3(0, 0.9, 0.2)), t: 0, dur: 0.45 };
+  if (!forceGag && target && isGood(target, sleigh.position.x)) {
+    gift.kind = 'hit'; gift.b = target; target.lit.pending = true;
+  } else {
+    const side = sleigh.position.x >= 0 ? 1 : -1;
+    const g = findGag(side, forceGag ? ['ac', 'tower'] : null);
+    gift.kind = 'miss';
+    if (g) { gift.b = g.b; gift.gag = g.gag; }
+    else gift.to = new THREE.Vector3(side * 4, 0.3, -12);
+    combo = 0;
+  }
+  gift.mesh.position.copy(gift.from);
+  scene.add(gift.mesh);
+  gifts.push(gift);
+  sfx.throw();
+}
+const tp = new THREE.Vector3();
+function updateGifts(dt, dz) {
+  for (let i = gifts.length - 1; i >= 0; i--) {
+    const g = gifts[i];
+    g.t += dt / g.dur;
+    if (g.gag) local2world(g.b, g.gag.x, g.gag.y, g.gag.z, tp);
+    else if (g.b) slotPos(g.b, tp);
+    else { g.to.z += dz; tp.copy(g.to); }
+    const t = Math.min(g.t, 1);
+    g.mesh.position.lerpVectors(g.from, tp, t);
+    g.mesh.position.y += Math.sin(Math.PI * t) * 1.8;
+    g.mesh.rotation.x += dt * 9; g.mesh.rotation.y += dt * 7;
+    if (g.t < 1) continue;
+    scene.remove(g.mesh);
+    gifts.splice(i, 1);
+    if (g.kind === 'hit') onHit(g.b, tp.clone()); else onMiss(g, tp.clone());
+  }
+}
+const CHEERS = ['謝謝聖誕老公公！', '哇！是禮物！', '耶～～～', '聖誕老公公你好帥！', '阿母！真的有聖誕老人！', '讚啦！'];
+function onHit(b, p) {
+  if (!b.lit) return;
+  b.lit.delivered = true;
+  b.lit.o.userData.marker.visible = false;
+  b.lit.o.userData.kid.visible = true;
+  delivered++; combo++;
+  maxCombo = Math.max(maxCombo, combo);
+  score += 100 + 20 * Math.min(combo - 1, 10);
+  burst(p, 55, ['#ff4d4d', '#ffe14d', '#4dff88', '#4dc3ff', '#ff7ae0', '#ffffff'], 6);
+  popup(pick(CHEERS), p.clone().add(new THREE.Vector3(0, 1.3, 0)), '#fff3a0');
+  if (combo >= 2) { $('combo').textContent = `連續 ${combo} 次！ +${20 * Math.min(combo - 1, 10)}`; comboShow = 1.2; }
+  sfx.hit(combo);
+  if (combo % 5 === 0) sfx.bells(0.2);
+}
+const GAGS = {
+  ac: ['冷氣機：我又不是煙囪！', '冷氣機收到一份禮物，開心到漏水', '匡噹！室外機抗議中'],
+  tower: ['咚——！水塔：有人嗎？', '明天全家喝聖誕口味的水', '禮物泡湯了（字面上的）'],
+  dark: ['睡覺啦！！', '誰啦！半夜丟三小…東西', '阿公：詐騙包裹我不收！'],
+  none: ['禮物掉到路上，阿伯撿走了', '野狗：汪！（謝謝）']
+};
+const angry = (() => {
+  const g = new THREE.Group();
+  const b = new Builder(false);
+  b.ball(0.45, 0, 0, 0, 0xff8f6b);
+  b.ball(0.46, 0, 0.12, -0.06, 0x555555, 1, 0.75, 1);
+  for (const s of [-1, 1]) { b.ball(0.06, s * 0.16, 0.04, 0.43, 0x111111); b.box(0.24, 0.06, 0.05, s * 0.17, 0.17, 0.43, 0x111111, 0, 0, s * 0.45); }
+  b.ball(0.13, 0, -0.18, 0.39, 0x5a0d0d, 1.2, 0.9, 0.5);
+  g.add(b.mesh(glowMat));
+  const gl = glowSprite(0xff3a2a, 2.6, 0.7);
+  gl.position.z = -0.2;
+  g.add(gl);
+  g.visible = false;
+  scene.add(g);
+  return g;
+})();
+let angryT = 0;
+function onMiss(g, p) {
+  const type = g.gag ? g.gag.type : 'none';
+  popup(pick(GAGS[type]), p.clone().add(new THREE.Vector3(0, 1.1, 0)), type === 'dark' ? '#ff9a8a' : '#bfe8ff', 1.7);
+  if (type === 'ac') { burst(p, 30, ['#cfd6e0', '#8fd8ff', '#ffffff'], 5); sfx.clank(); }
+  else if (type === 'tower') { burst(p, 40, ['#4fb8ff', '#a8e4ff', '#ffffff'], 8); sfx.bong(); }
+  else if (type === 'dark') {
+    burst(p, 15, ['#ff6a4a', '#ffd04a'], 3);
+    angry.position.copy(p); angry.position.x -= g.b.side * 0.4; angry.visible = true; angryT = 1.3;
+    sfx.angry();
+  } else { burst(p, 15, ['#ffffff'], 3); sfx.clank(); }
+}
+
+/* ───────── 障礙 ───────── */
+function spawnObstacle() {
+  const type = pick(['wire', 'lantern', 'pole']);
+  const g = obstaclePool[type].pop() || makeObstacle(type);
+  const side = Math.random() < 0.5 ? -1 : 1;
+  const o = { g, s: nextObsS, hit: false, x: 0, a: 0, b: 0 };
+  g.rotation.set(0, 0, 0);
+  if (type === 'wire') { g.rotation.y = side > 0 ? 0 : Math.PI; g.position.set(0, 0, 0); o.a = side > 0 ? 1.1 : -3.6; o.b = side > 0 ? 3.6 : -1.1; }
+  else if (type === 'pole') { g.rotation.y = side > 0 ? 0 : Math.PI; g.position.set(0, SY, 0); o.a = side > 0 ? 0.9 : -7; o.b = side > 0 ? 7 : -0.9; }
+  else { o.x = rand(-3, 3); g.position.set(o.x, SY + 0.4, 0); o.a = o.x - 0.7; o.b = o.x + 0.7; }
+  g.position.z = traveled - o.s;
+  scene.add(g);
+  obstacles.push(o);
+}
+function updateObstacles() {
+  for (let i = obstacles.length - 1; i >= 0; i--) {
+    const o = obstacles[i], g = o.g, z = traveled - o.s;
+    g.position.z = z;
+    if (g.userData.type === 'lantern') { g.position.y = SY + 0.4 + Math.sin(clock * 2 + o.s) * 0.18; g.rotation.y = Math.sin(clock + o.s) * 0.4; }
+    if (g.userData.spark) g.userData.spark.visible = Math.sin(clock * 18 + o.s) > -0.2;
+    const x = sleigh.position.x;
+    if (state === 'play' && !o.hit && invuln <= 0 && z > -2 && z < 1 && x + 0.55 > o.a && x - 0.55 < o.b) {
+      o.hit = true;
+      const lost = Math.min(3, bag);
+      bag -= lost; combo = 0; invuln = 1.2; shake = 0.5;
+      const p = sleigh.position.clone().add(new THREE.Vector3(0, 0.8, -0.5));
+      burst(p, 40, ['#e63946', '#2a9d4b', '#2f7df6', '#ffd60a'], 6);
+      const msg = { wire: '滋滋！被電線纏到', lantern: '撞到別人的願望了！', pole: '撞到阿嬤的內衣褲！' }[g.userData.type];
+      popup(lost ? `${msg} 掉了 ${lost} 份` : msg, p, '#ff8a80');
+      sfx.crash();
+      if (navigator.vibrate && ac) navigator.vibrate(80);
+    }
+    if (z > 12) { scene.remove(g); obstaclePool[g.userData.type].push(g); obstacles.splice(i, 1); }
+  }
+}
+
+/* ───────── 準星 ───────── */
+const reticleTex = canvasTex(128, 128, g => {
+  g.strokeStyle = '#fff'; g.lineWidth = 9;
+  for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(64, 64, 54, k * Math.PI / 2 + 0.3, k * Math.PI / 2 + 1.27); g.stroke(); }
+});
+const reticle = new THREE.Sprite(new THREE.SpriteMaterial({ map: reticleTex, transparent: true, depthTest: false }));
+reticle.visible = false;
+scene.add(reticle);
+
+/* ───────── 流程 ───────── */
+function startGame() {
+  resetWorld();
+  state = 'play';
+  time = 0; delivered = score = combo = maxCombo = 0; bag = 70; restock = 0;
+  cooldown = 0.25; invuln = 0; targetX = 0; comboShow = 0; speed = 12;
+  sleigh.position.x = 0;
+  demoGagTimes = [17, 39];
+  keys.left = keys.right = false;
+  drag = null;
+  $('start').classList.add('hidden');
+  $('end').classList.add('hidden');
+  $('hud').classList.remove('hidden');
+  $('combo').textContent = '';
+  sfx.bells(0.2);
+}
+let endAt = 0;
+function endGame() {
+  state = 'over';
+  endAt = performance.now();
+  reticle.visible = false;
+  $('hint').textContent = '';
+  $('combo').textContent = '';
+  $('eDone').textContent = delivered;
+  $('eCombo').textContent = maxCombo;
+  $('eScore').textContent = `得分 ${score}`;
+  $('eComment').textContent =
+    delivered === 0 ? '零份禮物。你是聖誕老人，還是只是出來兜風的阿伯？' :
+    delivered < 10 ? '里長廣播：今晚很多小朋友在找聖誕老人理論。' :
+    delivered < 25 ? '還不錯！只是冷氣機今年收到的禮物有點多。' :
+    delivered < 40 ? '厲害！外送平台想挖角你去跑單。' :
+    delivered < 52 ? '神手！全街的阿嬤都想幫你介紹對象。' :
+    '傳說級！廟口決定幫你塑金身，跟土地公當鄰居。';
+  $('end').classList.remove('hidden');
+  sfx.end();
+}
+$('btnStart').addEventListener('click', e => { e.currentTarget.blur(); initAudio(); startGame(); });
+$('btnAgain').addEventListener('click', e => {
+  e.currentTarget.blur();
+  if (performance.now() - endAt < 700) return;
+  initAudio(); startGame();
+});
+
+/* ───────── 操作 ───────── */
+const keys = { left: false, right: false };
+let drag = null;
+const cv = renderer.domElement;
+cv.addEventListener('pointerdown', e => {
+  if (DEMO) { initAudio(); return; }
+  if (state !== 'play') return;
+  if (e.pointerType === 'mouse') { if (e.button === 0) throwGift(); return; }
+  if (drag) return;
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, last: e.clientX, moved: 0, at: performance.now() };
+  cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove', e => {
+  if (DEMO || state !== 'play') return;
+  if (e.pointerType === 'mouse') {
+    targetX = clamp((e.clientX / window.innerWidth - 0.5) * 11, -3.8, 3.8);
+    return;
+  }
+  if (!drag || e.pointerId !== drag.id) return;
+  targetX = clamp(targetX + (e.clientX - drag.last) / Math.min(window.innerWidth, 700) * 13, -3.8, 3.8);
+  drag.last = e.clientX;
+  drag.moved = Math.max(drag.moved, Math.hypot(e.clientX - drag.x, e.clientY - drag.y));
+});
+function pointerEnd(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (e.type === 'pointerup' && drag.moved < 14 && performance.now() - drag.at < 350) throwGift();
+  drag = null;
+}
+cv.addEventListener('pointerup', pointerEnd);
+cv.addEventListener('pointercancel', pointerEnd);
+cv.addEventListener('contextmenu', e => e.preventDefault());
+window.addEventListener('keydown', e => {
+  if (DEMO) return;
+  if (e.code === 'ArrowLeft') keys.left = true;
+  else if (e.code === 'ArrowRight') keys.right = true;
+  else if (e.code === 'Space') {
+    if (state === 'play') { e.preventDefault(); if (!e.repeat) throwGift(); }
+  }
+});
+window.addEventListener('keyup', e => {
+  if (e.code === 'ArrowLeft') keys.left = false;
+  if (e.code === 'ArrowRight') keys.right = false;
+});
+window.addEventListener('blur', () => { keys.left = keys.right = false; });
+
+/* ───────── 自動示範 ───────── */
+function demoPlay() {
+  const target = findTarget(), x = sleigh.position.x;
+  let want = target ? target.side * 2.2 : 0;
+  // 避開前方障礙
+  const near = obstacles.filter(o => { const z = traveled - o.s; return z > -speed * 1.1 && z < 1.5; });
+  const blocked = v => near.some(o => v + 0.85 > o.a && v - 0.85 < o.b);
+  if (blocked(want)) {
+    let best = want, bd = 1e9;
+    for (let v = -3.8; v <= 3.81; v += 0.2) {
+      const d = Math.abs(v - want);
+      if (!blocked(v) && d < bd) { bd = d; best = v; }
+    }
+    want = best;
+  }
+  targetX = want;
+  if (cooldown > 0) return;
+  if (demoGagTimes.length && time > demoGagTimes[0] && findGag(x >= 0 ? 1 : -1, ['ac', 'tower'])) {
+    demoGagTimes.shift();
+    throwGift(true);
+    cooldown = 0.5;
+    return;
+  }
+  if (target && isGood(target, x)) {
+    const d = -slotPos(target, V).z;
+    if (d < 19) { throwGift(); cooldown = 0.3; }
+  }
+}
+
+/* ───────── 主迴圈 ───────── */
+const camLook = new THREE.Vector3();
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min((now - last) / 1000, 0.05);
+  if (dt <= 0) return;
+  last = now;
+  clock += dt;
+
+  if (state === 'play') {
+    time += dt;
+    speed = 12 + 13 * Math.min(time / 60, 1);
+    cooldown -= dt; invuln -= dt;
+    if (DEMO) demoPlay();
+    else {
+      if (keys.left) targetX = Math.max(-3.8, targetX - 10 * dt);
+      if (keys.right) targetX = Math.min(3.8, targetX + 10 * dt);
+    }
+    if (bag <= 0) {
+      restock += dt;
+      if (restock > 2) { bag += 5; restock = 0; popup('麋鹿緊急補貨 +5', sleigh.position, '#a8ffb0'); }
+    }
+    bellT -= dt;
+    if (bellT <= 0) { sfx.bells(0.035); bellT = 0.62 - 0.25 * time / 60; }
+    if (time >= 60) endGame();
+  } else {
+    speed += (4 - speed) * Math.min(1, dt * 2);
+    targetX = Math.sin(clock * 0.5) * 1.2;
+  }
+
+  const dz = speed * dt;
+  traveled += dz;
+  for (let i = buildings.length - 1; i >= 0; i--) {
+    const b = buildings[i];
+    b.g.position.z = traveled - b.s;
+    if (b.g.position.z - b.proto.len / 2 > 14) { releaseBuilding(b); buildings.splice(i, 1); continue; }
+    if (b.lit) {
+      const u = b.lit.o.userData;
+      u.marker.position.set(1.3, 2.35 + Math.sin(clock * 6 + b.s) * 0.15, 0);
+      if (b.lit.delivered) {
+        b.lit.t += dt;
+        u.kid.position.y = -0.6 + Math.min(1, b.lit.t * 5) * 0.85 + Math.abs(Math.sin(b.lit.t * 8)) * 0.18;
+        u.kid.userData.arm.rotation.z = -0.5 + Math.sin(b.lit.t * 14) * 0.6;
+      }
+    }
+  }
+  fillStreet();
+  while (state === 'play' && nextObsS - traveled < 75) {
+    if (nextObsS - traveled > 30) spawnObstacle();
+    nextObsS += rand(26, 38) - 6 * Math.min(time / 60, 1);
+  }
+  if (state !== 'play') nextObsS = Math.max(nextObsS, traveled + 75);
+  updateObstacles();
+
+  const px = sleigh.position.x;
+  sleigh.position.x += (targetX - px) * Math.min(1, dt * 11);
+  const vx = (sleigh.position.x - px) / dt;
+  sleigh.position.y = SY + Math.sin(clock * 3) * 0.12;
+  rig.rotation.z = clamp(-vx * 0.035, -0.3, 0.3);
+  rig.rotation.y = clamp(-vx * 0.025, -0.22, 0.22);
+  rig.visible = !(state === 'play' && invuln > 0 && Math.floor(invuln * 12) % 2);
+  for (const l of legs) l.rotation.x = Math.sin(clock * (8 + speed * 0.2) + l.userData.phase) * 0.7;
+  if (Math.random() < dt * 30) burst(V.set(sleigh.position.x + rand(-0.6, 0.6), sleigh.position.y - 0.4, 1.1).clone(), 1, ['#ffe98a', '#ffffff'], 0.6);
+
+  updateGifts(dt, dz);
+  updateParticles(dt, dz);
+
+  for (let i = 0; i < SNOW; i++) {
+    const j = i * 3;
+    snowPos[j] += Math.sin(clock + i) * 0.35 * dt;
+    snowPos[j + 1] -= (1.1 + (i % 7) * 0.18) * dt;
+    snowPos[j + 2] += dz * 0.45;
+    if (snowPos[j + 1] < 0) snowPos[j + 1] += 18;
+    if (snowPos[j + 2] > 9) snowPos[j + 2] -= 64;
+  }
+  snowGeo.attributes.position.needsUpdate = true;
+  roadTex.offset.y = (traveled / 36) % 1;
+
+  if (angryT > 0) {
+    angryT -= dt;
+    angry.position.z += dz;
+    angry.rotation.z = Math.sin(clock * 30) * 0.2;
+    angry.visible = angryT > 0 && angry.position.z < 2;
+  }
+
+  shake = Math.max(0, shake - dt);
+  const sx = sleigh.position.x;
+  camera.position.set(sx * 0.42 + rand(-1, 1) * shake * 0.4, 9.6 + rand(-1, 1) * shake * 0.4, 10);
+  camera.lookAt(camLook.set(sx * 0.2, 4.7, -10));
+  camera.updateMatrixWorld();
+
+  if (state === 'play') {
+    const t = findTarget();
+    reticle.visible = !!t;
+    let hint = '';
+    if (t) {
+      const good = isGood(t, sx);
+      slotPos(t, reticle.position);
+      const s = good ? 2 + Math.sin(clock * 12) * 0.15 : 2.6;
+      reticle.scale.set(s, s, 1);
+      reticle.material.color.set(good ? 0x4dff6a : 0xff8a2a);
+      reticle.material.rotation = clock * 2;
+      if (time < 9) hint = good ? '就是現在！點一下丟禮物' : (sx * t.side > -0.3 ? '再靠近一點…' : (t.side > 0 ? '往右滑 →' : '← 往左滑'));
+    }
+    if (DEMO) hint = '自動示範中';
+    if ($('hint').textContent !== hint) $('hint').textContent = hint;
+    $('tTime').textContent = Math.max(0, Math.ceil(60 - time));
+    $('tDone').textContent = delivered;
+    $('tBag').textContent = bag;
+    if (comboShow > 0) { comboShow -= dt; if (comboShow <= 0) $('combo').textContent = ''; }
+  }
+
+  updatePopups(dt, dz);
+  renderer.render(scene, camera);
+}
+
+resetWorld();
+requestAnimationFrame(frame);
+if (DEMO) setTimeout(startGame, 600);
+</script>
+<!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/xmas/4/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/xmas/4/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body>
+</html>

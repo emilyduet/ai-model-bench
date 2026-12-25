@@ -10,6 +10,8 @@
 
 📺 影片比較：[YouTube @EmilyDuet](https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ)
 
+🎅 **台灣沒有煙囪：7 個 AI 各做一款聖誕遊戲、火雞大逃亡、原創聖誕歌**：[https://emilyduet.github.io/ai-model-bench/xmas/](https://emilyduet.github.io/ai-model-bench/xmas/)（手機打開就能玩，先玩再猜是哪個 AI 做的）
+
 🎆 **跨年倒數煙火網頁，12/31 晚上打開放電視**：[https://emilyduet.github.io/ai-model-bench/2027/](https://emilyduet.github.io/ai-model-bench/2027/)（免費，有倒數聲和煙火聲，祝福可以改成自己的話，點一下放一發煙火；想先看效果打開 [https://emilyduet.github.io/ai-model-bench/2027/?demo=1](https://emilyduet.github.io/ai-model-bench/2027/?demo=1)）
 
 💌 **寄一架紙飛機給家人**：[https://emilyduet.github.io/ai-model-bench/letter/](https://emilyduet.github.io/ai-model-bench/letter/)（打上想說的話，30 秒動畫最後就是你寫的字；免費、不用註冊，字只放在連結裡）
