@@ -1,0 +1,7 @@
+// 剖面屋動畫：node 拍動畫.js <名稱> <寬> <高> <張數> '<鏡頭 JSON：{"a0":..,"a1":..,"R0":..,"R1":..}>' → ../畫面/<名稱>/000.jpg…；張數 1 只出一張測試
+const {chromium}=require('playwright'),fs=require('fs'),http=require('http'),path=require('path');const R0=path.resolve(__dirname,'../..'),[,,NM,W,H,N,J]=process.argv,V=JSON.parse(J||'{}');
+const S=http.createServer((q,r)=>{const f=path.join(R0,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':f.endsWith('.html')?'text/html':f.endsWith('js')?'text/javascript':'application/octet-stream'});r.end(d)})}).listen(0,'127.0.0.1',async()=>{
+const b=await chromium.launch({channel:'chromium',args:['--use-angle=d3d11']}),p=await b.newPage();p.on('pageerror',e=>console.log('錯',e.message));p.on('console',m=>m.type()=='error'&&console.log(m.text()));await p.goto(`http://127.0.0.1:${S.address().port}/extra/power/兩戶.html`);await p.waitForFunction(()=>window.ok,null,{timeout:30000});const D=path.join(R0,'畫面',NM);fs.mkdirSync(D,{recursive:true});
+const mix=(k,u)=>V[k+'0']==null?V[k]:Array.isArray(V[k+'0'])?V[k+'0'].map((x,i)=>x+(V[k+'1'][i]-x)*u):V[k+'0']+(V[k+'1']-V[k+'0'])*u;
+for(let i=0;i<+N;i++){const u=N>1?i/(N-1):V.u??0,e=u<.5?2*u*u:1-2*(1-u)*(1-u),v={};for(const k of ['a','R','fov','up','c']){const x=mix(k,e);if(x!=null)v[k]=x}const s=await p.evaluate(([W,H,t,v])=>go(W,H,t,v),[+W,+H,i/30+(V.t||0),v]);fs.writeFileSync(path.join(D,String(i).padStart(3,'0')+'.jpg'),Buffer.from(s,'base64'))}
+await b.close();S.close()});
