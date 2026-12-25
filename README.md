@@ -12,6 +12,8 @@
 
 🎅 **台灣沒有煙囪：7 個 AI 各做一款聖誕遊戲、火雞大逃亡、原創聖誕歌**：[https://emilyduet.github.io/ai-model-bench/xmas/](https://emilyduet.github.io/ai-model-bench/xmas/)（手機打開就能玩，先玩再猜是哪個 AI 做的）
 
+📅 **2027 年曆桌布，12 個月免費下載**：[https://emilyduet.github.io/ai-model-bench/calendar2027/](https://emilyduet.github.io/ai-model-bench/calendar2027/)（手機、電腦、A4 列印版，放假日和補假都標好，可以一次加進行事曆）
+
 🎆 **跨年倒數煙火網頁，12/31 晚上打開放電視**：[https://emilyduet.github.io/ai-model-bench/2027/](https://emilyduet.github.io/ai-model-bench/2027/)（免費，有倒數聲和煙火聲，祝福可以改成自己的話，點一下放一發煙火；想先看效果打開 [https://emilyduet.github.io/ai-model-bench/2027/?demo=1](https://emilyduet.github.io/ai-model-bench/2027/?demo=1)）
 
 💌 **寄一架紙飛機給家人**：[https://emilyduet.github.io/ai-model-bench/letter/](https://emilyduet.github.io/ai-model-bench/letter/)（打上想說的話，30 秒動畫最後就是你寫的字；免費、不用註冊，字只放在連結裡）
@@ -727,6 +729,12 @@ GPT 有一次把端午節寫成 6/10，官方是 6/9（三）。它有上網查�
 **免費圖表照妖鏡**：https://emilyduet.github.io/ai-model-bench/chart/ 。10 題，先猜答案，再看圖變成老實的樣子，最後列出你被哪幾種騙了。不用登入，資料不會存，也不會傳出去。題目和數字是我先寫好、核對過的，網頁由 Claude Opus 5.6 high 做。
 
 圖表、店名、牌子和數字都是編的。這些是常見的陷阱，更難的圖，結果可能不一樣。
+
+## 300 人的報名表，AI 把新北市變成臺北市
+
+社區一日遊報名表 308 列（人名、電話是編的），整理完應該剩 268 人。只說一句話，Opus 5.6 三次全對；GPT-6.1 Terra 把新北市寫成臺北市，還有人變成西元 5710 年出生。加上 7 條規則再考 3 次，Opus、Sonnet、Fable、Astra、Terra 都三次全對。
+
+**免費小工具，沒有用到 AI**：https://emilyduet.github.io/ai-model-bench/signup/ ｜ 考題、7 條規則、每一次交回來的名單：[extra/signup-sheet](extra/signup-sheet)
 
 ## 6,502 句 LINE 群組聊天，AI 整理成行事曆
 
