@@ -79,6 +79,7 @@ async function init(){
   fx.snowU.t.value=t;fx.snowU.wind.value=s.wind?-1.5:.3;fx.snow.visible=true;fx.confetti(t,cfl);fx.fireworks(t,s.set==='street'&&s.last?fwl:[]);fx.heart(t,s.set==='street'?htl:[]);const pal=['#ff4f7a','#ffc24a','#45c8ff','#8a6bff','#4fe08a'];fx.beam(c,s.set==='street'&&(s.party||s.last)?(s.last?.2:.13)*(.6+.6*en):0,pal);
   const inS=s.set==='street'||s.set==='shop',pn=Math.floor(c/2+1e-4);spots.forEach((l,i)=>{l.color.set(pal[(i+pn)%5]);l.intensity=(inS?9:s.set==='roof'?4:3)*(.5+.75*hit*(.4+en))});key.intensity=(s.set==='roof'?2.0:s.fly?2.3:2.65)+.12*hit;
   if(fx.fw.visible){const f=fwl.reduce((a,q)=>a+(t>q.t?Math.exp(-(t-q.t)*3):0),0);hemi.intensity=.62+.25*Math.min(1.5,f)}else hemi.intensity=.62;
+  if(song.dawn){const w=ss(song.dawn[0],song.dawn[1],t);stage.skyM.uniforms.dawn.value=w;scene.fog.color.set('#1a2348').lerp(new THREE.Color('#c47a62'),w);hemi.color.set('#7c97e6').lerp(new THREE.Color('#ffc2a0'),w);hemi.intensity+=.5*w;if(w>0)stage.moon.material.opacity=1-w}
   // 鏡頭
   const u=clamp((c-h.c0)/(h.c1-h.c0)),e=lerp(u,ss(0,1,u),.6);let pos,look,fov=h.fov||34,foc;
   if(h.cam){const q=h.cam(u);({pos,look,fov}=q);foc=q.focus}else if(h.att){pos=V(...h.att).applyMatrix4(o.sleigh);look=V(...h.to).applyMatrix4(o.sleigh);foc=h.focus}
