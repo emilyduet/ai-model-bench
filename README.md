@@ -73,6 +73,7 @@
 - [5 個步驟，用 AI 做一支聖誕 MV！歌、動畫、跳舞怎麼做？提示詞直接抄，畫壞的也給你看](https://youtu.be/qXXzTrnctvA)
 - [20 首原創台灣聖誕歌，一次聽完！垃圾車、兩段式左轉、發票中兩百、聖誕火鍋｜2026 聖誕節歌單](https://youtu.be/luPsi83Yl08)
 - [12 處偷改，對方只說改了日期！Claude、GPT 七種 AI 誰會提醒你？合約、裝潢報價單實測，附免費比對小工具｜AI 模型同題實測 43](https://youtu.be/nztsckVF-gs)
+- [210 題過年親戚稱謂，Claude、GPT 七種 AI 誰會叫錯？外婆的弟弟的太太怎麼叫，兩個口訣＋免費小幫手，國語台語都有｜AI 模型同題實測 44](https://youtu.be/9QaQkJ15xB4)
 - [3 大 AI 做同一款 3D 遊戲！Claude、GPT-6.3 誰好玩？我花 token，你少踩坑](https://youtu.be/3UnTnyMsM-w)
 - [3 個 AI 各拍 1 支珍奶廣告！Claude、GPT-6.3 同題實測，我花 token 你看結果](https://youtu.be/8dgeZ-xQFeU)
 - [7 分鐘和 25 分鐘差在哪？Claude Opus 5.6 強度怎麼選，我先幫你踩坑](https://youtu.be/zLijOAt7rCo)
@@ -124,6 +125,8 @@
 - [12 處偷改，對方說只改了日期！問 AI 只問日期，它會不會提醒你？多問這一句就好](https://youtu.be/c5NiLYulnHk)
 - [78 項裝潢報價單，實木皮變成木紋貼紙！總價只差 8,400 元，7 種 AI 找得出來嗎？](https://youtu.be/tpHwcUaIcSE)
 - [10 秒找出合約改了哪個字！Word 檔放進去就標出來，免費、不用登入、不會上傳](https://youtu.be/tDTSa6cYL9M)
+- [4 個過年親戚稱謂，你會幾個？外婆的弟弟的太太要叫什麼？AI 也會叫錯](https://youtu.be/RWeyj_OBqC8)
+- [2 種可能！阿姨的姊姊要叫什麼？Claude 全對，GPT 最小的 Luna 連家譜圖都看錯](https://youtu.be/hpeW0QIooWA)
 
 ## 題目和成績
 
