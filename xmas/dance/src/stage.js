@@ -3,18 +3,18 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {V,hash,canvas,FONT,clamp,lerp,ss,mod,fract,TAU,PI,fluffy} from './util.js';
-const std=(c,r=.8,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,...o});
+export const std=(c,r=.8,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,...o});
 export const P_LEN=24;
-class Batch{constructor(){this.m=new Map();this.st=[new THREE.Matrix4()]}
+export class Batch{constructor(){this.m=new Map();this.st=[new THREE.Matrix4()]}
  get top(){return this.st.at(-1)}push(m){this.st.push(this.top.clone().multiply(m))}pop(){this.st.pop()}
  add(mat,geo,x=0,y=0,z=0,rx=0,ry=0,rz=0){const g=geo.index?geo.toNonIndexed():geo.clone();for(const k in g.attributes)if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx,ry,rz)).setPosition(x,y,z)).applyMatrix4(this.top);if(!this.m.has(mat))this.m.set(mat,[]);this.m.get(mat).push(g);return this}
  box(mat,w,h,d,x,y,z,ry=0,rz=0,rx=0){const g=new THREE.BoxGeometry(w,h,d);const k=mat.userData.uv;if(k){const u=g.attributes.uv,W=[d,d,w,w,w,w],H=[h,h,d,d,h,h];for(let i=0;i<24;i++){const f=i>>2;u.setXY(i,u.getX(i)*W[f]/k,u.getY(i)*H[f]/k)}}return this.add(mat,g,x,y,z,rx,ry,rz)}
  cyl(mat,r0,r1,h,x,y,z,n=20,rx=0,rz=0){return this.add(mat,new THREE.CylinderGeometry(r0,r1,h,n),x,y,z,rx,0,rz)}
  build(cast=true){const o=new THREE.Group();for(const[m,gs]of this.m){const me=new THREE.Mesh(mergeGeometries(gs),m);me.castShadow=cast&&!m.userData.noCast;me.receiveShadow=true;o.add(me)}return o}}
-const tex=(w,h,fn,rep=true)=>{const t=canvas(w,h,fn);if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
+export const tex=(w,h,fn,rep=true)=>{const t=canvas(w,h,fn);if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
 const tiles=(base,line,n,vary)=>tex(512,512,(g,w)=>{g.fillStyle=line;g.fillRect(0,0,w,w);const c=new THREE.Color(base),th=w/n,tw=w/(n/2.6|0);for(let j=0;j<n;j++)for(let i=-1;i<n/2.6;i++){const k=1+(hash(i*7+j*31)-.5)*vary;g.fillStyle=`rgb(${[c.r,c.g,c.b].map(v=>Math.round(clamp(Math.pow(v,1/2.2)*k)*255)).join()})`;g.fillRect(i*tw+(j%2)*tw/2+1.5,j*th+1.5,tw-3,th-3)}});
-const mk=(o,uv,no)=>{if(uv)o.userData.uv=uv;if(no)o.userData.noCast=true;return o};
-const glow=(c,i,o={})=>new THREE.MeshStandardMaterial({color:'#111',emissive:c,emissiveIntensity:i,roughness:.5,...o});
+export const mk=(o,uv,no)=>{if(uv)o.userData.uv=uv;if(no)o.userData.noCast=true;return o};
+export const glow=(c,i,o={})=>new THREE.MeshStandardMaterial({color:'#111',emissive:c,emissiveIntensity:i,roughness:.5,...o});
 export class Stage{
  constructor(scene,portrait){this.scene=scene;this.pt=portrait;this.sets={};
   const winT=(a,b,c)=>tex(256,256,(g,w)=>{const q=g.createLinearGradient(0,0,0,w);q.addColorStop(0,a);q.addColorStop(1,b);g.fillStyle=q;g.fillRect(0,0,w,w);g.fillStyle=c;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(70,120,26,w);g.lineTo(0,w);g.fill();g.beginPath();g.moveTo(w,0);g.quadraticCurveTo(w-70,120,w-26,w);g.lineTo(w,w);g.fill();g.fillStyle='rgba(60,25,10,.4)';g.fillRect(w/2-4,0,8,w)},false);

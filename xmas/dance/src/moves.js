@@ -72,6 +72,14 @@ export const M={
   else{p[I.lx]=p[I.rx]=.08;p[I.ly]=p[I.ry]=-.2;p[I.lz]=.3+.5*q;p[I.rz]=.3-.5*q}return p},
  // 25 鬆一口氣：擦汗→得意
  phew(u){const a=P({R:[-.55,.62,.55],re:.4,L:[.1,-.42,.24],FW:.08,cx:-.05,hz:.12,eh:1,by:-.06},wt(-1,.7)),b=P({R:[.45,.35,.55],re:.4,L:[.1,-.42,.24],FW:.08,cx:.12,hx:.15,by:-.13,eh:1},wt(-1,.7));return bounce(key(u,[a,b],{cyc:false}),u,.04)},
+ // 跨年：數數→伸懶腰醒過來（u 走 0～8）
+ count(u){const a=P({R:[.32,1.12,.3],L:[.1,-.4,.26],le:.3,FW:.13,hx:-.12,eh:1},wt(-1,1.1)),b=mir(a),c=P({B:[-.62,.5,.62],e:.6,FW:.08,by:-.12,cx:.14,hx:.2,ew:-.2}),d=P({B:[.78,1.0,-.02],FW:.14,cx:-.16,hx:-.3,sq:.05,ew:.9,br:1,mo:.4}),e=P({B:[.62,1.08,.1],FW:.14,cx:-.08,hx:-.2,sq:.02,ew:.6,br:1},wt(1,.8));return bounce(key(u,[a,b,a,b,c,d,e,d],{cyc:false}),u,.055)},
+ // 跨年：數一下蹲低一點，蹲到最低憋住
+ down(u){const n=clamp(Math.floor(u+1e-6),0,3),f=clamp(u-n),g=x=>-.07-.058*x,by=u<4?lerp(g(n-1),g(n),ss(0,.3,f)):g(3)-.01,k=clamp((-by-.05)/.2),s=Math.sin(u*PI),p=P({B:[-.12,-.3-.1*k,.62],e:.35,FW:.14,by,cx:.12+.3*k,hx:-.08-.2*k,sm:u>4?-1:1},wt(n%2?1:-1,u<4?.7:0));if(u>=4){const q=Math.sin(u*TAU*4);p[I.bx]+=.018*q;p[I.hy]=.38*s;p[I.ew]=.7;p[I.br]=.6;p[I.sq]=-.03+.015*q;p[I.tl]=1}else p[I.hy]=.2*(n%2?1:-1);return p},
+ // 跨年：蹲→大跳→雙手揮
+ jump(u){const up=s=>P({B:[.5,1.12,.08],FW:.14,eh:1,hx:-.2,sq:.03,mo:.5},wt(s,1.1)),w=u-1.62;let p;if(w<0){const n=u<1?0:1,q=Math.sin(u*TAU*4);p=P({B:[-.14,-.4-.04*n,.62],e:.35,FW:.14,by:-.25-.02*n*ss(0,.2,u%1),cx:.42,hx:-.22,eh:1,ew:.5},wt(n?1:-1,.5));p[I.bx]+=.014*q}else if(w<2)p=key(w,[P({B:[-.2,-.44,.6],by:-.28,cx:.46,FW:.14,hx:-.1}),up(1),up(-1)],{cyc:false,lead:.62});else p=bounce(key(w,[up(1),up(-1)]),u,.06);p=hop(p,w,.38,1.2,.66);if(w>1.2)p=hop(p,mod(w-1.2,2),1.3,1.85,.2);return land(p,w,1.2,.16)},
+ // 請多指教：站好→鞠躬→抬頭笑
+ bow(u){const a=P({B:[.05,-.56,.24],FW:.02,by:-.02}),b=P({B:[-.12,-.6,.5],FW:.02,by:-.1,cx:.82,hx:.32,eh:1}),c=P({B:[-.5,-.05,.78],e:.3,FW:.06,eh:1,hx:-.08},wt(1,.7)),d=P({B:[-.5,-.05,.78],e:.3,FW:.06,eh:1,hx:-.08},wt(-1,.7));return bounce(key(u/2,[a,b,c,d,c],{cyc:false,lead:.6}),u,.02)},
  // 26 嚇到
  shock(u){const q=Math.sin(u*TAU*6)*.018,k=ss(0,.35,u),p=P({B:[-.12,.42,.55],e:.1,FW:.16,by:-.12*(1-k)-.02,cx:-.18*k,hx:-.12*k,ew:1.1,br:1,mo:.95,sm:-1,sq:-.08*(1-k)+.05*k,tl:1});p[I.bx]+=q;p[I.hy]+=q*3;return hop(p,u,-.3,.12,.18)},
  faint(u){const p=P({B:[.85,.25,-.05],FW:.05,ew:.9,br:1,mo:.5,sm:-1,hx:-.2,cx:-.12});const d=ss(.55,1.15,u),q=.1*Math.sin(u*TAU*2)*Math.exp(-Math.max(0,u-1.1)*.7)*d;p[I.lfz]=.62*d+q;p[I.rfz]=.62*d-q;p[I.lfy]=.2*d;p[I.rfy]=.2*d;p[I.lfp]=p[I.rfp]=-.5*d;p[I.lfx]=p[I.rfx]=.05+.08*d;return p},
