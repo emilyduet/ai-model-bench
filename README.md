@@ -122,7 +122,7 @@
 - [22 縣市聖誕桌布免費下載！聖誕老人和火雞環島，到嘉義就躲起來了，你家是哪張？](https://youtu.be/r36tOzsaZeg)
 - [1 隻火雞拉雪橇！麋鹿感冒了，換你飛〈火雞快跑〉翅膀拍一拍，屁股搖一搖](https://youtu.be/0goFTvv-0BM)
 - [12 處偷改，對方說只改了日期！問 AI 只問日期，它會不會提醒你？多問這一句就好](https://youtu.be/c5NiLYulnHk)
-- [78 項裝潢報價單，實木皮變成木紋貼紙！總價只差 8,400 元，7 種 AI 找得出來嗎？#shorts](https://youtu.be/tpHwcUaIcSE)
+- [78 項裝潢報價單，實木皮變成木紋貼紙！總價只差 8,400 元，7 種 AI 找得出來嗎？](https://youtu.be/tpHwcUaIcSE)
 - [10 秒找出合約改了哪個字！Word 檔放進去就標出來，免費、不用登入、不會上傳](https://youtu.be/tDTSa6cYL9M)
 
 ## 題目和成績
@@ -753,6 +753,12 @@ GPT 有一次把端午節寫成 6/10，官方是 6/9（三）。它有上網查�
 **免費圖表照妖鏡**：https://emilyduet.github.io/ai-model-bench/chart/ 。10 題，先猜答案，再看圖變成老實的樣子，最後列出你被哪幾種騙了。不用登入，資料不會存，也不會傳出去。題目和數字是我先寫好、核對過的，網頁由 Claude Opus 5.6 high 做。
 
 圖表、店名、牌子和數字都是編的。這些是常見的陷阱，更難的圖，結果可能不一樣。
+
+## 過年親戚怎麼叫？7 種 AI 各考 210 題
+
+外婆的弟弟的太太要叫什麼？直接問、反過來問「他要叫我什麼」、圍爐的故事、看家譜圖，一共考 108 次。Opus 5.6、Sonnet 5.6、Fable 5.2、GPT-6.3 Astra 全對，Terra 201、Haiku 198，最小的 GPT-6 Luna 只對 93 題。
+
+**免費小幫手，國語、台語都有**：https://emilyduet.github.io/ai-model-bench/kin/ ｜ 考題、家譜圖、每一次的答案：[extra/kinship](extra/kinship)
 
 ## 對方說只改日期，其實改了 12 處
 
