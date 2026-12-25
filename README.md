@@ -18,6 +18,12 @@
 
 🎄 **打上朋友的名字，送一張會動的 3D 聖誕卡**：[https://emilyduet.github.io/ai-model-bench/card/](https://emilyduet.github.io/ai-model-bench/card/)（免費、不用註冊，名字只放在連結裡）
 
+## 總整理：7 種工作用哪個 AI、10 句可以複製的話
+
+同一個小模型 Haiku 看租約，憑記憶只說中 2、3、3 條違規；附上內政部的規定，變成 12、11、12 條。先附資料，再考慮換模型。
+
+**直接用的網頁**：https://emilyduet.github.io/ai-model-bench/recap/ ｜ 作答和成績：[extra/recap](extra/recap)
+
 ## 3 步驟使用
 
 1. **玩**：打開 [展示頁](https://emilyduet.github.io/ai-model-bench/)，點任何一張圖。飛行遊戲要用電腦鍵盤，太陽系和夜市疊疊樂手機也能玩。

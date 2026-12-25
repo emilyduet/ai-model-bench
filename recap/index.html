@@ -1,0 +1,55 @@
+<!doctype html>
+<!--
+  AI 用對地方：7 種工作用哪個 AI、10 句可以複製的話｜製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/recap/
+  授權：CC BY-NC 4.0，分享請標示 EmilyDuet 並附上原版連結，不可以商業使用
+-->
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>哪種工作，用哪個 AI？＋10 句可以複製的話｜EmilyDuet 實測</title>
+<meta name="description" content="Claude Haiku、Sonnet、Opus、Fable 和 GPT-6.3 Astra 同題實測的總整理：7 種工作怎麼選模型、10 個最常踩的坑和一句解法。"><meta name="author" content="EmilyDuet">
+<style>
+:root{--bg:#fdf6e3;--ink:#17232e;--dim:#5b6772;--ye:#ffd84a;--g:#0c7a4c;--r:#c42d18;--line:#17232e1f}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft JhengHei UI","PingFang TC","Noto Sans TC",sans-serif;font-size:18px;line-height:1.65}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 60px}h1{font-size:clamp(32px,5vw,58px);line-height:1.2;margin:0 0 8px}h2{font-size:clamp(26px,3.4vw,40px);margin:56px 0 6px}p{margin:6px 0}.dim{color:var(--dim)}
+.jobs{display:grid;grid-template-columns:repeat(7,1fr);gap:12px;margin:22px 0 14px}.jobs button{border:3px solid transparent;background:#fff;border-radius:18px;padding:14px 4px 12px;font:inherit;font-weight:800;color:inherit;cursor:pointer;box-shadow:0 3px 12px #0000000f}.jobs button span{display:block;font-size:44px;line-height:1.3}.jobs button[aria-pressed=true]{border-color:var(--ink);background:var(--ye)}
+.ans{background:#fff;border-radius:22px;padding:26px 30px;box-shadow:0 6px 24px #00000014;display:grid;grid-template-columns:1.1fr 1fr;gap:10px 40px;min-height:270px}.ans .big{font-size:clamp(28px,3.6vw,44px);font-weight:900;line-height:1.3;color:var(--g)}.ans ul{margin:8px 0 0;padding-left:1.2em}.ans li{margin:4px 0}
+.q{background:var(--ye);border-radius:16px;padding:14px 18px;font-weight:800;margin-top:12px}
+ol.ten{list-style:none;padding:0;margin:18px 0;display:grid;gap:14px}.ten li{background:#fff;border-radius:20px;padding:18px 22px;box-shadow:0 3px 12px #0000000f;display:grid;grid-template-columns:56px 1fr auto;gap:4px 18px;align-items:center}.ten .n{width:52px;height:52px;border-radius:50%;background:var(--ink);color:#fff;font-weight:900;font-size:24px;display:grid;place-items:center;grid-row:span 2}.ten b{font-size:23px;line-height:1.45}.ten .why{grid-column:2;color:var(--dim);font-size:17px}
+.cp{font:inherit;font-weight:900;border:0;background:var(--ink);color:#fff;border-radius:14px;padding:12px 22px;cursor:pointer;grid-row:span 2;min-width:112px}.cp.ok{background:var(--g)}button:focus-visible,a:focus-visible{outline:4px solid #2f7de1;outline-offset:3px}
+.tb{overflow-x:auto;background:#fff;border-radius:18px;box-shadow:0 3px 12px #0000000f;margin-top:14px}table{border-collapse:collapse;width:100%;min-width:860px}th,td{padding:12px 14px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal;min-width:230px}th{font-size:16px}td.bad{color:var(--r);font-weight:800}td.good{color:var(--g);font-weight:800}
+footer{margin-top:50px;border-top:2px solid var(--line);padding-top:18px;font-size:16px}a{color:#1554b0}
+@media(max-width:760px){.jobs{grid-template-columns:repeat(4,1fr);gap:8px}.jobs button{font-size:15px}.jobs button span{font-size:34px}.ans{grid-template-columns:1fr;padding:20px}.ten li{grid-template-columns:44px 1fr;padding:16px}.ten .n{width:40px;height:40px;font-size:19px;grid-row:span 1}.ten b{font-size:19px}.ten .why{grid-column:1/-1}.cp{grid-column:1/-1;grid-row:auto;width:100%}}
+</style></head><body><main>
+<h1>哪種工作，用哪個 AI？</h1><p class="dim">EmilyDuet 同題實測總整理｜2026/12/22～12/25｜只代表我考的這些題目，不是排行榜</p>
+<div class="jobs" id="jobs" role="group" aria-label="選一種工作"></div><div class="ans" id="ans" aria-live="polite"></div>
+<h2 id="ten">10 句可以直接複製的話</h2><p class="dim">找到你要做的事，按複製，貼在你的問題後面。</p><ol class="ten" id="list"></ol>
+<h2>每一題的成績</h2><p class="dim">都用最省的強度 low，每題 3 次，寫的是每一次的分數。Haiku、Sonnet 是 12/25 補考；其他多數是 12/23 考的（標 ☆ 的在 12/25 重考）。</p><div class="tb"><table id="tb"></table></div>
+<p class="dim">作業「又暗又糊」：Opus 有兩次把其中 1 題寫成待確認，不算抓到。租約的分數，是把違規的條款標成「違反規定」的條數；標「可以談」不算。</p>
+<h2>怎麼測的</h2><p>同一段題目、同一批照片，用各家的命令列工具跑，不開網路搜尋。考卷是自己做的：店名、機關、租約、發票都是虛構的。題數不多，AI 每次的答案也會不一樣。測試、改考卷和剪輯由 Claude Code（Opus 5.6）執行，它自己也是考生。沒有收任何廠商的錢。</p>
+<p>每一次的作答、提示詞和改考卷的方法：<a href="https://github.com/emilyduet/ai-model-bench/tree/main/extra/recap">GitHub 專案</a>｜其他題目的成品：<a href="../">同題實測首頁</a></p>
+<footer>製作：<a href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ">EmilyDuet</a>｜授權 CC BY-NC 4.0，分享請標示 EmilyDuet 並附上這一頁的連結｜租約和發票的內容不是法律或稅務意見，簽約、領獎前請自己再確認。</footer>
+</main><script>
+const JOBS=[
+['📷','看清楚的照片','Haiku 就可以，大約 10 秒',['改作業：寫錯的 7 題，五個模型 3 次都全抓到','看圖表：Haiku 30 題對 28 題，其他四個 30 題全對','菜單找蝦：Haiku 有 1 次漏掉涼拌豆腐'],'照片傳原圖，字看不清楚就直接說看不清楚，不要猜。'],
+['💴','算錢','Sonnet 以上，再加一句',['直接問：Haiku、Opus、Fable 6 次各有 2 次講錯','加一句以後：Opus、Fable 變成 6 次全對','Haiku 加了還是只對 2 次，因為漏掉每人一份的小菜費'],'先不要講總額。一筆一筆加，最後一行才寫總額。'],
+['🌫️','又暗又糊的照片','先開燈，重拍一張',['寫錯的 21 題：Sonnet 抓到 20、Opus 19、Fable 11、GPT 5、Haiku 5','Haiku 還把寫對的說成錯的，3 次共 11 題','同樣的手震，只把燈打開：63 題從抓到 35 題變成 61 題'],'字看不清楚，直接說看不清楚，不要猜。'],
+['📜','要懂規定的','先附官方資料，小模型也行',['租約 12 條違規：Haiku 憑記憶說中 2、3、3 條','附上內政部的規定：同一個 Haiku 變成 12、11、12 條','2027 請假：沒附行事曆錯 2 次，附了 3 次都對'],'請對照我附的官方資料回答，不要靠記憶。'],
+['🐛','修小程式','用小的，low 就好',['小遊戲裡的 12 個 bug，五個模型每一次都修好 12 個','最快的不到 30 秒，Opus 開到 max 要 9 分鐘，分數一樣'],'只修 bug，其他的都不要動。'],
+['🧰','做小工具','格式給一個真的例子',['說明只寫「名稱: 金額」：Haiku 3 次都是 8／12','補上 {"珍珠奶茶": 1200} 這個例子：3 次都是 12／12','Sonnet、Opus、Fable 沒有例子也是 12／12'],'輸出的格式請照這個例子：（貼一個真的例子）'],
+['🐋','做大作品','Opus 或 GPT，先用 low 打草稿',['鯨魚動畫：Opus low 9 分鐘，max 49 分鐘，花紋細很多','霓虹峽谷：GPT low 2 分 13 秒就做好，可以玩','GPT 55 個網頁作品有 4 個第一次打開有錯，把錯誤訊息貼回去修','Sonnet、Haiku 這一種沒有考'],'先做一個簡單版給我看方向，確定以後再加細節。（這句是我的做法，沒有另外測）']];
+const TEN=[
+['先不要講總額。請先列出每一項的價錢、份數、小計，再一筆一筆加起來，最後一行才寫總額。','算錢、結帳：三家 AI 直接問 18 次錯 4 次，加了 18 次全對'],
+['我傳的是原圖。有一個數字看不清楚，就寫「看不清楚」，不要猜。','對發票：照片縮到 800 像素，9 次有 8 次多算 200 元；原圖 9 次都對。傳照片記得選原畫質'],
+['字看不清楚，直接說看不清楚，並告訴我哪幾題要重拍。','改作業：先開燈再拍。又暗又糊 35／63，同樣手震開燈 61／63，靠近拍半頁 57／63'],
+['請對照我附的官方資料回答，寫出是第幾點，不要靠記憶寫。','租約、請假、報稅：Haiku 看租約從 2、3、3 條變成 12、11、12 條'],
+['寄件者是 111 的，請檢查：1. 開頭有沒有我的手機末三碼 2. 有沒有寫哪一個機關 3. 網址結尾是不是 .gov.tw 4. 有沒有叫我回覆簡訊。少一項就不要寫「正常」，並寫出是哪一個字或網址有問題。','假簡訊：只問「哪幾則是詐騙」，Fable 三次都只抓到 2 則；列出重點，五個模型都抓到 6 則'],
+['先看這張圖有沒有會讓人看錯的地方，再回答：','看圖表：GPT 12 次都沒提醒，加這一句 12 次都有提醒'],
+['先檢查我給的內容有沒有錯。有錯的，先列出來告訴我，並附上正確的說法。','做教材、做簡報：不然它可能默默改掉，你不會知道'],
+['vad_filter=True','錄音轉文字（faster-whisper）：沒人說話的錄音，9 次亂編變成 0 次。現成軟體找「語音偵測」或「靜音過濾」'],
+['打開是空白的。這是瀏覽器 Console 的錯誤訊息，請只修這個錯，其他不要動：','網頁打開是空白：按 F12，點 Console，把紅字貼在這句後面。4 次裡有 3 次貼一次就好'],
+['同一題，請用全新的對話再做一次。（自己做 3 次，再下結論）','比較 AI：同一個 Haiku、同一題，3 次的答案是 6,292、7,172、6,292']];
+const ROWS=[['改作業，清楚的照片（7 題）','7 7 7','7 7 7','7 7 7','7 7 7','7 7 7',7],['改作業，又暗又糊（7 題）','2 1 2','7 6 7','7 6 6','2 4 5','3 1 1',7],['菜單找蝦（8 道）','8 7 8','8 8 8','8 8 8','8 8 8','8 8 8',8],['看圖表（30 題，合計）','28','30','30','30','30',30],['結帳，直接問（6 次對幾次）','4','6','4','4','6',6],['結帳，最後才寫總額（6 次）','2','6','6','6','6',6],['24 張發票，原圖（3 次）','1','3','3','3','3',3],['24 張發票，縮到 800 像素（3 次）','0','2','0','0','1',3],['租約違規 12 條，憑記憶 ☆','2 3 3','12 12 11','12 12 12','12 12 12','12（1 次）',12],['租約違規 12 條，附官方規定','12 11 12','12 12 12','12（1 次）','12（1 次）','12（1 次）',12],['111 簡訊 6 則，只問一句','4 4 3','3 3 2','6 6 6','2 2 2','6 6 6',6],['111 簡訊 6 則，列出重點','6 6 6','6 6 6','6 6 6','6 6 6','6 6 6',6],['修 12 個 bug ☆','12 12 12','12 12 12','12 12 12','12 12 12','12（1 次）',12],['記帳工具 12 項 ☆','8 8 8','12 12 12','12 12 12','12 12 12','—',12]];
+const $=i=>document.getElementById(i),pick=i=>{[...$('jobs').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));const [e,n,a,w,s]=JOBS[i];$('ans').innerHTML=`<div><div class="dim">${e} ${n}</div><div class="big">${a}</div><div class="q">${s}</div></div><ul>${w.map(x=>`<li>${x}</li>`).join('')}</ul>`};
+JOBS.forEach(([e,n],i)=>{const b=document.createElement('button');b.innerHTML=`<span>${e}</span>${n}`;b.onclick=()=>pick(i);$('jobs').append(b)});pick(0);
+TEN.forEach(([t,w],i)=>{const l=document.createElement('li');l.innerHTML=`<div class="n">${i+1}</div><b></b><button class="cp" aria-label="複製第 ${i+1} 句">複製</button><div class="why"></div>`;l.querySelector('b').textContent=t;l.querySelector('.why').textContent=w;const b=l.querySelector('button');b.onclick=async()=>{try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}b.textContent='已複製 ✔';b.classList.add('ok');setTimeout(()=>{b.textContent='複製';b.classList.remove('ok')},1800)};$('list').append(l)});
+$('tb').innerHTML='<tr><th>題目</th><th>Haiku 5.5</th><th>Sonnet 5.6</th><th>Opus 5.6</th><th>Fable 5.2</th><th>GPT-6.3 Astra</th></tr>'+ROWS.map(r=>`<tr><td>${r[0]}</td>${r.slice(1,6).map(v=>{const n=v.match(/^\d+( \d+)*/),a=n?n[0].split(' ').map(Number):[];const s=a.length?Math.min(...a)/r[6]:-1;return `<td class="${s<0?'':s<.6?'bad':s===1?'good':''}">${v.replace(/(\d) (?=\d)/g,'$1・')}</td>`}).join('')}</tr>`).join('');
+</script></body></html>
