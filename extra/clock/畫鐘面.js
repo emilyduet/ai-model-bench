@@ -1,0 +1,7 @@
+// 數字畫在針的上面，才不會被蓋住。畫一個鐘面（SVG 字串）。考卷圖、練習單網頁共用：face({h,m,s,num:'數字'|'羅馬'|'沒有',same,rot,mirror,hands,big})
+function face(o){const P=(a,r)=>[200+r*Math.sin(a*Math.PI/180),200-r*Math.cos(a*Math.PI/180)].map(v=>v.toFixed(2)),n=o.num||'數字',RO=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];let g='<circle cx="200" cy="200" r="190" fill="#fff" stroke="#1d2733" stroke-width="9"/>';
+for(let i=0;i<60;i++){const b=i%5==0,[x,y]=P(i*6,180),[u,v]=P(i*6,b?160:170);g+=`<path d="M${x} ${y}L${u} ${v}" stroke="#1d2733" stroke-width="${b?6:2.4}"/>`}
+if(o.hands!==false){const H=(a,l,w,c,k)=>{const [x,y]=P(a,l),[u,v]=P(a+180,k||0);return `<path d="M${u} ${v}L${x} ${y}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`};g+=H((o.h%12)*30+o.m/2,o.same?116:88,o.same?15:15,o.hc||'#1d2733')+H(o.m*6+(o.s||0)*0,o.same?136:148,o.same?9:9,o.mc||'#1d2733');if(o.s!=null)g+=H(o.s*6,158,3.5,'#d8231f',34)}
+if(n!='沒有')for(let i=0;i<12;i++){const [x,y]=P(i*30,n=='羅馬'?130:134);g+=`<text x="${x}" y="${y}" font-family="${n=='羅馬'?'Georgia,serif':'Arial,sans-serif'}" font-size="${n=='羅馬'?34:42}" font-weight="700" fill="#1d2733" text-anchor="middle" dominant-baseline="central">${n=='羅馬'?RO[i]:i||12}</text>`}
+g+='<circle cx="200" cy="200" r="10" fill="#1d2733"/>';return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><g transform="${o.mirror?'translate(400 0) scale(-1 1)':''} rotate(${o.rot||0} 200 200)">${g}</g></svg>`}
+if(typeof module!='undefined')module.exports={face};
