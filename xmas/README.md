@@ -20,6 +20,7 @@
 - 整段話：[prompts/g3_3d.full.txt](../prompts/g3_3d.full.txt)
 - 收錄時只改 three.js 的路徑、加上 EmilyDuet 署名，其他程式碼都是 AI 的原樣。
 - [火雞大逃亡](https://emilyduet.github.io/ai-model-bench/xmas/turkey/)、[3D 舞台](https://emilyduet.github.io/ai-model-bench/xmas/dance/) 是 Claude Opus 5.6 做的，有反覆測試和修改，不算在比較裡。
+- [聖誕點唱機](https://emilyduet.github.io/ai-model-bench/xmas/songs/)：20 首原創台灣聖誕歌，可以聽、跟唱、下載。歌詞和做法在 [songs/](songs/)。
 - 歌詞是 Claude 寫的；唱歌和配樂用 [ACE Music](https://acemusic.ai) v1 Flash，在自己的電腦上產生，是 AI 生成的歌。
 
 自己打開：`python -m http.server 8000`，再用瀏覽器開 http://localhost:8000/xmas/ 。

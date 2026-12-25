@@ -1,6 +1,6 @@
 # 5 個步驟，用 AI 做一支聖誕 MV
 
-〈台灣沒有煙囪〉的每一步，提示詞都在這裡，可以直接抄、改成你自己的故事。歌、遊戲、繪本、桌布：https://emilyduet.github.io/ai-model-bench/xmas/
+〈台灣沒有煙囪〉的每一步，提示詞都在這裡，可以直接抄、改成你自己的故事。影片版：https://youtu.be/qXXzTrnctvA 。歌、遊戲、繪本、桌布：https://emilyduet.github.io/ai-model-bench/xmas/
 
 ![四個角色的定裝照](img/sheet.jpg)
 
