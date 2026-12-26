@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國曆轉農曆</title>
+<style>
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: #f5f1e8;
+    color: #333;
+    margin: 0;
+    padding: 24px 16px;
+  }
+  .box {
+    max-width: 420px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  }
+  h1 {
+    font-size: 1.4rem;
+    margin: 0 0 16px;
+    text-align: center;
+    color: #a33;
+  }
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 1rem;
+  }
+  input[type="date"] {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 1.2rem;
+    padding: 10px;
+    border: 1px solid #bbb;
+    border-radius: 8px;
+  }
+  #result {
+    margin-top: 20px;
+    padding: 16px;
+    min-height: 3em;
+    background: #fdf6e3;
+    border-radius: 8px;
+    font-size: 1.4rem;
+    line-height: 1.6;
+    text-align: center;
+  }
+  .note {
+    margin-top: 14px;
+    font-size: 0.85rem;
+    color: #777;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>國曆轉農曆</h1>
+  <label for="date">請選擇國曆日期：</label>
+  <input type="date" id="date" min="2025-12-20" max="2031-01-22">
+  <div id="result"></div>
+  <div class="note">可查詢範圍：2025-12-20 ～ 2031-01-22</div>
+</div>
+
+<script>
+// 每個農曆月「初一」對應的國曆日期（以台灣時間 UTC+8 為準）
+// 欄位：[國曆日期, 農曆年, 農曆月, 是否閏月]
+var TABLE = [
+  ["2025-12-20", 2025, 11, false],
+  ["2026-01-19", 2025, 12, false],
+
+  ["2026-02-17", 2026, 1, false],
+  ["2026-03-19", 2026, 2, false],
+  ["2026-04-17", 2026, 3, false],
+  ["2026-05-17", 2026, 4, false],
+  ["2026-06-15", 2026, 5, false],
+  ["2026-07-14", 2026, 6, false],
+  ["2026-08-13", 2026, 7, false],
+  ["2026-09-11", 2026, 8, false],
+  ["2026-10-10", 2026, 9, false],
+  ["2026-11-09", 2026, 10, false],
+  ["2026-12-09", 2026, 11, false],
+  ["2027-01-08", 2026, 12, false],
+
+  ["2027-02-06", 2027, 1, false],
+  ["2027-03-08", 2027, 2, false],
+  ["2027-04-07", 2027, 3, false],
+  ["2027-05-06", 2027, 4, false],
+  ["2027-06-05", 2027, 5, false],
+  ["2027-07-04", 2027, 6, false],
+  ["2027-08-02", 2027, 7, false],
+  ["2027-09-01", 2027, 8, false],
+  ["2027-09-30", 2027, 9, false],
+  ["2027-10-29", 2027, 10, false],
+  ["2027-11-28", 2027, 11, false],
+  ["2027-12-28", 2027, 12, false],
+
+  ["2028-01-26", 2028, 1, false],
+  ["2028-02-25", 2028, 2, false],
+  ["2028-03-26", 2028, 3, false],
+  ["2028-04-25", 2028, 4, false],
+  ["2028-05-24", 2028, 5, false],
+  ["2028-06-23", 2028, 5, true],   // 閏五月
+  ["2028-07-22", 2028, 6, false],
+  ["2028-08-20", 2028, 7, false],
+  ["2028-09-19", 2028, 8, false],
+  ["2028-10-18", 2028, 9, false],
+  ["2028-11-16", 2028, 10, false],
+  ["2028-12-16", 2028, 11, false],
+  ["2029-01-15", 2028, 12, false],
+
+  ["2029-02-13", 2029, 1, false],
+  ["2029-03-15", 2029, 2, false],
+  ["2029-04-14", 2029, 3, false],
+  ["2029-05-13", 2029, 4, false],
+  ["2029-06-12", 2029, 5, false],
+  ["2029-07-11", 2029, 6, false],
+  ["2029-08-10", 2029, 7, false],
+  ["2029-09-08", 2029, 8, false],
+  ["2029-10-08", 2029, 9, false],
+  ["2029-11-06", 2029, 10, false],
+  ["2029-12-05", 2029, 11, false],
+  ["2030-01-04", 2029, 12, false],
+
+  ["2030-02-03", 2030, 1, false],
+  ["2030-03-04", 2030, 2, false],
+  ["2030-04-03", 2030, 3, false],
+  ["2030-05-02", 2030, 4, false],
+  ["2030-06-01", 2030, 5, false],
+  ["2030-07-01", 2030, 6, false],
+  ["2030-07-30", 2030, 7, false],
+  ["2030-08-29", 2030, 8, false],
+  ["2030-09-27", 2030, 9, false],
+  ["2030-10-27", 2030, 10, false],
+  ["2030-11-25", 2030, 11, false],
+  ["2030-12-25", 2030, 12, false]
+];
+
+// 表格最後一個月的結束邊界（2031 年正月初一），這天起不在查詢範圍內
+var TABLE_END = "2031-01-23";
+
+var MONTH_NAMES = ["正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
+var DAY_NAMES = [
+  "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
+  "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
+  "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"
+];
+var GAN = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
+var ZHI = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
+var ANIMALS = ["鼠", "牛", "虎", "兔", "龍", "蛇", "馬", "羊", "猴", "雞", "狗", "豬"];
+
+// 把 "YYYY-MM-DD" 轉成「從 1970-01-01 起算的天數」，用 UTC 計算避免時區誤差
+function toDayNumber(str) {
+  var p = str.split("-");
+  var y = parseInt(p[0], 10);
+  var m = parseInt(p[1], 10);
+  var d = parseInt(p[2], 10);
+  return Math.round(Date.UTC(y, m - 1, d) / 86400000);
+}
+
+function ganzhi(year) {
+  var g = ((year - 4) % 10 + 10) % 10;
+  var z = ((year - 4) % 12 + 12) % 12;
+  return GAN[g] + ZHI[z] + "年（" + ANIMALS[z] + "年）";
+}
+
+function update() {
+  var input = document.getElementById("date");
+  var result = document.getElementById("result");
+  var value = input.value;
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    result.textContent = "請選擇日期";
+    return;
+  }
+
+  var n = toDayNumber(value);
+  var first = toDayNumber(TABLE[0][0]);
+  var end = toDayNumber(TABLE_END);
+
+  if (n < first || n >= end) {
+    result.textContent = "超出查詢範圍（2025-12-20 ～ 2031-01-22）";
+    return;
+  }
+
+  // 找出「初一 <= 所選日期」的最後一筆
+  var row = TABLE[0];
+  for (var i = 0; i < TABLE.length; i++) {
+    if (toDayNumber(TABLE[i][0]) <= n) {
+      row = TABLE[i];
+    } else {
+      break;
+    }
+  }
+
+  var dayIndex = n - toDayNumber(row[0]);   // 0 代表初一
+  var monthText = (row[3] ? "閏" : "") + MONTH_NAMES[row[2] - 1] + "月";
+  var dayText = DAY_NAMES[dayIndex];
+
+  result.textContent =
+    "農曆 " + ganzhi(row[1]) + " " + monthText + dayText +
+    "（" + (row[3] ? "閏" : "") + row[2] + "月" + (dayIndex + 1) + "日）";
+}
+
+(function init() {
+  var input = document.getElementById("date");
+
+  // 預設為今天（使用本地日期）
+  var now = new Date();
+  var y = now.getFullYear();
+  var m = String(now.getMonth() + 1).padStart(2, "0");
+  var d = String(now.getDate()).padStart(2, "0");
+  input.value = y + "-" + m + "-" + d;
+
+  input.addEventListener("input", update);
+  input.addEventListener("change", update);
+  update();
+})();
+</script>
+</body>
+</html>

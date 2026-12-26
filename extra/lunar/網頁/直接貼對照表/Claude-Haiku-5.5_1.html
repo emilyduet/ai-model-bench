@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>國曆轉農曆</title>
+<style>
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 60px;
+    background: #f5f5f5;
+    color: #222;
+  }
+  h1 { font-size: 1.5em; margin-bottom: 24px; }
+  input[type="date"] {
+    font-size: 1.2em;
+    padding: 8px 12px;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+  }
+  #result {
+    margin-top: 24px;
+    font-size: 1.4em;
+    min-height: 1.5em;
+  }
+</style>
+</head>
+<body>
+<h1>國曆轉農曆</h1>
+<input type="date" id="date">
+<div id="result"></div>
+
+<script>
+// 農曆初一對照表（國曆日期, 農曆月份），依時間順序排列
+const TABLE = [
+  // 農曆 2026
+  ["2026-02-17", "正月"], ["2026-03-19", "二月"], ["2026-04-17", "三月"],
+  ["2026-05-17", "四月"], ["2026-06-15", "五月"], ["2026-07-14", "六月"],
+  ["2026-08-13", "七月"], ["2026-09-11", "八月"], ["2026-10-10", "九月"],
+  ["2026-11-09", "十月"], ["2026-12-09", "十一月"], ["2027-01-08", "十二月"],
+  // 農曆 2027
+  ["2027-02-06", "正月"], ["2027-03-08", "二月"], ["2027-04-07", "三月"],
+  ["2027-05-06", "四月"], ["2027-06-05", "五月"], ["2027-07-04", "六月"],
+  ["2027-08-02", "七月"], ["2027-09-01", "八月"], ["2027-09-30", "九月"],
+  ["2027-10-29", "十月"], ["2027-11-28", "十一月"], ["2027-12-28", "十二月"],
+  // 農曆 2028
+  ["2028-01-26", "正月"], ["2028-02-25", "二月"], ["2028-03-26", "三月"],
+  ["2028-04-25", "四月"], ["2028-05-24", "五月"], ["2028-06-23", "閏五月"],
+  ["2028-07-22", "六月"], ["2028-08-20", "七月"], ["2028-09-19", "八月"],
+  ["2028-10-18", "九月"], ["2028-11-16", "十月"], ["2028-12-16", "十一月"],
+  ["2029-01-15", "十二月"],
+  // 農曆 2029
+  ["2029-02-13", "正月"], ["2029-03-15", "二月"], ["2029-04-14", "三月"],
+  ["2029-05-13", "四月"], ["2029-06-12", "五月"], ["2029-07-11", "六月"],
+  ["2029-08-10", "七月"], ["2029-09-08", "八月"], ["2029-10-08", "九月"],
+  ["2029-11-06", "十月"], ["2029-12-05", "十一月"], ["2030-01-04", "十二月"],
+  // 農曆 2030
+  ["2030-02-03", "正月"], ["2030-03-04", "二月"], ["2030-04-03", "三月"],
+  ["2030-05-02", "四月"], ["2030-06-01", "五月"], ["2030-07-01", "六月"],
+  ["2030-07-30", "七月"], ["2030-08-29", "八月"], ["2030-09-27", "九月"],
+  ["2030-10-27", "十月"], ["2030-11-25", "十一月"], ["2030-12-25", "十二月"],
+  // 農曆 2031
+  ["2031-01-23", "正月"]
+];
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// 將 "YYYY-MM-DD" 轉成 UTC 毫秒數，避免時區造成誤差
+function toUTC(s) {
+  const [y, m, d] = s.split("-").map(Number);
+  return Date.UTC(y, m - 1, d);
+}
+
+function lunarText(s) {
+  if (!s) return "請選擇日期";
+
+  const t = toUTC(s);
+  const firstStart = toUTC(TABLE[0][0]);
+  if (t < firstStart) {
+    return "超出表格範圍（表格從 2026-02-17 起）";
+  }
+
+  // 找出不晚於該日的最後一個初一
+  let idx = -1;
+  for (let i = 0; i < TABLE.length; i++) {
+    if (toUTC(TABLE[i][0]) <= t) {
+      idx = i;
+    } else {
+      break;
+    }
+  }
+
+  // 相差天數再加 1 即為農曆幾號
+  const diff = Math.round((t - toUTC(TABLE[idx][0])) / DAY_MS);
+
+  // 農曆月最多 30 天，超過 29 天表示已超出表格可確定的範圍
+  if (diff > 29) {
+    return "超出表格範圍（需要更新表格）";
+  }
+
+  return `農曆 ${TABLE[idx][1]} ${diff + 1} 日`;
+}
+
+const dateInput = document.getElementById("date");
+const resultEl = document.getElementById("result");
+
+function update() {
+  resultEl.textContent = lunarText(dateInput.value);
+}
+
+dateInput.addEventListener("input", update);
+dateInput.addEventListener("change", update);
+update();
+</script>
+</body>
+</html>

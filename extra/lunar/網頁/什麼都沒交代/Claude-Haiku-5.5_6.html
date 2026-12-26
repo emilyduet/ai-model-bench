@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>國曆轉農曆</title>
+<style>
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: #f5f5f0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+  }
+  .card {
+    background: #fff;
+    padding: 32px 40px;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    text-align: center;
+  }
+  h1 {
+    font-size: 1.4em;
+    margin-top: 0;
+    color: #333;
+  }
+  input[type="date"] {
+    font-size: 1.1em;
+    padding: 8px 10px;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+  }
+  #result {
+    margin-top: 24px;
+    font-size: 1.5em;
+    color: #b03a2e;
+    min-height: 1.5em;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>國曆 → 農曆</h1>
+  <input type="date" id="date">
+  <div id="result"></div>
+</div>
+
+<script>
+  const MONTH_NAMES = ["正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
+  const DAY_NAMES = [
+    "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
+    "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
+    "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"
+  ];
+
+  const dateEl = document.getElementById("date");
+  const resultEl = document.getElementById("result");
+
+  let lunarFormatter = null;
+  try {
+    // 使用瀏覽器內建的 Intl 農曆日曆，不需要外部檔案
+    lunarFormatter = new Intl.DateTimeFormat("en-US-u-ca-chinese", {
+      year: "numeric",
+      month: "numeric",
+      day: "numeric"
+    });
+  } catch (e) {
+    lunarFormatter = null;
+  }
+
+  function toLunar(y, m, d) {
+    // 用中午時間避免時區造成日期偏移
+    const date = new Date(y, m - 1, d, 12);
+    const parts = lunarFormatter.formatToParts(date);
+    const monthRaw = parts.find(p => p.type === "month").value;
+    const dayRaw = parts.find(p => p.type === "day").value;
+
+    const isLeap = /bis|L/i.test(monthRaw);
+    const monthNum = parseInt(monthRaw.replace(/^M/i, ""), 10);
+    const dayNum = parseInt(dayRaw, 10);
+
+    return { isLeap, monthNum, dayNum };
+  }
+
+  function update() {
+    const value = dateEl.value;
+
+    if (!value) {
+      resultEl.textContent = "請選擇國曆日期";
+      return;
+    }
+
+    if (!lunarFormatter) {
+      resultEl.textContent = "此瀏覽器不支援農曆計算";
+      return;
+    }
+
+    const [y, m, d] = value.split("-").map(Number);
+
+    try {
+      const { isLeap, monthNum, dayNum } = toLunar(y, m, d);
+      const monthText = (isLeap ? "閏" : "") + MONTH_NAMES[monthNum - 1] + "月";
+      const dayText = DAY_NAMES[dayNum - 1];
+      resultEl.textContent = "農曆 " + monthText + dayText;
+    } catch (e) {
+      resultEl.textContent = "無法計算這個日期";
+    }
+  }
+
+  dateEl.addEventListener("input", update);
+  dateEl.addEventListener("change", update);
+</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>過年倒數</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #b71c1c, #e53935);
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      color: #fff7e0;
+      text-align: center;
+    }
+    .card {
+      padding: 40px 30px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    h1 {
+      font-size: 1.6em;
+      margin: 0 0 20px;
+      color: #ffd54f;
+    }
+    .label {
+      font-size: 1.1em;
+      margin: 10px 0 4px;
+    }
+    #lunar {
+      font-size: 2.2em;
+      font-weight: bold;
+      color: #ffeb3b;
+      margin-bottom: 20px;
+    }
+    #days {
+      font-size: 4.5em;
+      font-weight: bold;
+      color: #ffeb3b;
+      line-height: 1;
+    }
+    .unit {
+      font-size: 1.2em;
+      margin-left: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🧧 過年倒數 🧧</h1>
+    <p class="label">今天是</p>
+    <div id="lunar">計算中...</div>
+    <p class="label">離 2027 年大年初一還有</p>
+    <div>
+      <span id="days">--</span><span class="unit">天</span>
+    </div>
+  </div>
+
+  <script>
+    // 中文數字對照
+    const CN_NUM = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+    const CN_MONTH = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+
+    // 農曆日 (1~30) 轉中文
+    function cnDay(d) {
+      if (d < 10) return '初' + CN_NUM[d];
+      if (d === 10) return '初十';
+      if (d < 20) return '十' + CN_NUM[d - 10];
+      if (d === 20) return '二十';
+      if (d < 30) return '廿' + CN_NUM[d - 20];
+      return '三十';
+    }
+
+    // 農曆月 (1~12) 轉中文，閏月加「閏」
+    function cnMonth(m, leap) {
+      return (leap ? '閏' : '') + CN_MONTH[m - 1] + '月';
+    }
+
+    // 取得今天的農曆日期（使用瀏覽器內建的農曆日曆）
+    function getLunarDate(date) {
+      const fmt = new Intl.DateTimeFormat('en-u-ca-chinese', {
+        month: 'numeric',
+        day: 'numeric'
+      });
+      const parts = fmt.formatToParts(date);
+      const monthPart = parts.find(p => p.type === 'month').value; // 例如 "11" 或 "5bis"
+      const dayPart = parseInt(parts.find(p => p.type === 'day').value, 10);
+
+      const match = monthPart.match(/^(\d+)/);
+      const monthNum = parseInt(match[1], 10);
+      const leap = /bis|L/i.test(monthPart);
+
+      return cnMonth(monthNum, leap) + cnDay(dayPart);
+    }
+
+    try {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      // 2027 年大年初一：2027-02-06
+      const newYear = new Date(2027, 1, 6);
+
+      // 以午夜為基準計算相差天數，避免夏令時間造成誤差
+      const diffMs = newYear.getTime() - today.getTime();
+      const days = Math.round(diffMs / (24 * 60 * 60 * 1000));
+
+      document.getElementById('lunar').textContent = '農曆 ' + getLunarDate(now);
+      document.getElementById('days').textContent = days;
+    } catch (e) {
+      document.getElementById('lunar').textContent = '此瀏覽器不支援農曆計算';
+      document.getElementById('days').textContent = '--';
+    }
+  </script>
+</body>
+</html>

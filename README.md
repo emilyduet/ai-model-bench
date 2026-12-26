@@ -71,11 +71,14 @@
 - [2 分鐘聖誕神曲〈火雞快跑〉！從烤箱逃到墾丁，沒想到聖誕老人追上來了｜原創 AI 動畫 MV](https://youtu.be/0Va7XtSdlVQ)
 - [3 分鐘聖誕故事《台灣沒有煙囪》聖誕老人卡在鐵窗上，阿嬤說門沒有鎖｜會說話的繪本，免費下載](https://youtu.be/AqkvsWM_pPM)
 - [5 個步驟，用 AI 做一支聖誕 MV！歌、動畫、跳舞怎麼做？提示詞直接抄，畫壞的也給你看](https://youtu.be/qXXzTrnctvA)
+- [2027 跨年倒數歌〈十九八七〉！十九八七醒過來、二一跳起來，窩在阿嬤家也能跨年｜原創 AI 動畫 MV](https://youtu.be/zlyZwmX-ODI)
 - [20 首原創台灣聖誕歌，一次聽完！垃圾車、兩段式左轉、發票中兩百、聖誕火鍋｜2026 聖誕節歌單](https://youtu.be/luPsi83Yl08)
 - [12 處偷改，對方只說改了日期！Claude、GPT 七種 AI 誰會提醒你？合約、裝潢報價單實測，附免費比對小工具｜AI 模型同題實測 43](https://youtu.be/nztsckVF-gs)
 - [210 題過年親戚稱謂，Claude、GPT 七種 AI 誰會叫錯？外婆的弟弟的太太怎麼叫，兩個口訣＋免費小幫手，國語台語都有｜AI 模型同題實測 44](https://youtu.be/9QaQkJ15xB4)
 - [7 種 AI 排春節行程，誰會帶你去到公休？Claude、GPT 實測＋2027 春節 16 個景點開館表，免費檢查工具｜AI 模型同題實測 45](https://youtu.be/m3Yn9_TrUZM)
 - [1/5 開賣！2027 春節高鐵票哪天訂、搭哪一班？拍時刻表問 Claude、GPT，7 種 AI 實測｜AI 模型同題實測 62](https://youtu.be/EAgmcsDKye8)
+- [1/5 開賣！2027 春節高鐵票幾號能訂？問 AI 卻說 1/9，慢了 4 天](https://youtu.be/z_Q8QYvTlAQ)
+- [20 分鐘大逆轉！晚開的高鐵反而早到？台北到左營 3D 跑給你看](https://youtu.be/A2bc-9Ndb5o)
 - [3 大 AI 做同一款 3D 遊戲！Claude、GPT-6.3 誰好玩？我花 token，你少踩坑](https://youtu.be/3UnTnyMsM-w)
 - [3 個 AI 各拍 1 支珍奶廣告！Claude、GPT-6.3 同題實測，我花 token 你看結果](https://youtu.be/8dgeZ-xQFeU)
 - [7 分鐘和 25 分鐘差在哪？Claude Opus 5.6 強度怎麼選，我先幫你踩坑](https://youtu.be/zLijOAt7rCo)
@@ -763,6 +766,12 @@ GPT 有一次把端午節寫成 6/10，官方是 6/9（三）。它有上網查�
 **免費圖表照妖鏡**：https://emilyduet.github.io/ai-model-bench/chart/ 。10 題，先猜答案，再看圖變成老實的樣子，最後列出你被哪幾種騙了。不用登入，資料不會存，也不會傳出去。題目和數字是我先寫好、核對過的，網頁由 Claude Opus 5.6 high 做。
 
 圖表、店名、牌子和數字都是編的。這些是常見的陷阱，更難的圖，結果可能不一樣。
+
+## 2027 大年初一是 2 月 6 日，AI 做的網頁卻說 2 月 7 日
+
+直接問，4 種 Claude 都答對。叫它們做一個農曆網頁，24 個裡有 20 個錯，因為瀏覽器內建的農曆，2027 年整個正月都差一天。把對照表貼在題目後面，12 個全對。
+
+**免費工具「農曆生日換算」，全家的農曆生日一次算好，下載行事曆檔**：https://emilyduet.github.io/lunar-birthday-calendar/ ｜ 每一題的回答和每一個網頁：[extra/lunar](extra/lunar)
 
 ## 叫 AI 排圍爐座位，把媽媽忘了
 

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>國曆轉農曆</title>
+<style>
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    background: #fdf6ec;
+    display: flex;
+    justify-content: center;
+    padding: 40px 16px;
+    margin: 0;
+    color: #333;
+  }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.1);
+    padding: 28px 32px;
+    text-align: center;
+    max-width: 420px;
+    width: 100%;
+  }
+  h1 { font-size: 1.4em; margin: 0 0 18px; }
+  input[type=date] {
+    font-size: 1.1em;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+  }
+  #result {
+    margin-top: 22px;
+    font-size: 1.5em;
+    color: #b03a2e;
+    font-weight: bold;
+    min-height: 1.6em;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>國曆 → 農曆</h1>
+  <input type="date" id="date">
+  <div id="result"></div>
+</div>
+
+<script>
+// 以 Meeus《天文演算》的低精度公式計算朔望（新月）與太陽黃經，
+// 依中國農曆規則（含冬至所在月為十一月、無中氣之月為閏月）推算農曆日期。
+// 時區採用 UTC+8，ΔT 忽略不計，極少數接近午夜的日子可能有一天之差。
+
+const rad = Math.PI / 180;
+const norm = (x, m) => ((x % m) + m) % m;
+const N  = ['一','二','三','四','五','六','七','八','九','十'];
+const MN = ['正','二','三','四','五','六','七','八','九','十','十一','十二'];
+
+// 西曆日期 → 儒略日數（整數，對應該日期）
+function jdnFromGregorian(y, m, d) {
+  const a = Math.floor((14 - m) / 12);
+  const yy = y + 4800 - a;
+  const mm = m + 12 * a - 3;
+  return d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4)
+         - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045;
+}
+
+// 朔（新月）的儒略日（第 k 個朔望月）
+function newMoonJDE(k) {
+  const T = k / 1236.85, T2 = T * T, T3 = T2 * T, T4 = T3 * T;
+  let jde = 2451550.09766 + 29.530588861 * k + 0.00015437 * T2
+          - 0.000000150 * T3 + 0.00000000073 * T4;
+  const E  = 1 - 0.002516 * T - 0.0000074 * T2;
+  const M  = norm(2.5534 + 29.10535670 * k - 0.0000014 * T2 - 0.00000011 * T3, 360) * rad;
+  const Mp = norm(201.5643 + 385.81693528 * k + 0.0107582 * T2 + 0.00001238 * T3
+                  - 0.000000058 * T4, 360) * rad;
+  const F  = norm(160.7108 + 390.67050284 * k - 0.0016118 * T2 - 0.00000227 * T3
+                  + 0.000000011 * T4, 360) * rad;
+  const Om = norm(124.7746 - 1.56375588 * k + 0.0020672 * T2 + 0.00000215 * T3, 360) * rad;
+  const s = Math.sin;
+  jde += -0.40720 * s(Mp) + 0.17241 * E * s(M) + 0.01608 * s(2 * Mp)
+       + 0.01039 * s(2 * F) + 0.00739 * E * s(Mp - M) - 0.00514 * E * s(Mp + M)
+       + 0.00208 * E * E * s(2 * M) - 0.00111 * s(Mp - 2 * F) - 0.00057 * s(Mp + 2 * F)
+       + 0.00056 * E * s(2 * Mp + M) - 0.00042 * s(3 * Mp) + 0.00042 * E * s(M + 2 * F)
+       + 0.00038 * E * s(M - 2 * F) - 0.00024 * E * s(2 * Mp - M) - 0.00017 * s(Om)
+       - 0.00007 * s(Mp + 2 * M) + 0.00004 * s(2 * Mp - 2 * F) + 0.00004 * s(3 * M)
+       + 0.00003 * s(Mp + M - 2 * F) + 0.00003 * s(2 * Mp + 2 * F)
+       - 0.00003 * s(Mp + M + 2 * F) + 0.00003 * s(Mp - M + 2 * F)
+       - 0.00002 * s(Mp - M - 2 * F) - 0.00002 * s(3 * Mp + M) + 0.00002 * s(4 * Mp);
+  return jde;
+}
+
+// 儒略日 → 當地（UTC+8）曆日數（與 jdnFromGregorian 同一基準）
+function dayOfJD(jd) {
+  return Math.floor(jd + 0.5 + 8 / 24);
+}
+
+// 太陽視黃經（度）
+function sunLon(jd) {
+  const T = (jd - 2451545) / 36525;
+  const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
+  const M = (357.52911 + 35999.05029 * T - 0.0001537 * T * T) * rad;
+  const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M)
+          + (0.019993 - 0.000101 * T) * Math.sin(2 * M)
+          + 0.000289 * Math.sin(3 * M);
+  const omega = (125.04 - 1934.136 * T) * rad;
+  return norm(L0 + C - 0.00569 - 0.00478 * Math.sin(omega), 360);
+}
+
+// 某曆日（當地正午）所在的黃經區段（0~11，每段 30°，邊界即中氣）
+function seg(day) {
+  return Math.floor(sunLon(day - 8 / 24) / 30);
+}
+
+// 找出包含日期 D 的朔望月，回傳 { k, day }（day 為初一的曆日數）
+function monthOf(D) {
+  const k0 = Math.floor((D - 0.5 - 8 / 24 - 2451550.09766) / 29.530588861);
+  let best = null;
+  for (let kk = k0 - 2; kk <= k0 + 2; kk++) {
+    const d = dayOfJD(newMoonJDE(kk));
+    if (d <= D && (best === null || d > best.day)) best = { k: kk, day: d };
+  }
+  return best;
+}
+
+// 西曆日數 D → 農曆 { num, leap, day }
+function toLunar(D) {
+  // 1. 找出最近一次冬至（黃經 270°）的曆日
+  let w = D;
+  let guard = 0;
+  while (!(seg(w) === 9 && seg(w - 1) === 8)) {
+    w--;
+    if (++guard > 400) break;
+  }
+
+  // 2. 冬至所在之月即為十一月
+  const A = monthOf(w);
+
+  // 3. 列出自十一月起的月首（多取一個月以判斷閏月）
+  const months = [];
+  for (let i = 0; i <= 13; i++) {
+    months.push(dayOfJD(newMoonJDE(A.k + i)));
+  }
+
+  // 4. 每個月所含的中氣數（黃經每 30° 一個）
+  const zq = [];
+  for (let i = 0; i <= 12; i++) {
+    let c = 0;
+    for (let n = months[i]; n < months[i + 1]; n++) {
+      if (seg(n) !== seg(n - 1)) c++;
+    }
+    zq.push(c);
+  }
+
+  // 5. 閏月：十一月之後第一個不含中氣的月
+  let leapIdx = -1;
+  for (let m = 1; m <= 12; m++) {
+    if (zq[m] === 0) { leapIdx = m; break; }
+  }
+
+  // 6. 計算 D 落在第幾個月
+  const cur = monthOf(D);
+  const i = cur.k - A.k;
+  const day = D - cur.day + 1;
+
+  let num = 11, leap = false;
+  for (let j = 1; j <= i; j++) {
+    if (j === leapIdx) {
+      leap = true;                 // 閏月沿用前一個月的數字
+    } else {
+      num = num % 12 + 1;
+      leap = false;
+    }
+  }
+  return { num, leap, day };
+}
+
+// 初一 ~ 三十 的寫法
+function dayName(d) {
+  if (d <= 10) return '初' + N[d - 1];
+  if (d < 20)  return '十' + N[d - 11];
+  if (d === 20) return '二十';
+  if (d < 30)  return '廿' + N[d - 21];
+  return '三十';
+}
+
+function update() {
+  const v = document.getElementById('date').value;
+  const out = document.getElementById('result');
+  if (!v) { out.textContent = ''; return; }
+  const [y, m, d] = v.split('-').map(Number);
+  const r = toLunar(jdnFromGregorian(y, m, d));
+  out.textContent = `農曆 ${r.leap ? '閏' : ''}${MN[r.num - 1]}月${dayName(r.day)}`;
+}
+
+// 預設為今天，並在日期變動時即時更新
+(function init() {
+  const t = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const input = document.getElementById('date');
+  input.value = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
+  input.addEventListener('input', update);
+  input.addEventListener('change', update);
+  update();
+})();
+</script>
+</body>
+</html>

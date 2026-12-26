@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國曆轉農曆</title>
+<style>
+  body {
+    font-family: system-ui, "Microsoft JhengHei", sans-serif;
+    max-width: 24rem;
+    margin: 3rem auto;
+    padding: 0 1rem;
+    text-align: center;
+  }
+  input { font-size: 1.2rem; padding: 0.4rem; }
+  #result { font-size: 1.6rem; margin-top: 1.5rem; min-height: 2rem; }
+</style>
+</head>
+<body>
+  <h1>國曆轉農曆</h1>
+  <label for="date">選擇國曆日期：</label>
+  <input type="date" id="date" min="1900-01-01" max="2100-12-31">
+  <div id="result" aria-live="polite"></div>
+
+<script>
+(function () {
+  const input = document.getElementById('date');
+  const result = document.getElementById('result');
+
+  const MONTHS = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+  const DAYS = [
+    '初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
+    '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
+    '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'
+  ];
+
+  const formatter = new Intl.DateTimeFormat('en-US-u-ca-chinese', {
+    month: 'numeric',
+    day: 'numeric',
+    timeZone: 'UTC'
+  });
+  const supported = formatter.resolvedOptions().calendar === 'chinese';
+
+  function update() {
+    const value = input.value;
+    if (!supported) {
+      result.textContent = '此瀏覽器不支援農曆換算，請改用新版瀏覽器。';
+      return;
+    }
+    if (!value) {
+      result.textContent = '請選擇日期';
+      return;
+    }
+    if (value < input.min || value > input.max) {
+      result.textContent = '請選擇 1900 到 2100 年之間的日期';
+      return;
+    }
+
+    const parts = formatter.formatToParts(new Date(value + 'T12:00:00Z'));
+    const month = parts.find(p => p.type === 'month').value;
+    const day = parts.find(p => p.type === 'day').value;
+    // 閏月會帶有非數字標記，例如 "6bis"
+    const leap = /\D/.test(month) ? '閏' : '';
+
+    result.textContent =
+      '農曆 ' + leap + MONTHS[parseInt(month, 10) - 1] + '月' + DAYS[parseInt(day, 10) - 1];
+  }
+
+  const now = new Date();
+  input.value = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0')
+  ].join('-');
+
+  input.addEventListener('input', update);
+  input.addEventListener('change', update);
+  update();
+})();
+</script>
+</body>
+</html>

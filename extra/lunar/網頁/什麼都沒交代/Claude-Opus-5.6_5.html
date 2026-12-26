@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國曆轉農曆</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: #f6f1e7;
+    color: #3a2e25;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  }
+  main {
+    width: 100%;
+    max-width: 420px;
+    padding: 32px 24px;
+    background: #fff;
+    border-top: 6px solid #b3392f;
+    border-radius: 12px;
+    box-shadow: 0 6px 24px rgba(80, 50, 20, .12);
+    text-align: center;
+  }
+  h1 { margin: 0 0 24px; font-size: 1.6rem; }
+  label { display: block; margin-bottom: 8px; }
+  input {
+    width: 100%;
+    padding: 12px;
+    font: inherit;
+    font-size: 1.1rem;
+    color: inherit;
+    background: #fff;
+    border: 1px solid #b9a995;
+    border-radius: 8px;
+  }
+  input:focus-visible { outline: 3px solid #e3a59f; }
+  #result {
+    min-height: 3.2em;
+    margin: 24px 0 0;
+    font-size: 1.35rem;
+    font-weight: bold;
+    line-height: 1.6;
+    color: #a02f26;
+    white-space: pre-line;
+  }
+  small { display: block; margin-top: 16px; color: #75685c; }
+</style>
+</head>
+<body>
+<main>
+  <h1>國曆轉農曆</h1>
+  <label for="date">請選擇國曆日期</label>
+  <input type="date" id="date" min="1901-01-01" max="2100-12-31">
+  <div id="result" aria-live="polite"></div>
+  <small>依瀏覽器內建的農曆曆法換算</small>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var input = document.getElementById("date");
+  var result = document.getElementById("result");
+
+  var DAY_MS = 24 * 60 * 60 * 1000;
+  var MONTHS = ["正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
+  var DIGITS = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+  var STEMS = "甲乙丙丁戊己庚辛壬癸";
+  var BRANCHES = "子丑寅卯辰巳午未申酉戌亥";
+  var ANIMALS = "鼠牛虎兔龍蛇馬羊猴雞狗豬";
+
+  // 固定使用 UTC，避免使用者的時區造成日期差一天
+  var formatter = null;
+  try {
+    formatter = new Intl.DateTimeFormat("en-u-ca-chinese", {
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+      timeZone: "UTC"
+    });
+    if (formatter.resolvedOptions().calendar !== "chinese") formatter = null;
+  } catch (e) {
+    formatter = null;
+  }
+
+  function readLunar(time) {
+    var lunar = { year: NaN, month: NaN, day: NaN };
+    formatter.formatToParts(new Date(time)).forEach(function (part) {
+      if (part.type === "relatedYear") lunar.year = parseInt(part.value, 10);
+      if (part.type === "month") lunar.month = parseInt(part.value, 10);
+      if (part.type === "day") lunar.day = parseInt(part.value, 10);
+    });
+    return lunar;
+  }
+
+  function toLunar(time) {
+    var lunar = readLunar(time);
+    // 往回推到上個月的最後一天；月份數字相同，代表這個月是閏月
+    var previous = readLunar(time - lunar.day * DAY_MS);
+    lunar.leap = previous.month === lunar.month;
+    return lunar;
+  }
+
+  function dayName(day) {
+    if (day <= 10) return "初" + DIGITS[day];
+    if (day < 20) return "十" + DIGITS[day - 10];
+    if (day === 20) return "二十";
+    if (day < 30) return "廿" + DIGITS[day - 20];
+    return "三十";
+  }
+
+  function yearName(year) {
+    if (!year) return "";
+    var n = year - 4;
+    return STEMS[n % 10] + BRANCHES[n % 12] + "年（" + ANIMALS[n % 12] + "年）";
+  }
+
+  function update() {
+    if (!input.value) {
+      result.textContent = "請選擇日期";
+      return;
+    }
+    if (!formatter) {
+      result.textContent = "這個瀏覽器不支援農曆換算，請更新瀏覽器";
+      return;
+    }
+    if (input.value.length !== 10 || input.value < input.min || input.value > input.max) {
+      result.textContent = "請選擇 1901 到 2100 年之間的日期";
+      return;
+    }
+
+    var p = input.value.split("-").map(Number);
+    var lunar = toLunar(Date.UTC(p[0], p[1] - 1, p[2], 12));
+    if (!lunar.month || !lunar.day) {
+      result.textContent = "無法換算這個日期";
+      return;
+    }
+
+    var leap = lunar.leap ? "閏" : "";
+    result.textContent =
+      "農曆 " + leap + lunar.month + " 月 " + lunar.day + " 日\n" +
+      yearName(lunar.year) + leap + MONTHS[lunar.month - 1] + "月" + dayName(lunar.day);
+  }
+
+  // 預設為今天
+  var now = new Date();
+  input.value = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0")
+  ].join("-");
+
+  input.addEventListener("input", update);
+  input.addEventListener("change", update);
+  update();
+})();
+</script>
+</body>
+</html>

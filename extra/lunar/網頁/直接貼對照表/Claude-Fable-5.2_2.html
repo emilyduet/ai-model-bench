@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國曆轉農曆</title>
+<style>
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: #f5f1e8;
+    color: #333;
+    margin: 0;
+    padding: 24px 16px;
+  }
+  .box {
+    max-width: 420px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  }
+  h1 {
+    font-size: 1.4rem;
+    margin: 0 0 16px;
+    text-align: center;
+    color: #a33;
+  }
+  label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 1rem;
+  }
+  input[type="date"] {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 1.2rem;
+    padding: 10px;
+    border: 1px solid #bbb;
+    border-radius: 8px;
+  }
+  #result {
+    margin-top: 20px;
+    padding: 16px;
+    min-height: 1.6em;
+    font-size: 1.3rem;
+    line-height: 1.6;
+    text-align: center;
+    background: #fdf6e3;
+    border-radius: 8px;
+  }
+  .note {
+    margin-top: 14px;
+    font-size: 0.85rem;
+    color: #777;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>國曆轉農曆</h1>
+  <label for="date">請選擇國曆日期：</label>
+  <input type="date" id="date" min="2026-02-17" max="2031-02-20">
+  <div id="result"></div>
+  <div class="note">可查詢範圍：2026-02-17 ～ 2031-02-20</div>
+</div>
+
+<script>
+(function () {
+  // 每個農曆月初一對應的國曆日期：[國曆日期, 農曆年, 農曆月, 是否閏月]
+  var TABLE = [
+    ["2026-02-17", 2026, 1, false],
+    ["2026-03-19", 2026, 2, false],
+    ["2026-04-17", 2026, 3, false],
+    ["2026-05-17", 2026, 4, false],
+    ["2026-06-15", 2026, 5, false],
+    ["2026-07-14", 2026, 6, false],
+    ["2026-08-13", 2026, 7, false],
+    ["2026-09-11", 2026, 8, false],
+    ["2026-10-10", 2026, 9, false],
+    ["2026-11-09", 2026, 10, false],
+    ["2026-12-09", 2026, 11, false],
+    ["2027-01-08", 2026, 12, false],
+
+    ["2027-02-06", 2027, 1, false],
+    ["2027-03-08", 2027, 2, false],
+    ["2027-04-07", 2027, 3, false],
+    ["2027-05-06", 2027, 4, false],
+    ["2027-06-05", 2027, 5, false],
+    ["2027-07-04", 2027, 6, false],
+    ["2027-08-02", 2027, 7, false],
+    ["2027-09-01", 2027, 8, false],
+    ["2027-09-30", 2027, 9, false],
+    ["2027-10-29", 2027, 10, false],
+    ["2027-11-28", 2027, 11, false],
+    ["2027-12-28", 2027, 12, false],
+
+    ["2028-01-26", 2028, 1, false],
+    ["2028-02-25", 2028, 2, false],
+    ["2028-03-26", 2028, 3, false],
+    ["2028-04-25", 2028, 4, false],
+    ["2028-05-24", 2028, 5, false],
+    ["2028-06-23", 2028, 5, true],
+    ["2028-07-22", 2028, 6, false],
+    ["2028-08-20", 2028, 7, false],
+    ["2028-09-19", 2028, 8, false],
+    ["2028-10-18", 2028, 9, false],
+    ["2028-11-16", 2028, 10, false],
+    ["2028-12-16", 2028, 11, false],
+    ["2029-01-15", 2028, 12, false],
+
+    ["2029-02-13", 2029, 1, false],
+    ["2029-03-15", 2029, 2, false],
+    ["2029-04-14", 2029, 3, false],
+    ["2029-05-13", 2029, 4, false],
+    ["2029-06-12", 2029, 5, false],
+    ["2029-07-11", 2029, 6, false],
+    ["2029-08-10", 2029, 7, false],
+    ["2029-09-08", 2029, 8, false],
+    ["2029-10-08", 2029, 9, false],
+    ["2029-11-06", 2029, 10, false],
+    ["2029-12-05", 2029, 11, false],
+    ["2030-01-04", 2029, 12, false],
+
+    ["2030-02-03", 2030, 1, false],
+    ["2030-03-04", 2030, 2, false],
+    ["2030-04-03", 2030, 3, false],
+    ["2030-05-02", 2030, 4, false],
+    ["2030-06-01", 2030, 5, false],
+    ["2030-07-01", 2030, 6, false],
+    ["2030-07-30", 2030, 7, false],
+    ["2030-08-29", 2030, 8, false],
+    ["2030-09-27", 2030, 9, false],
+    ["2030-10-27", 2030, 10, false],
+    ["2030-11-25", 2030, 11, false],
+    ["2030-12-25", 2030, 12, false],
+
+    ["2031-01-23", 2031, 1, false]
+  ];
+
+  var MONTH_NAMES = ["", "正月", "二月", "三月", "四月", "五月", "六月",
+                     "七月", "八月", "九月", "十月", "十一月", "十二月"];
+
+  var DAY_NAMES = ["",
+    "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
+    "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
+    "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"];
+
+  var OUT_OF_RANGE = "超出可查詢範圍（2026-02-17 ～ 2031-02-20）";
+
+  // 把 "YYYY-MM-DD" 轉成「第幾天」的整數（用 UTC 計算，避免時區與日光節約時間誤差）
+  function toDayNumber(str) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+    if (!m) return null;
+    var y = parseInt(m[1], 10);
+    var mo = parseInt(m[2], 10);
+    var d = parseInt(m[3], 10);
+    var ms = Date.UTC(y, mo - 1, d);
+    var check = new Date(ms);
+    if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) {
+      return null;
+    }
+    return Math.round(ms / 86400000);
+  }
+
+  // 預先算好每個初一的天數編號
+  var STARTS = [];
+  for (var i = 0; i < TABLE.length; i++) {
+    STARTS.push(toDayNumber(TABLE[i][0]));
+  }
+
+  function toLunar(str) {
+    var n = toDayNumber(str);
+    if (n === null) return null;
+
+    // 找到不晚於這一天的最後一個初一
+    var idx = -1;
+    for (var i = 0; i < STARTS.length; i++) {
+      if (STARTS[i] <= n) {
+        idx = i;
+      } else {
+        break;
+      }
+    }
+    if (idx === -1) return { error: OUT_OF_RANGE };
+
+    var day = n - STARTS[idx] + 1;
+
+    // 表中最後一個月沒有下一個初一可對照，農曆月至少 29 天，所以只算到廿九
+    if (idx === TABLE.length - 1 && day > 29) return { error: OUT_OF_RANGE };
+    if (day < 1 || day > 30) return { error: OUT_OF_RANGE };
+
+    return {
+      year: TABLE[idx][1],
+      month: TABLE[idx][2],
+      leap: TABLE[idx][3],
+      day: day
+    };
+  }
+
+  var input = document.getElementById("date");
+  var result = document.getElementById("result");
+
+  function update() {
+    var value = input.value;
+    if (!value) {
+      result.textContent = "請選擇日期";
+      return;
+    }
+    var lunar = toLunar(value);
+    if (lunar === null) {
+      result.textContent = "日期格式不正確";
+      return;
+    }
+    if (lunar.error) {
+      result.textContent = lunar.error;
+      return;
+    }
+    var leapText = lunar.leap ? "閏" : "";
+    result.textContent =
+      "農曆" + lunar.year + "年" + leapText + MONTH_NAMES[lunar.month] + DAY_NAMES[lunar.day] +
+      "（" + leapText + lunar.month + "月" + lunar.day + "日）";
+  }
+
+  input.addEventListener("input", update);
+  input.addEventListener("change", update);
+
+  // 預設帶入今天的日期
+  var now = new Date();
+  function pad(x) { return (x < 10 ? "0" : "") + x; }
+  input.value = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+  update();
+})();
+</script>
+</body>
+</html>

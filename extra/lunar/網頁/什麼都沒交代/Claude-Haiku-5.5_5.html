@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國曆轉農曆</title>
+<style>
+  body { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; max-width: 520px; margin: 40px auto; padding: 0 16px; color: #222; }
+  h1 { font-size: 1.4em; }
+  input { font-size: 1.1em; padding: 6px; }
+  #result { margin-top: 20px; font-size: 1.5em; font-weight: bold; color: #b00020; min-height: 1.5em; }
+</style>
+</head>
+<body>
+<h1>國曆日期 → 農曆日期</h1>
+<label for="date">選擇國曆日期：</label>
+<input type="date" id="date">
+<div id="result"></div>
+
+<script>
+/*
+  演算法：以 Meeus《天文演算法》的朔望月公式求新月時刻，以太陽黃經判斷中氣與冬至，
+  再依中國曆法規則決定月序與閏月（無中氣置閏，十一月為含冬至之月）。
+  時區採用北京時間 UTC+8。
+
+  自我檢查（本程式未實際執行，請自行確認）：
+    2025-01-29 → 正月初一
+    2026-02-17 → 正月初一
+    2025-07-25 → 閏六月初一
+    2020-04-23 → 閏四月初一
+*/
+
+const D = Math.PI / 180;
+const mod360 = x => ((x % 360) + 360) % 360;
+
+// 公曆日期 → 整數日序號 N（以北京時間日界為準）
+function dayNumber(y, m, d) {
+  let yy = y, mm = m;
+  if (mm <= 2) { yy -= 1; mm += 12; }
+  const A = Math.floor(yy / 100);
+  const B = 2 - A + Math.floor(A / 4);
+  const jd0 = Math.floor(365.25 * (yy + 4716)) + Math.floor(30.6001 * (mm + 1)) + d + B - 1524.5;
+  return jd0 + 0.5;
+}
+
+// 第 k 個朔（新月）的儒略日（Meeus 主要修正項）
+function newMoonJDE(k) {
+  const T = k / 1236.85, T2 = T * T, T3 = T2 * T, T4 = T3 * T;
+  const E  = 1 - 0.002516 * T - 0.0000074 * T2;
+  const M  = D * mod360(2.5534 + 29.10535670 * k - 0.0000014 * T2 - 0.00000011 * T3);
+  const Mp = D * mod360(201.5643 + 385.81693528 * k + 0.0107582 * T2 + 0.00001238 * T3 - 0.000000058 * T4);
+  const F  = D * mod360(160.7108 + 390.67050284 * k - 0.0016118 * T2 - 0.00000227 * T3 + 0.000000011 * T4);
+  const Om = D * mod360(124.7746 - 1.56375588 * k + 0.0020672 * T2 + 0.00000215 * T3);
+
+  let jde = 2451550.09766 + 29.530588861 * k + 0.00015437 * T2 - 0.000000150 * T3 + 0.00000000073 * T4;
+  jde += -0.40720 * Math.sin(Mp)
+       + 0.17241 * E * Math.sin(M)
+       + 0.01608 * Math.sin(2 * Mp)
+       + 0.01039 * Math.sin(2 * F)
+       + 0.00739 * E * Math.sin(Mp - M)
+       - 0.00514 * E * Math.sin(Mp + M)
+       + 0.00208 * E * E * Math.sin(2 * M)
+       - 0.00111 * Math.sin(Mp - 2 * F)
+       - 0.00057 * Math.sin(Mp + 2 * F)
+       + 0.00056 * E * Math.sin(2 * Mp + M)
+       - 0.00042 * Math.sin(3 * Mp)
+       + 0.00042 * E * Math.sin(M + 2 * F)
+       + 0.00038 * E * Math.sin(M - 2 * Mp)
+       - 0.00024 * E * Math.sin(2 * Mp - M)
+       - 0.00017 * Math.sin(Om);
+  return jde;
+}
+
+// 太陽視黃經（度），低精度公式
+function sunLon(jd) {
+  const T = (jd - 2451545.0) / 36525;
+  const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
+  const M = D * mod360(357.52911 + 35999.05029 * T - 0.0001537 * T * T);
+  const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M)
+          + (0.019993 - 0.000101 * T) * Math.sin(2 * M)
+          + 0.000289 * Math.sin(3 * M);
+  const Om = D * (125.04 - 1934.136 * T);
+  return mod360(L0 + C - 0.00569 - 0.00478 * Math.sin(Om));
+}
+
+// 第 k 個月的初一日序號
+const startOf = k => Math.floor(newMoonJDE(k) + 8 / 24 + 0.5);
+
+// 日序號 n 當日零時的太陽黃經所在的 30° 格（0~11）
+const zq = n => Math.floor(sunLon(n - 0.5 - 8 / 24) / 30);
+
+// 第 j 月是否含冬至（黃經跨越 270°）
+const isWinterMonth = j => zq(startOf(j)) === 8 && zq(startOf(j + 1)) === 9;
+
+// 日序號 N → 農曆 { leap, month, day }
+function toLunar(N) {
+  // 找出包含 N 的朔望月
+  let k = Math.floor((N - 2451550.26) / 29.530588861);
+  while (startOf(k) > N) k--;
+  while (startOf(k + 1) <= N) k++;
+
+  // a：包含冬至的月（十一月）；b：下一個十一月
+  let a = k;
+  while (!isWinterMonth(a)) a--;
+  let b = a + 1;
+  while (!isWinterMonth(b)) b++;
+
+  // 十一月到下一個十一月若有 13 個月，則第一個無中氣的月為閏月
+  let L = -1;
+  if (b - a === 13) {
+    for (let j = a + 1; j < b; j++) {
+      if (zq(startOf(j)) === zq(startOf(j + 1))) { L = j; break; }
+    }
+  }
+
+  const monthNum = off => ((10 + off) % 12) + 1;
+  const day = N - startOf(k) + 1;
+
+  if (k === L) {
+    // 閏月沿用前一個月的月序
+    return { leap: true, month: monthNum(L - 1 - a), day };
+  }
+  const off = (L >= 0 && k > L) ? k - a - 1 : k - a;
+  return { leap: false, month: monthNum(off), day };
+}
+
+const MONTH_NAMES = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+const ONES = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+
+function dayName(d) {
+  if (d === 20) return '二十';
+  if (d === 30) return '三十';
+  const prefix = ['初', '十', '廿'][Math.floor((d - 1) / 10)];
+  const o = (d - 1) % 10 + 1;
+  return prefix + ONES[o];
+}
+
+function render() {
+  const el = document.getElementById('result');
+  const v = document.getElementById('date').value;
+  if (!v) {
+    el.textContent = '請選擇日期';
+    return;
+  }
+  const [y, m, d] = v.split('-').map(Number);
+  const r = toLunar(dayNumber(y, m, d));
+  el.textContent = `農曆 ${r.leap ? '閏' : ''}${MONTH_NAMES[r.month - 1]}月${dayName(r.day)}`;
+}
+
+// 初始化：預設今天
+const dateEl = document.getElementById('date');
+const now = new Date();
+dateEl.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+dateEl.addEventListener('input', render);
+dateEl.addEventListener('change', render);
+render();
+</script>
+</body>
+</html>

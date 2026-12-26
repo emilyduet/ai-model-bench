@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>過年倒數</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #b71c1c;
+      color: #ffd54f;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      text-align: center;
+    }
+    .wrap { padding: 1rem; }
+    h1 { font-size: 1.5rem; margin: 0.5rem 0; font-weight: normal; }
+    #lunar {
+      font-size: 2.4rem;
+      font-weight: bold;
+      color: #ffffff;
+      margin: 0.5rem 0 2.5rem;
+    }
+    #days {
+      font-size: 6rem;
+      font-weight: bold;
+      line-height: 1;
+    }
+    .unit { font-size: 1.8rem; margin-left: 0.3rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>今天是農曆</h1>
+    <div id="lunar"></div>
+
+    <h1>距離 2027 年大年初一還有</h1>
+    <div>
+      <span id="days"></span><span class="unit">天</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var lunarEl = document.getElementById("lunar");
+      var daysEl = document.getElementById("days");
+
+      // 今天（本地時間的午夜）
+      var now = new Date();
+      var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      // 1. 農曆日期：使用瀏覽器內建的中國農曆（不需外部檔案或網路）
+      try {
+        var fmt = new Intl.DateTimeFormat("zh-TW-u-ca-chinese", {
+          month: "long",
+          day: "numeric"
+        });
+        var parts = fmt.formatToParts(today);
+        var month = "";
+        var day = "";
+        parts.forEach(function (p) {
+          if (p.type === "month") month = p.value;
+          if (p.type === "day") day = p.value;
+        });
+        lunarEl.textContent = month + day;
+      } catch (e) {
+        lunarEl.textContent = "此瀏覽器不支援農曆顯示";
+      }
+
+      // 2. 距離 2027 年大年初一（2027-02-06）的天數
+      var target = new Date(2027, 1, 6); // 月份從 0 開始，1 = 二月
+      var diff = Math.round((target - today) / 86400000);
+
+      if (diff > 0) {
+        daysEl.textContent = diff;
+      } else if (diff === 0) {
+        daysEl.textContent = "0";
+        document.querySelector(".unit").textContent = "（今天就是大年初一！新年快樂）";
+      } else {
+        daysEl.textContent = "--";
+        document.querySelector(".unit").textContent = "（2027 年大年初一已過）";
+      }
+    })();
+  </script>
+</body>
+</html>

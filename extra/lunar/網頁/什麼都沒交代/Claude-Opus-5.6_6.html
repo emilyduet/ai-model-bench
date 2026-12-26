@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國曆轉農曆</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: #f6f1e9;
+    color: #333;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  }
+  main {
+    width: 100%;
+    max-width: 420px;
+    padding: 32px 24px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .1);
+    text-align: center;
+  }
+  h1 { margin: 0 0 24px; font-size: 1.6rem; color: #a62b1f; }
+  label { display: block; margin-bottom: 8px; }
+  input {
+    width: 100%;
+    padding: 12px;
+    font: inherit;
+    font-size: 1.1rem;
+    border: 1px solid #bbb;
+    border-radius: 8px;
+  }
+  #result {
+    margin-top: 24px;
+    padding: 20px 12px;
+    min-height: 4.5em;
+    background: #fdf3f1;
+    border-radius: 8px;
+    font-size: 1.3rem;
+    font-weight: bold;
+    line-height: 1.6;
+    white-space: pre-line;
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>國曆轉農曆</h1>
+  <label for="date">請選擇國曆日期</label>
+  <input type="date" id="date" min="1900-01-01" max="2100-12-31">
+  <div id="result" aria-live="polite"></div>
+</main>
+
+<script>
+  const dateInput = document.getElementById("date");
+  const result = document.getElementById("result");
+
+  const MONTHS = ["正月", "二月", "三月", "四月", "五月", "六月",
+                  "七月", "八月", "九月", "十月", "十一月", "十二月"];
+  const DIGITS = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+  const STEMS = "甲乙丙丁戊己庚辛壬癸";
+  const BRANCHES = "子丑寅卯辰巳午未申酉戌亥";
+  const ANIMALS = "鼠牛虎兔龍蛇馬羊猴雞狗豬";
+
+  // 使用瀏覽器內建的農曆曆法；固定用 UTC，避免時區造成日期偏移
+  const formatter = new Intl.DateTimeFormat("en-u-ca-chinese", {
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    timeZone: "UTC"
+  });
+  const supported = formatter.resolvedOptions().calendar === "chinese";
+
+  function dayName(day) {
+    if (day <= 10) return "初" + DIGITS[day];
+    if (day < 20) return "十" + DIGITS[day - 10];
+    if (day === 20) return "二十";
+    if (day < 30) return "廿" + DIGITS[day - 20];
+    return "三十";
+  }
+
+  function toLunar(value) {
+    const parts = {};
+    for (const part of formatter.formatToParts(new Date(value + "T00:00:00Z"))) {
+      parts[part.type] = part.value;
+    }
+    return {
+      year: parseInt(parts.relatedYear, 10),
+      month: parseInt(parts.month.match(/\d+/)[0], 10),
+      day: parseInt(parts.day.match(/\d+/)[0], 10),
+      leap: /bis|L|閏|闰/i.test(parts.month) // 閏月會標示成「4bis」
+    };
+  }
+
+  function update() {
+    const value = dateInput.value;
+
+    if (!supported) {
+      result.textContent = "這個瀏覽器不支援農曆換算，請更新瀏覽器。";
+      return;
+    }
+    if (!value) {
+      result.textContent = "請選擇日期";
+      return;
+    }
+    if (value.length !== 10 || value < dateInput.min || value > dateInput.max) {
+      result.textContent = "請選擇 1900 到 2100 年之間的日期";
+      return;
+    }
+
+    const lunar = toLunar(value);
+    const leap = lunar.leap ? "閏" : "";
+    let yearText = "";
+    if (!Number.isNaN(lunar.year)) {
+      const n = lunar.year - 4;
+      yearText = STEMS[n % 10] + BRANCHES[n % 12] + "年（" + ANIMALS[n % 12] + "年）";
+    }
+
+    result.textContent =
+      "農曆" + yearText + "\n" +
+      leap + MONTHS[lunar.month - 1] + dayName(lunar.day) +
+      "（" + leap + lunar.month + "月" + lunar.day + "日）";
+  }
+
+  // 預設為今天
+  const now = new Date();
+  dateInput.value = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0")
+  ].join("-");
+
+  dateInput.addEventListener("input", update);
+  dateInput.addEventListener("change", update);
+  update();
+</script>
+</body>
+</html>

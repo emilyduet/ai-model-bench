@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國曆轉農曆</title>
+<style>
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    max-width: 480px;
+    margin: 40px auto;
+    padding: 0 16px;
+    color: #222;
+  }
+  h1 { font-size: 1.4em; }
+  label { font-size: 1.05em; }
+  input[type="date"] { font-size: 1em; padding: 4px 8px; }
+  #result {
+    margin-top: 24px;
+    font-size: 1.6em;
+    font-weight: bold;
+    color: #b00020;
+    min-height: 1.5em;
+  }
+</style>
+</head>
+<body>
+<h1>國曆日期 → 農曆日期</h1>
+<label>選擇國曆日期：<input type="date" id="date"></label>
+<div id="result"></div>
+
+<script>
+  // 使用瀏覽器內建的中國農曆日曆（Intl API），不需要外部檔案或網路
+  const MONTH_FMT = new Intl.DateTimeFormat('zh-TW-u-ca-chinese', { month: 'long' });
+  const DAY_FMT = new Intl.DateTimeFormat('en-u-ca-chinese', { day: 'numeric' });
+
+  const CN_NUM = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+
+  // 將日數 1~30 轉成中文，例如 1→初一、11→十一、21→廿一、30→三十
+  function dayToChinese(n) {
+    if (n === 10) return '初十';
+    if (n === 20) return '二十';
+    if (n === 30) return '三十';
+    if (n < 10) return '初' + CN_NUM[n];
+    if (n < 20) return '十' + CN_NUM[n - 10];
+    if (n < 30) return '廿' + CN_NUM[n - 20];
+    return String(n);
+  }
+
+  function pad(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function convert() {
+    const value = document.getElementById('date').value;
+    const out = document.getElementById('result');
+
+    if (!value) {
+      out.textContent = '';
+      return;
+    }
+
+    const [y, m, d] = value.split('-').map(Number);
+    // 用中午時間避免時區造成日期偏移
+    const dt = new Date(y, m - 1, d, 12);
+
+    try {
+      const monthPart = MONTH_FMT.formatToParts(dt).find(p => p.type === 'month');
+      const dayPart = DAY_FMT.formatToParts(dt).find(p => p.type === 'day');
+
+      if (!monthPart || !dayPart) {
+        out.textContent = '無法取得農曆資訊';
+        return;
+      }
+
+      let monthName = monthPart.value;
+      if (!monthName.includes('月')) {
+        monthName += '月';
+      }
+
+      const dayNum = parseInt(dayPart.value, 10);
+      out.textContent = '農曆 ' + monthName + dayToChinese(dayNum);
+    } catch (err) {
+      out.textContent = '此瀏覽器不支援農曆計算，請使用較新版本的瀏覽器';
+    }
+  }
+
+  // 預設為今天
+  const now = new Date();
+  const dateInput = document.getElementById('date');
+  dateInput.value = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+
+  dateInput.addEventListener('input', convert);
+  dateInput.addEventListener('change', convert);
+  convert();
+</script>
+</body>
+</html>

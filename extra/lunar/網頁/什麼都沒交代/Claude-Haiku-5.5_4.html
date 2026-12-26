@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>國曆轉農曆</title>
+<style>
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+    background: #f5f1e8;
+    color: #333;
+  }
+  h1 { font-size: 1.5em; margin-bottom: 1em; }
+  input[type="date"] {
+    font-size: 1.2em;
+    padding: 8px 12px;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+  }
+  #result {
+    margin-top: 1.5em;
+    font-size: 1.6em;
+    font-weight: bold;
+    color: #9b2226;
+    min-height: 1.5em;
+  }
+  #note {
+    margin-top: 1em;
+    font-size: 0.9em;
+    color: #777;
+  }
+</style>
+</head>
+<body>
+<h1>國曆轉農曆</h1>
+<input type="date" id="date">
+<div id="result"></div>
+<div id="note"></div>
+
+<script>
+(function () {
+  var MONTHS = ['正月', '二月', '三月', '四月', '五月', '六月',
+                '七月', '八月', '九月', '十月', '十一月', '十二月'];
+  var DAYS = ['初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
+              '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
+              '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'];
+
+  var dateInput = document.getElementById('date');
+  var resultEl = document.getElementById('result');
+  var noteEl = document.getElementById('note');
+
+  var formatter = null;
+  try {
+    formatter = new Intl.DateTimeFormat('en-US-u-ca-chinese', {
+      month: 'numeric',
+      day: 'numeric'
+    });
+  } catch (e) {
+    formatter = null;
+  }
+
+  function toLunar(date) {
+    var parts = formatter.formatToParts(date);
+    var monthStr = '', dayStr = '';
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i].type === 'month') monthStr = parts[i].value;
+      if (parts[i].type === 'day') dayStr = parts[i].value;
+    }
+    // ICU 會用 "4bis" 表示閏四月
+    var isLeap = /bis/i.test(monthStr);
+    var m = parseInt(monthStr, 10);
+    var d = parseInt(dayStr, 10);
+    if (isNaN(m) || isNaN(d) || m < 1 || m > 12 || d < 1 || d > 30) {
+      return null;
+    }
+    return { leap: isLeap, month: m, day: d };
+  }
+
+  function update() {
+    if (!formatter) {
+      resultEl.textContent = '此瀏覽器不支援農曆計算，請使用較新版本的 Chrome、Edge、Firefox 或 Safari。';
+      return;
+    }
+    var value = dateInput.value;
+    if (!value) {
+      resultEl.textContent = '請選擇一個國曆日期';
+      return;
+    }
+    var p = value.split('-');
+    var y = parseInt(p[0], 10), mo = parseInt(p[1], 10), d = parseInt(p[2], 10);
+    // 用中午時間避免時區造成日期跨日
+    var date = new Date(y, mo - 1, d, 12, 0, 0);
+
+    var lunar = toLunar(date);
+    if (!lunar) {
+      resultEl.textContent = '無法計算此日期的農曆';
+      return;
+    }
+    var monthText = (lunar.leap ? '閏' : '') + MONTHS[lunar.month - 1];
+    var dayText = DAYS[lunar.day - 1];
+    resultEl.textContent = '農曆 ' + monthText + dayText;
+  }
+
+  // 預設為今天
+  var now = new Date();
+  var mm = String(now.getMonth() + 1).padStart(2, '0');
+  var dd = String(now.getDate()).padStart(2, '0');
+  dateInput.value = now.getFullYear() + '-' + mm + '-' + dd;
+
+  dateInput.addEventListener('input', update);
+  dateInput.addEventListener('change', update);
+  update();
+})();
+</script>
+</body>
+</html>

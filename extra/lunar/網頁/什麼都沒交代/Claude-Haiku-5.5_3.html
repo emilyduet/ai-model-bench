@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>國曆轉農曆</title>
+<style>
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    background: #fdf6ec;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+    color: #333;
+  }
+  .card {
+    background: #fff;
+    padding: 32px 40px;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    text-align: center;
+  }
+  h1 { font-size: 1.4em; margin-top: 0; }
+  label { font-size: 1.05em; }
+  input[type="date"] {
+    font-size: 1.1em;
+    padding: 6px 10px;
+    margin: 12px 0 20px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+  }
+  #result {
+    font-size: 1.4em;
+    color: #b22222;
+    min-height: 2em;
+    font-weight: bold;
+  }
+  .hint { font-size: 0.85em; color: #888; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>國曆轉農曆</h1>
+  <label for="date">選擇國曆日期：</label><br>
+  <input type="date" id="date">
+  <div id="result"></div>
+  <div class="hint">適用範圍：1900 年 1 月 31 日 至 2099 年 12 月 31 日</div>
+</div>
+
+<script>
+// 1900–2099 農曆年份資訊表（每年編碼：低4位為閏月月份，bit16 為閏月大小月，bit4–bit15 為 12 個月大小）
+const LUNAR_INFO = [
+  0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+  0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+  0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+  0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+  0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+  0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
+  0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+  0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b5a0,0x195a6,
+  0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+  0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
+  0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+  0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+  0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+  0x05aa0,0x076a3,0x096d0,0x04bd7,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+  0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+  0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,
+  0x0a2e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,
+  0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
+  0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
+  0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,
+  0x0d520
+];
+
+const BASE_DATE = Date.UTC(1900, 0, 31); // 1900-01-31 為農曆 1900 年正月初一
+const MS_PER_DAY = 86400000;
+
+// 某年農曆閏月月份（無閏月回傳 0）
+function leapMonthOf(y) {
+  return LUNAR_INFO[y - 1900] & 0xf;
+}
+
+// 某年閏月天數
+function leapDaysOf(y) {
+  if (leapMonthOf(y) === 0) return 0;
+  return (LUNAR_INFO[y - 1900] & 0x10000) ? 30 : 29;
+}
+
+// 某年某月（1–12，非閏月）天數
+function monthDaysOf(y, m) {
+  return (LUNAR_INFO[y - 1900] & (0x10000 >> m)) ? 30 : 29;
+}
+
+// 某年總天數
+function lunarYearDays(y) {
+  let sum = 348;
+  for (let i = 0x8000; i > 0x8; i >>= 1) {
+    if (LUNAR_INFO[y - 1900] & i) sum += 1;
+  }
+  return sum + leapDaysOf(y);
+}
+
+// 國曆 → 農曆
+function solarToLunar(y, m, d) {
+  let offset = Math.round((Date.UTC(y, m - 1, d) - BASE_DATE) / MS_PER_DAY);
+  if (offset < 0) return null;
+
+  let ly = 1900;
+  while (ly <= 2099 && offset >= lunarYearDays(ly)) {
+    offset -= lunarYearDays(ly);
+    ly++;
+  }
+  if (ly > 2099) return null;
+
+  const lp = leapMonthOf(ly);
+  const seq = [];
+  for (let mo = 1; mo <= 12; mo++) {
+    seq.push({ month: mo, leap: false, days: monthDaysOf(ly, mo) });
+    if (mo === lp) seq.push({ month: mo, leap: true, days: leapDaysOf(ly) });
+  }
+
+  for (const s of seq) {
+    if (offset < s.days) {
+      return { year: ly, month: s.month, leap: s.leap, day: offset + 1 };
+    }
+    offset -= s.days;
+  }
+  return null;
+}
+
+const MONTH_NAMES = ['正','二','三','四','五','六','七','八','九','十','十一','十二'];
+const DIGITS = ['一','二','三','四','五','六','七','八','九','十'];
+
+function dayName(d) {
+  if (d === 10) return '初十';
+  if (d === 20) return '二十';
+  if (d === 30) return '三十';
+  if (d < 10) return '初' + DIGITS[d - 1];
+  if (d < 20) return '十' + DIGITS[(d - 1) % 10];
+  return '廿' + DIGITS[(d - 1) % 10];
+}
+
+function update() {
+  const value = document.getElementById('date').value;
+  const resultEl = document.getElementById('result');
+
+  if (!value) {
+    resultEl.textContent = '請選擇日期';
+    return;
+  }
+
+  const [y, m, d] = value.split('-').map(Number);
+  const lunar = solarToLunar(y, m, d);
+
+  if (!lunar) {
+    resultEl.textContent = '超出支援範圍（1900/01/31 – 2099/12/31）';
+    return;
+  }
+
+  const monthText = (lunar.leap ? '閏' : '') + MONTH_NAMES[lunar.month - 1] + '月';
+  resultEl.textContent = `農曆 ${lunar.year} 年 ${monthText}${dayName(lunar.day)}`;
+}
+
+const dateInput = document.getElementById('date');
+const today = new Date();
+dateInput.value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+dateInput.addEventListener('input', update);
+dateInput.addEventListener('change', update);
+update();
+</script>
+</body>
+</html>

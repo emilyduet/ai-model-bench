@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 過年倒數</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: radial-gradient(circle at top, #d7261e, #7a0c0c);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    color: #ffe9a8;
+    text-align: center;
+  }
+  main {
+    width: 100%;
+    max-width: 420px;
+    padding: 40px 24px;
+    border: 3px solid #f5c542;
+    border-radius: 20px;
+    background: rgba(0, 0, 0, 0.18);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  }
+  h1 { font-size: 1.6rem; letter-spacing: 0.2em; margin-bottom: 28px; }
+  .label { font-size: 1rem; opacity: 0.85; }
+  #lunar { font-size: 2rem; font-weight: bold; margin-top: 8px; }
+  hr { border: 0; border-top: 1px solid rgba(245, 197, 66, 0.5); margin: 28px 0; }
+  #days { display: block; font-size: 6rem; font-weight: bold; line-height: 1.2; color: #fff3c4; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🧧 過年倒數 🧧</h1>
+
+  <p class="label">今天是農曆</p>
+  <p id="lunar">計算中…</p>
+
+  <hr>
+
+  <p class="label">距離 2027 年大年初一（2 月 6 日）還有</p>
+  <span id="days">--</span>
+  <p class="label">天</p>
+</main>
+
+<script>
+(function () {
+  var TZ = "Asia/Taipei";
+  var NEW_YEAR = Date.UTC(2027, 1, 6);
+
+  function lunarDayName(d) {
+    var n = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+    if (d <= 10) return "初" + n[d - 1];
+    if (d < 20) return "十" + n[d - 11];
+    if (d === 20) return "二十";
+    if (d < 30) return "廿" + n[d - 21];
+    return "三十";
+  }
+
+  function getPart(formatter, date, type) {
+    return formatter.formatToParts(date).find(function (p) {
+      return p.type === type;
+    }).value;
+  }
+
+  function lunarText(date) {
+    var monthFmt = new Intl.DateTimeFormat("zh-TW-u-ca-chinese", { timeZone: TZ, month: "long", day: "numeric" });
+    var dayFmt = new Intl.DateTimeFormat("en-US-u-ca-chinese", { timeZone: TZ, month: "numeric", day: "numeric" });
+
+    if (monthFmt.resolvedOptions().calendar !== "chinese") {
+      return "此瀏覽器不支援農曆";
+    }
+
+    var month = getPart(monthFmt, date, "month").replace(/^(閏?)一月$/, "$1正月");
+    var day = parseInt(getPart(dayFmt, date, "day"), 10);
+    return month + lunarDayName(day);
+  }
+
+  function daysLeft(date) {
+    var fmt = new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "numeric", day: "numeric" });
+    var today = Date.UTC(
+      Number(getPart(fmt, date, "year")),
+      Number(getPart(fmt, date, "month")) - 1,
+      Number(getPart(fmt, date, "day"))
+    );
+    return Math.max(0, Math.round((NEW_YEAR - today) / 86400000));
+  }
+
+  function update() {
+    var now = new Date();
+    document.getElementById("lunar").textContent = lunarText(now);
+    document.getElementById("days").textContent = daysLeft(now);
+  }
+
+  update();
+  setInterval(update, 60000);
+})();
+</script>
+</body>
+</html>

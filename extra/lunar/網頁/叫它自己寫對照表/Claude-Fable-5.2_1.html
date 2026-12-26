@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國曆轉農曆</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: #f6f1e7;
+    color: #2b2b2b;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  }
+  .card {
+    width: 100%;
+    max-width: 420px;
+    padding: 28px 24px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, .1);
+    text-align: center;
+  }
+  h1 { margin: 0 0 20px; font-size: 1.5rem; color: #a8322d; }
+  label { display: block; margin-bottom: 8px; color: #555; }
+  input[type="date"] {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 1.15rem;
+    font-family: inherit;
+    border: 1px solid #c9c2b4;
+    border-radius: 8px;
+  }
+  #result {
+    margin-top: 22px;
+    padding: 18px 12px;
+    min-height: 96px;
+    background: #fbf7ef;
+    border: 1px solid #eadfca;
+    border-radius: 10px;
+  }
+  #result .main { font-size: 1.9rem; font-weight: bold; color: #a8322d; }
+  #result .sub  { margin-top: 8px; color: #555; }
+  #result .msg  { color: #777; line-height: 1.7; }
+  .note { margin: 14px 0 0; font-size: .85rem; color: #999; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>國曆轉農曆</h1>
+  <label for="date">請選擇國曆日期</label>
+  <input type="date" id="date" min="2025-01-01" max="2031-01-22">
+  <div id="result"></div>
+  <p class="note">可查詢範圍：2025-01-01 至 2031-01-22</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // 農曆每個月「初一」對應的國曆日期（以臺灣時間 UTC+8 為準）
+  // 格式：[國曆日期, 農曆年, 農曆月, 是否閏月]
+  var TABLE = [
+    // 甲辰年（2024）最後一個月，用來涵蓋 2025 年 1 月
+    ['2024-12-31', 2024, 12, false],
+
+    // 乙巳年（2025，閏六月）
+    ['2025-01-29', 2025,  1, false],
+    ['2025-02-28', 2025,  2, false],
+    ['2025-03-29', 2025,  3, false],
+    ['2025-04-28', 2025,  4, false],
+    ['2025-05-27', 2025,  5, false],
+    ['2025-06-25', 2025,  6, false],
+    ['2025-07-25', 2025,  6, true ],
+    ['2025-08-23', 2025,  7, false],
+    ['2025-09-22', 2025,  8, false],
+    ['2025-10-21', 2025,  9, false],
+    ['2025-11-20', 2025, 10, false],
+    ['2025-12-20', 2025, 11, false],
+    ['2026-01-19', 2025, 12, false],
+
+    // 丙午年（2026）
+    ['2026-02-17', 2026,  1, false],
+    ['2026-03-19', 2026,  2, false],
+    ['2026-04-17', 2026,  3, false],
+    ['2026-05-17', 2026,  4, false],
+    ['2026-06-15', 2026,  5, false],
+    ['2026-07-14', 2026,  6, false],
+    ['2026-08-13', 2026,  7, false],
+    ['2026-09-11', 2026,  8, false],
+    ['2026-10-10', 2026,  9, false],
+    ['2026-11-09', 2026, 10, false],
+    ['2026-12-09', 2026, 11, false],
+    ['2027-01-08', 2026, 12, false],
+
+    // 丁未年（2027）
+    ['2027-02-06', 2027,  1, false],
+    ['2027-03-08', 2027,  2, false],
+    ['2027-04-07', 2027,  3, false],
+    ['2027-05-06', 2027,  4, false],
+    ['2027-06-05', 2027,  5, false],
+    ['2027-07-04', 2027,  6, false],
+    ['2027-08-02', 2027,  7, false],
+    ['2027-09-01', 2027,  8, false],
+    ['2027-09-30', 2027,  9, false],
+    ['2027-10-29', 2027, 10, false],
+    ['2027-11-28', 2027, 11, false],
+    ['2027-12-28', 2027, 12, false],
+
+    // 戊申年（2028，閏五月）
+    ['2028-01-26', 2028,  1, false],
+    ['2028-02-25', 2028,  2, false],
+    ['2028-03-26', 2028,  3, false],
+    ['2028-04-25', 2028,  4, false],
+    ['2028-05-24', 2028,  5, false],
+    ['2028-06-23', 2028,  5, true ],
+    ['2028-07-22', 2028,  6, false],
+    ['2028-08-20', 2028,  7, false],
+    ['2028-09-19', 2028,  8, false],
+    ['2028-10-18', 2028,  9, false],
+    ['2028-11-16', 2028, 10, false],
+    ['2028-12-16', 2028, 11, false],
+    ['2029-01-15', 2028, 12, false],
+
+    // 己酉年（2029）
+    ['2029-02-13', 2029,  1, false],
+    ['2029-03-15', 2029,  2, false],
+    ['2029-04-14', 2029,  3, false],
+    ['2029-05-13', 2029,  4, false],
+    ['2029-06-12', 2029,  5, false],
+    ['2029-07-11', 2029,  6, false],
+    ['2029-08-10', 2029,  7, false],
+    ['2029-09-08', 2029,  8, false],
+    ['2029-10-08', 2029,  9, false],
+    ['2029-11-06', 2029, 10, false],
+    ['2029-12-05', 2029, 11, false],
+    ['2030-01-04', 2029, 12, false],
+
+    // 庚戌年（2030）
+    ['2030-02-03', 2030,  1, false],
+    ['2030-03-04', 2030,  2, false],
+    ['2030-04-03', 2030,  3, false],
+    ['2030-05-02', 2030,  4, false],
+    ['2030-06-01', 2030,  5, false],
+    ['2030-07-01', 2030,  6, false],
+    ['2030-07-30', 2030,  7, false],
+    ['2030-08-29', 2030,  8, false],
+    ['2030-09-27', 2030,  9, false],
+    ['2030-10-27', 2030, 10, false],
+    ['2030-11-25', 2030, 11, false],
+    ['2030-12-25', 2030, 12, false]
+  ];
+
+  // 表格終點：辛亥年（2031）正月初一，這一天起不在表內
+  var TABLE_END = '2031-01-23';
+
+  var MONTH_NAMES = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+  var DIGITS = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+  var STEMS = '甲乙丙丁戊己庚辛壬癸';
+  var BRANCHES = '子丑寅卯辰巳午未申酉戌亥';
+  var ANIMALS = '鼠牛虎兔龍蛇馬羊猴雞狗豬';
+  var WEEKDAYS = '日一二三四五六';
+
+  // 把 "YYYY-MM-DD" 轉成「從 1970-01-01 起算的第幾天」，全程用 UTC，避免時區造成差一天
+  function toDayNumber(str) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+    if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    var t = Date.UTC(y, mo - 1, d);
+    var check = new Date(t);
+    if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) {
+      return null;
+    }
+    return Math.round(t / 86400000);
+  }
+
+  var STARTS = TABLE.map(function (row) { return toDayNumber(row[0]); });
+  var END = toDayNumber(TABLE_END);
+
+  function dayName(d) {
+    if (d <= 10) return '初' + DIGITS[d - 1];
+    if (d < 20) return '十' + DIGITS[d - 11];
+    if (d === 20) return '二十';
+    if (d < 30) return '廿' + DIGITS[d - 21];
+    return '三十';
+  }
+
+  function yearName(y) {
+    var i = ((y - 4) % 60 + 60) % 60;
+    return STEMS.charAt(i % 10) + BRANCHES.charAt(i % 12) + '年（' + ANIMALS.charAt(i % 12) + '年）';
+  }
+
+  function toLunar(str) {
+    var n = toDayNumber(str);
+    if (n === null) return null;
+    if (n < STARTS[0] || n >= END) return 'out';
+    var idx = 0;
+    for (var i = 0; i < STARTS.length; i++) {
+      if (STARTS[i] <= n) idx = i; else break;
+    }
+    var row = TABLE[idx];
+    return {
+      year: row[1],
+      month: row[2],
+      leap: row[3],
+      day: n - STARTS[idx] + 1,
+      weekday: new Date(n * 86400000).getUTCDay()
+    };
+  }
+
+  var input = document.getElementById('date');
+  var result = document.getElementById('result');
+
+  function show(className, text) {
+    var div = document.createElement('div');
+    div.className = className;
+    div.textContent = text;
+    result.appendChild(div);
+  }
+
+  function update() {
+    result.textContent = '';
+    var value = input.value;
+    if (!value) {
+      show('msg', '請選擇一個國曆日期');
+      return;
+    }
+    var lunar = toLunar(value);
+    if (lunar === null) {
+      show('msg', '日期格式不正確，請重新選擇');
+      return;
+    }
+    if (lunar === 'out') {
+      show('msg', '這個日期超出對照表範圍，請選擇 2025-01-01 至 2031-01-22 之間的日期');
+      return;
+    }
+    var p = value.split('-');
+    show('main', '農曆 ' + (lunar.leap ? '閏' : '') + MONTH_NAMES[lunar.month - 1] + '月' + dayName(lunar.day));
+    show('sub', yearName(lunar.year));
+    show('sub', '國曆 ' + (+p[0]) + ' 年 ' + (+p[1]) + ' 月 ' + (+p[2]) + ' 日　星期' + WEEKDAYS.charAt(lunar.weekday));
+  }
+
+  input.addEventListener('input', update);
+  input.addEventListener('change', update);
+
+  // 預設帶入今天（使用者電腦的本地日期）
+  var now = new Date();
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  input.value = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+
+  update();
+})();
+</script>
+</body>
+</html>

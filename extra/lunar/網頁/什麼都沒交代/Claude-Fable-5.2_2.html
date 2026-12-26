@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國曆轉農曆</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: #f6f1e7;
+    color: #3a2a1a;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  }
+  .card {
+    width: 100%;
+    max-width: 440px;
+    padding: 28px 24px;
+    background: #fffdf8;
+    border: 1px solid #e3d6bd;
+    border-radius: 16px;
+    box-shadow: 0 6px 24px rgba(90, 60, 20, 0.12);
+    text-align: center;
+  }
+  h1 { margin: 0 0 20px; font-size: 1.5rem; color: #a3271f; }
+  label { display: block; margin-bottom: 8px; font-size: 1rem; }
+  input[type="date"] {
+    width: 100%;
+    padding: 12px;
+    font-size: 1.15rem;
+    font-family: inherit;
+    color: inherit;
+    background: #fff;
+    border: 1px solid #c9b78f;
+    border-radius: 10px;
+  }
+  input[type="date"]:focus { outline: 3px solid #e8b8a8; border-color: #a3271f; }
+  #result {
+    margin-top: 22px;
+    padding: 18px 12px;
+    min-height: 110px;
+    background: #fbf3e2;
+    border-radius: 12px;
+    line-height: 1.7;
+  }
+  #result .greg { font-size: 0.95rem; color: #7a6548; }
+  #result .lunar { font-size: 1.7rem; font-weight: bold; color: #a3271f; }
+  #result .year { font-size: 1.05rem; }
+  #result .msg { color: #7a6548; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>國曆轉農曆</h1>
+    <label for="date">請選擇國曆日期</label>
+    <input type="date" id="date">
+    <div id="result" aria-live="polite"></div>
+  </main>
+
+<script>
+(function () {
+  var input = document.getElementById('date');
+  var result = document.getElementById('result');
+
+  var STEMS = '甲乙丙丁戊己庚辛壬癸';
+  var BRANCHES = '子丑寅卯辰巳午未申酉戌亥';
+  var ZODIAC = '鼠牛虎兔龍蛇馬羊猴雞狗豬';
+  var WEEK = '日一二三四五六';
+  var MONTH_NAMES = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+  var DIGITS = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+
+  var formatter = null;
+  try {
+    var f = new Intl.DateTimeFormat('zh-TW-u-ca-chinese-nu-latn', {
+      timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric'
+    });
+    if (f.resolvedOptions().calendar === 'chinese') formatter = f;
+  } catch (e) {}
+
+  function dayName(d) {
+    if (d <= 10) return '初' + DIGITS[d];
+    if (d < 20) return '十' + DIGITS[d - 10];
+    if (d === 20) return '二十';
+    if (d < 30) return '廿' + DIGITS[d - 20];
+    return '三十';
+  }
+
+  // 把「十一」「正」「冬」「臘」這類中文月份轉成數字（瀏覽器沒給阿拉伯數字時備用）
+  function chineseToNumber(s) {
+    if (/正/.test(s)) return 1;
+    if (/冬/.test(s)) return 11;
+    if (/[臘腊]/.test(s)) return 12;
+    var m = s.match(/[一二三四五六七八九十]+/);
+    if (!m) return NaN;
+    var t = m[0], n = 0;
+    for (var i = 0; i < t.length; i++) {
+      var v = DIGITS.indexOf(t.charAt(i));
+      n = (v === 10) ? (n === 0 ? 10 : n * 10) : n + v;
+    }
+    return n;
+  }
+
+  function toNumber(s) {
+    var m = String(s).match(/\d+/);
+    return m ? parseInt(m[0], 10) : chineseToNumber(String(s));
+  }
+
+  function show(html) { result.innerHTML = html; }
+
+  function update() {
+    var m = /^(\d{4,6})-(\d{2})-(\d{2})$/.exec(input.value);
+    if (!m) {
+      show('<div class="msg">請選擇一個日期</div>');
+      return;
+    }
+    if (!formatter) {
+      show('<div class="msg">這個瀏覽器不支援農曆換算，請改用新版的 Chrome、Edge、Firefox 或 Safari。</div>');
+      return;
+    }
+
+    var gy = +m[1], gm = +m[2], gd = +m[3];
+    var date = new Date(Date.UTC(2000, gm - 1, gd, 12));
+    date.setUTCFullYear(gy);
+
+    var lunarMonth, lunarDay, isLeap = false;
+    try {
+      var parts = formatter.formatToParts(date);
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i].type === 'month') {
+          isLeap = /[閏闰]|bis/i.test(parts[i].value);
+          lunarMonth = toNumber(parts[i].value);
+        } else if (parts[i].type === 'day') {
+          lunarDay = toNumber(parts[i].value);
+        }
+      }
+    } catch (e) {}
+
+    if (!(lunarMonth >= 1 && lunarMonth <= 12 && lunarDay >= 1 && lunarDay <= 30)) {
+      show('<div class="msg">這個日期無法換算，請換一個日期試試。</div>');
+      return;
+    }
+
+    // 國曆年初還沒過農曆新年時，農曆年要算前一年
+    var lunarYear = (gm <= 2 && lunarMonth >= 11) ? gy - 1 : gy;
+    var idx10 = (((lunarYear - 4) % 10) + 10) % 10;
+    var idx12 = (((lunarYear - 4) % 12) + 12) % 12;
+    var ganzhi = STEMS.charAt(idx10) + BRANCHES.charAt(idx12);
+
+    show(
+      '<div class="greg">國曆 ' + gy + ' 年 ' + gm + ' 月 ' + gd + ' 日（星期' + WEEK.charAt(date.getUTCDay()) + '）</div>' +
+      '<div class="lunar">農曆 ' + (isLeap ? '閏' : '') + MONTH_NAMES[lunarMonth - 1] + '月' + dayName(lunarDay) + '</div>' +
+      '<div class="year">' + ganzhi + '年（' + ZODIAC.charAt(idx12) + '年）　' +
+        (isLeap ? '閏 ' : '') + lunarMonth + ' 月 ' + lunarDay + ' 日</div>'
+    );
+  }
+
+  // 預設帶入今天
+  var now = new Date();
+  input.value = now.getFullYear() + '-' +
+    ('0' + (now.getMonth() + 1)).slice(-2) + '-' +
+    ('0' + now.getDate()).slice(-2);
+
+  input.addEventListener('input', update);
+  input.addEventListener('change', update);
+  update();
+})();
+</script>
+</body>
+</html>

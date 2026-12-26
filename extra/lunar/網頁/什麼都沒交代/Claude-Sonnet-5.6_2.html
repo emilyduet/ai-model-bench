@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國曆轉農曆</title>
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    background: #faf5ec;
+    color: #333;
+  }
+  main {
+    background: #fff;
+    padding: 32px;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    width: min(90vw, 320px);
+  }
+  h1 { margin: 0 0 20px; font-size: 1.4rem; }
+  input { font-size: 1.1rem; padding: 6px 10px; }
+  #result { margin-top: 24px; font-size: 1.6rem; color: #b03a2e; min-height: 2.2rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>國曆轉農曆</h1>
+  <label for="date">請選擇國曆日期</label><br><br>
+  <input type="date" id="date" min="1901-01-01" max="2100-12-31">
+  <div id="result" aria-live="polite"></div>
+</main>
+
+<script>
+  const dateInput = document.getElementById("date");
+  const result = document.getElementById("result");
+
+  const formatter = new Intl.DateTimeFormat("en-US-u-ca-chinese", {
+    timeZone: "UTC",
+    month: "numeric",
+    day: "numeric"
+  });
+
+  const MONTHS = ["正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
+  const DIGITS = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+
+  function dayName(day) {
+    if (day <= 10) return "初" + DIGITS[day - 1];
+    if (day < 20) return "十" + DIGITS[day - 11];
+    if (day === 20) return "二十";
+    if (day < 30) return "廿" + DIGITS[day - 21];
+    return "三十";
+  }
+
+  function update() {
+    const value = dateInput.value;
+    if (!value) {
+      result.textContent = "";
+      return;
+    }
+    if (value < dateInput.min || value > dateInput.max) {
+      result.textContent = "請選 1901 到 2100 年";
+      return;
+    }
+    if (formatter.resolvedOptions().calendar !== "chinese") {
+      result.textContent = "此瀏覽器不支援農曆換算";
+      return;
+    }
+
+    const [y, m, d] = value.split("-").map(Number);
+    const parts = formatter.formatToParts(new Date(Date.UTC(y, m - 1, d, 12)));
+    const month = parts.find(p => p.type === "month").value;
+    const day = parts.find(p => p.type === "day").value;
+
+    // 閏月會帶有非數字的標記，例如 "6bis"
+    const leap = /\D/.test(month) ? "閏" : "";
+    result.textContent = "農曆" + leap + MONTHS[parseInt(month, 10) - 1] + "月" + dayName(Number(day));
+  }
+
+  const now = new Date();
+  dateInput.value = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0")
+  ].join("-");
+
+  dateInput.addEventListener("input", update);
+  dateInput.addEventListener("change", update);
+  update();
+</script>
+</body>
+</html>

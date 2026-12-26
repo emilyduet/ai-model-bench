@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國曆轉農曆</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: #f6f1e7;
+    color: #2b2b2b;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  }
+  .card {
+    width: 100%;
+    max-width: 420px;
+    background: #fff;
+    border-radius: 14px;
+    padding: 28px 24px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+    text-align: center;
+  }
+  h1 {
+    margin: 0 0 20px;
+    font-size: 1.5rem;
+    color: #a6332b;
+  }
+  label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 1rem;
+  }
+  input[type="date"] {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 1.1rem;
+    font-family: inherit;
+    border: 1px solid #c9bfae;
+    border-radius: 8px;
+    background: #fffdf8;
+  }
+  input[type="date"]:focus {
+    outline: 2px solid #a6332b;
+    outline-offset: 1px;
+  }
+  #result {
+    margin-top: 22px;
+    padding: 18px 12px;
+    min-height: 72px;
+    border-radius: 10px;
+    background: #fbf3e4;
+    font-size: 1.3rem;
+    font-weight: bold;
+    line-height: 1.6;
+    color: #a6332b;
+  }
+  #result.msg {
+    font-size: 1rem;
+    font-weight: normal;
+    color: #6b6b6b;
+  }
+  .note {
+    margin-top: 14px;
+    font-size: 0.85rem;
+    color: #8a8a8a;
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>國曆轉農曆</h1>
+    <label for="date">請選擇國曆日期</label>
+    <input type="date" id="date" min="2026-02-17" max="2031-02-20">
+    <div id="result" class="msg" aria-live="polite"></div>
+    <div class="note">可查詢範圍：2026-02-17 ～ 2031-02-20</div>
+  </main>
+
+<script>
+(function () {
+  // 每個農曆月初一對應的國曆日期：[農曆年, 月名, 國曆日期]
+  var TABLE = [
+    [2026, '正月', '2026-02-17'], [2026, '二月', '2026-03-19'], [2026, '三月', '2026-04-17'],
+    [2026, '四月', '2026-05-17'], [2026, '五月', '2026-06-15'], [2026, '六月', '2026-07-14'],
+    [2026, '七月', '2026-08-13'], [2026, '八月', '2026-09-11'], [2026, '九月', '2026-10-10'],
+    [2026, '十月', '2026-11-09'], [2026, '十一月', '2026-12-09'], [2026, '十二月', '2027-01-08'],
+
+    [2027, '正月', '2027-02-06'], [2027, '二月', '2027-03-08'], [2027, '三月', '2027-04-07'],
+    [2027, '四月', '2027-05-06'], [2027, '五月', '2027-06-05'], [2027, '六月', '2027-07-04'],
+    [2027, '七月', '2027-08-02'], [2027, '八月', '2027-09-01'], [2027, '九月', '2027-09-30'],
+    [2027, '十月', '2027-10-29'], [2027, '十一月', '2027-11-28'], [2027, '十二月', '2027-12-28'],
+
+    [2028, '正月', '2028-01-26'], [2028, '二月', '2028-02-25'], [2028, '三月', '2028-03-26'],
+    [2028, '四月', '2028-04-25'], [2028, '五月', '2028-05-24'], [2028, '閏五月', '2028-06-23'],
+    [2028, '六月', '2028-07-22'], [2028, '七月', '2028-08-20'], [2028, '八月', '2028-09-19'],
+    [2028, '九月', '2028-10-18'], [2028, '十月', '2028-11-16'], [2028, '十一月', '2028-12-16'],
+    [2028, '十二月', '2029-01-15'],
+
+    [2029, '正月', '2029-02-13'], [2029, '二月', '2029-03-15'], [2029, '三月', '2029-04-14'],
+    [2029, '四月', '2029-05-13'], [2029, '五月', '2029-06-12'], [2029, '六月', '2029-07-11'],
+    [2029, '七月', '2029-08-10'], [2029, '八月', '2029-09-08'], [2029, '九月', '2029-10-08'],
+    [2029, '十月', '2029-11-06'], [2029, '十一月', '2029-12-05'], [2029, '十二月', '2030-01-04'],
+
+    [2030, '正月', '2030-02-03'], [2030, '二月', '2030-03-04'], [2030, '三月', '2030-04-03'],
+    [2030, '四月', '2030-05-02'], [2030, '五月', '2030-06-01'], [2030, '六月', '2030-07-01'],
+    [2030, '七月', '2030-07-30'], [2030, '八月', '2030-08-29'], [2030, '九月', '2030-09-27'],
+    [2030, '十月', '2030-10-27'], [2030, '十一月', '2030-11-25'], [2030, '十二月', '2030-12-25'],
+
+    [2031, '正月', '2031-01-23']
+  ];
+
+  // 表中最後一個月（2031 年正月）沒有下一個初一可以界定月底，
+  // 農曆月至少 29 天，所以只回答到二十九為止。
+  var LAST_MONTH_MAX_DAY = 29;
+
+  var DIGITS = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+
+  // 把 YYYY-MM-DD 轉成「第幾天」的整數（用 UTC 計算，不受時區與日光節約影響）
+  function toDayNumber(str) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+    if (!m) return null;
+    var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    var ms = Date.UTC(y, mo - 1, d);
+    var check = new Date(ms);
+    if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) {
+      return null;
+    }
+    return Math.round(ms / 86400000);
+  }
+
+  function dayName(n) {
+    if (n <= 10) return '初' + DIGITS[n];
+    if (n < 20) return '十' + DIGITS[n - 10];
+    if (n === 20) return '二十';
+    if (n < 30) return '廿' + DIGITS[n - 20];
+    return '三十';
+  }
+
+  var STARTS = TABLE.map(function (row) {
+    return { year: row[0], month: row[1], start: toDayNumber(row[2]) };
+  });
+
+  var input = document.getElementById('date');
+  var result = document.getElementById('result');
+
+  function show(text, isMessage) {
+    result.textContent = text;
+    result.className = isMessage ? 'msg' : '';
+  }
+
+  function update() {
+    var value = input.value;
+    if (!value) {
+      show('請選擇一個國曆日期', true);
+      return;
+    }
+
+    var day = toDayNumber(value);
+    if (day === null) {
+      show('日期格式不正確', true);
+      return;
+    }
+
+    // 找到不晚於那一天的最後一個初一
+    var found = -1;
+    for (var i = 0; i < STARTS.length; i++) {
+      if (STARTS[i].start <= day) {
+        found = i;
+      } else {
+        break;
+      }
+    }
+
+    if (found === -1) {
+      show('這一天超出對照表範圍（最早可查 2026-02-17）', true);
+      return;
+    }
+
+    var entry = STARTS[found];
+    var lunarDay = day - entry.start + 1;
+
+    if (found === STARTS.length - 1 && lunarDay > LAST_MONTH_MAX_DAY) {
+      show('這一天超出對照表範圍（最晚可查 2031-02-20）', true);
+      return;
+    }
+
+    show(
+      '農曆 ' + entry.year + ' 年' + entry.month + dayName(lunarDay) +
+      '（' + entry.month + ' ' + lunarDay + ' 日）',
+      false
+    );
+  }
+
+  input.addEventListener('input', update);
+  input.addEventListener('change', update);
+
+  // 預設帶入今天的日期
+  var now = new Date();
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  input.value = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+
+  update();
+})();
+</script>
+</body>
+</html>

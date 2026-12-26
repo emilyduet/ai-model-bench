@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國曆轉農曆</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: #f6f1e7;
+    color: #3a2a20;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  }
+  main {
+    width: 100%;
+    max-width: 380px;
+    padding: 32px 24px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 6px 24px rgba(80, 40, 10, .12);
+    text-align: center;
+  }
+  h1 { margin: 0 0 24px; font-size: 1.5rem; }
+  label { display: block; margin-bottom: 8px; }
+  input {
+    width: 100%;
+    padding: 12px;
+    font: inherit;
+    font-size: 1.1rem;
+    border: 1px solid #b9a48f;
+    border-radius: 8px;
+    background: #fff;
+    color: inherit;
+  }
+  .caption { margin: 28px 0 4px; color: #75604f; }
+  #result {
+    min-height: 1.5em;
+    font-size: 2rem;
+    font-weight: bold;
+    line-height: 1.5;
+    color: #b3261e;
+  }
+  #result.message { font-size: 1rem; line-height: 3; color: #75604f; }
+</style>
+</head>
+<body>
+<main>
+  <h1>國曆轉農曆</h1>
+  <label for="date">選擇國曆日期</label>
+  <input type="date" id="date" min="1900-01-31" max="2100-12-31">
+  <div class="caption">農曆</div>
+  <div id="result" aria-live="polite"></div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  // 農曆 1900～2100 年資料，每年一個數字：
+  // 最低 4 位元：閏哪個月（0 表示沒有閏月）
+  // 中間 12 位元：由高到低為 1～12 月，1 是 30 天、0 是 29 天
+  // 0x10000 位元：閏月是 30 天（1）或 29 天（0）
+  var FIRST_YEAR = 1900;
+  var DATA = [
+    0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2, // 1900
+    0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977, // 1910
+    0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970, // 1920
+    0x06566,0x0d4a0,0x0ea50,0x16a95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950, // 1930
+    0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557, // 1940
+    0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0, // 1950
+    0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0, // 1960
+    0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6, // 1970
+    0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570, // 1980
+    0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x05ac0,0x0ab60,0x096d5,0x092e0, // 1990
+    0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5, // 2000
+    0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930, // 2010
+    0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530, // 2020
+    0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45, // 2030
+    0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0, // 2040
+    0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0, // 2050
+    0x092e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4, // 2060
+    0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0, // 2070
+    0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160, // 2080
+    0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252, // 2090
+    0x0d520                                                                          // 2100
+  ];
+
+  var MONTHS = ["正月", "二月", "三月", "四月", "五月", "六月",
+                "七月", "八月", "九月", "十月", "十一月", "十二月"];
+  var DIGITS = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+
+  // 用 UTC 計算天數，避免時區與日光節約時間的影響
+  function dayNumber(year, month, day) {
+    return Math.round(Date.UTC(year, month - 1, day) / 86400000);
+  }
+
+  // 依序列出某個農曆年的所有月份（包含閏月）
+  function monthsOf(info) {
+    var list = [];
+    var leap = info & 0xf;
+    for (var m = 1; m <= 12; m++) {
+      list.push({ name: MONTHS[m - 1], days: (info & (0x10000 >> m)) ? 30 : 29 });
+      if (m === leap) {
+        list.push({ name: "閏" + MONTHS[m - 1], days: (info & 0x10000) ? 30 : 29 });
+      }
+    }
+    return list;
+  }
+
+  function yearDays(info) {
+    return monthsOf(info).reduce(function (sum, m) { return sum + m.days; }, 0);
+  }
+
+  // 以 2027/2/6（正月初一）為基準，往前、往後推算每年的正月初一
+  var starts = [];
+  var base = 2027 - FIRST_YEAR;
+  starts[base] = dayNumber(2027, 2, 6);
+  for (var i = base - 1; i >= 0; i--) {
+    starts[i] = starts[i + 1] - yearDays(DATA[i]);
+  }
+  for (var j = base; j < DATA.length; j++) {
+    starts[j + 1] = starts[j] + yearDays(DATA[j]);
+  }
+
+  function dayName(day) {
+    if (day <= 10) return "初" + DIGITS[day];
+    if (day < 20) return "十" + DIGITS[day - 10];
+    if (day === 20) return "二十";
+    if (day < 30) return "廿" + DIGITS[day - 20];
+    return "三十";
+  }
+
+  function toLunar(year, month, day) {
+    var target = dayNumber(year, month, day);
+    if (year < FIRST_YEAR || target < starts[0] || target >= starts[DATA.length]) {
+      return null;
+    }
+    var index = DATA.length - 1;
+    while (starts[index] > target) index--;
+
+    var offset = target - starts[index];
+    var months = monthsOf(DATA[index]);
+    var k = 0;
+    while (offset >= months[k].days) {
+      offset -= months[k].days;
+      k++;
+    }
+    return months[k].name + dayName(offset + 1);
+  }
+
+  var input = document.getElementById("date");
+  var result = document.getElementById("result");
+
+  function update() {
+    var text = null;
+    var message = "請選擇日期";
+    if (input.value) {
+      var p = input.value.split("-").map(Number);
+      text = toLunar(p[0], p[1], p[2]);
+      message = "請選擇 1900/1/31 到 2100/12/31 的日期";
+    }
+    result.textContent = text || message;
+    result.className = text ? "" : "message";
+  }
+
+  function pad(n) {
+    return String(n).padStart(2, "0");
+  }
+
+  var now = new Date();
+  input.value = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+
+  input.addEventListener("input", update);
+  input.addEventListener("change", update);
+  update();
+})();
+</script>
+</body>
+</html>

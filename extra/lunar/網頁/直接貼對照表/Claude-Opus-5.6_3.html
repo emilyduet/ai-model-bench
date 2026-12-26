@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國曆轉農曆</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: #f6f1e7;
+    color: #333;
+    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  }
+  main {
+    width: 100%;
+    max-width: 420px;
+    padding: 32px 24px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, .08);
+    text-align: center;
+  }
+  h1 { margin: 0 0 24px; font-size: 1.5rem; color: #a3271f; }
+  label { display: block; margin-bottom: 8px; }
+  input {
+    width: 100%;
+    padding: 12px;
+    font: inherit;
+    font-size: 1.125rem;
+    border: 1px solid #b9ad99;
+    border-radius: 8px;
+    background: #fff;
+    color: inherit;
+  }
+  #result {
+    min-height: 5rem;
+    margin-top: 24px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    line-height: 1.6;
+  }
+  #result.message { font-size: 1rem; font-weight: normal; color: #666; }
+  .note { margin: 16px 0 0; font-size: .875rem; color: #666; }
+</style>
+</head>
+<body>
+<main>
+  <h1>國曆轉農曆</h1>
+  <label for="date">選擇國曆日期</label>
+  <input type="date" id="date" min="2026-02-17" max="2031-02-20">
+  <div id="result" aria-live="polite"></div>
+  <p class="note">可查詢範圍：2026-02-17 至 2031-02-20</p>
+</main>
+
+<script>
+  // 每個農曆月初一對應的國曆日期：[農曆年, 農曆月, 國曆日期]
+  const TABLE = [
+    [2026, "正月", "2026-02-17"],
+    [2026, "二月", "2026-03-19"],
+    [2026, "三月", "2026-04-17"],
+    [2026, "四月", "2026-05-17"],
+    [2026, "五月", "2026-06-15"],
+    [2026, "六月", "2026-07-14"],
+    [2026, "七月", "2026-08-13"],
+    [2026, "八月", "2026-09-11"],
+    [2026, "九月", "2026-10-10"],
+    [2026, "十月", "2026-11-09"],
+    [2026, "十一月", "2026-12-09"],
+    [2026, "十二月", "2027-01-08"],
+
+    [2027, "正月", "2027-02-06"],
+    [2027, "二月", "2027-03-08"],
+    [2027, "三月", "2027-04-07"],
+    [2027, "四月", "2027-05-06"],
+    [2027, "五月", "2027-06-05"],
+    [2027, "六月", "2027-07-04"],
+    [2027, "七月", "2027-08-02"],
+    [2027, "八月", "2027-09-01"],
+    [2027, "九月", "2027-09-30"],
+    [2027, "十月", "2027-10-29"],
+    [2027, "十一月", "2027-11-28"],
+    [2027, "十二月", "2027-12-28"],
+
+    [2028, "正月", "2028-01-26"],
+    [2028, "二月", "2028-02-25"],
+    [2028, "三月", "2028-03-26"],
+    [2028, "四月", "2028-04-25"],
+    [2028, "五月", "2028-05-24"],
+    [2028, "閏五月", "2028-06-23"],
+    [2028, "六月", "2028-07-22"],
+    [2028, "七月", "2028-08-20"],
+    [2028, "八月", "2028-09-19"],
+    [2028, "九月", "2028-10-18"],
+    [2028, "十月", "2028-11-16"],
+    [2028, "十一月", "2028-12-16"],
+    [2028, "十二月", "2029-01-15"],
+
+    [2029, "正月", "2029-02-13"],
+    [2029, "二月", "2029-03-15"],
+    [2029, "三月", "2029-04-14"],
+    [2029, "四月", "2029-05-13"],
+    [2029, "五月", "2029-06-12"],
+    [2029, "六月", "2029-07-11"],
+    [2029, "七月", "2029-08-10"],
+    [2029, "八月", "2029-09-08"],
+    [2029, "九月", "2029-10-08"],
+    [2029, "十月", "2029-11-06"],
+    [2029, "十一月", "2029-12-05"],
+    [2029, "十二月", "2030-01-04"],
+
+    [2030, "正月", "2030-02-03"],
+    [2030, "二月", "2030-03-04"],
+    [2030, "三月", "2030-04-03"],
+    [2030, "四月", "2030-05-02"],
+    [2030, "五月", "2030-06-01"],
+    [2030, "六月", "2030-07-01"],
+    [2030, "七月", "2030-07-30"],
+    [2030, "八月", "2030-08-29"],
+    [2030, "九月", "2030-09-27"],
+    [2030, "十月", "2030-10-27"],
+    [2030, "十一月", "2030-11-25"],
+    [2030, "十二月", "2030-12-25"],
+
+    [2031, "正月", "2031-01-23"]
+  ];
+
+  const DAY_NAMES = [
+    "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
+    "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
+    "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"
+  ];
+
+  // YYYY-MM-DD 轉成以 UTC 計算的天數，避免時區或夏令時間造成誤差
+  function toDayNumber(text) {
+    return Date.parse(text + "T00:00:00Z") / 86400000;
+  }
+
+  const FIRST_DAY = toDayNumber("2026-02-17");
+  // 表中沒有 2031 年二月初一，無法得知正月有沒有三十，所以只查到正月廿九
+  const LAST_DAY = toDayNumber("2031-02-20");
+
+  const dateInput = document.getElementById("date");
+  const result = document.getElementById("result");
+
+  function show(text, isMessage) {
+    result.textContent = text;
+    result.className = isMessage ? "message" : "";
+  }
+
+  function update() {
+    if (!dateInput.value) {
+      show("請選擇日期", true);
+      return;
+    }
+
+    const day = toDayNumber(dateInput.value);
+    if (!(day >= FIRST_DAY && day <= LAST_DAY)) {
+      show("這一天超出可查詢範圍", true);
+      return;
+    }
+
+    // 從後往前，找到不晚於那一天的最後一個初一
+    for (let i = TABLE.length - 1; i >= 0; i--) {
+      const [year, month, start] = TABLE[i];
+      const diff = day - toDayNumber(start);
+      if (diff >= 0) {
+        show("農曆 " + year + " 年" + month + DAY_NAMES[diff], false);
+        return;
+      }
+    }
+  }
+
+  // 預設顯示今天（使用者當地日期）
+  const now = new Date();
+  dateInput.value = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0")
+  ].join("-");
+
+  dateInput.addEventListener("input", update);
+  dateInput.addEventListener("change", update);
+  update();
+</script>
+</body>
+</html>

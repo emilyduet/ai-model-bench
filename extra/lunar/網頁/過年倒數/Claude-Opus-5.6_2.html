@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 過年倒數</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: radial-gradient(circle at top, #d9291c, #8e0e0e);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    color: #7a1010;
+  }
+  main {
+    width: 100%;
+    max-width: 480px;
+    padding: 40px 24px;
+    text-align: center;
+    background: #fff6e0;
+    border: 6px double #d4a017;
+    border-radius: 20px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .35);
+  }
+  .label { font-size: 1.2rem; }
+  #lunar {
+    margin: 8px 0;
+    font-size: clamp(2rem, 10vw, 3rem);
+    font-weight: bold;
+  }
+  #solar { color: #80604a; }
+  hr {
+    margin: 28px 0;
+    border: 0;
+    border-top: 2px dashed #d4a017;
+  }
+  .count { font-size: 1.5rem; }
+  #days {
+    margin: 0 8px;
+    font-size: clamp(4.5rem, 24vw, 7rem);
+    font-weight: bold;
+    line-height: 1.2;
+    color: #d9291c;
+  }
+  #note { margin-top: 12px; color: #80604a; }
+</style>
+</head>
+<body>
+<main>
+  <p class="label">今天是農曆</p>
+  <p id="lunar"></p>
+  <p id="solar"></p>
+  <hr>
+  <p class="label">離 2027 年大年初一還有</p>
+  <p class="count"><span id="days"></span>天</p>
+  <p id="note"></p>
+</main>
+
+<script>
+  const DAY = 86400000;
+  const NEW_YEAR = Date.UTC(2027, 1, 6); // 2027 年大年初一：國曆 2 月 6 日
+
+  // 農曆資料：每年正月初一的國曆日期、各月天數（1 = 30 天，0 = 29 天）
+  // leap 為閏月月份（0 = 沒有閏月），這幾年的閏月都是 29 天
+  const LUNAR_YEARS = [
+    { start: Date.UTC(2025, 0, 29), months: "101001101110", leap: 6 },
+    { start: Date.UTC(2026, 1, 17), months: "101001001110", leap: 0 },
+    { start: Date.UTC(2027, 1, 6),  months: "110100100110", leap: 0 },
+    { start: Date.UTC(2028, 0, 26), months: "111010100110", leap: 5 },
+    { start: Date.UTC(2029, 1, 13), months: "110101010011", leap: 0 }
+  ];
+
+  const MONTHS = ["正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
+  const DIGITS = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+
+  function dayName(d) {
+    if (d <= 10) return "初" + DIGITS[d - 1];
+    if (d < 20) return "十" + DIGITS[d - 11];
+    if (d === 20) return "二十";
+    if (d < 30) return "廿" + DIGITS[d - 21];
+    return "三十";
+  }
+
+  function toLunar(today) {
+    for (const year of LUNAR_YEARS) {
+      let offset = Math.round((today - year.start) / DAY);
+      if (offset < 0) break;
+      for (let m = 1; m <= 12; m++) {
+        const length = year.months[m - 1] === "1" ? 30 : 29;
+        if (offset < length) return MONTHS[m - 1] + "月" + dayName(offset + 1);
+        offset -= length;
+        if (m === year.leap) {
+          if (offset < 29) return "閏" + MONTHS[m - 1] + "月" + dayName(offset + 1);
+          offset -= 29;
+        }
+      }
+    }
+    return "超出可查詢的日期範圍";
+  }
+
+  function update() {
+    const now = new Date();
+    const y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+    const today = Date.UTC(y, m, d); // 只比較日期，不受時間影響
+    const left = Math.round((NEW_YEAR - today) / DAY);
+
+    document.getElementById("lunar").textContent = toLunar(today);
+    document.getElementById("solar").textContent =
+      "國曆 " + y + " 年 " + (m + 1) + " 月 " + d + " 日 星期" + "日一二三四五六"[now.getDay()];
+    document.getElementById("days").textContent = Math.max(0, left);
+    document.getElementById("note").textContent =
+      left > 0 ? "大年初一是國曆 2027 年 2 月 6 日（星期六）"
+      : left === 0 ? "今天就是大年初一，新年快樂！"
+      : "2027 年大年初一已經過了，祝你羊年行大運！";
+  }
+
+  update();
+  setInterval(update, 1000); // 過了午夜會自動更新
+</script>
+</body>
+</html>

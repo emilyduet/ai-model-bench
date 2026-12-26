@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國曆轉農曆</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: #f6f1e7;
+    color: #2b2b2b;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  }
+  .card {
+    width: 100%;
+    max-width: 440px;
+    padding: 28px 24px 24px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .08);
+    text-align: center;
+  }
+  h1 {
+    margin: 0 0 20px;
+    font-size: 1.5rem;
+    color: #a4281f;
+  }
+  label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 1rem;
+    color: #555;
+  }
+  input[type="date"] {
+    width: 100%;
+    padding: 12px;
+    font-size: 1.15rem;
+    font-family: inherit;
+    border: 2px solid #d9cdb8;
+    border-radius: 10px;
+    background: #fffdf8;
+    color: inherit;
+  }
+  input[type="date"]:focus {
+    outline: none;
+    border-color: #a4281f;
+  }
+  #result {
+    margin-top: 20px;
+    padding: 20px 12px;
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #fbf3e4;
+    line-height: 1.5;
+  }
+  #result .main {
+    font-size: 1.9rem;
+    font-weight: bold;
+    color: #a4281f;
+  }
+  #result .sub {
+    margin-top: 4px;
+    font-size: 1rem;
+    color: #666;
+  }
+  #result .msg {
+    font-size: 1rem;
+    color: #666;
+  }
+  .note {
+    margin: 16px 0 0;
+    font-size: .85rem;
+    color: #999;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>國曆轉農曆</h1>
+    <label for="date">請選擇國曆日期</label>
+    <input type="date" id="date" min="2026-01-01" max="2030-12-31">
+    <div id="result" aria-live="polite"></div>
+    <p class="note">可查詢範圍：2026 年 1 月 1 日 ～ 2030 年 12 月 31 日（以臺灣時間為準）</p>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  // 農曆每個月「初一」對應的國曆日期（以 UTC+8 為準）
+  // 格式：[國曆日期, 農曆年, 農曆月, 是否閏月]
+  var TABLE = [
+    ['2025-12-20', 2025, 11, false],
+    ['2026-01-19', 2025, 12, false],
+
+    ['2026-02-17', 2026,  1, false],
+    ['2026-03-19', 2026,  2, false],
+    ['2026-04-17', 2026,  3, false],
+    ['2026-05-17', 2026,  4, false],
+    ['2026-06-15', 2026,  5, false],
+    ['2026-07-14', 2026,  6, false],
+    ['2026-08-13', 2026,  7, false],
+    ['2026-09-11', 2026,  8, false],
+    ['2026-10-10', 2026,  9, false],
+    ['2026-11-09', 2026, 10, false],
+    ['2026-12-09', 2026, 11, false],
+    ['2027-01-08', 2026, 12, false],
+
+    ['2027-02-06', 2027,  1, false],
+    ['2027-03-08', 2027,  2, false],
+    ['2027-04-07', 2027,  3, false],
+    ['2027-05-06', 2027,  4, false],
+    ['2027-06-05', 2027,  5, false],
+    ['2027-07-04', 2027,  6, false],
+    ['2027-08-02', 2027,  7, false],
+    ['2027-09-01', 2027,  8, false],
+    ['2027-09-30', 2027,  9, false],
+    ['2027-10-29', 2027, 10, false],
+    ['2027-11-28', 2027, 11, false],
+    ['2027-12-28', 2027, 12, false],
+
+    ['2028-01-26', 2028,  1, false],
+    ['2028-02-25', 2028,  2, false],
+    ['2028-03-26', 2028,  3, false],
+    ['2028-04-25', 2028,  4, false],
+    ['2028-05-24', 2028,  5, false],
+    ['2028-06-23', 2028,  5, true ],  // 閏五月
+    ['2028-07-22', 2028,  6, false],
+    ['2028-08-20', 2028,  7, false],
+    ['2028-09-19', 2028,  8, false],
+    ['2028-10-18', 2028,  9, false],
+    ['2028-11-16', 2028, 10, false],
+    ['2028-12-16', 2028, 11, false],
+    ['2029-01-15', 2028, 12, false],
+
+    ['2029-02-13', 2029,  1, false],
+    ['2029-03-15', 2029,  2, false],
+    ['2029-04-14', 2029,  3, false],
+    ['2029-05-13', 2029,  4, false],
+    ['2029-06-12', 2029,  5, false],
+    ['2029-07-11', 2029,  6, false],
+    ['2029-08-10', 2029,  7, false],
+    ['2029-09-08', 2029,  8, false],
+    ['2029-10-08', 2029,  9, false],
+    ['2029-11-06', 2029, 10, false],
+    ['2029-12-05', 2029, 11, false],
+    ['2030-01-04', 2029, 12, false],
+
+    ['2030-02-03', 2030,  1, false],
+    ['2030-03-04', 2030,  2, false],
+    ['2030-04-03', 2030,  3, false],
+    ['2030-05-02', 2030,  4, false],
+    ['2030-06-01', 2030,  5, false],
+    ['2030-07-01', 2030,  6, false],
+    ['2030-07-30', 2030,  7, false],
+    ['2030-08-29', 2030,  8, false],
+    ['2030-09-27', 2030,  9, false],
+    ['2030-10-27', 2030, 10, false],
+    ['2030-11-25', 2030, 11, false],
+    ['2030-12-25', 2030, 12, false]
+  ];
+  // 表中最後一個月的下一個初一（不含），用來界定可查詢範圍
+  var TABLE_END = '2031-01-23';
+
+  var MONTH_NAMES = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+  var DAY_NAMES = [
+    '初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
+    '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
+    '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'
+  ];
+  var STEMS = '甲乙丙丁戊己庚辛壬癸';
+  var BRANCHES = '子丑寅卯辰巳午未申酉戌亥';
+  var ZODIAC = '鼠牛虎兔龍蛇馬羊猴雞狗豬';
+  var WEEKDAYS = '日一二三四五六';
+
+  // 把 "YYYY-MM-DD" 轉成「日序號」（純日期計算，不受時區影響）
+  function toDayNumber(str) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+    if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    var t = Date.UTC(y, mo - 1, d);
+    var chk = new Date(t);
+    if (chk.getUTCFullYear() !== y || chk.getUTCMonth() !== mo - 1 || chk.getUTCDate() !== d) {
+      return null; // 不存在的日期
+    }
+    return Math.round(t / 86400000);
+  }
+
+  // 預先把表格的日期轉成日序號
+  var STARTS = TABLE.map(function (row) { return toDayNumber(row[0]); });
+  var END = toDayNumber(TABLE_END);
+
+  function toLunar(str) {
+    var n = toDayNumber(str);
+    if (n === null) return { error: 'invalid' };
+    if (n < STARTS[0] || n >= END) return { error: 'range' };
+
+    // 找出最後一個「初一 <= 所選日期」的月份
+    var i = STARTS.length - 1;
+    while (i > 0 && STARTS[i] > n) i--;
+
+    var row = TABLE[i];
+    return {
+      year: row[1],
+      month: row[2],
+      leap: row[3],
+      day: n - STARTS[i] + 1,
+      weekday: new Date(n * 86400000).getUTCDay()
+    };
+  }
+
+  var input = document.getElementById('date');
+  var result = document.getElementById('result');
+
+  function show(html) { result.innerHTML = html; }
+
+  function update() {
+    var v = input.value;
+    if (!v) {
+      show('<div class="msg">請選擇一個國曆日期</div>');
+      return;
+    }
+    var r = toLunar(v);
+    if (r.error === 'invalid') {
+      show('<div class="msg">日期格式不正確，請重新選擇</div>');
+      return;
+    }
+    if (r.error === 'range') {
+      show('<div class="msg">超出可查詢範圍<br>請選擇 2026 年到 2030 年之間的日期</div>');
+      return;
+    }
+
+    var p = v.split('-');
+    var ganzhi = STEMS.charAt(((r.year - 4) % 10 + 10) % 10) +
+                 BRANCHES.charAt(((r.year - 4) % 12 + 12) % 12);
+    var zodiac = ZODIAC.charAt(((r.year - 4) % 12 + 12) % 12);
+    var monthText = (r.leap ? '閏' : '') + MONTH_NAMES[r.month - 1] + '月';
+    var dayText = DAY_NAMES[r.day - 1];
+
+    show(
+      '<div class="main">農曆 ' + monthText + dayText + '</div>' +
+      '<div class="sub">' + ganzhi + '年（' + zodiac + '年）</div>' +
+      '<div class="sub">國曆 ' + (+p[0]) + ' 年 ' + (+p[1]) + ' 月 ' + (+p[2]) + ' 日　星期' +
+        WEEKDAYS.charAt(r.weekday) + '</div>'
+    );
+  }
+
+  // 預設帶入今天（使用者本機日期）
+  (function setToday() {
+    var now = new Date();
+    var s = now.getFullYear() + '-' +
+            ('0' + (now.getMonth() + 1)).slice(-2) + '-' +
+            ('0' + now.getDate()).slice(-2);
+    var n = toDayNumber(s);
+    if (n !== null && n >= toDayNumber('2026-01-01') && n <= toDayNumber('2030-12-31')) {
+      input.value = s;
+    }
+  })();
+
+  input.addEventListener('input', update);
+  input.addEventListener('change', update);
+  update();
+})();
+</script>
+</body>
+</html>

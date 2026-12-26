@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 過年倒數</title>
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #a8141b;
+    color: #ffe7a8;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    text-align: center;
+  }
+  main {
+    width: min(90vw, 420px);
+    box-sizing: border-box;
+    padding: 40px 24px;
+    border: 4px double #ffd36b;
+    border-radius: 16px;
+  }
+  .label { margin: 0; font-size: 1.2rem; }
+  #lunar { margin: 8px 0 32px; font-size: 2rem; font-weight: bold; }
+  #days { display: block; margin: 8px 0; font-size: 6rem; font-weight: bold; line-height: 1.1; }
+</style>
+</head>
+<body>
+<main>
+  <p class="label">今天是農曆</p>
+  <p id="lunar">讀取中</p>
+  <p class="label">離 2027 年大年初一還有</p>
+  <span id="days">--</span>
+  <p class="label">天</p>
+</main>
+
+<script>
+(function () {
+  var TIME_ZONE = "Asia/Taipei";
+  var MONTHS = ["正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
+  var DIGITS = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+
+  function dayName(d) {
+    if (d <= 10) return "初" + DIGITS[d - 1];
+    if (d < 20) return "十" + DIGITS[d - 11];
+    if (d === 20) return "二十";
+    if (d < 30) return "廿" + DIGITS[d - 21];
+    return "三十";
+  }
+
+  function getParts(formatter, date) {
+    var result = {};
+    formatter.formatToParts(date).forEach(function (p) {
+      result[p.type] = p.value;
+    });
+    return result;
+  }
+
+  function lunarText(date) {
+    var formatter = new Intl.DateTimeFormat("en-US-u-ca-chinese", {
+      timeZone: TIME_ZONE, month: "numeric", day: "numeric"
+    });
+    if (formatter.resolvedOptions().calendar !== "chinese") {
+      return "此瀏覽器不支援農曆";
+    }
+    var p = getParts(formatter, date);
+    var leap = /\D/.test(p.month) ? "閏" : "";
+    return leap + MONTHS[parseInt(p.month, 10) - 1] + "月" + dayName(parseInt(p.day, 10));
+  }
+
+  function daysLeft(date) {
+    var p = getParts(new Intl.DateTimeFormat("en-US", {
+      timeZone: TIME_ZONE, year: "numeric", month: "numeric", day: "numeric"
+    }), date);
+    var today = Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day));
+    var newYear = Date.UTC(2027, 1, 6); // 2027-02-06 大年初一
+    return Math.round((newYear - today) / 86400000);
+  }
+
+  function update() {
+    var now = new Date();
+    document.getElementById("lunar").textContent = lunarText(now);
+    document.getElementById("days").textContent = Math.max(0, daysLeft(now));
+  }
+
+  update();
+  setInterval(update, 60000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>過年倒數</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 30%, #d8302a 0%, #a3120f 60%, #6e0806 100%);
+    color: #ffe9b0;
+    font-family: "Noto Serif TC", "PMingLiU", "Microsoft JhengHei", "PingFang TC", serif;
+    text-align: center;
+    padding: 24px;
+  }
+  .card {
+    width: 100%;
+    max-width: 560px;
+    padding: 48px 28px;
+    border: 3px solid #f5c95a;
+    border-radius: 20px;
+    background: rgba(90, 5, 3, 0.35);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35), inset 0 0 0 6px rgba(245, 201, 90, 0.15);
+  }
+  h1 {
+    font-size: clamp(28px, 7vw, 44px);
+    letter-spacing: 0.3em;
+    margin-right: -0.3em;
+    color: #ffd76a;
+  }
+  .label {
+    font-size: clamp(16px, 4vw, 20px);
+    opacity: 0.85;
+    margin-top: 36px;
+  }
+  #lunar {
+    font-size: clamp(32px, 9vw, 52px);
+    font-weight: bold;
+    margin-top: 10px;
+    color: #fff3d0;
+  }
+  .solar {
+    font-size: clamp(14px, 3.5vw, 16px);
+    opacity: 0.7;
+    margin-top: 8px;
+  }
+  hr {
+    border: none;
+    height: 1px;
+    margin: 36px auto 0;
+    width: 70%;
+    background: linear-gradient(to right, transparent, #f5c95a, transparent);
+  }
+  .count {
+    margin-top: 12px;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 12px;
+  }
+  #days {
+    font-size: clamp(72px, 24vw, 140px);
+    font-weight: bold;
+    line-height: 1.1;
+    color: #ffd76a;
+    text-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  .unit { font-size: clamp(24px, 6vw, 36px); }
+  .note {
+    font-size: clamp(14px, 3.5vw, 16px);
+    opacity: 0.7;
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>過年倒數</h1>
+
+    <p class="label">今天是</p>
+    <p id="lunar">農曆－－</p>
+    <p class="solar" id="solar"></p>
+
+    <hr>
+
+    <p class="label" id="countLabel">離 2027 年大年初一還有</p>
+    <p class="count"><span id="days">--</span><span class="unit" id="unit">天</span></p>
+    <p class="note">2027 年大年初一：2027 年 2 月 6 日（星期六）</p>
+  </div>
+
+<script>
+(function () {
+  // 農曆丙午年（2026/2/17 ～ 2027/2/5）各月初一的國曆日期 [年, 月, 日]
+  var MONTH_STARTS = [
+    [2026, 2, 17],  // 正月
+    [2026, 3, 19],  // 二月
+    [2026, 4, 17],  // 三月
+    [2026, 5, 17],  // 四月
+    [2026, 6, 15],  // 五月
+    [2026, 7, 14],  // 六月
+    [2026, 8, 13],  // 七月
+    [2026, 9, 11],  // 八月
+    [2026, 10, 10], // 九月
+    [2026, 11, 9],  // 十月
+    [2026, 12, 9],  // 十一月
+    [2027, 1, 8]    // 十二月
+  ];
+  // 2027 年大年初一（丁未年正月初一）
+  var NEW_YEAR = [2027, 2, 6];
+
+  var MONTH_NAMES = ['正月', '二月', '三月', '四月', '五月', '六月',
+                     '七月', '八月', '九月', '十月', '十一月', '十二月'];
+  var DIGITS = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+  var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+
+  // 把年月日換成「第幾天」的序號，避開時區與日光節約時間的誤差
+  function dayNumber(y, m, d) {
+    return Math.round(Date.UTC(y, m - 1, d) / 86400000);
+  }
+
+  function dayName(d) {
+    if (d <= 10) return '初' + DIGITS[d];
+    if (d < 20) return '十' + DIGITS[d - 10];
+    if (d === 20) return '二十';
+    if (d < 30) return '廿' + DIGITS[d - 20];
+    return '三十';
+  }
+
+  // 內建對照表：涵蓋 2026/2/17 ～ 2027/2/5
+  function lunarFromTable(n) {
+    var first = dayNumber.apply(null, MONTH_STARTS[0]);
+    var end = dayNumber.apply(null, NEW_YEAR);
+    if (n < first || n >= end) return null;
+    for (var i = MONTH_STARTS.length - 1; i >= 0; i--) {
+      var start = dayNumber.apply(null, MONTH_STARTS[i]);
+      if (n >= start) {
+        return '農曆' + MONTH_NAMES[i] + dayName(n - start + 1);
+      }
+    }
+    return null;
+  }
+
+  // 對照表範圍以外的日期，改用瀏覽器內建的農曆
+  function lunarFromIntl(date) {
+    try {
+      var parts = new Intl.DateTimeFormat('en-u-ca-chinese', {
+        month: 'numeric', day: 'numeric'
+      }).formatToParts(date);
+      var mRaw = '', dRaw = '';
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i].type === 'month') mRaw = parts[i].value;
+        if (parts[i].type === 'day') dRaw = parts[i].value;
+      }
+      var m = parseInt(mRaw, 10);
+      var d = parseInt(dRaw, 10);
+      if (!(m >= 1 && m <= 12 && d >= 1 && d <= 30)) return null;
+      var leap = /bis/i.test(mRaw) ? '閏' : '';
+      return '農曆' + leap + MONTH_NAMES[m - 1] + dayName(d);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  var lastKey = '';
+
+  function render() {
+    var now = new Date();
+    var y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+    var key = y + '-' + m + '-' + d;
+    if (key === lastKey) return;
+    lastKey = key;
+
+    var today = dayNumber(y, m, d);
+
+    // 農曆日期
+    var lunar = lunarFromTable(today) || lunarFromIntl(now) || '農曆日期無法取得';
+    document.getElementById('lunar').textContent = lunar;
+    document.getElementById('solar').textContent =
+      '國曆 ' + y + ' 年 ' + m + ' 月 ' + d + ' 日（星期' + WEEK[now.getDay()] + '）';
+
+    // 倒數天數
+    var diff = dayNumber.apply(null, NEW_YEAR) - today;
+    var label = document.getElementById('countLabel');
+    var days = document.getElementById('days');
+    if (diff > 0) {
+      label.textContent = '離 2027 年大年初一還有';
+      days.textContent = diff;
+    } else if (diff === 0) {
+      label.textContent = '今天就是 2027 年大年初一，新年快樂！';
+      days.textContent = 0;
+    } else {
+      label.textContent = '2027 年大年初一已經過了';
+      days.textContent = -diff;
+    }
+  }
+
+  render();
+  // 每分鐘檢查一次，過了午夜自動換日
+  setInterval(render, 60000);
+})();
+</script>
+</body>
+</html>

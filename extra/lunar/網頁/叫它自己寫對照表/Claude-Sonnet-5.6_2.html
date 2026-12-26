@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國曆轉農曆</title>
+<style>
+  body { font-family: system-ui, "Microsoft JhengHei", sans-serif; max-width: 420px; margin: 60px auto; padding: 0 20px; text-align: center; }
+  input { font-size: 1.2rem; padding: 8px; }
+  #result { font-size: 1.8rem; margin: 30px 0; min-height: 2.4rem; }
+  small { color: #777; }
+</style>
+</head>
+<body>
+<h1>國曆轉農曆</h1>
+<label for="date">選擇國曆日期：</label>
+<input type="date" id="date" min="2026-01-01" max="2030-12-31">
+<div id="result" aria-live="polite"></div>
+<small>可查詢 2026 至 2030 年。初一日期表為人工建置，重要用途請與中央氣象署曆書核對。</small>
+
+<script>
+// 每列：[該月初一的國曆日期, 農曆月份]
+const MONTHS = [
+  ["2025-12-20","十一月"],
+
+  ["2026-01-19","十二月"], ["2026-02-17","正月"], ["2026-03-19","二月"], ["2026-04-17","三月"],
+  ["2026-05-17","四月"], ["2026-06-15","五月"], ["2026-07-14","六月"], ["2026-08-13","七月"],
+  ["2026-09-11","八月"], ["2026-10-10","九月"], ["2026-11-09","十月"], ["2026-12-09","十一月"],
+
+  ["2027-01-08","十二月"], ["2027-02-06","正月"], ["2027-03-08","二月"], ["2027-04-07","三月"],
+  ["2027-05-06","四月"], ["2027-06-05","五月"], ["2027-07-04","六月"], ["2027-08-02","七月"],
+  ["2027-09-01","八月"], ["2027-09-30","九月"], ["2027-10-29","十月"], ["2027-11-28","十一月"],
+  ["2027-12-28","十二月"],
+
+  ["2028-01-26","正月"], ["2028-02-25","二月"], ["2028-03-26","三月"], ["2028-04-25","四月"],
+  ["2028-05-24","五月"], ["2028-06-23","閏五月"], ["2028-07-22","六月"], ["2028-08-20","七月"],
+  ["2028-09-19","八月"], ["2028-10-18","九月"], ["2028-11-16","十月"], ["2028-12-16","十一月"],
+
+  ["2029-01-15","十二月"], ["2029-02-13","正月"], ["2029-03-15","二月"], ["2029-04-14","三月"],
+  ["2029-05-13","四月"], ["2029-06-12","五月"], ["2029-07-11","六月"], ["2029-08-10","七月"],
+  ["2029-09-08","八月"], ["2029-10-08","九月"], ["2029-11-06","十月"], ["2029-12-05","十一月"],
+
+  ["2030-01-04","十二月"], ["2030-02-03","正月"], ["2030-03-04","二月"], ["2030-04-03","三月"],
+  ["2030-05-02","四月"], ["2030-06-01","五月"], ["2030-07-01","六月"], ["2030-07-30","七月"],
+  ["2030-08-29","八月"], ["2030-09-27","九月"], ["2030-10-27","十月"], ["2030-11-25","十一月"],
+  ["2030-12-25","十二月"]
+];
+
+const DAYS = [
+  "初一","初二","初三","初四","初五","初六","初七","初八","初九","初十",
+  "十一","十二","十三","十四","十五","十六","十七","十八","十九","二十",
+  "廿一","廿二","廿三","廿四","廿五","廿六","廿七","廿八","廿九","三十"
+];
+
+const input = document.getElementById("date");
+const result = document.getElementById("result");
+
+// 用 UTC 計算天數，避免時區造成誤差
+function toDayNumber(text) {
+  const [y, m, d] = text.split("-").map(Number);
+  return Date.UTC(y, m - 1, d) / 86400000;
+}
+
+function update() {
+  const value = input.value;
+  if (!value) {
+    result.textContent = "請選擇日期";
+    return;
+  }
+  if (value < input.min || value > input.max) {
+    result.textContent = "超出可查詢範圍";
+    return;
+  }
+  // YYYY-MM-DD 格式可直接比較字串
+  let i = MONTHS.length - 1;
+  while (MONTHS[i][0] > value) i--;
+  const [start, month] = MONTHS[i];
+  result.textContent = "農曆" + month + DAYS[toDayNumber(value) - toDayNumber(start)];
+}
+
+input.addEventListener("input", update);
+input.addEventListener("change", update);
+
+const now = new Date();
+input.value = now.getFullYear() + "-" +
+  String(now.getMonth() + 1).padStart(2, "0") + "-" +
+  String(now.getDate()).padStart(2, "0");
+update();
+</script>
+</body>
+</html>

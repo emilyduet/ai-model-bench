@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國曆查農曆</title>
+<style>
+  body { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; max-width: 420px; margin: 48px auto; padding: 0 16px; text-align: center; }
+  input { font-size: 1.2rem; padding: 6px 10px; }
+  #result { font-size: 1.6rem; margin-top: 24px; min-height: 2em; }
+  .note { color: #666; font-size: .9rem; }
+</style>
+</head>
+<body>
+  <h1>國曆查農曆</h1>
+  <label for="date">選擇國曆日期：</label>
+  <input type="date" id="date" min="2026-02-17" max="2031-02-20">
+  <div id="result" aria-live="polite"></div>
+  <p class="note">可查範圍：2026-02-17 至 2031-02-20</p>
+
+<script>
+(function () {
+  // 每列：[農曆年, 各月初一的國曆日期（依月份順序）]
+  var TABLE = [
+    [2026, "2026-02-17 2026-03-19 2026-04-17 2026-05-17 2026-06-15 2026-07-14 2026-08-13 2026-09-11 2026-10-10 2026-11-09 2026-12-09 2027-01-08"],
+    [2027, "2027-02-06 2027-03-08 2027-04-07 2027-05-06 2027-06-05 2027-07-04 2027-08-02 2027-09-01 2027-09-30 2027-10-29 2027-11-28 2027-12-28"],
+    [2028, "2028-01-26 2028-02-25 2028-03-26 2028-04-25 2028-05-24 2028-06-23 2028-07-22 2028-08-20 2028-09-19 2028-10-18 2028-11-16 2028-12-16 2029-01-15"],
+    [2029, "2029-02-13 2029-03-15 2029-04-14 2029-05-13 2029-06-12 2029-07-11 2029-08-10 2029-09-08 2029-10-08 2029-11-06 2029-12-05 2030-01-04"],
+    [2030, "2030-02-03 2030-03-04 2030-04-03 2030-05-02 2030-06-01 2030-07-01 2030-07-30 2030-08-29 2030-09-27 2030-10-27 2030-11-25 2030-12-25"],
+    [2031, "2031-01-23"]
+  ];
+  var MONTHS = ["正月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"];
+  var LEAP = { year: 2028, month: "閏五月", index: 5 };
+  var DAYS = ["初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
+              "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
+              "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"];
+  // 2031 年二月初一不在表中，正月至少有 29 天，故只查到第 29 天
+  var LAST_DATE = "2031-02-20";
+
+  var starts = [];
+  TABLE.forEach(function (row) {
+    var year = row[0];
+    var names = MONTHS.slice();
+    if (year === LEAP.year) names.splice(LEAP.index, 0, LEAP.month);
+    row[1].split(" ").forEach(function (date, i) {
+      starts.push({ date: date, year: year, month: names[i] });
+    });
+  });
+
+  function toDayNumber(s) {
+    var p = s.split("-");
+    return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000;
+  }
+
+  var input = document.getElementById("date");
+  var result = document.getElementById("result");
+
+  function update() {
+    var value = input.value;
+    if (!value) {
+      result.textContent = "請選擇日期";
+      return;
+    }
+    if (value.length !== 10 || value < starts[0].date || value > LAST_DATE) {
+      result.textContent = "超出可查範圍";
+      return;
+    }
+    var found;
+    for (var i = 0; i < starts.length && starts[i].date <= value; i++) {
+      found = starts[i];
+    }
+    var day = toDayNumber(value) - toDayNumber(found.date);
+    result.textContent = "農曆 " + found.year + " 年 " + found.month + DAYS[day];
+  }
+
+  input.addEventListener("input", update);
+  input.addEventListener("change", update);
+
+  var now = new Date();
+  var today = now.getFullYear() + "-" +
+    String(now.getMonth() + 1).padStart(2, "0") + "-" +
+    String(now.getDate()).padStart(2, "0");
+  if (today >= starts[0].date && today <= LAST_DATE) input.value = today;
+  update();
+})();
+</script>
+</body>
+</html>

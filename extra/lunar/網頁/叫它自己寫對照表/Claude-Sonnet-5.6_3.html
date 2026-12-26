@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國曆轉農曆</title>
+<style>
+  body { font-family: system-ui, "Microsoft JhengHei", sans-serif; max-width: 420px; margin: 40px auto; padding: 0 16px; text-align: center; }
+  input { font-size: 1.2rem; padding: 6px 10px; }
+  #result { font-size: 1.6rem; margin-top: 24px; min-height: 2em; }
+  small { color: #666; }
+</style>
+</head>
+<body>
+  <h1>國曆轉農曆</h1>
+  <label for="date">國曆日期：</label>
+  <input type="date" id="date" min="2026-01-01" max="2030-12-31">
+  <div id="result" aria-live="polite"></div>
+  <p><small>可查詢 2026-01-01 至 2030-12-31。<br>對照表為人工整理、未經程式驗證，重要日期請再核對中央氣象署或農民曆。</small></p>
+
+<script>
+// 每列：[初一的國曆日期, 農曆年, 月, 是否閏月]
+const TABLE = [
+  ["2025-12-20", 2025, 11], ["2026-01-19", 2025, 12],
+
+  ["2026-02-17", 2026, 1], ["2026-03-19", 2026, 2], ["2026-04-17", 2026, 3],
+  ["2026-05-17", 2026, 4], ["2026-06-15", 2026, 5], ["2026-07-14", 2026, 6],
+  ["2026-08-13", 2026, 7], ["2026-09-11", 2026, 8], ["2026-10-10", 2026, 9],
+  ["2026-11-09", 2026, 10], ["2026-12-09", 2026, 11], ["2027-01-08", 2026, 12],
+
+  ["2027-02-06", 2027, 1], ["2027-03-08", 2027, 2], ["2027-04-07", 2027, 3],
+  ["2027-05-06", 2027, 4], ["2027-06-05", 2027, 5], ["2027-07-04", 2027, 6],
+  ["2027-08-02", 2027, 7], ["2027-09-01", 2027, 8], ["2027-09-30", 2027, 9],
+  ["2027-10-29", 2027, 10], ["2027-11-28", 2027, 11], ["2027-12-28", 2027, 12],
+
+  ["2028-01-26", 2028, 1], ["2028-02-25", 2028, 2], ["2028-03-26", 2028, 3],
+  ["2028-04-25", 2028, 4], ["2028-05-24", 2028, 5], ["2028-06-23", 2028, 5, true],
+  ["2028-07-22", 2028, 6], ["2028-08-20", 2028, 7], ["2028-09-19", 2028, 8],
+  ["2028-10-18", 2028, 9], ["2028-11-16", 2028, 10], ["2028-12-16", 2028, 11],
+  ["2029-01-15", 2028, 12],
+
+  ["2029-02-13", 2029, 1], ["2029-03-15", 2029, 2], ["2029-04-14", 2029, 3],
+  ["2029-05-13", 2029, 4], ["2029-06-12", 2029, 5], ["2029-07-11", 2029, 6],
+  ["2029-08-10", 2029, 7], ["2029-09-08", 2029, 8], ["2029-10-08", 2029, 9],
+  ["2029-11-06", 2029, 10], ["2029-12-05", 2029, 11], ["2030-01-04", 2029, 12],
+
+  ["2030-02-03", 2030, 1], ["2030-03-04", 2030, 2], ["2030-04-03", 2030, 3],
+  ["2030-05-02", 2030, 4], ["2030-06-01", 2030, 5], ["2030-07-01", 2030, 6],
+  ["2030-07-30", 2030, 7], ["2030-08-29", 2030, 8], ["2030-09-27", 2030, 9],
+  ["2030-10-27", 2030, 10], ["2030-11-25", 2030, 11], ["2030-12-25", 2030, 12]
+];
+
+const MONTHS = ["正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
+const DAYS = [
+  "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
+  "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
+  "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"
+];
+const STEMS = "甲乙丙丁戊己庚辛壬癸";
+const BRANCHES = "子丑寅卯辰巳午未申酉戌亥";
+const ZODIAC = "鼠牛虎兔龍蛇馬羊猴雞狗豬";
+
+const input = document.getElementById("date");
+const result = document.getElementById("result");
+
+// 用 UTC 計算天數，避免時區造成差一天
+function toDayNumber(text) {
+  const [y, m, d] = text.split("-").map(Number);
+  return Date.UTC(y, m - 1, d) / 86400000;
+}
+
+function update() {
+  const value = input.value;
+  if (!value) {
+    result.textContent = "請選擇日期";
+    return;
+  }
+  if (value < input.min || value > input.max) {
+    result.textContent = "超出可查詢範圍";
+    return;
+  }
+
+  const target = toDayNumber(value);
+  let i = TABLE.length - 1;
+  while (toDayNumber(TABLE[i][0]) > target) i--;
+
+  const [start, year, month, leap] = TABLE[i];
+  const day = target - toDayNumber(start);
+  const stem = STEMS[(year - 4) % 10];
+  const branch = BRANCHES[(year - 4) % 12];
+  const animal = ZODIAC[(year - 4) % 12];
+
+  result.textContent =
+    `農曆 ${stem}${branch}年（${animal}年）${leap ? "閏" : ""}${MONTHS[month - 1]}月${DAYS[day]}`;
+}
+
+input.addEventListener("input", update);
+input.addEventListener("change", update);
+
+const now = new Date();
+const pad = n => String(n).padStart(2, "0");
+input.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+update();
+</script>
+</body>
+</html>

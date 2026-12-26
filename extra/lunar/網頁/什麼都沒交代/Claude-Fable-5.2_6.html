@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國曆轉農曆</title>
+<style>
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: #f5f1e8;
+    color: #333;
+    margin: 0;
+    padding: 40px 16px;
+    display: flex;
+    justify-content: center;
+  }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, .1);
+    padding: 28px 32px;
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+  }
+  h1 {
+    font-size: 1.5rem;
+    margin: 0 0 20px;
+    color: #a33;
+  }
+  label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 1rem;
+  }
+  input[type="date"] {
+    font-size: 1.1rem;
+    padding: 8px 12px;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    font-family: inherit;
+  }
+  #result {
+    margin-top: 24px;
+    font-size: 1.3rem;
+    line-height: 1.8;
+    min-height: 3.6em;
+  }
+  #result .main {
+    font-size: 1.7rem;
+    font-weight: bold;
+    color: #a33;
+  }
+  #result .sub {
+    font-size: 1rem;
+    color: #666;
+  }
+  #result .err {
+    font-size: 1rem;
+    color: #c00;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>國曆轉農曆</h1>
+    <label for="date">請選擇國曆日期</label>
+    <input type="date" id="date">
+    <div id="result"></div>
+  </div>
+
+<script>
+(function () {
+  var dateInput = document.getElementById('date');
+  var result = document.getElementById('result');
+
+  var STEMS = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+  var BRANCHES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+  var ANIMALS = ['鼠', '牛', '虎', '兔', '龍', '蛇', '馬', '羊', '猴', '雞', '狗', '豬'];
+  var MONTH_NAMES = ['正月', '二月', '三月', '四月', '五月', '六月',
+                     '七月', '八月', '九月', '十月', '十一月', '十二月'];
+  var DIGITS = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+  var MONTH_TEXT_MAP = {
+    '正': 1, '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6,
+    '七': 7, '八': 8, '九': 9, '十': 10,
+    '十一': 11, '冬': 11, '十二': 12, '臘': 12, '腊': 12
+  };
+
+  // 建立農曆格式器(使用瀏覽器內建的農曆曆法,不需任何外部檔案)
+  var formatter = null;
+  try {
+    var f = new Intl.DateTimeFormat('zh-TW-u-ca-chinese-nu-latn', {
+      timeZone: 'UTC',
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric'
+    });
+    if (f.resolvedOptions().calendar === 'chinese' && typeof f.formatToParts === 'function') {
+      formatter = f;
+    }
+  } catch (e) {
+    formatter = null;
+  }
+
+  function mod(n, m) {
+    return ((n % m) + m) % m;
+  }
+
+  function dayName(d) {
+    if (d === 10) return '初十';
+    if (d === 20) return '二十';
+    if (d === 30) return '三十';
+    if (d < 10) return '初' + DIGITS[d];
+    if (d < 20) return '十' + DIGITS[d - 10];
+    return '廿' + DIGITS[d - 20];
+  }
+
+  function parseMonth(text) {
+    var isLeap = /閏|闰|bis/i.test(text);
+    var month = NaN;
+    var m = text.match(/\d+/);
+    if (m) {
+      month = parseInt(m[0], 10);
+    } else {
+      var key = text.replace(/[閏闰月]/g, '');
+      if (MONTH_TEXT_MAP.hasOwnProperty(key)) month = MONTH_TEXT_MAP[key];
+    }
+    return { month: month, isLeap: isLeap };
+  }
+
+  // 國曆 (y, m, d) 轉農曆
+  function toLunar(y, m, d) {
+    var date = new Date(Date.UTC(2000, m - 1, d, 12, 0, 0));
+    date.setUTCFullYear(y); // 避免 0~99 年被當成 19xx 年
+    if (isNaN(date.getTime())) return null;
+
+    var parts = formatter.formatToParts(date);
+    var monthText = '', dayText = '', relatedYear = NaN;
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      if (p.type === 'month') monthText = p.value;
+      else if (p.type === 'day') dayText = p.value;
+      else if (p.type === 'relatedYear') relatedYear = parseInt(p.value, 10);
+    }
+
+    var mo = parseMonth(monthText);
+    var dm = dayText.match(/\d+/);
+    var day = dm ? parseInt(dm[0], 10) : NaN;
+    if (isNaN(mo.month) || isNaN(day) || mo.month < 1 || mo.month > 12 || day < 1 || day > 30) {
+      return null;
+    }
+
+    // 農曆年:優先用瀏覽器提供的值,否則自行推算
+    // (國曆 1~3 月但農曆仍在 10~12 月,代表還沒過年,屬於前一年)
+    var lunarYear = relatedYear;
+    if (isNaN(lunarYear)) {
+      lunarYear = (m <= 3 && mo.month >= 10) ? y - 1 : y;
+    }
+
+    return { year: lunarYear, month: mo.month, day: day, isLeap: mo.isLeap };
+  }
+
+  function showError(msg) {
+    result.innerHTML = '';
+    var div = document.createElement('div');
+    div.className = 'err';
+    div.textContent = msg;
+    result.appendChild(div);
+  }
+
+  function update() {
+    var value = dateInput.value;
+    if (!value) {
+      showError('請選擇一個日期');
+      return;
+    }
+    var match = value.match(/^(\d+)-(\d{2})-(\d{2})$/);
+    if (!match) {
+      showError('日期格式不正確');
+      return;
+    }
+    if (!formatter) {
+      showError('您的瀏覽器不支援農曆換算,請改用新版的 Chrome、Edge、Firefox 或 Safari。');
+      return;
+    }
+
+    var y = parseInt(match[1], 10);
+    var m = parseInt(match[2], 10);
+    var d = parseInt(match[3], 10);
+
+    var lunar;
+    try {
+      lunar = toLunar(y, m, d);
+    } catch (e) {
+      lunar = null;
+    }
+    if (!lunar) {
+      showError('無法換算這個日期');
+      return;
+    }
+
+    var ganzhi = STEMS[mod(lunar.year - 4, 10)] + BRANCHES[mod(lunar.year - 4, 12)];
+    var animal = ANIMALS[mod(lunar.year - 4, 12)];
+    var leap = lunar.isLeap ? '閏' : '';
+
+    var mainText = '農曆 ' + leap + MONTH_NAMES[lunar.month - 1] + dayName(lunar.day);
+    var subText1 = '(' + leap + lunar.month + ' 月 ' + lunar.day + ' 日)';
+    var subText2 = ganzhi + '年(' + animal + '年)';
+    var subText3 = '國曆 ' + y + ' 年 ' + m + ' 月 ' + d + ' 日';
+
+    result.innerHTML = '';
+    var main = document.createElement('div');
+    main.className = 'main';
+    main.textContent = mainText;
+    result.appendChild(main);
+
+    [subText1, subText2, subText3].forEach(function (t) {
+      var sub = document.createElement('div');
+      sub.className = 'sub';
+      sub.textContent = t;
+      result.appendChild(sub);
+    });
+  }
+
+  // 預設為今天(以使用者本地日期為準)
+  var now = new Date();
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  dateInput.value = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+
+  dateInput.addEventListener('input', update);
+  dateInput.addEventListener('change', update);
+  update();
+})();
+</script>
+</body>
+</html>

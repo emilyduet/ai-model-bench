@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國曆轉農曆</title>
+<style>
+  body { font-family: sans-serif; text-align: center; padding: 3em 1em; }
+  input { font-size: 1.2em; padding: .3em; }
+  #result { font-size: 2em; margin-top: 1em; }
+</style>
+</head>
+<body>
+  <h1>國曆轉農曆</h1>
+  <label for="date">選擇國曆日期：</label>
+  <input type="date" id="date">
+  <div id="result" aria-live="polite"></div>
+
+<script>
+  const input = document.getElementById('date');
+  const result = document.getElementById('result');
+
+  const formatter = new Intl.DateTimeFormat('en-u-ca-chinese', {
+    timeZone: 'UTC',
+    month: 'numeric',
+    day: 'numeric'
+  });
+
+  const months = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+  const digits = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+
+  function dayName(d) {
+    if (d <= 10) return '初' + digits[d - 1];
+    if (d < 20) return '十' + digits[d - 11];
+    if (d === 20) return '二十';
+    if (d < 30) return '廿' + digits[d - 21];
+    return '三十';
+  }
+
+  function update() {
+    const date = new Date(input.value + 'T12:00:00Z');
+    if (!input.value || isNaN(date)) {
+      result.textContent = '';
+      return;
+    }
+    if (formatter.resolvedOptions().calendar !== 'chinese') {
+      result.textContent = '此瀏覽器不支援農曆換算';
+      return;
+    }
+    const parts = formatter.formatToParts(date);
+    const month = parts.find(p => p.type === 'month').value;
+    const day = parts.find(p => p.type === 'day').value;
+    const leap = /\D/.test(month) ? '閏' : '';
+    result.textContent = leap + months[parseInt(month, 10) - 1] + '月' + dayName(parseInt(day, 10));
+  }
+
+  input.addEventListener('input', update);
+  input.addEventListener('change', update);
+
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  input.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  update();
+</script>
+</body>
+</html>

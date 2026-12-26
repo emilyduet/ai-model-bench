@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>國曆轉農曆</title>
+<style>
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    max-width: 480px;
+    margin: 40px auto;
+    padding: 0 16px;
+  }
+  h2 { margin-bottom: 16px; }
+  input[type="date"] {
+    font-size: 18px;
+    padding: 6px 8px;
+  }
+  #result {
+    margin-top: 20px;
+    font-size: 22px;
+    min-height: 1.5em;
+  }
+</style>
+</head>
+<body>
+
+<h2>國曆轉農曆</h2>
+<input type="date" id="date">
+<div id="result">請選擇日期</div>
+
+<script>
+// 每個農曆月初一所對應的國曆日期（格式 YYYY-MM-DD）與農曆月名（閏月前加「閏」）
+// 依序排列，涵蓋 2026–2030 年（含 2025 年冬月，以便涵蓋 2026 年初）
+const MONTH_STARTS = [
+  ["2025-12-21", "冬月"],
+  ["2026-01-19", "腊月"],
+  ["2026-02-17", "正月"],
+  ["2026-03-19", "二月"],
+  ["2026-04-17", "三月"],
+  ["2026-05-17", "四月"],
+  ["2026-06-15", "五月"],
+  ["2026-07-14", "六月"],
+  ["2026-08-13", "七月"],
+  ["2026-09-11", "八月"],
+  ["2026-10-10", "九月"],
+  ["2026-11-09", "十月"],
+  ["2026-12-09", "冬月"],
+  ["2027-01-07", "腊月"],
+  ["2027-02-06", "正月"],
+  ["2027-03-08", "二月"],
+  ["2027-04-06", "三月"],
+  ["2027-05-06", "四月"],
+  ["2027-06-05", "五月"],
+  ["2027-07-04", "六月"],
+  ["2027-08-03", "七月"],
+  ["2027-09-01", "八月"],
+  ["2027-10-01", "九月"],
+  ["2027-10-30", "十月"],
+  ["2027-11-28", "冬月"],
+  ["2027-12-28", "腊月"],
+  ["2028-01-26", "正月"],
+  ["2028-02-25", "二月"],
+  ["2028-03-25", "三月"],
+  ["2028-04-24", "四月"],
+  ["2028-05-24", "五月"],
+  ["2028-06-22", "閏五月"],
+  ["2028-07-22", "六月"],
+  ["2028-08-21", "七月"],
+  ["2028-09-19", "八月"],
+  ["2028-10-19", "九月"],
+  ["2028-11-17", "十月"],
+  ["2028-12-17", "冬月"],
+  ["2029-01-15", "腊月"],
+  ["2029-02-13", "正月"],
+  ["2029-03-14", "二月"],
+  ["2029-04-12", "三月"],
+  ["2029-05-12", "四月"],
+  ["2029-06-10", "五月"],
+  ["2029-07-10", "六月"],
+  ["2029-08-08", "七月"],
+  ["2029-09-07", "八月"],
+  ["2029-10-06", "九月"],
+  ["2029-11-05", "十月"],
+  ["2029-12-05", "冬月"],
+  ["2030-01-04", "腊月"],
+  ["2030-02-03", "正月"],
+  ["2030-03-05", "二月"],
+  ["2030-04-04", "三月"],
+  ["2030-05-03", "四月"],
+  ["2030-06-02", "五月"],
+  ["2030-07-01", "六月"],
+  ["2030-07-31", "七月"],
+  ["2030-08-30", "八月"],
+  ["2030-09-29", "九月"],
+  ["2030-10-28", "十月"],
+  ["2030-11-27", "冬月"],
+  ["2030-12-26", "腊月"]
+];
+
+const DAY_NAMES = [
+  "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
+  "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
+  "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"
+];
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// 將 "YYYY-MM-DD" 轉為 UTC 毫秒數，避免時區造成差一天
+function toUtcMs(s) {
+  const [y, m, d] = s.split("-").map(Number);
+  return Date.UTC(y, m - 1, d);
+}
+
+function toLunarText(dateStr) {
+  const t = toUtcMs(dateStr);
+  const firstStart = toUtcMs(MONTH_STARTS[0][0]);
+  const lastStart = toUtcMs(MONTH_STARTS[MONTH_STARTS.length - 1][0]);
+
+  // 找出不晚於 t 的最後一個農曆月初
+  let idx = -1;
+  for (let i = 0; i < MONTH_STARTS.length; i++) {
+    if (toUtcMs(MONTH_STARTS[i][0]) <= t) {
+      idx = i;
+    } else {
+      break;
+    }
+  }
+
+  // 超出表格範圍（最後一個月最多往後推 29 天）
+  if (idx < 0 || t < firstStart || t > lastStart + 29 * DAY_MS) {
+    return "超出範圍（表格涵蓋 2026–2030 年）";
+  }
+
+  const [, monthName] = MONTH_STARTS[idx];
+  const startMs = toUtcMs(MONTH_STARTS[idx][0]);
+  const dayNum = Math.round((t - startMs) / DAY_MS) + 1;
+
+  return "農曆 " + monthName + DAY_NAMES[dayNum - 1];
+}
+
+function update() {
+  const input = document.getElementById("date");
+  const result = document.getElementById("result");
+  if (!input.value) {
+    result.textContent = "請選擇日期";
+    return;
+  }
+  result.textContent = toLunarText(input.value);
+}
+
+document.getElementById("date").addEventListener("input", update);
+document.getElementById("date").addEventListener("change", update);
+</script>
+
+</body>
+</html>

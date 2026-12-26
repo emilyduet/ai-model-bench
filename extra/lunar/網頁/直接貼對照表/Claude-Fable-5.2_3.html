@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國曆轉農曆</title>
+<style>
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: #f7f3ea;
+    color: #333;
+    margin: 0;
+    padding: 24px 16px;
+  }
+  .box {
+    max-width: 420px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .1);
+  }
+  h1 {
+    font-size: 1.4em;
+    margin: 0 0 16px;
+    text-align: center;
+    color: #a52a2a;
+  }
+  label {
+    display: block;
+    margin-bottom: 8px;
+  }
+  input[type="date"] {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 1.1em;
+    padding: 8px;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+  }
+  #result {
+    margin-top: 20px;
+    padding: 16px;
+    min-height: 1.6em;
+    font-size: 1.25em;
+    line-height: 1.6;
+    text-align: center;
+    background: #fff6e0;
+    border-radius: 8px;
+  }
+  .note {
+    margin-top: 14px;
+    font-size: .85em;
+    color: #777;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>國曆轉農曆</h1>
+  <label for="date">請選擇國曆日期：</label>
+  <input type="date" id="date" min="2026-02-17" max="2031-02-20">
+  <div id="result"></div>
+  <div class="note">可查詢範圍：2026-02-17 ～ 2031-02-20</div>
+</div>
+
+<script>
+(function () {
+  // 每個農曆月初一對應的國曆日期：[農曆年, 月名, 國曆日期]
+  var TABLE = [
+    [2026, '正月', '2026-02-17'], [2026, '二月', '2026-03-19'], [2026, '三月', '2026-04-17'],
+    [2026, '四月', '2026-05-17'], [2026, '五月', '2026-06-15'], [2026, '六月', '2026-07-14'],
+    [2026, '七月', '2026-08-13'], [2026, '八月', '2026-09-11'], [2026, '九月', '2026-10-10'],
+    [2026, '十月', '2026-11-09'], [2026, '十一月', '2026-12-09'], [2026, '十二月', '2027-01-08'],
+
+    [2027, '正月', '2027-02-06'], [2027, '二月', '2027-03-08'], [2027, '三月', '2027-04-07'],
+    [2027, '四月', '2027-05-06'], [2027, '五月', '2027-06-05'], [2027, '六月', '2027-07-04'],
+    [2027, '七月', '2027-08-02'], [2027, '八月', '2027-09-01'], [2027, '九月', '2027-09-30'],
+    [2027, '十月', '2027-10-29'], [2027, '十一月', '2027-11-28'], [2027, '十二月', '2027-12-28'],
+
+    [2028, '正月', '2028-01-26'], [2028, '二月', '2028-02-25'], [2028, '三月', '2028-03-26'],
+    [2028, '四月', '2028-04-25'], [2028, '五月', '2028-05-24'], [2028, '閏五月', '2028-06-23'],
+    [2028, '六月', '2028-07-22'], [2028, '七月', '2028-08-20'], [2028, '八月', '2028-09-19'],
+    [2028, '九月', '2028-10-18'], [2028, '十月', '2028-11-16'], [2028, '十一月', '2028-12-16'],
+    [2028, '十二月', '2029-01-15'],
+
+    [2029, '正月', '2029-02-13'], [2029, '二月', '2029-03-15'], [2029, '三月', '2029-04-14'],
+    [2029, '四月', '2029-05-13'], [2029, '五月', '2029-06-12'], [2029, '六月', '2029-07-11'],
+    [2029, '七月', '2029-08-10'], [2029, '八月', '2029-09-08'], [2029, '九月', '2029-10-08'],
+    [2029, '十月', '2029-11-06'], [2029, '十一月', '2029-12-05'], [2029, '十二月', '2030-01-04'],
+
+    [2030, '正月', '2030-02-03'], [2030, '二月', '2030-03-04'], [2030, '三月', '2030-04-03'],
+    [2030, '四月', '2030-05-02'], [2030, '五月', '2030-06-01'], [2030, '六月', '2030-07-01'],
+    [2030, '七月', '2030-07-30'], [2030, '八月', '2030-08-29'], [2030, '九月', '2030-09-27'],
+    [2030, '十月', '2030-10-27'], [2030, '十一月', '2030-11-25'], [2030, '十二月', '2030-12-25'],
+
+    [2031, '正月', '2031-01-23']
+  ];
+
+  var DAY_MS = 86400000;
+  var RANGE_MSG = '超出可查詢範圍（2026-02-17 ～ 2031-02-20）';
+
+  // 把 "YYYY-MM-DD" 轉成「從某固定起點算起的第幾天」，用 UTC 計算避免時區與日光節約時間的誤差
+  function toDayNumber(str) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+    if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    var t = Date.UTC(y, mo - 1, d);
+    var chk = new Date(t);
+    if (chk.getUTCFullYear() !== y || chk.getUTCMonth() !== mo - 1 || chk.getUTCDate() !== d) {
+      return null;
+    }
+    return Math.round(t / DAY_MS);
+  }
+
+  // 預先算好每個初一的日序
+  var STARTS = TABLE.map(function (row) {
+    return { year: row[0], month: row[1], day: toDayNumber(row[2]) };
+  });
+
+  // 農曆日的寫法：初一 ～ 三十
+  function dayName(n) {
+    var num = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+    if (n <= 10) return '初' + num[n];
+    if (n < 20) return '十' + num[n - 10];
+    if (n === 20) return '二十';
+    if (n < 30) return '廿' + num[n - 20];
+    return '三十';
+  }
+
+  function convert(str) {
+    var dn = toDayNumber(str);
+    if (dn === null) return null;
+
+    // 找到不晚於那一天的最後一個初一
+    var idx = -1;
+    for (var i = 0; i < STARTS.length; i++) {
+      if (STARTS[i].day <= dn) idx = i;
+      else break;
+    }
+    if (idx < 0) return { error: RANGE_MSG };
+
+    var lunarDay = dn - STARTS[idx].day + 1;
+
+    // 表上最後一個月（2031 年正月）沒有下個月的初一可對照，
+    // 只接受到廿九（農曆月至少有 29 天），之後視為超出範圍
+    if (idx === STARTS.length - 1 && lunarDay > 29) return { error: RANGE_MSG };
+    if (lunarDay > 30) return { error: RANGE_MSG };
+
+    return { year: STARTS[idx].year, month: STARTS[idx].month, day: lunarDay };
+  }
+
+  var input = document.getElementById('date');
+  var result = document.getElementById('result');
+
+  function update() {
+    var v = input.value;
+    if (!v) {
+      result.textContent = '請選擇日期';
+      return;
+    }
+    var r = convert(v);
+    if (!r) {
+      result.textContent = '日期格式不正確';
+    } else if (r.error) {
+      result.textContent = r.error;
+    } else {
+      result.textContent = '國曆 ' + v + ' 是農曆 ' + r.year + ' 年' + r.month + dayName(r.day);
+    }
+  }
+
+  input.addEventListener('input', update);
+  input.addEventListener('change', update);
+
+  // 預設帶入今天（使用者當地日期）
+  var now = new Date();
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  input.value = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+
+  update();
+})();
+</script>
+</body>
+</html>
