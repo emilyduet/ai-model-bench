@@ -1,0 +1,77 @@
+<!doctype html><html lang="zh-Hant"><head>
+<!-- EmilyDuet:start -->
+<!--
+  左右反應挑戰
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/turn/
+  專案：https://github.com/emilyduet/ai-model-bench/tree/main/extra/turn
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/turn/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "左右反應挑戰", "url": "https://emilyduet.github.io/ai-model-bench/turn/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench/tree/main/extra/turn"}</script>
+<!-- EmilyDuet:end -->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>左右反應挑戰</title>
+<style>:root{--b:#1a5fb4;--ink:#17232e}*{box-sizing:border-box}body{margin:0;background:#eef5fb;color:var(--ink);font:16px/1.6 "Noto Sans TC","Microsoft JhengHei",sans-serif}main{max-width:1160px;margin:0 auto;padding:28px 20px 60px}h1{font-size:44px;line-height:1.2;margin:0}h2{font-size:24px;margin:40px 0 10px}.sub{color:#4a5866}.bt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}button,select{font:700 17px/1.2 inherit;font-family:inherit;border:1px solid var(--b);background:#fff;color:var(--ink);border-radius:9px;padding:11px 16px;cursor:pointer;min-height:44px}button.go{background:var(--b);color:#fff}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #ff8a1f;outline-offset:2px}.work{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px;align-items:start;margin-top:18px}canvas{width:100%;display:block;border-radius:14px;touch-action:none;aspect-ratio:1/1;background:#9bdaa3}.pad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin-top:12px}.pad button{height:56px;padding:0;font-size:22px}.msg{font-weight:700;font-size:20px;min-height:32px}textarea{width:100%;font:17px/1.5 inherit;font-family:inherit;border:1px solid #9db4c8;border-radius:9px;padding:10px;min-height:76px}pre{white-space:pre-wrap;font:inherit;background:#fff;border:1px solid #cbdbe6;border-radius:9px;padding:14px;margin:8px 0}table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid #cbdbe6;padding:8px 10px;text-align:right}td:first-child,th:first-child{text-align:left}.tw{overflow-x:auto}.no{color:#c4161c}.ok{color:#0b7a3e}#pr{display:none}
+@media(max-width:820px){.work{grid-template-columns:minmax(0,1fr)}h1{font-size:34px}}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.two button{font-size:34px;padding:22px 8px;min-height:88px;font-weight:900}.two button.y{background:#12a150;color:#fff;border-color:#12a150}.two button.n{background:#e0301e;color:#fff;border-color:#e0301e}
+.ask{font-size:30px;font-weight:900;line-height:1.35;margin:4px 0}.big{font-size:34px;font-weight:900;line-height:1.5;margin:8px 0;min-height:1.5em}.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.pics figure{margin:0}.pics img{width:100%;display:block;border-radius:12px}.pics figcaption{font-weight:700;margin-top:6px}
+.tw{overflow-x:auto}.tw table{min-width:760px}.tw td{white-space:nowrap}input[type=file]{position:absolute;opacity:0;width:1px;height:1px}.fl{font-weight:700;border:1px solid var(--b);background:#fff;border-radius:9px;padding:11px 16px;cursor:pointer}.fl:focus-within,input[type=file]:focus-visible+button{outline:3px solid #ff8a1f}.half{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:26px;align-items:start}@media(max-width:820px){.half{grid-template-columns:minmax(0,1fr)}.ask{font-size:25px}.two button{font-size:28px;min-height:72px;padding:14px 6px}}</style></head><body><main>
+<h1>左右反應挑戰</h1><p class="sub">十題，看你會不會左右搞反。答完，鏡頭會飛到他背後。</p>
+<div class="work"><div><canvas id="cv" width="960" height="800" aria-label="3D 題目"></canvas></div>
+<div><div class="bt"><label for="md">題目</label><select id="md"><option value="人">小人</option><option value="倒">小人，加上倒掛的</option><option value="車">開車轉彎</option><option value="混">全部混在一起</option></select><button id="go" class="go">開始</button></div>
+<p class="ask" id="ak" aria-live="polite"></p><div class="two"><button id="L">左</button><button id="R">右</button></div><p class="msg" id="mg" aria-live="polite"></p><p class="sub">電腦可以按鍵盤的 ← 和 →。</p>
+<p><b>不會搞反的方法</b><br>想像自己走到他背後，跟他看同一個方向。</p></div></div>
+<h2>回家怎麼開？</h2><p>照順序按去的時候怎麼轉，馬上寫出回家怎麼轉。</p><div class="bt"><button id="aL">左轉</button><button id="aR">右轉</button><button id="bk">刪掉一個</button><button id="cl">重來</button></div>
+<p class="sub" style="margin:12px 0 0">去的時候</p><p class="big" id="g1"></p><p class="sub" style="margin:0">回家</p><p class="big" id="g2" style="color:#1a5fb4"></p><div class="bt"><button id="c1">複製回家的路</button></div><p class="sub">倒過來唸，再把左右對調，就對了。</p>
+<h2>叫 AI 畫圖，手不要畫反</h2><p>有的 AI 會把「他的左手」畫成右手。改說畫面的哪一邊，就清楚多了。</p>
+<div class="half"><div><div class="bt"><label for="p1">他的臉</label><select id="p1"><option value="前">對著我們</option><option value="後">背對我們</option></select><label for="p2">他舉哪隻手</label><select id="p2"><option value="左">左手</option><option value="右">右手</option></select></div><pre id="pt"></pre><div class="bt"><button id="c2">複製這句話</button></div><p class="sub">貼在你原本的畫圖指令裡。畫好以後，跟旁邊的小人比一比。</p></div><div><canvas id="cv2" width="640" height="560" aria-label="正確的樣子"></canvas></div></div>
+<h2>還是畫反？把圖翻過來</h2><p>左撇子寫字這種圖，怎麼說都可能畫成右手。選好圖，按一下就左右對調。圖裡有字的話，字也會反過來。</p>
+<div class="bt"><label class="fl" for="fi">選一張圖</label><input type="file" id="fi" accept="image/*"><button id="fp" class="go">左右翻過來</button><button id="fd">存成圖片</button></div><canvas id="cv3" width="640" height="640" style="max-width:420px" aria-label="翻圖預覽"></canvas><p class="sub">圖片只在你的電腦或手機裡處理，不會傳出去。一開始這張是 Qwen-Image 畫的「左撇子」，拿筆的是右手。</p>
+<h2>請 AI 看照片分左右</h2><p>小模型看到背影，左右常常會反。加上這段步驟，Haiku 看 144 個人只錯 1 個，原本錯 37 個。把人數改成你的照片。</p><pre id="p3">照片.jpg 裡有 6 個人，每個人下面有一個字母。每個人都舉了一隻手，舉的是他自己的左手還是右手？
+
+一個一個看，照這個順序：
+1. 舉起來的手，在畫面上是他身體的左邊還是右邊？
+2. 看得到臉，還是只看到後腦勺？
+3. 看得到臉：左右要對調。畫面左邊的，是他的右手。
+   只看到後腦勺：左右不用對調。畫面左邊的，就是他的左手。
+
+最後寫一行，格式是：
+答案｜A左 B右 C左 D右 E左 F右
+（左右要換成正確的）
+
+直接回答就好，不要寫程式，也不要上網查。</pre><div class="bt"><button id="c3">複製這段話</button></div>
+<h2>考試成績</h2><div class="tw" id="tb"></div><p class="sub">2026/12/26 測。看圖的題目不能上網，也不能寫程式。每種 AI 考的都一樣。</p></main>
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.js"}}</script><script type="module">import * as T from 'three';import{dolls}from'./doll3d.js';
+const DATA={"表": "<table><tr><th>模型</th><th>看圖：舉哪隻手</th><th>看圖：有人倒掛</th><th>看地圖報路</th><th>畫舉手的人</th><th>畫舉手，說畫面哪一邊</th><th>畫左手寫字</th></tr><tr><td>Opus 5.6</td><td>48／48</td><td>48／48</td><td>24／24</td><td>12／12</td><td>12／12</td><td>3／3</td></tr><tr><td>Sonnet 5.6</td><td>48／48</td><td>48／48</td><td>24／24</td><td>12／12</td><td>12／12</td><td>3／3</td></tr><tr><td>Fable 5.2</td><td>48／48</td><td>48／48</td><td>24／24</td><td>12／12</td><td>12／12</td><td>3／3</td></tr><tr><td>Haiku 5.5</td><td>107／144</td><td>42／48</td><td>22／24</td><td>5／12</td><td>12／12</td><td>3／3</td></tr><tr><td>Qwen-Image 2.1（只會畫圖）</td><td></td><td></td><td></td><td>16／24</td><td>24／24</td><td>0／24</td></tr></table>"},$=s=>document.querySelector(s),U=new URLSearchParams(location.search);let sd=+(U.get('s')||Date.now()%1e6);const rnd=()=>{sd=(sd+0x6D2B79F5)|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},ri=n=>Math.floor(rnd()*n),sh=a=>{for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]]}return a},now=()=>performance.now()/1000;
+const mk=(id,w,h)=>{const R=new T.WebGLRenderer({canvas:$(id),antialias:true});R.setPixelRatio(1);R.setSize(w,h,false);return dolls(R,w,h)},W=mk('#cv',960,800),V=mk('#cv2',640,560);
+const CL=['#1a66e0','#12a150','#f0a000','#8a4fd0','#e85f9c','#14a5a5'],HR=['#5a3a22','#2b2b2f','#8a5a2c','#c98f3f'];
+/* 出題：同一種情況左右各一半，不會連續太多次一樣 */
+function deck(m){const P=[],S=m=='人'?['前','後','斜前','斜後','前']:m=='倒'?['前','倒前','後','倒後','倒前']:m=='車'?['車0','車180','車90','車270','車0']:['前','倒後','車0','後','倒前'];for(const s of S)for(const h of'左右')P.push([s,h]);let d;do d=sh([...P]);while(d.some((x,i)=>i>2&&x[1]==d[i-1][1]&&x[1]==d[i-2][1]&&x[1]==d[i-3][1]));
+ return d.map(([s,h])=>s[0]=='車'?{車:1,面:+s.slice(1),轉:h,答:h,車色:CL[ri(6)]}:{手:h,答:h,面:(s.includes('後')?180:0)+(s.includes('斜')?(ri(2)?38:-38):ri(21)-10),倒:s.includes('倒')?1:0,球:'#e0301e',桿:s.includes('倒')?7:0,衣:CL[ri(6)],髮:HR[ri(4)]})}
+const VW=q=>q.車?{cam:[0,10,5.6],look:[0,0,.1],fov:38}:q.倒?{cam:[0,2.3,8],look:[0,1.85,0],fov:32}:{cam:[0,2,7.4],look:[0,1.3,0],fov:30};
+let Q=[],n=-1,q=null,t0=0,st='',an=0,ok=0,tt=0,last=null;
+const say=(s,c='')=>{const g=$('#mg');g.textContent=s;g.className='msg '+c},bt=(a='',b='')=>{$('#L').className=a;$('#R').className=b},lab=q=>{$('#L').textContent=q?.車?'左轉':'左手';$('#R').textContent=q?.車?'右轉':'右手'};
+function show(x){q=x;W.set([q],q.車?{floor:'#a9d99a'}:{});lab(q);bt()}
+function next(){n++;if(n>=10){st='完';const a=(tt/10).toFixed(1);$('#ak').textContent=`答對 ${ok} 題，平均 ${a} 秒`;say(ok==10?'全對！左右難不倒你。':ok>7?'很厲害了，再玩一次？':'想像自己走到他背後，再試一次。',ok>7?'ok':'');$('#go').textContent='再玩一次';bt();return}
+ show(Q[n]);st='答';t0=now();$('#ak').textContent=`第 ${n+1} 題。`+(q.車?'車子要左轉，還是右轉？':'他用哪隻手拿球？');say('')}
+function ans(h){if(st!='答')return;const s=now()-t0,y=h==q.答;tt+=s;ok+=y;st='看';an=now();const g=q.車?'轉':'手';bt(h=='左'?(y?'y':'n'):y?'':'y',h=='右'?(y?'y':'n'):y?'':'y');say((y?'對了，':'搞反了，')+(q.車?`這是${q.答}轉`:`這是他的${q.答}手`)+`。${s.toFixed(1)} 秒`,y?'ok':'no');const k=n;setTimeout(()=>{if(st=='看'&&n==k)next()},+(U.get('w')||2900))}
+$('#go').onclick=()=>{Q=deck($('#md').value);n=-1;ok=0;tt=0;$('#go').textContent='重新開始';next();if(innerWidth<820)$('#cv').scrollIntoView({behavior:'smooth',block:'start'})};$('#md').onchange=()=>{if(st!='答'&&st!='看')idle()};
+$('#L').onclick=()=>ans('左');$('#R').onclick=()=>ans('右');addEventListener('keydown',e=>{if(/SELECT|TEXTAREA|INPUT/.test(document.activeElement.tagName))return;const h={ArrowLeft:'左',ArrowRight:'右'}[e.key];if(h&&st=='答'){e.preventDefault();ans(h)}});
+function idle(){st='';const m=$('#md').value;show(deck(m)[0]);$('#ak').textContent='按「開始」，十題計時。';say('')}
+function loop(){const t=now(),v=VW(q),k=st=='看'?(t-an-.25)/1.15:0;W.draw(t,{...v,飛:st=='看'?q:null,k,f:A=>{if(q.車)A[0].開(st=='看'?Math.max(0,t-an-1.5)*3.4:0,t)}});if(last!==pk){last=pk;const d={手:$('#p2').value,面:$('#p1').value=='前'?0:180,衣:'#1a66e0',髮:'#5a3a22'};V.set([d]);V.draw(0,{cam:[0,2,7.2],look:[0,1.3,0],fov:30})}requestAnimationFrame(loop)}
+/* 回家怎麼開 */
+let go='';const wr=s=>[...s].map(c=>c+'轉').join('、'),home=s=>[...s].reverse().map(c=>c=='左'?'右':'左').join(''),rf=()=>{$('#g1').textContent=wr(go)||'還沒有按';$('#g2').textContent=wr(home(go))||'　'};$('#aL').onclick=()=>{go+='左';rf()};$('#aR').onclick=()=>{go+='右';rf()};$('#bk').onclick=()=>{go=go.slice(0,-1);rf()};$('#cl').onclick=()=>{go='';rf()};rf();
+/* 畫圖的句子（跟考試用的說法一樣） */
+let pk='';const ps=()=>{const f=$('#p1').value,h=$('#p2').value,s=(f=='前')==(h=='左')?'右':'左';$('#pt').textContent=`${f=='前'?'正面，臉對著鏡頭':'背面，背對鏡頭，看不到臉'}，高高舉起畫面${s}邊的那隻手，另一隻手放下。`;pk=f+h};$('#p1').onchange=$('#p2').onchange=ps;ps();
+for(const[b,f]of[['#c1',()=>wr(home(go))],['#c2',()=>$('#pt').textContent],['#c3',()=>$('#p3').textContent]]){const e=$(b),o=e.textContent;e.onclick=async()=>{try{await navigator.clipboard.writeText(f());e.textContent='複製好了'}catch{e.textContent='請自己選起來複製'}setTimeout(()=>e.textContent=o,1600)}}
+/* 翻圖：全部在瀏覽器裡做 */
+const im=new Image;let fl=0;const pt=()=>{const c=$('#cv3'),k=Math.min(1,2400/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;const g=c.getContext('2d');if(fl){g.translate(c.width,0);g.scale(-1,1)}g.drawImage(im,0,0,c.width,c.height)};im.onload=()=>{fl=0;pt()};im.src='ex.jpg';$('#fi').onchange=e=>{const f=e.target.files[0];if(f)im.src=URL.createObjectURL(f)};$('#fp').onclick=()=>{fl=1-fl;pt()};$('#fd').onclick=()=>{const a=document.createElement('a');a.download='翻過來.png';a.href=$('#cv3').toDataURL('image/png');a.click()};
+$('#tb').innerHTML=DATA.表;if(U.get('m'))$('#md').value=U.get('m');idle();loop();window.__ans=()=>q.答;window.__st=()=>[st,n,ok];
+</script><!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/turn/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/turn/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body></html>
