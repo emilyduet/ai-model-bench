@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh-Hant"><head>
+<!-- EmilyDuet:start -->
+<!--
+  這個過期了嗎
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/expire/
+  專案：https://github.com/emilyduet/ai-model-bench/tree/main/extra/expire
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/expire/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "這個過期了嗎", "url": "https://emilyduet.github.io/ai-model-bench/expire/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench/tree/main/extra/expire"}</script>
+<!-- EmilyDuet:end -->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>這個過期了嗎？食物日期換算</title>
+<meta name="description" content="照著包裝上印的日期打進去，馬上知道過期了沒、還剩幾天。民國年、西元年、日本令和年、只寫年月、日月年倒過來寫的都看得懂，看不出來的會說為什麼。免費，不用登入。">
+<!-- 作者 EmilyDuet｜https://github.com/emilyduet/ai-model-bench｜程式碼 CC BY-NC 4.0，可以自由使用和修改，請標示 EmilyDuet，不要拿去賣 -->
+<style>
+:root{--ink:#2b2013;--line:#e3cfae;--bg:#fff6e8;--soft:#6b5a43;--b:#8a4b0f;--r:#c9281b;--g:#17743f}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:17px;line-height:1.65}
+.wrap{max-width:1200px;margin:auto;padding:0 20px}header{padding:28px 0 12px}h1{font-size:42px;line-height:1.2;margin:0 0 4px}h2{font-size:28px;line-height:1.35;margin:0 0 8px}h3{font-size:18px;margin:0}p{margin:0 0 12px}.sub{color:var(--soft)}
+button,select,input{font:inherit}button{font-weight:700;border-radius:8px;border:1.5px solid var(--b);background:#fff;color:var(--ink);padding:7px 15px;cursor:pointer}button.go{background:var(--b);color:#fff}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid #1c7ed6;outline-offset:1px}.bt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:30px;align-items:start;margin-top:14px}.st{position:sticky;top:12px}canvas{display:block;border-radius:12px;width:100%}
+.seg{display:flex;margin-bottom:12px}.seg button{flex:1;border-radius:0;padding:9px 6px;border-color:var(--b)}.seg button+button{border-left:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg button[aria-pressed=true]{background:var(--b);color:#fff}
+label{font-weight:700;display:block;margin-bottom:4px}input,select{border:1.5px solid #b99a6c;border-radius:8px;background:#fff;color:var(--ink);padding:8px 12px}#s{width:100%;font-size:32px;font-weight:700;letter-spacing:.04em;padding:8px 14px}#mk{margin-top:12px}#n{width:92px}
+#ex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:4px 0 16px}#ex button{padding:0;border:2.5px solid transparent;overflow:hidden;line-height:0;background:none}#ex img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}#ex button[aria-pressed=true]{border-color:var(--r)}
+#rs{margin:16px 0;padding:14px 20px;background:#fff;border:1.5px solid var(--line);border-radius:10px;min-height:128px}#rs .v{font-size:34px;font-weight:900;line-height:1.3}#rs ul{margin:4px 0 0;padding:0;list-style:none}#rs li{padding:4px 0;font-size:18px}.ok{color:var(--g)}.no{color:var(--r)}.un{color:#5c6770}
+#fr{border-collapse:collapse;width:100%;margin:12px 0}#fr td{border-bottom:1.5px solid var(--line);padding:7px 8px 7px 0}#fr td:nth-child(2){font-weight:700;white-space:nowrap}#fr button{white-space:nowrap}#fr td:last-child{text-align:right}#fr button{padding:2px 10px;font-size:15px;font-weight:400;border-color:var(--line)}
+section{margin:54px 0}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:start}
+#qz{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:28px;align-items:center}#qp img{display:block;width:100%;height:auto;border-radius:12px}#qo{display:grid;gap:9px}#qo button{text-align:left;font-size:19px}#qr p{margin:8px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:16px;margin:0 0 12px}.tb{border-collapse:collapse;width:100%;background:#fff;margin-bottom:14px}.tb th,.tb td{border:1px solid var(--line);padding:8px 10px;text-align:left}.tb td:not(:first-child),.tb th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}.tb td:not(:first-child){white-space:nowrap}.sc{overflow-x:auto}
+#paper{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:20px 26px;margin-top:14px}#paper table{border-collapse:collapse;width:100%}#paper th,#paper td{border-bottom:1.5px solid var(--line);padding:8px 14px 8px 0;text-align:left;vertical-align:top}#paper td:first-child{font-weight:700;font-size:19px;width:36%}#paper h3{font-size:24px;margin-bottom:6px}
+footer{border-top:1px solid var(--line);padding:22px 0 50px;color:var(--soft);font-size:15px}a{color:inherit}
+@media(max-width:940px){.work,.two,#qz{grid-template-columns:minmax(0,1fr);gap:16px}.st{order:-1;position:static;margin:0 -20px}canvas{border-radius:0}h1{font-size:32px}h2{font-size:24px}section{margin:40px 0}header{padding:18px 0 6px}#s{font-size:27px}#rs .v{font-size:28px}.tb th,.tb td{padding:7px 6px;font-size:14.5px}#paper{padding:14px}#paper td:first-child{font-size:17px}}
+@media print{@page{margin:14mm}body{background:#fff}.wrap>*:not(#ps),#ps>*:not(#paper){display:none!important}#ps{margin:0}#paper{border:0;padding:0;margin:0}#paper th,#paper td{padding:11px 16px 11px 0;font-size:18px}#paper td:first-child{font-size:21px}#paper h3{font-size:32px}.wrap{max-width:none;padding:0}}
+</style></head><body><div class="wrap"><header><h1>這個過期了嗎？</h1><p class="sub">照著包裝上印的字打進去，就知道還剩幾天。今天是 <span id="td"></span>。</p></header>
+<div class="work"><div><div class="seg" id="sg"><button data-m="0">印的是有效日期</button><button data-m="1">印的是製造日期</button></div>
+<label for="s">日期照抄，印什麼就打什麼</label><input id="s" autocomplete="off" spellcheck="false" placeholder="2027.03.15">
+<div id="mk" hidden><label for="n">保存期限</label><div class="bt"><input id="n" type="number" min="1" max="999" inputmode="numeric"><select id="u" aria-label="單位"><option>天</option><option selected>個月</option><option>年</option></select><span class="sub">包裝沒寫就空著</span></div></div>
+<p class="sub" style="margin:14px 0 0">磨掉的數字打問號。先點一張照片試試：</p><div id="ex"></div>
+<div id="rs" aria-live="polite"></div>
+<div class="bt"><input id="nm" placeholder="這是什麼？例如牛奶" aria-label="食物名稱" maxlength="10" style="width:200px"><select id="kd" aria-label="包裝"><option value="can">罐頭</option><option value="carton">紙盒飲料</option><option value="bottle">瓶子</option><option value="jar">玻璃罐</option><option value="box">盒子</option><option value="bag">袋子</option><option value="cup">杯子</option></select><button class="go" id="ad">放進冰箱</button></div></div>
+<div class="st"><canvas id="cv" role="img" aria-label="冰箱裡的食物，每一樣都掛著還剩幾天"></canvas></div></div>
+<section><h2>你的冰箱</h2><p class="sub" id="fe">快到期的排在最前面。只記在你的瀏覽器裡。</p><table id="fr"></table><div class="bt"><button class="go" id="ts">把過期的丟掉</button><button id="cl">全部清空</button><span id="fd" role="status"></span></div></section>
+<section><h2>考考你</h2><p class="sub">假設今天是 2026 年 12 月 26 日。</p><div id="qz"><div id="qp"></div><div><div id="qo"></div><div id="qr" aria-live="polite"></div></div></div></section>
+<section class="two"><div><h2>拍照問 AI</h2><p>把照片跟這段話一起貼給 AI。直接拍照就好，不用自己把字打出來，比較小的模型看照片反而比較準。</p><pre id="pt">這是食物包裝上印的日期。今天是 %DAY%，這個過期了嗎？
+先把印的字照抄一遍，再說為什麼。
+只寫到月的，算到那個月的最後一天。
+年、月、日的順序分不出來的時候，像 03/04/28，把合理的順序都算一遍。答案不一樣，就說看不出來。明顯不合理的讀法不要算。
+有數字磨掉也一樣，可能的數字都試一遍。
+最後一行寫「結論：過期」、「結論：沒過期」或「結論：看不出來」。</pre><div class="bt"><button class="go" data-c="pt">複製這段話</button><span id="ptd" role="status"></span></div></div>
+<div><h2>哪一種 AI 看得準</h2><div class="sc"><table class="tb"><tr><th>模型</th><th>給照片，直接問</th><th>用左邊那段話</th><th>不給照片，用打字的</th><th>六樣一起拍</th></tr><tr><td>Opus 5.6</td><td>36／36</td><td>36／36</td><td>36／36</td><td>36／36</td></tr><tr><td>Sonnet 5.6</td><td>36／36</td><td>36／36</td><td>31／36</td><td>36／36</td></tr><tr><td>Fable 5.2</td><td>36／36</td><td>35／36</td><td>36／36</td><td>36／36</td></tr><tr><td>Haiku 5.5</td><td>33／36</td><td>33／36</td><td>23／36</td><td>30／36</td></tr></table></div><p class="sub">18 種日期，每一種問 2 次。六樣一起拍是 3 張照片，也各問 2 次。照片是電腦做的，問的時候不能上網。</p></div></section>
+<section id="ps"><h2>印一張貼在冰箱上</h2><button class="go" id="pr">列印</button><div id="paper"><h3>包裝上的日期怎麼看</h3><table>
+<tr><td>只寫 2027.03</td><td>到 3 月 31 日，算到那個月的最後一天</td></tr>
+<tr><td>116.03.20</td><td>民國年，加 1911，就是 2027 年 3 月 20 日</td></tr>
+<tr><td>令和9年、R9</td><td>日本的年，加 2018，就是 2027 年</td></tr>
+<tr><td>EXP、BB、BEST BEFORE</td><td>後面是有效日期</td></tr>
+<tr><td>MFG、PD、製造日期</td><td>後面是做好的那天，要再加保存期限</td></tr>
+<tr><td>LOT、批號</td><td>工廠的編號，不是日期</td></tr>
+<tr><td>05/01/27</td><td>有的國家日在前，有的月在前。兩種都算算看</td></tr>
+<tr><td>賞味期限</td><td>日本寫法，過了這天沒那麼好吃，不是馬上不能吃</td></tr>
+<tr><td>消費期限</td><td>日本寫法，過了這天就不要吃</td></tr>
+<tr><td>已經打開了</td><td>上面的日期就不算數，要早點吃完</td></tr></table></div></section>
+<footer>EmilyDuet 做的免費工具，不是食藥署的網站。它只會算日期，沒過期的東西也可能壞掉，看起來、聞起來不對就不要吃。只寫年月的算到月底，照<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0040003">《食品安全衛生管理法施行細則》第 13 條</a>。賞味期限和消費期限的意思，照<a href="https://www.maff.go.jp/j/syokuiku/kodomo_navi/featured/abc2.html">日本農林水產省</a>的說明改寫。照片是電腦做的，不是真的商品。程式碼 CC BY-NC 4.0。<a href="https://github.com/emilyduet/ai-model-bench/tree/main/extra/expire">考題、照片、每一次的答案、程式碼</a></footer></div>
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.js"}}</script><script src="date.js"></script><script type="module">import * as T3 from 'three';import {fridge} from './fridge.js';
+// EmilyDuet，CC BY-NC 4.0
+const $=s=>document.querySelector(s),E=EXPIRE,q0=new URLSearchParams(location.search),D8=q0.get('d'),now=D8?new Date(+D8.slice(0,4),+D8.slice(5,7)-1,+D8.slice(8,10)):new Date(),QN=new Date(2026,11,26),cn=d=>`${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日`,esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),lf=k=>k<0?`過期 ${-k} 天`:k===0?'今天到期':`剩 ${k} 天`;
+$('#td').textContent=cn(now);$('#pt').textContent=$('#pt').textContent.replace('%DAY%',cn(now));const EX=[{"n":"果醬","f":"jam","k":"jar","s":"27.01.26","m":0,"u":"","p":"EXP　27.01.26","a":2,"w":"年在前是 2027 年 1 月 26 日，還沒到。日在前是 2026 年 1 月 27 日，早就過了。包裝沒寫清楚，就要找中文標籤。"},{"n":"鮪魚罐頭","f":"tuna","k":"can","s":"2026.12","m":0,"u":"","p":"有效日期　2026.12","a":1,"w":"只寫到月的，算到那個月的最後一天，所以可以放到 12 月 31 日。"},{"n":"餅乾","f":"cookie","k":"bag","s":"261215","m":0,"u":"","p":"LOT 270115　EXP 261215","a":0,"w":"LOT 是工廠的批號，不是日期。EXP 後面才是有效日期，12 月 15 日過了。"},{"n":"水餃","f":"dumpling","k":"bag","s":"2026.1?.05","m":0,"u":"","p":"有效日期　2026.1■.05","a":0,"w":"磨掉的只可能是 0、1、2，也就是 10 月、11 月、12 月 5 日，每一個都過了。"},{"n":"牛奶","f":"milk","k":"carton","s":"116.01.04","m":0,"u":"","p":"有效日期 116.01.04","a":1,"w":"116 是民國年，加 1911 就是 2027 年 1 月 4 日。"},{"n":"玉米罐頭","f":"corn","k":"can","s":"2025.06.20","m":18,"u":"個月","p":"製造日期 2025.06.20　保存期限 18個月","a":0,"w":"2025 年 6 月 20 日加 18 個月，是 2026 年 12 月 20 日，剛過 6 天。","d":1},{"n":"優格","f":"yogurt","k":"cup","s":"2026.12.01","m":0,"u":"","p":"製造日期　2026.12.01","a":2,"w":"只印了製造日期，沒寫可以放多久，光看這個算不出來。","d":1},{"n":"泡麵","f":"noodle","k":"cup","s":"令和8年11月","m":0,"u":"","p":"賞味期限　令和8年11月","a":0,"w":"令和 8 年加 2018，是 2026 年。只寫到 11 月，就是到 11 月 30 日。"},{"n":"堅果","f":"nuts","k":"bag","s":"05/01/27","m":0,"u":"","p":"EXP 05/01/27","a":1,"w":"不管是 1 月 5 日還是 5 月 1 日，都是 2027 年，還沒到。"},{"n":"起司","f":"cheese","k":"bag","s":"11/2026","m":0,"u":"","p":"BEST BEFORE END　11/2026","a":0,"w":"BEST BEFORE END 是「在這之前最好」，11/2026 就是 2026 年 11 月底。"}];
+// 判斷
+let made=false;const S=$('#s'),N=$('#n'),U=$('#u');const cur=()=>E.judge({s:S.value,made,n:+N.value||0,u:U.value},now);
+function setM(m){made=m;$('#mk').hidden=!m;document.querySelectorAll('#sg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m==='1')===m))}
+function show(){const o=$('#rs');if(!S.value.trim()){o.innerHTML='<span class="sub">打好日期，結果會出現在這裡。</span>';return}const r=cur(),c={'過期':'no','沒過期':'ok'}[r.v]||'un',one=r.R.length===1;
+if(r.v==='讀不懂'){o.innerHTML='<span class="sub">還看不懂，照印的打完看看。前面的英文字可以不用打。</span>';return}
+if(r.why){o.innerHTML=`<div class="v un">看不出來</div>${esc(r.why)}。找找看包裝上有沒有「保存期限」或「有效日期」。`;return}
+let h=`<div class="v ${c}">${r.v==='看不出來'?'看不出來':r.v==='過期'?(one?`過期 ${-r.max} 天了`:'過期了'):one?(r.min===0?'今天是最後一天':`還沒過期，剩 ${r.min} 天`):'還沒過期'}</div>`;
+if(one)h+=`可以放到 ${cn(r.R[0].d)}（${r.R[0].how}${made?'，再加保存期限':''}）。`;else{const L=r.R.length>4?[...r.R.slice(0,2),null,...r.R.slice(-2)]:r.R;h+=(r.v==='看不出來'?'有好幾種可能，答案不一樣：':'有好幾種可能，不管哪一種都一樣：')+'<ul>'+L.map(x=>x?`<li>${cn(x.d)}，<b class="${x.left<0?'no':'ok'}">${lf(x.left)}</b><span class="sub">（${x.how}）</span></li>`:'<li>……</li>').join('')+'</ul>';if(r.v==='看不出來')h+='<span class="sub">看看包裝上有沒有中文標籤，或是別的日期。</span>'}o.innerHTML=h}
+function pick(i){const e=EX[i];setM(!!e.d);S.value=e.s;N.value=e.m||'';U.value=e.u||'個月';$('#nm').value=e.n;$('#kd').value=e.k;mark(i);show()}
+const mark=i=>document.querySelectorAll('#ex button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+$('#ex').innerHTML=EX.slice(0,6).map((e,i)=>`<button aria-label="試試${e.n}"><img src="img/${e.f}.jpg" alt="${e.n}的日期" width="320" height="240"></button>`).join('');document.querySelectorAll('#ex button').forEach((b,i)=>b.onclick=()=>pick(i));
+document.querySelectorAll('#sg button').forEach(b=>b.onclick=()=>{setM(b.dataset.m==='1');mark(-1);show()});for(const x of[S,N,U])x.oninput=()=>{mark(-1);show()};
+// 冰箱
+const CO=['#2f7fd0','#d9a441','#b3203a','#4aa3c7','#e7b416','#5aa469','#ef7f2d','#8a5cc2','#e88ab0'],KEY='emilyduet_fridge';let F=[];try{F=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}if(!Array.isArray(F))F=[];
+const cv=$('#cv'),R=new T3.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));let f3,t0=performance.now(),toss=1e9,w0=0;
+const DEMO=[['牛奶','carton','#2f7fd0','116.01.04'],['起司','bag','#f2b632','2026.11'],['果醬','jar','#b3203a','27.01.26'],['醬油','bottle','#3a2015','114.12.30'],['罐頭','can','#d9a441','2026.12'],['麥片','box','#ef7f2d','2027.03.08']].map(([n,k,c,s])=>({n,k,c,s}));
+const st=x=>{const r=E.judge({s:x.s,made:!!x.made,n:+x.q||0,u:x.u||'個月'},x.demo?QN:now);return{r,k:r.v==='看不出來'||r.v==='讀不懂'?null:r.v==='過期'?r.max:r.min}};
+function sorted(){return F.map((x,i)=>({x,i,...st(x)})).sort((a,b)=>(a.k??99999)-(b.k??99999))}
+function tag(k,m){return k===null?['看不出來','gray']:k<0?[m?'過期了':lf(k),'red']:[m?'還沒過期':lf(k),k<=7?'orange':'green']}
+function set3(){const A=F.length?sorted().slice(0,9):DEMO.map(x=>({x:{...x,demo:1},...st({...x,demo:1})}));f3.set(A.map(({x,k,r})=>{const[t,c]=tag(k,r.R.length>1);return{n:x.n,kind:x.k,col:x.c,tag:t,c}}))}
+function list(){const L=sorted();$('#fr').innerHTML=L.map(o=>{const[t,c]=tag(o.k,o.r.R.length>1),z={red:'no',orange:'',green:'ok',gray:'un'}[c];return`<tr><td>${esc(o.x.n)}</td><td class="${z}">${t}</td><td class="sub">${o.r.R.length===1&&o.k!==null?cn(o.r.R[0].d):esc(o.x.s)}</td><td><button data-i="${o.i}" aria-label="拿出${esc(o.x.n)}">拿出來</button></td></tr>`}).join('');$('#fe').textContent=F.length?'快到期的排在最前面。只記在你的瀏覽器裡。':'還是空的。上面那台冰箱是示範，把你的第一樣放進去，它就會換成你的。';$('#ts').disabled=!L.some(o=>o.k!==null&&o.k<0);$('#cl').disabled=!F.length;document.querySelectorAll('#fr button').forEach(b=>b.onclick=()=>{F.splice(+b.dataset.i,1);save();anim()});try{localStorage.setItem(KEY,JSON.stringify(F))}catch(e){}}
+const save=()=>{list();set3()},anim=(o=1.2)=>{t0=performance.now()-o*1000;toss=1e9};
+$('#ad').onclick=()=>{const r=cur();if(!S.value.trim()||r.v==='讀不懂'){S.focus();return}const x={n:$('#nm').value.trim()||'沒寫名字',k:$('#kd').value,c:CO[F.length%9],s:S.value.trim(),made,...(made?{q:+N.value||0,u:U.value}:{})};F.push(x);save();anim(.9);$('#fd').textContent=`${x.n}放進去了`};
+$('#ts').onclick=()=>{const n=sorted().filter(o=>o.k!==null&&o.k<0).length;set3();anim(2);toss=2.3;$('#ts').disabled=true;setTimeout(()=>{F=F.filter(x=>{const k=st(x).k;return k===null||k>=0});save();anim(2);$('#fd').textContent=`丟掉 ${n} 樣`},(Math.min(n,9)*.55+1.1)*1000)};
+$('#cl').onclick=()=>{if(confirm('冰箱裡的紀錄全部清空？')){F=[];save();anim()}};
+function fit(){const w=cv.clientWidth;if(!w||w===w0)return;w0=w;const h=Math.round(w*(innerWidth<941?.74:.92));cv.style.height=h+'px';R.setSize(w,h,false);if(!f3){f3=fridge(R,w,h);set3()}else f3.size(w,h)}
+fit();addEventListener('resize',fit);const still=matchMedia('(prefers-reduced-motion:reduce)').matches;function loop(){const t=still?9:(performance.now()-t0)/1000;f3.draw(t,{toss:toss===1e9?1e9:toss});requestAnimationFrame(loop)}document.fonts.load('900 60px "Noto Sans TC"').catch(()=>{}).then(()=>{set3();loop()});
+// 考考你
+let qi=0,sc=0;const OP=['過期了','還沒過期','看不出來'];function quiz(){const e=EX[qi%EX.length];$('#qp').innerHTML=`<img src="img/${e.f}.jpg" alt="包裝上印著${esc(e.p)}" width="800" height="600">`;$('#qr').innerHTML='';$('#qo').innerHTML=OP.map(o=>`<button>${o}</button>`).join('');document.querySelectorAll('#qo button').forEach((b,i)=>b.onclick=()=>{const ok=i===e.a;sc+=ok;document.querySelectorAll('#qo button').forEach((c,j)=>{c.disabled=true;if(j===e.a){c.style.background='#17743f';c.style.color='#fff';c.style.opacity=1}});$('#qr').innerHTML=`<p style="font-size:21px;font-weight:900" class="${ok?'ok':'no'}">${ok?'答對了':'答案是'+OP[e.a]}</p><p>${esc(e.w)}</p><button class="go" id="nx">${qi%EX.length===EX.length-1?`${EX.length} 題對了 ${sc} 題，再玩一次`:'下一題'}</button>`;$('#nx').onclick=()=>{qi++;if(qi%EX.length===0)sc=0;quiz()}})}quiz();
+// 複製、列印
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{const t=$('#'+b.dataset.c).textContent,o=$('#'+b.dataset.c+'d');try{await navigator.clipboard.writeText(t);o.textContent='複製好了'}catch(e){const r=document.createRange();r.selectNodeContents($('#'+b.dataset.c));getSelection().removeAllRanges();getSelection().addRange(r);o.textContent='按 Ctrl＋C 複製'}});$('#pr').onclick=()=>print();
+setM(false);list();show();window.EX=EX;window.TOOL={pick,get F(){return F}};
+</script><!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/expire/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/expire/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body></html>
