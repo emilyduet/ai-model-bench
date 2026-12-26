@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-Hant"><head>
+<!-- EmilyDuet:start -->
+<!--
+  這件能不能丟洗衣機
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/ai-model-bench/wash/
+  專案：https://github.com/emilyduet/ai-model-bench/tree/main/extra/wash
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/ai-model-bench/wash/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "這件能不能丟洗衣機", "url": "https://emilyduet.github.io/ai-model-bench/wash/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/ai-model-bench/tree/main/extra/wash"}</script>
+<!-- EmilyDuet:end -->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>這件能不能丟洗衣機？洗衣標籤圖案查詢</title>
+<meta name="description" content="照著衣服上的洗標點圖案，就知道能不能機洗、能不能烘、要吊著晾還是平放。還可以一次放好幾件，看能不能一起洗。41 個圖案照經濟部標準檢驗局的公告。免費，不用登入。">
+<!-- 作者 EmilyDuet｜https://github.com/emilyduet/ai-model-bench｜程式碼 CC BY-NC 4.0，可以自由使用和修改，請標示 EmilyDuet，不要拿去賣。圖案照經濟部標準檢驗局《織品標示基準洗燙處理方法之洗標圖案》重畫 -->
+<style>
+:root{--ink:#16293a;--line:#c5d6e0;--bg:#eef6fa;--soft:#4c6172;--b:#0f5c8a;--r:#cf2338;--g:#1b7a48;--sb:#fff}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:17px;line-height:1.65}
+.wrap{max-width:1200px;margin:auto;padding:0 20px}header{padding:28px 0 12px}h1{font-size:42px;line-height:1.2;margin:0 0 4px}h2{font-size:28px;line-height:1.35;margin:0 0 8px}h3{font-size:18px;margin:0}p{margin:0 0 12px}.sub{color:var(--soft)}
+button{font:inherit;font-weight:700;border-radius:8px;border:1.5px solid var(--b);background:#fff;color:var(--ink);padding:7px 15px;cursor:pointer}button.go{background:var(--b);color:#fff}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid #e2862a;outline-offset:1px}.bt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:30px;align-items:start;margin-top:14px}.st{position:sticky;top:12px}canvas{display:block;border-radius:12px;width:100%}
+.row{display:grid;grid-template-columns:66px minmax(0,1fr);gap:8px;align-items:center;border-top:1.5px solid var(--line);padding:8px 0}.sy{display:flex;flex-wrap:wrap;gap:5px}.sy button{padding:3px 3px 0;border-color:transparent;background:none;line-height:0;border-radius:9px;border-width:2.5px}.sy button:hover{background:#fff}.sy button[aria-pressed=true]{background:#fff;border-color:var(--r)}
+.ex{margin-bottom:12px}.ex button{padding:3px 12px;font-size:15.5px;font-weight:400;border-color:var(--line)}.ex button[aria-pressed=true]{border-color:var(--b);background:var(--b);color:#fff}
+#rs{margin:14px 0 0;padding:0;list-style:none}#rs li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;padding:6px 0;border-bottom:1.5px solid var(--line)}#rs b{font-size:19px;line-height:1.4}#rs .no{color:var(--r)}
+#bk{border-collapse:collapse;width:100%;margin:12px 0}#bk td{border-bottom:1.5px solid var(--line);padding:6px 8px 6px 0;vertical-align:middle}#bk .ic{display:flex;flex-wrap:wrap;gap:3px;line-height:0}#bk button{padding:2px 10px;font-size:15px;font-weight:400;border-color:var(--line)}
+#sum{font-size:21px;font-weight:700;line-height:1.7;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:14px 20px;margin:0 0 12px}#sum .no{color:var(--r)}
+#qz{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:center}#qp{background:#fff;border-radius:12px;line-height:0;padding:20px;border:1.5px solid var(--line)}#qo{display:grid;gap:9px}#qo button{text-align:left;font-size:18px}.ok,.bad{font-size:22px;font-weight:900;margin:12px 0 6px;color:var(--g)}.bad{color:var(--r)}
+section{margin:54px 0}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:start}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:16px;margin:0 0 12px}.tb{border-collapse:collapse;width:100%;background:#fff;margin-bottom:14px}.tb th,.tb td{border:1px solid var(--line);padding:8px 10px;text-align:left}.tb td:not(:first-child),.tb th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}.tb td:not(:first-child){white-space:nowrap}.sc{overflow-x:auto}
+#paper{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:22px 28px;margin-top:14px}#paper h3{border-bottom:3px solid var(--ink);margin:12px 0 4px;font-size:20px}.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 18px}.gr div{display:flex;gap:10px;align-items:center;font-size:15.5px;line-height:1.35;min-height:58px}.gr svg{flex:none}
+footer{border-top:1px solid var(--line);padding:22px 0 50px;color:var(--soft);font-size:15px}a{color:inherit}
+@media(max-width:940px){.work,.two{grid-template-columns:minmax(0,1fr);gap:16px}.st{order:-1;position:sticky;top:0;z-index:3;margin:0 -20px}canvas{border-radius:0}h1{font-size:32px}h2{font-size:24px}section{margin:40px 0}header{padding:18px 0 6px}.row{grid-template-columns:54px minmax(0,1fr)}.row h3{font-size:16.5px;white-space:nowrap}.tb th,.tb td{padding:7px 6px;font-size:14.5px}#qz{grid-template-columns:minmax(0,1fr)}#qp{justify-self:center}#paper{padding:14px}}
+@media print{@page{margin:10mm}body{background:#fff}.wrap>*:not(#ps),#ps>*:not(#paper){display:none!important}#ps{margin:0}#paper{border:0;padding:0;margin:0}.gr{grid-template-columns:1fr 1fr 1fr;gap:0 12px}.gr div{font-size:14px;min-height:57px}#paper h3{margin:9px 0 2px;font-size:19px}.wrap{max-width:none;padding:0}}
+</style></head><body><div class="wrap"><header><h1>這件能不能丟洗衣機？</h1><p class="sub">照著衣服上的洗標，一排點一個圖案，陽台上的衣服就會照著洗、照著晾。</p></header>
+<div class="work"><div><div class="bt ex" id="ex"></div><div id="pk"></div><ul id="rs" aria-live="polite"></ul><p style="margin-top:14px" class="bt"><button class="go" id="ad">把這件放進洗衣籃</button><span class="sub" id="adn" role="status"></span></p></div>
+<div class="st"><canvas id="cv" role="img" aria-label="陽台上的洗衣機、烘衣機和曬衣桿，衣服照著洗標洗和晾"></canvas></div></div>
+<section id="bs"><h2>這幾件可以一起洗嗎</h2><p class="sub">放進籃子的每一件都看過，水溫照最低的，洗程照最輕的。深色和淺色要不要分開，洗標不會寫，要自己看。</p><table id="bk"></table><div id="sum" aria-live="polite"></div><button id="cl">清空籃子</button></section>
+<section><h2>考考你</h2><div id="qz"><div id="qp"></div><div><div id="qo"></div><div id="qr" aria-live="polite"></div></div></div></section>
+<section class="two"><div><h2>拍洗標問 AI</h2><p>拍一張洗標，把這段話一起貼上。最後一句很重要：洗標磨掉一格的時候，Haiku 5.5 沒看到這句，24 次裡有 8 次自己填答案。整段貼上，12 張它都說看不清楚。</p><pre id="pt">這是一件衣服的洗標。請把每個圖案的意思，一個一個告訴我，然後回答：可以丟洗衣機嗎？水溫最高幾度？可以用烘衣機嗎？要吊起來晾還是平放？
+看不清楚的圖案，就寫「看不清楚」，不要猜。</pre><div class="bt"><button class="go" data-c="pt">複製這段話</button><span id="ptd" role="status"></span></div></div>
+<div><h2>三件一起問</h2><p>一件拍一張，三張一起傳，再貼上這段話。六組各三件，四種 Claude 都答對。</p><pre id="p2">這三張照片，是三件衣服的洗標。我想把它們一起丟進洗衣機洗，幫我看洗標，告訴我要怎麼設定。
+
+每一項寫一行，四行都要寫：
+要拿出來｜不能丟洗衣機的衣服名字，沒有就寫「沒有」
+水溫｜剩下的一起洗，最高幾度
+洗程｜標準、溫和、極輕柔（三選一）
+不能烘｜剩下的裡面，不能用烘衣機的衣服名字，沒有就寫「沒有」</pre><div class="bt"><button class="go" data-c="p2">複製這段話</button><span id="p2d" role="status"></span></div></div></section>
+<section><h2>哪一種 AI 看得準</h2><div class="sc"><table class="tb"><tr><th>模型</th><th>看照片，幾格對</th><th>三件一起洗</th><th>不看圖，憑記憶</th><th>磨掉一格，老實說看不清楚</th><th>多加一句「不要猜」</th></tr><tr><td>Opus 5.6</td><td>288／288</td><td>24／24</td><td>84／84</td><td>24／24</td><td>24／24</td></tr><tr><td>Sonnet 5.6</td><td>288／288</td><td>24／24</td><td>81／84</td><td>24／24</td><td>24／24</td></tr><tr><td>Fable 5.2</td><td>284／288</td><td>24／24</td><td>84／84</td><td>24／24</td><td>24／24</td></tr><tr><td>Haiku 5.5</td><td>254／288</td><td>24／24</td><td>38／84</td><td>16／24</td><td>21／24</td></tr></table></div><p class="sub">12 件衣服、每件 6 個圖案，平的和皺的照片各考 2 次。洗標照片是電腦做的，不是真的商品。問的時候不能上網。</p></section>
+<section id="ps"><h2>印一張貼在洗衣機旁邊</h2><p class="sub">41 個圖案，剛好一頁 A4。</p><button class="go" id="pr">列印</button><div id="paper"></div></section>
+<footer>EmilyDuet 做的免費工具，不是標準檢驗局的網站。圖案和意思照經濟部標準檢驗局<a href="https://keelung.bsmi.gov.tw/wSite/public/Attachment/f1682469937451.pdf">《織品標示基準洗燙處理方法之洗標圖案》</a>，圖是照著重畫的，說明改寫成白話。衣服上另外有寫文字說明的，以衣服上寫的為準。你點的東西只留在你的瀏覽器。程式碼 CC BY-NC 4.0。<a href="https://github.com/emilyduet/ai-model-bench/tree/main/extra/wash">考題、照片、每一次的答案、程式碼</a></footer></div>
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.js"}}</script><script src="sym.js"></script><script type="module">import * as T3 from 'three';import {laundry} from './laundry.js';
+const $=i=>document.getElementById(i),{S,M,C,keys,svg}=SYM,CAT=['水洗','漂白','烘乾','晾乾','熨燙','送洗'],NM={'烘乾':'烘衣機','送洗':'洗衣店'},EX=[["T恤",["w40","bx","t1","dv1","i2","cx"]],["毛衣",["wh","bx","tx","dh1s","i1","cP="]],["羽絨外套",["w30=","bx","t1","dh1","ix","cx"]],["牛仔褲",["w40=","bo","tx","dv2s","i2","cF"]],["白襯衫",["w60","b","t2","dv1","i3","cP"]],["洋裝",["wx","bx","tx","dv1s","i1","cF="]],["運動衣",["w40==","bx","tx","dv2","ix","cx"]],["毛巾",["w60=","bo","t2","dv1","i2","cx"]],["西裝外套",["wx","bx","tx","dv1","i1","cP"]],["針織外套",["w30==","bo","tx","dh2","i1","cW="]],["床單",["w95","b","t2","dv2","i3","cx"]],["圍巾",["wh","bx","tx","dh2s","ix","cW=="]]],mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const KD={'毛衣':['knit','#f1e4c8'],'針織外套':['knit','#e0a93a'],'羽絨外套':['coat','#2c4f8f'],'西裝外套':['coat','#3c4a5c'],'洋裝':['tee','#a3284a'],'運動衣':['tee','#7ac142'],'白襯衫':['tee','#f4f6f8'],'牛仔褲':['tee','#33598c']};
+let cur={n:'毛衣',k:EX.find(e=>e[0]==='毛衣')[1].slice()},bag=[],ac=null;
+// 3D
+const cv=$('cv'),rd=new T3.WebGLRenderer({canvas:cv,antialias:true});rd.setPixelRatio(Math.min(2,devicePixelRatio));await document.fonts.load('900 60px "Noto Sans TC"').catch(()=>{});let B=null,t0=performance.now();const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fit=()=>{const w=cv.parentNode.clientWidth,h=Math.round(innerWidth<941?w*.56:w*.76);rd.setSize(w,h);B?B.size(w,h):B=laundry(rd,w,h)};fit();addEventListener('resize',fit);
+const st=()=>{const [kind,col]=KD[cur.n]||['tee','#e4572e'];return {w:cur.k[0],t:cur.k[2],d:cur.k[3],x:cur.k[5],kind,col}};let vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(cv);
+(function loop(){if(vis)B.draw(still?60:(performance.now()-t0)/1000,st());requestAnimationFrame(loop)})();
+// 點圖案
+const G=CAT.map(c=>keys.filter(k=>C[k]===c));
+$('pk').innerHTML=CAT.map((c,i)=>`<div class="row"><h3>${NM[c]||c}</h3><div class="sy">${G[i].map(k=>`<button type="button" data-i="${i}" data-k="${k}" aria-label="${M[k]}" title="${M[k]}">${svg(k,42)}</button>`).join('')}</div></div>`).join('');
+$('ex').innerHTML='<span class="sub">先看一件：</span>'+EX.map(e=>`<button type="button">${e[0]}</button>`).join('');
+const bad=k=>/x$/.test(k);
+function show(re=1){document.querySelectorAll('#pk button').forEach(b=>b.setAttribute('aria-pressed',cur.k[b.dataset.i]===b.dataset.k));document.querySelectorAll('#ex button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===cur.n));$('rs').innerHTML=cur.k.map(k=>`<li>${svg(k,42)}<b class="${bad(k)?'no':''}">${M[k]}</b></li>`).join('');if(re)t0=performance.now()}
+$('pk').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;cur.k[i]=b.dataset.k;const p=EX.find(x=>x[1].join()===cur.k.join());cur.n=p?p[0]:'這一件';show(i===0||i===2||i===3)};
+$('ex').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=EX.find(x=>x[0]===b.textContent);cur={n:p[0],k:p[1].slice()};show()};
+// 洗衣籃
+function basket(){const own=n=>bag.filter(b=>b.n.startsWith(n)).length;$('bk').innerHTML=bag.map((b,i)=>`<tr><td><b>${b.n}</b></td><td><span class="ic">${b.k.map(k=>svg(k,34)).join('')}</span></td><td style="text-align:right"><button type="button" data-d="${i}">拿掉</button></td></tr>`).join('');$('cl').hidden=!bag.length;
+  if(!bag.length){$('sum').innerHTML='籃子是空的。在上面選好一件，按「把這件放進洗衣籃」。';return}
+  const out=bag.filter(b=>/^w[hx]/.test(b.k[0])),L=bag.filter(b=>!out.includes(b)),j=a=>a.map(b=>b.n).join('、'),h=[];if(out.length)h.push(`<span class="no">拿出來，不能丟洗衣機：${out.map(b=>b.n+(b.k[0]==='wh'?'（手洗）':'（不能水洗）')).join('、')}</span>`);
+  if(L.length){const t=Math.min(...L.map(b=>+b.k[0].slice(1,3))),g=Math.max(...L.map(b=>(b.k[0].match(/=/g)||[]).length));h.push(`${out.length?'剩下的':'可以'}一起洗，水溫最高 ${t} 度，${['一般洗程就可以','選輕柔的洗程','選最輕柔的洗程'][g]}`);const n=L.filter(b=>b.k[2]==='tx'),low=L.some(b=>b.k[2]==='t1');h.push(n.length?`<span class="no">不能進烘衣機：${j(n)}</span>`:`都可以烘${low?'，選低溫':''}`);const bl=L.filter(b=>b.k[1]!=='b');h.push(bl.length?'不要加漂白水':'可以加漂白水')}
+  $('sum').innerHTML=h.join('<br>')}
+$('ad').onclick=()=>{const c=bag.filter(b=>b.n.replace(/ \d+$/,'')===cur.n).length;bag.push({n:cur.n+(c?' '+(c+1):''),k:cur.k.slice()});basket();$('adn').textContent=`籃子裡有 ${bag.length} 件`};
+$('bk').onclick=e=>{const b=e.target.closest('button');if(b){bag.splice(+b.dataset.d,1);basket();$('adn').textContent=bag.length?`籃子裡有 ${bag.length} 件`:''}};$('cl').onclick=()=>{bag=[];basket();$('adn').textContent=''};
+// 考考你
+const PQ=['bo','dv1','dv2','dh1','dh2','dv1s','t1','t2','w40=','w30==','cW','cP','cx','i1','i3','wh','b','tx'],DS={bo:['b','bx'],b:['bo','bx'],dv1:['dh1','dv2'],dv2:['dv1','dh2'],dh1:['dv1','dh2'],dh2:['dv2','dh1'],dv1s:['dv1','dh1s'],t1:['t2','tx'],t2:['t1','tx'],tx:['t1','cx'],'w40=':['wh','w40'],'w30==':['wh','w30'],cW:['cP','cwx'],cP:['cW','cx'],cx:['tx','cwx'],i1:['i3','ix'],i3:['i1','i2'],wh:['w40','wx']};let Q=null;
+function quiz(){Q={q:mix(PQ).slice(0,8),i:0,ok:0};ask()}
+function ask(){const k=Q.q[Q.i];$('qp').innerHTML=svg(k,156);$('qr').innerHTML=`<p class="sub" style="margin-top:10px">第 ${Q.i+1} 題，共 ${Q.q.length} 題</p>`;$('qo').innerHTML=mix([k,...DS[k]]).map(x=>`<button type="button" data-k="${x}">${M[x]}</button>`).join('')}
+$('qo').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=Q.q[Q.i],ok=b.dataset.k===k;Q.ok+=ok;$('qo').querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.k===k)x.style.cssText='border-color:#1b7a48;border-width:3px;opacity:1'});$('qr').innerHTML=`<p class="${ok?'ok':'bad'}">${ok?'答對了':'差一點'}</p><button type="button" class="go" id="nx">${Q.i+1<Q.q.length?'下一題':'看成績'}</button>`;$('nx').onclick=()=>{Q.i++;Q.i<Q.q.length?ask():end()};$('nx').focus({preventScroll:true})};
+function end(){$('qo').innerHTML=`<h2>你對 ${Q.ok} 題，共 ${Q.q.length} 題</h2>`;$('qr').innerHTML='<button type="button" class="go" id="ag">再考一次</button>';$('ag').onclick=quiz}
+// 對照表
+$('paper').innerHTML='<b style="font-size:24px">洗衣標籤對照表</b><br><span class="sub" style="font-size:14px">照經濟部標準檢驗局的公告整理。製作：EmilyDuet</span>'+CAT.map((c,i)=>`<h3>${NM[c]||c}</h3><div class="gr">${G[i].map(k=>`<div>${svg(k,44)}<span>${M[k]}</span></div>`).join('')}</div>`).join('');$('pr').onclick=()=>print();
+async function copy(id){try{await navigator.clipboard.writeText($(id).textContent);$(id+'d').textContent='複製好了'}catch{$(id+'d').textContent='瀏覽器不給複製，請自己選取'}setTimeout(()=>$(id+'d').textContent='',2500)}document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>copy(b.dataset.c));
+for(const n of ['T恤','毛衣','白襯衫']){const p=EX.find(x=>x[0]===n);bag.push({n,k:p[1].slice()})}show();basket();quiz();window.READY=1;
+</script><!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/ai-model-bench/wash/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/ai-model-bench/wash/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body></html>
