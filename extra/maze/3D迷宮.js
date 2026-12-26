@@ -1,0 +1,53 @@
+// 3D 老鼠走迷宮：照著「上下左右」一格一格走，走錯就撞牆。EmilyDuet，CC BY-NC 4.0
+// const m=maze3d(renderer,w,h); m.set(['右','左下',…每一列一個陣列]); m.draw(秒數,{path:'右下下',play:1,sps:4,cam:'top'})
+import * as T from 'three';
+export const D4={上:[0,-1],下:[0,1],左:[-1,0],右:[1,0]};
+export function steps(O,p,s=[0,0]){let[x,y]=s,hit=-1;const P=[[x,y]];for(let i=0;i<p.length;i++){const d=p[i];if(!O[y][x].includes(d)){hit=i;break}x+=D4[d][0];y+=D4[d][1];P.push([x,y]);if(x==O.length-1&&y==O.length-1&&!O.key)break}return{P,hit}}
+export function maze3d(R,W,H){
+const S=new T.Scene();S.background=new T.Color('#bfe3f7');R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NoToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const cam=new T.PerspectiveCamera(34,W/H,.05,300),M=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.55,...o}),add=(g,m,x=0,y=0,z=0,p=S)=>{const k=new T.Mesh(g,m);k.position.set(x,y,z);k.castShadow=k.receiveShadow=true;p.add(k);return k};
+S.add(new T.HemisphereLight('#ffffff','#a8c890',1.5));const sun=new T.DirectionalLight('#fff4e0',2.4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;S.add(sun,sun.target);
+const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
+const table=add(new T.PlaneGeometry(400,400),M('#8fd0a0',{roughness:.95}),0,-.62,0);table.rotation.x=-Math.PI/2;
+const rbox=(w,h,d,r)=>{const a=w/2-r,b=d/2-r,s=new T.Shape();s.absarc(a,b,r,0,Math.PI/2);s.absarc(-a,b,r,Math.PI/2,Math.PI);s.absarc(-a,-b,r,Math.PI,Math.PI*1.5);s.absarc(a,-b,r,Math.PI*1.5,Math.PI*2);const g=new T.ExtrudeGeometry(s,{depth:h-r*.6,bevelEnabled:true,bevelThickness:r*.3,bevelSize:r*.3,bevelSegments:2,curveSegments:5});g.rotateX(-Math.PI/2);g.translate(0,r*.3,0);return g};
+/* 老鼠 */
+const mouse=new T.Group(),body=new T.Group();mouse.add(body);S.add(mouse);const gray=M('#8f98a8',{roughness:.8}),pink=M('#ff9fb4'),blk=M('#15181c',{roughness:.2}),wh=M('#ffffff',{roughness:.2});
+{const b=add(new T.SphereGeometry(.27,28,20),gray,0,.25,-.05,body);b.scale.set(.95,.9,1.25);const hd=new T.Group();hd.position.set(0,.34,.27);body.add(hd);body.hd=hd;const h=add(new T.SphereGeometry(.2,28,20),gray,0,0,0,hd);h.scale.set(1,.92,1.12);
+for(const s of[-1,1]){const e=add(new T.SphereGeometry(.125,20,14),gray,s*.155,.16,-.05,hd);e.scale.set(1,1,.35);const i=add(new T.SphereGeometry(.088,20,14),pink,s*.155,.16,-.015,hd);i.scale.set(1,1,.3);const w=add(new T.SphereGeometry(.052,16,12),wh,s*.088,.05,.165,hd);add(new T.SphereGeometry(.034,14,10),blk,s*.09,.052,.198,hd);const f=add(new T.SphereGeometry(.065,14,10),pink,s*.13,.05,.12,body);f.scale.set(.8,.6,1.4);const f2=add(new T.SphereGeometry(.075,14,10),pink,s*.15,.05,-.2,body);f2.scale.set(.8,.6,1.5);body['f'+(s>0?1:0)]=f;body['g'+(s>0?1:0)]=f2}
+add(new T.SphereGeometry(.04,14,10),pink,0,-.01,.235,hd);const c=new T.CatmullRomCurve3([new T.Vector3(0,.2,-.34),new T.Vector3(.05,.14,-.5),new T.Vector3(-.05,.2,-.64),new T.Vector3(.03,.34,-.72)]);const tl=add(new T.TubeGeometry(c,24,.022,8),pink,0,0,0,body);body.tl=tl}
+/* 撞到時頭上的星星 */
+const dz=new T.Group();S.add(dz);const stG=(()=>{const s=new T.Shape();for(let i=0;i<10;i++){const r=i%2?.045:.105,a=i*Math.PI/5;s[i?'lineTo':'moveTo'](r*Math.sin(a),r*Math.cos(a))}return new T.ExtrudeGeometry(s,{depth:.03,bevelEnabled:false})})();for(let i=0;i<4;i++){const s=add(stG,M('#ffd21f',{emissive:'#ffb400',emissiveIntensity:.5}));s.castShadow=false;dz.add(s)}
+/* 起司 */
+const chz=new T.Group();S.add(chz);{const s=new T.Shape();s.moveTo(-.34,-.24);s.lineTo(.36,0);s.lineTo(-.34,.24);s.lineTo(-.34,-.24);const g=new T.ExtrudeGeometry(s,{depth:.3,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:2});g.rotateX(-Math.PI/2);add(g,M('#ffc928'),0,.02,0,chz);for(const[x,y,z,r]of[[-.2,.34,.05,.07],[.02,.34,-.02,.05],[-.12,.34,-.12,.045],[.17,.34,.01,.035]]){const h=add(new T.CylinderGeometry(r,r,.01,20),M('#e09a00'),x,y,z,chz);h.castShadow=false}for(const[x,y,r]of[[-.18,.2,.06],[.02,.14,.045]]){const h=add(new T.SphereGeometry(r,16,12),M('#e09a00'),x,y,.2-x*.34-.06+.02,chz);h.scale.z=.5}}
+const key=new T.Group();S.add(key);{const g=M('#ffb400',{metalness:.6,roughness:.3,emissive:'#a86000',emissiveIntensity:.25});add(new T.TorusGeometry(.13,.04,12,28),g,-.14,0,0,key);const b=add(new T.CylinderGeometry(.035,.035,.34,12),g,.14,0,0,key);b.rotation.z=Math.PI/2;for(const x of[.18,.27])add(new T.BoxGeometry(.045,.12,.05),g,x,-.07,0,key)}
+let G=null,O=null,n=0,dots=null,wm=null,hitW=null,KEY=null;const px=i=>i-(n-1)/2;
+const st=add(new T.CylinderGeometry(.36,.36,.02,32),M('#12a150'),0,.011,0);st.castShadow=false;
+function set(o,{key:k=null,wall='#2f7de1',cap='#ffffff'}={}){O=o;n=o.length;KEY=k;if(G){S.remove(G);G.traverse(x=>x.geometry&&x.geometry.dispose())}G=new T.Group();S.add(G);
+ const N=Math.min(n,64),tx=cv(1024,1024,g=>{const c=1024/n;for(let y=0;y<n;y++)for(let x=0;x<n;x++){g.fillStyle=(x+y)%2?'#fff6df':'#ffeec6';g.fillRect(x*c,y*c,c+1,c+1)}});const f=add(new T.PlaneGeometry(n,n),M('#fff',{map:tx,roughness:.9}),0,0,0,G);f.rotation.x=-Math.PI/2;f.castShadow=false;const base=add(rbox(n+.9,.5,n+.9,.35),M('#c98b4d',{roughness:.7}),0,-.56,0,G);
+ // 牆：同一直線的接在一起
+ const wt=.15,wh_=.52,mw=M(wall,{roughness:.45}),B=(x0,z0,x1,z1)=>{const L=Math.max(x1-x0,z1-z0)+wt,hz=x1-x0>z1-z0;const m=add(rbox(hz?L:wt,wh_,hz?wt:L,wt*.42),mw,(x0+x1)/2,0,(z0+z1)/2,G)};
+ const hw=(x,y)=>y<0||y>=n-1?true:!O[y][x].includes('下'),vw=(x,y)=>x<0||x>=n-1?true:!O[y][x].includes('右');
+ for(let y=-1;y<n;y++){let a=-1;for(let x=0;x<=n;x++){const w=x<n&&hw(x,y);if(w&&a<0)a=x;if(!w&&a>=0){B(a-n/2,y+1-n/2,x-n/2,y+1-n/2);a=-1}}}
+ for(let x=-1;x<n;x++){let a=-1;for(let y=0;y<=n;y++){const w=y<n&&vw(x,y);if(w&&a<0)a=y;if(!w&&a>=0){B(x+1-n/2,a-n/2,x+1-n/2,y-n/2);a=-1}}}
+ dots=new T.InstancedMesh(new T.CircleGeometry(.15,20),new T.MeshBasicMaterial({color:'#ff7a1a'}),1200);dots.count=0;dots.frustumCulled=false;G.add(dots);hitW=add(new T.BoxGeometry(.9,.6,.2),new T.MeshBasicMaterial({color:'#ff2a1a',transparent:true,opacity:.75}),0,.3,0,G);hitW.visible=false;hitW.castShadow=false;
+ st.position.set(px(0),.011,px(0));chz.position.set(px(n-1),0,px(n-1));key.visible=!!k;if(k)key.position.set(px(k[0]),.4,px(k[1]));
+ const e=n*.75;sun.position.set(-n*.45,n*1.1+4,n*.35);Object.assign(sun.shadow.camera,{left:-e,right:e,top:e,bottom:-e,near:.5,far:n*4+20});sun.shadow.camera.updateProjectionMatrix()}
+const cache={};const getP=(p,s)=>{const k=p+'|'+n+'|'+O[0].join()+O[n-1].join();return cache[k]||(cache[k]=steps(Object.assign([...O],{key:KEY}),p))};
+const ease=k=>k<0?0:k>1?1:k*k*(3-2*k),mt=new T.Matrix4(),qx=new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2,0,0)),v1=new T.Vector3(1,1,1),ang=d=>({下:0,右:Math.PI/2,上:Math.PI,左:-Math.PI/2}[d]);
+/* 第 k 步（小數）時老鼠在哪、朝哪 */
+function at(p,k){const{P,hit}=getP(p),m=P.length-1;k=Math.max(0,k);const i=Math.min(Math.floor(k),m);let f=Math.min(1,k-i),x,z,a,bump=0;const a1=ang(p[Math.min(i,p.length-1)]??'下')||0,a0=i>0?ang(p[i-1]):a1;let da=a1-a0;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;a=a0+(i<m||hit>=0?da*ease(f/.35):0);
+ if(i>=m){[x,z]=P[m];if(hit>=0){const q=Math.max(0,k-m),d=D4[p[hit]],r=q<.5?ease(q/.5)*.3:.3-.18*ease((q-.5)/.5);x+=d[0]*r;z+=d[1]*r;bump=q}}else{const[x0,z0]=P[i],[x1,z1]=P[i+1];x=x0+(x1-x0)*f;z=z0+(z1-z0)*f}
+ return{x:px(x),z:px(z),a,i,m,hit,bump,done:hit<0&&k>=m,run:k>0&&k<m}}
+function draw(t,{path='',play=1e9,sps=4,cam:cm='top',trail=true,zoom=1,tilt,dx=0,dz:dy=0,ry=0,look}={}){
+ const k=(t-play)*sps,s=at(path||'下',path?k:0),hop=s.done?Math.abs(Math.sin((t-play-s.m/sps)*7))*.28:s.run?Math.abs(Math.sin(k*Math.PI))*.05:0;mouse.visible=cm!='fp';mouse.position.set(s.x,hop,s.z);mouse.rotation.y=s.done?s.a+(t-play-s.m/sps)*0:s.a;const w=Math.sin(k*Math.PI*2);for(const j of[0,1]){body['f'+j].position.z=.12+(s.run?w*(j?.07:-.07):0);body['g'+j].position.z=-.2+(s.run?w*(j?-.07:.07):0)}body.tl.rotation.y=Math.sin(t*(s.run?14:3))*.22;body.scale.set(1,1,1);const hitq=s.hit>=0?s.bump:0;if(hitq>.3){const q=Math.min(1,(hitq-.3)/.25);body.scale.z=1-.22*Math.sin(q*Math.PI);body.hd.rotation.z=Math.sin(t*5)*.16*Math.min(1,hitq)}else body.hd.rotation.z=0;
+ dz.visible=hitq>.4;if(dz.visible){dz.position.set(s.x,.78,s.z);dz.children.forEach((c,i)=>{const a=t*3.4+i*Math.PI/2;c.position.set(Math.cos(a)*.3,Math.sin(t*5+i)*.03,Math.sin(a)*.3);c.rotation.y=-a+Math.PI/2;c.scale.setScalar(1.15)})}
+ hitW.visible=hitq>.3&&hitq<60;if(hitW.visible){const d=D4[path[s.hit]],[cx,cz]=getP(path).P[s.m];hitW.position.set(px(cx)+d[0]*.5,.3,px(cz)+d[1]*.5);hitW.rotation.y=d[0]?Math.PI/2:0;hitW.material.opacity=.45+.35*Math.abs(Math.sin(t*6))}
+ let c=0;if(trail&&path&&k>0){const P=getP(path).P;for(let i=0;i<=Math.min(s.i,s.m)&&c<1199;i++){for(const f of i<Math.min(s.i,s.m)?[0,.5]:[0]){const q=P[i],r=P[i+1]||q;mt.compose(new T.Vector3(px(q[0]+(r[0]-q[0])*f),.016,px(q[1]+(r[1]-q[1])*f)),qx,new T.Vector3(f?.62:1,f?.62:1,1));dots.setMatrixAt(c++,mt)}}}dots.count=c;dots.instanceMatrix.needsUpdate=true;
+ chz.rotation.y=.7+Math.sin(t*1.3)*.25;chz.position.y=s.done?.12+Math.abs(Math.sin(t*6))*.15:.03;if(KEY){const got=path&&getP(path).P.slice(0,Math.floor(Math.max(0,k))+1).some(q=>q[0]==KEY[0]&&q[1]==KEY[1])&&k>0;key.position.set(got?s.x:px(KEY[0]),got?.95:.42+Math.sin(t*3)*.05,got?s.z:px(KEY[1]));key.rotation.y=t*1.6}
+ const fv=cm=='ch'?52:cm=='fp'?72:34;if(cam.fov!=fv){cam.fov=fv;cam.updateProjectionMatrix()}
+ if(cm=='top'){const tl=tilt??.42,A=W/H,f=Math.tan(cam.fov*Math.PI/360),e=(n+1.1)/2,d=Math.max(e/f*(1-.12*tl)+e*Math.sin(tl)*.7,e/(f*A)+e*Math.sin(tl)*.8)*1.02/zoom;cam.position.set(Math.sin(ry)*d*Math.sin(tl)+dx,d*Math.cos(tl),Math.cos(ry)*d*Math.sin(tl)+dy);cam.lookAt(dx,0,dy+e*.04)}
+ else{const q=[0,0,0,0];let w=0;for(let j=0;j<10;j++){const u=at(path||'下',path?k-j*.22*sps/3:0),g=1;q[0]+=u.x*g;q[1]+=u.z*g;q[2]+=Math.sin(u.a)*g;q[3]+=Math.cos(u.a)*g;w+=g}const x=q[0]/w,z=q[1]/w,L=Math.hypot(q[2],q[3])||1,hx=q[2]/L,hz=q[3]/L;
+  if(cm=='fol'){const h=look??4.6;cam.position.set(x,h,z+h*.72);cam.lookAt(x,0,z-.1)}
+  else{let X=0,Z=0,a=0,b=0,g=0;for(let j=-5;j<=5;j++){const u=at(path||'下',path?k+j*.11:0),w=6-Math.abs(j);X+=u.x*w;Z+=u.z*w;a+=Math.sin(u.a)*w;b+=Math.cos(u.a)*w;g+=w}X/=g;Z/=g;const l=Math.hypot(a,b)||1;a/=l;b/=l;if(cm=='ch'){cam.position.set(X-a*1.5,1.55,Z-b*1.5);cam.lookAt(X+a*.75,.1,Z+b*.75)}else{cam.position.set(X-a*.12,.4,Z-b*.12);cam.lookAt(X+a*2,.3,Z+b*2)}}}
+ R.render(S,cam)}
+return{set,draw,at,size(w,h){W=w;H=h;cam.aspect=w/h;cam.updateProjectionMatrix();R.setSize(w,h,false)},len:p=>getP(p).P.length-1,hit:p=>getP(p).hit}}
